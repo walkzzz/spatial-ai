@@ -37,6 +37,13 @@ All notable changes to this project are documented here. The format follows
   (`GTSAM > Ceres > nullptr`) and a cross-backend contract test (42 tests total);
   `bench_pose_graph` now reports relaxation, Ceres and GTSAM error/latency
   percentiles with per-backend error ratios.
+- S3: `SpatialIndexBackend` (`Auto`/`Flat`/`RTree`) and `make_spatial_index()`
+  factory, libspatialindex in-memory R-tree adapter with payload ids/coordinates
+  and ULP-expanded range candidate filtering for closed-interval parity, a
+  `spatialindex` CMake preset and non-blocking CI job, three new tests
+  (selection, cross-backend contract, reference parity; 45 tests total), and
+  `bench_spatial_index` (seeded 1e5 points, 200 queries, tight/medium
+  selectivity plus nearest neighbour, build cost and parity gate).
 
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
@@ -58,6 +65,10 @@ All notable changes to this project are documented here. The format follows
   (`PoseGraphNode::id` is metadata), and fixed nodes are restored verbatim after
   optimisation because `noiseModel::Constrained` is a stiff prior, not a hard
   constraint.
+- S3: flat `SpatialIndex::within_radius` now returns empty for negative radii and
+  `within_bbox` short-circuits inverted boxes, matching the documented contract;
+  installed `SpatialAIConfig.cmake` recreates `SpatialAI::spatialindex` via direct
+  probes so downstream `find_package(SpatialAI)` links the R-tree dependency.
 
 ## [0.1.0] - 2026-12-22
 

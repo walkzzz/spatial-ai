@@ -48,13 +48,16 @@ For multi-config generators (Visual Studio, Xcode), pass `--config Release` to
 `build/apps/spatialai_cli/Release/`.
 
 No third-party dependency is required; optional integrations (Eigen, OpenCV,
-Ceres, GTSAM, Open3D, pybind11) are auto-detected with `find_package`. When
-Ceres or GTSAM is found, `SpatialAI::slam` links it and the pose-graph backend
-is selected automatically (GTSAM first, then Ceres, then the bundled solver).
-Use `make_pose_graph_solver(PoseGraphBackend::Ceres/Gtsam)` for explicit backend
-tests, or `cmake --preset ceres` / `cmake --preset gtsam` for reproducible
-real-library builds of each optional backend (the automatic policy and its
-benchmark evidence are recorded in `docs/decisions.md` D4).
+Ceres, GTSAM, libspatialindex, Open3D, pybind11) are auto-detected with
+`find_package` or direct probes. When Ceres or GTSAM is found, `SpatialAI::slam`
+links it and the pose-graph backend is selected automatically (GTSAM first, then
+Ceres, then the bundled solver); when libspatialindex is found, `SpatialAI::gis`
+links the R-tree backend and `make_spatial_index()` prefers it over the flat
+scan. Use `make_pose_graph_solver(PoseGraphBackend::Ceres/Gtsam)` or
+`make_spatial_index(SpatialIndexBackend::Flat/RTree)` for explicit tests, or
+`cmake --preset ceres` / `cmake --preset gtsam` / `cmake --preset spatialindex`
+for reproducible real-library builds (automatic policies and benchmark evidence
+are recorded in `docs/decisions.md` D4/D5).
 
 ## Repository layout
 
@@ -97,7 +100,7 @@ spatial-ai/
 - [Roadmap](docs/roadmap.md) — dual-loop capability map, phases, value gates, risk ledger
 - [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
 - [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
-- [Decisions](docs/decisions.md) — ADRs resolving the three review rulings (S0-first / L3 / incremental comments)
+- [Decisions](docs/decisions.md) — ADRs: S0-first / L3 / incremental comments / GTSAM-first / R-tree-first
 - [Environment matrix](docs/environment-matrix.md) — measured WSL toolchain and locked dependency versions
 - [CMake conventions](docs/frameworks-reference.md) — what was borrowed from which project
 - [Contributing](CONTRIBUTING.md)

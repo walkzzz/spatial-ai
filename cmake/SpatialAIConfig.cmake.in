@@ -33,6 +33,17 @@ if(@SPATIALAI_HAS_GTSAM@)
       INTERFACE_COMPILE_DEFINITIONS SPATIALAI_USE_GTSAM=1)
   endif()
 endif()
+if(@SPATIALAI_HAS_SPATIALINDEX@)
+  # libspatialindex has no CMake config; probe it the same way as the build.
+  find_path(SPATIALAI_SPATIALINDEX_INCLUDE_DIR NAMES spatialindex/SpatialIndex.h)
+  find_library(SPATIALAI_SPATIALINDEX_LIBRARY NAMES spatialindex)
+  if(NOT TARGET SpatialAI::spatialindex)
+    add_library(SpatialAI::spatialindex INTERFACE IMPORTED)
+    set_target_properties(SpatialAI::spatialindex PROPERTIES
+      INTERFACE_INCLUDE_DIRECTORIES "${SPATIALAI_SPATIALINDEX_INCLUDE_DIR}"
+      INTERFACE_LINK_LIBRARIES "${SPATIALAI_SPATIALINDEX_LIBRARY}")
+  endif()
+endif()
 if(@SPATIALAI_HAS_OPEN3D@)
   find_dependency(Open3D)
 endif()

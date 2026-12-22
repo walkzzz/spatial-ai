@@ -35,5 +35,8 @@ endif()
 if(SPATIALAI_HAS_GTSAM)
   target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_GTSAM=1)
 endif()
+if(SPATIALAI_HAS_SPATIALINDEX)
+  target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_SPATIALINDEX=1)
+endif()
 
 add_test(NAME spatialai_unit_tests COMMAND spatialai_tests)

@@ -102,11 +102,32 @@
 
 ### S3 — ISpatialIndex R-tree 实现（2 周，Phase 1）
 - **目标**：`ISpatialIndex` 有一个真实 R-tree 后端（可选），10⁵ 点查询快于暴力遍历。
-- **DoR**：S2 完成；选定 R-tree 依赖（如 libspatialindex）并锁版本。
-- **任务**：R-tree 后端实现与注入测试；基准脚本（插入/半径查询/最近邻对照）；
-  默认暴力实现保持零依赖。
-- **DoD**：对照数据入库；mock 注入测试通过；零依赖默认构建绿。
-- **Θ 修订**：把「索引基准数据集」纳入接缝 L1 判据。
+- **DoR**：S2 完成 ✅；选定 R-tree 依赖 `libspatialindex-dev 1.9.3-3build1` 并锁版本
+  （见 [environment-matrix.md](environment-matrix.md) §2）。
+- **任务**（状态更新 2026-12-22，S3 已全部完成）
+  1. ✅ 新增 `SpatialIndexBackend`（Auto/Flat/RTree）与 `make_spatial_index()` 工厂；
+     `spatial_index_backends.cpp` 以 libspatialindex 内存存储管理器实现 R-tree 适配，
+     调用方 id/坐标放 payload（支持重复/负/非连续 id），范围查询先按 ULP 扩框取候选再精确过滤，
+     保证与扁平实现的闭区间语义一致；负半径与倒置包围盒契约同步修正。
+  2. ✅ 新增 `spatialindex` preset 与非阻断 CI job（含真库测试、health gates、基准证据上传）；
+     默认零依赖构建仍为 flat/C++17 单工具链。
+  3. ✅ 测试 42 → 45：`spatial_index_backend_selection`（Auto/显式后端与不可用回退）、
+     `spatial_index_contract_all_backends`（空/负半径/倒置盒/重复 id/负 id/清空复用）、
+     `spatial_index_backends_match_reference`（约 200+ 点两档半径/包围盒/最近邻与 flat 全量对比）。
+  4. ✅ 新增 `bench_spatial_index`：固定种子 10⁵ 点 + 200 查询，两档选择率 + 最近邻；
+     先校验两后端结果 parity，再成对报告插入耗时与 P50/P85/P95 查询延迟。
+- **DoD**：对照数据入库 ✅；mock 注入测试与跨后端契约测试通过 ✅；默认零依赖构建 45 项全绿 ✅；
+  真库构建 45 项 + `/WX` 通过 ✅；文档与三级注释齐备 ✅。**S3 退出**。
+- **Θ 修订执行记录**：S3 实测 10⁵ 均匀点（1 km × 1 km）上 R-tree 对选择率敏感：
+  紧半径（均 7.7 命中）P50 0.0218 ms vs 扁平 0.0890 ms（**4.08×**）；
+  紧包围盒（9.7 命中）0.0252 vs 0.3459 ms（**13.75×**）；
+  中包围盒（239.6 命中）0.0944 vs 0.3949 ms（**4.18×**）；
+  中半径（188.9 命中）0.0930 vs 0.0922 ms（**0.99×，持平**）；
+  最近邻 0.0633 vs 0.0917 ms（**1.45×**）。代价是逐点插入构建 **5925 ms vs 2.99 ms**
+  （约 2000×，59 µs/点）。结论：R-tree 的收益集中在**高选择性范围查询**，
+  宽半径/最近邻在此规模与均匀分布下仅持平或小幅占优，且必须与构建开销成对报告。
+- **Θ 修订**：把「索引基准数据集」纳入接缝 L1 判据——固定 10⁵ 点固定种子、
+  至少两档选择率（紧/中）+ 最近邻 + 插入构建耗时，且必须 parity 校验；只报有利选择率视为伪闭环。
 
 ### S4 — 3DGS/NeRF 桥接与批量查询（2–3 周，Phase 2）
 - **目标**：`RadianceField` 有真实后端样例；`query_batch` 有性能基准。

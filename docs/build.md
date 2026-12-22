@@ -26,6 +26,7 @@ Available configure presets (`CMakePresets.json`):
 | `ci` | Release + warnings-as-errors |
 | `ceres` | Release + real Ceres backend + pose-graph benchmark (optional) |
 | `gtsam` | Release + real GTSAM backend + pose-graph benchmark (optional) |
+| `spatialindex` | Release + real libspatialindex R-tree backend + spatial-index benchmark (optional) |
 | `asan` | Debug + AddressSanitizer/UBSan |
 | `coverage` | Debug + gcov instrumentation (for health-score reporting) |
 | `vcpkg` | Release using `$VCPKG_ROOT` toolchain |
@@ -58,6 +59,7 @@ and find the CLI at `build/apps/spatialai_cli/Release/spatialai_cli`.
 | `SPATIALAI_WITH_OPENCV` | ON | enable OpenCV image paths |
 | `SPATIALAI_WITH_CERES` | ON | enable Ceres optimisation |
 | `SPATIALAI_WITH_GTSAM` | ON | enable GTSAM factor graphs |
+| `SPATIALAI_WITH_SPATIALINDEX` | ON | enable libspatialindex R-tree backend |
 | `SPATIALAI_WITH_OPEN3D` | ON | enable Open3D point-cloud IO |
 | `SPATIALAI_WITH_PYBIND11` | OFF | build Python bindings |
 | `SPATIALAI_ENABLE_WARNINGS` | ON | `-Wall -Wextra -Wpedantic ...` |
@@ -72,8 +74,12 @@ interface target and compiles the guarded adapter in
 `modules/slam/src/pose_graph_backends.cpp`. Every discovered backend is compiled,
 so `make_pose_graph_solver(PoseGraphBackend::Ceres/Gtsam)` can be tested
 independently; the no-argument factory keeps the automatic priority
-**GTSAM > Ceres > nullptr** (callers then fall back to relaxation). Downstream
-consumers get the same backend definitions through `SpatialAIConfig.cmake`.
+**GTSAM > Ceres > nullptr** (callers then fall back to relaxation). When
+libspatialindex is found, `SpatialAI::gis` links `SpatialAI::spatialindex`;
+`make_spatial_index()` (default `Auto`) then prefers R-tree and falls back to
+the zero-dependency flat scan, while explicit `Flat`/`RTree` remain available
+(see D5 in [decisions.md](decisions.md)). Downstream consumers get the same
+backend definitions through `SpatialAIConfig.cmake`.
 
 ## Ceres backend (S1)
 
@@ -121,6 +127,38 @@ nodes, non-sequential node ids). GTSAM keys are vector indices (not
 `PoseGraphNode::id`), and fixed nodes are restored verbatim after optimisation
 because `noiseModel::Constrained` is a stiff prior rather than a hard
 constraint. CI runs the same path in a non-blocking `gtsam-backend` job.
+
+## R-tree spatial index backend (S3)
+
+Install `libspatialindex-dev` (version in [environment-matrix.md](environment-matrix.md)),
+then configure an R-tree build:
+
+```bash
+cmake --preset spatialindex  # WITH_SPATIALINDEX=ON, WITH_CERES/GTSAM=OFF, benchmarks=ON
+cmake --build --preset spatialindex -j
+ctest --preset spatialindex
+./build/spatialindex/benchmarks/bench_spatial_index
+```
+
+libspatialindex ships no CMake package config; discovery probes
+`spatialindex/SpatialIndex.h` and the `spatialindex` library directly. The adapter
+uses the in-memory storage manager, stores caller ids/coordinates in the entry
+payload (duplicate, negative and non-contiguous ids work), expands query boxes by
+one ULP and then filters exactly so range queries keep closed-interval semantics
+identical to the flat reference. `spatial_index_backends_match_reference` checks
+parity, `spatial_index_contract_all_backends` checks the shared contract, and
+`spatial_index_backend_selection` locks the policy: without libspatialindex
+`Auto` is `flat` and explicit `RTree` is `nullptr`; with it both are `rtree`.
+
+`bench_spatial_index` generates 1e5 seeded points in a 1 km square plus 200
+queries, verifies parity, and reports build time together with P50/P85/P95
+latency for tight and medium radius/box selectivities and nearest neighbour.
+Measured on WSL: tight radius 4.08x, tight box 13.75x, medium box 4.18x,
+medium radius ~1.0x (parity), nearest 1.45x, while point-by-point R-tree
+construction is ~2000x slower than the flat vector (5.9 s vs 3 ms). R-tree is
+the `Auto` preference for query-bound workloads; explicit `Flat` remains the
+rollback for rebuild-heavy workloads (D5). CI runs the optional path as a
+non-blocking `spatialindex-backend` job.
 
 ## Install and consume
 

@@ -71,9 +71,18 @@ All five are abstract classes. `PoseGraphSolver` is selected at runtime by
 packages are found, `SpatialAI::slam` links `SpatialAI::gtsam`/`::ceres` and the
 corresponding adapter is compiled via `SPATIALAI_USE_GTSAM/USE_CERES`. Every
 compiled adapter can be requested explicitly; automatic selection prefers
-GTSAM, then Ceres, and otherwise `RelaxationPoseGraphSolver` is used. The other
-seams accept an injected implementation (constructor or virtual override), and
-mock backends in the test suite demonstrate swap-in without touching call sites.
+GTSAM, then Ceres, and otherwise `RelaxationPoseGraphSolver` is used.
+
+`ISpatialIndex` is resolved by `make_spatial_index()`: when libspatialindex is
+discovered (`SPATIALAI_WITH_SPATIALINDEX`), `SpatialAI::gis` links
+`SpatialAI::spatialindex` and the in-memory R-tree adapter compiles via
+`SPATIALAI_USE_SPATIALINDEX`; `Auto` then prefers R-tree and falls back to
+`SpatialIndex` (the flat scan). Explicit `Flat`/`RTree` requests are available
+for tests and rollback (see [decisions.md](decisions.md) D5).
+
+The other seams accept an injected implementation (constructor or virtual
+override), and mock backends in the test suite demonstrate swap-in without
+touching call sites.
 
 ## Data flow of a typical pipeline
 

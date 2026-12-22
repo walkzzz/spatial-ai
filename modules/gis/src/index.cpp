@@ -1,3 +1,7 @@
+/// @file index.cpp
+/// @brief 【中】零依赖暴力遍历空间索引实现（正确性基线）。
+/// @brief 【EN】Dependency-free brute-force spatial-index implementation (correctness baseline).
+
 #include "spatialai/gis/index.hpp"
 
 #include <cmath>
@@ -11,18 +15,23 @@ void SpatialIndex::insert(int id, const Vec2& position) {
 
 std::vector<int> SpatialIndex::within_radius(const Vec2& query, Scalar radius) const {
   std::vector<int> out;
+  if (radius < 0.0)
+    return out;
   const Scalar r2 = radius * radius;
   for (const auto& e : entries_) {
-    if (squared_norm(e.position - query) <= r2) out.push_back(e.id);
+    if (squared_norm(e.position - query) <= r2)
+      out.push_back(e.id);
   }
   return out;
 }
 
 std::vector<int> SpatialIndex::within_bbox(const Vec2& min, const Vec2& max) const {
   std::vector<int> out;
+  if (min.x > max.x || min.y > max.y)
+    return out;
   for (const auto& e : entries_) {
-    if (e.position.x >= min.x && e.position.x <= max.x &&
-        e.position.y >= min.y && e.position.y <= max.y) {
+    if (e.position.x >= min.x && e.position.x <= max.x && e.position.y >= min.y &&
+        e.position.y <= max.y) {
       out.push_back(e.id);
     }
   }
@@ -39,7 +48,8 @@ int SpatialIndex::nearest(const Vec2& query, Scalar* distance) const {
       best = e.id;
     }
   }
-  if (distance && best >= 0) *distance = std::sqrt(best_sq);
+  if (distance && best >= 0)
+    *distance = std::sqrt(best_sq);
   return best;
 }
 

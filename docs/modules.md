@@ -90,5 +90,8 @@ std::string h = geohash_encode({39.9042, 116.4074}, 9);
 StatusOr<LatLon> c = geohash_decode(h);
 Ecef e = latlon_to_ecef(coord, 0.0);  LatLon back = ecef_to_latlon(e);
 SpatialIndex idx; idx.insert(1, {0, 0}); idx.within_radius(query, 2.0);
-ISpatialIndex& backend = idx;  // R-tree / H3 implementation drops in here
+auto index = make_spatial_index();  // Auto: R-tree when compiled, else flat
+auto flat = make_spatial_index(SpatialIndexBackend::Flat);   // explicit rollback
+auto rtree = make_spatial_index(SpatialIndexBackend::RTree);  // nullptr if unavailable
+ISpatialIndex& backend = *index;  // H3 / PostGIS implementation drops in here
 ```

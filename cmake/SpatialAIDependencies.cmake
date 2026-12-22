@@ -72,6 +72,24 @@ else()
   set(SPATIALAI_HAS_GTSAM OFF CACHE INTERNAL "")
 endif()
 
+if(SPATIALAI_WITH_SPATIALINDEX)
+  # libspatialindex ships neither a CMake package config nor pkg-config files,
+  # so probe the header and library directly.
+  find_path(SPATIALINDEX_INCLUDE_DIR NAMES spatialindex/SpatialIndex.h)
+  find_library(SPATIALINDEX_LIBRARY NAMES spatialindex)
+  if(SPATIALINDEX_INCLUDE_DIR AND SPATIALINDEX_LIBRARY)
+    set(SPATIALAI_HAS_SPATIALINDEX ON CACHE INTERNAL "")
+    add_library(SpatialAI::spatialindex INTERFACE IMPORTED)
+    target_include_directories(SpatialAI::spatialindex INTERFACE ${SPATIALINDEX_INCLUDE_DIR})
+    target_link_libraries(SpatialAI::spatialindex INTERFACE ${SPATIALINDEX_LIBRARY})
+    target_compile_definitions(SpatialAI::spatialindex INTERFACE SPATIALAI_USE_SPATIALINDEX=1)
+  else()
+    set(SPATIALAI_HAS_SPATIALINDEX OFF CACHE INTERNAL "")
+  endif()
+else()
+  set(SPATIALAI_HAS_SPATIALINDEX OFF CACHE INTERNAL "")
+endif()
+
 if(SPATIALAI_WITH_OPEN3D)
   find_package(Open3D QUIET)
   if(Open3D_FOUND)
@@ -110,6 +128,7 @@ function(spatialai_print_summary)
   message(STATUS "  Apps / Examples     : ${SPATIALAI_BUILD_APPS} / ${SPATIALAI_BUILD_EXAMPLES}")
   message(STATUS "  Tests / Benchmarks  : ${SPATIALAI_BUILD_TESTS} / ${SPATIALAI_BUILD_BENCHMARKS}")
   message(STATUS "  Optional deps       : Eigen=${SPATIALAI_HAS_EIGEN} OpenCV=${SPATIALAI_HAS_OPENCV} "
-                  "Ceres=${SPATIALAI_HAS_CERES} GTSAM=${SPATIALAI_HAS_GTSAM} Open3D=${SPATIALAI_HAS_OPEN3D}")
+                  "Ceres=${SPATIALAI_HAS_CERES} GTSAM=${SPATIALAI_HAS_GTSAM} "
+                  "SpatialIndex=${SPATIALAI_HAS_SPATIALINDEX} Open3D=${SPATIALAI_HAS_OPEN3D}")
   message(STATUS "")
 endfunction()

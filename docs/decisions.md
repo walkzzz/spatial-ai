@@ -13,6 +13,7 @@
 | D2 | 目标是否冲 L4 自适应 | **维持 L3**，不承诺 L4 | Accepted |
 | D3 | 中英三级注释迁移节奏 | **逐接缝增量迁移**（随 S1–S7），不一次性全量 | Accepted |
 | D4 | 自动后端选择策略 | **GTSAM > Ceres > 内置松弛**，显式工厂保留全部已编译后端 | Accepted |
+| D5 | 空间索引自动选择策略 | **R-tree > Flat**（未编译时回退 Flat），显式 Flat 始终可用；基准须成对报告构建开销与两档选择率 | Accepted |
 
 ---
 
@@ -100,7 +101,8 @@ Roadmap 目标维持 **L3（双环解耦）**，不承诺 L4。S8 达标口径�
 ### Consequences
 - [comment-style.md](comment-style.md) 为唯一规范源；DoD 已含「三级文档注释」检查项。
 - 迁移进度按接缝登记，review 时可逐接缝核对；S1（Ceres）与 S2（GTSAM 适配层）已完成
-  `PoseGraphSolver` 接缝迁移，S3–S7 按接缝继续。
+  `PoseGraphSolver` 接缝迁移，S3 完成 `ISpatialIndex` 接缝迁移（`modules/gis/include/spatialai/gis/index.hpp`），
+  S4–S7 按接缝继续。
 
 ### Revisit trigger
 若某接缝连续两个迭代因注释缺失阻塞 review → 对该接缝单独提前补齐。
@@ -135,6 +137,43 @@ S2 实测同一 4 节点回环图上 Ceres 与 GTSAM 收敛到同一残差（均
 ### Revisit trigger
 在 g2o/KITTI 子集等公开位姿图上若 GTSAM 相对 Ceres 在精度或延迟上出现数量级劣势，
 或以 Ceres 为主路径的需求成立 → 另开 ADR 评估优先级调整。
+
+---
+
+## D5 — 空间索引自动选择维持 R-tree > Flat
+
+- **Status**: Accepted · 2026-12-22（S3 落地并由测试锁定）
+
+### Context
+`ISpatialIndex` 在 S3 接入 libspatialindex R-tree 后，需要决定无参数
+`make_spatial_index()` 的默认行为。S3 固定种子 10⁵ 点（1 km × 1 km）实测：
+紧半径 4.08×、紧包围盒 13.75×、中包围盒 4.18× 提速；中半径 0.99×（持平）、
+最近邻 1.45×；但逐点插入构建 5925 ms vs 扁平 2.99 ms（约 2000×）。
+扁平 `SpatialIndex` 仍作为正确性基线与零依赖回退。
+
+### Decision
+自动工厂 `make_spatial_index()`（`SpatialIndexBackend::Auto`）在 R-tree 已编译时返回
+**R-tree**，否则回退 **Flat**；显式 `Flat` 始终可用，显式 `RTree` 未编译时返回 `nullptr`。
+基准须固定数据集（10⁵ 点、固定种子）、覆盖紧/中两档选择率与最近邻、执行 parity 校验，
+并成对报告插入构建耗时与查询 P50/P85/P95。
+
+### Rationale
+- 索引的核心价值是查询延迟；选择性范围查询是 2D 空间索引的主战场，R-tree 在该处稳定占优。
+- 构建开销是真实代价，但不能因逐点插入慢而否定查询收益；显式 Flat 为重建频繁或小数据集
+  场景提供零成本回滚，Auto 选择不破坏旧调用点。
+- 与 D4 的「显式工厂保留全部已编译后端」一致：策略只决定默认，A/B 与回退始终可用。
+
+### Consequences
+- R-tree 构建中 `Auto` 返回 `rtree`；零依赖构建 `Auto` 返回 `flat`、显式 `RTree` 为 nullptr，
+  由 `spatial_index_backend_selection` 在两种宏路径下锁定。
+- `bench_spatial_index` 与 `spatialindex-backend` CI job 成对输出构建、命中数与延迟；
+  中半径/最近邻持平或小幅占优的结果必须一并报告，不得只报紧查询。
+- `SpatialAIConfig.cmake` 按探测结果重建 `SpatialAI::spatialindex`，下游安装包已实测可用。
+
+### Revisit trigger
+若目标工作负载以「每帧重建索引」为主（构建耗时占比压倒查询收益），或后续引入批量构建
+接口使 R-tree 构建降至与扁平同量级，或公开外部数据集上 R-tree 在默认查询分布下持续劣于
+Flat → 另开 ADR 评估默认策略或增加 bulk-load 后端。
 
 ---
 

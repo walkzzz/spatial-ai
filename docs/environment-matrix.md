@@ -25,11 +25,13 @@
 | Boost | `libboost-all-dev` | `1.83.0.1ubuntu2` | GTSAM 传递依赖 | GTSAM 4.2 需要 Boost 线程/系统库 |
 | Open3D | — | 暂不锁 | `find_package(Open3D)` | 无 apt 官方包，后续用 pip/源码单独定矩阵 |
 | pybind11 | `pybind11-dev` | 按需 | `find_package(pybind11)` | 仅绑定构建需要 |
+| libspatialindex（R-tree） | `libspatialindex-dev` | `1.9.3-3build1` | `find_path` + `find_library`（无 CMake config/pkg-config） | 内存存储管理器建 R-tree；逐点插入构建慢（S3 实测） |
 
-> **当前状态（2026-12-22 实测）**：以上四个 apt 包均已安装且版本命中锁定表，
+> **当前状态（2026-12-22 实测）**：以上 apt 包均已安装且版本命中锁定表，
 > 真库构建 + 测试 + demo 全部通过，工厂选中 gtsam（见 [decisions.md](decisions.md) D1）。
 > 另需三个**未在初版矩阵中列出**的传递依赖（见 §2.1），否则 find_package/build 会失败。
-> S2 结束后单库与双库构建均为 42 项测试绿（实测见 §8、§9）。
+> S3 结束后默认零依赖 45 项、Ceres-only 45 项、GTSAM-only 45 项、R-tree/全依赖 45 项测试全绿
+> （实测见 §8、§9、§10）。
 
 ### 2.1 实测必需的额外依赖
 
@@ -62,7 +64,7 @@ apt-get update
 apt-get install -y \
   build-essential cmake pkg-config \
   libceres-dev libgtsam-dev libeigen3-dev libboost-all-dev \
-  libtbb-dev libmetis-dev
+  libtbb-dev libmetis-dev libspatialindex-dev
 
 # Debian libgtsam-dev 4.2.0 打包缺陷 workaround: export 校验 libCppUnitLite.a 存在性
 TMPD=$(mktemp -d)
@@ -73,7 +75,8 @@ rm -rf "$TMPD"
 
 # 核对锁定版本
 dpkg-query -W -f='${Package} ${Version}\n' \
-  libceres-dev libgtsam-dev libeigen3-dev libboost-all-dev libtbb-dev libmetis-dev
+  libceres-dev libgtsam-dev libeigen3-dev libboost-all-dev libtbb-dev libmetis-dev \
+  libspatialindex-dev
 ```
 
 > 若首次 `apt-get install` 报 `dpkg was interrupted`，先 `dpkg --configure -a` 再 `apt --fix-broken install -y`。
@@ -104,10 +107,10 @@ ctest --test-dir build-real --output-on-failure
 grep -iE 'ceres|gtsam' build-real/CMakeCache.txt | head
 ```
 
-**实测结果（2026-12-22，已通过）**：§5.3 与 §5.4 的 CTest 均 37 项全绿，demo 正常；
-配置摘要显示 `Eigen=ON Ceres=ON GTSAM=ON`；`SPATIALAI_HAS_CERES=ON` / `SPATIALAI_HAS_GTSAM=ON`；
-直接探测 `make_pose_graph_solver()->name()` 返回 **`gtsam`**，证实优先级 GTSAM > Ceres > 内置。
-结果已回填到 [decisions.md](decisions.md) D1（Status: Done）。
+**实测结果（2026-12-22，已通过）**：§5.3 与 §5.4 的 CTest 当时 37 项全绿（S1→39、S2→42、S3→45），
+demo 正常；配置摘要显示 `Eigen=ON Ceres=ON GTSAM=ON`；`SPATIALAI_HAS_CERES=ON` /
+`SPATIALAI_HAS_GTSAM=ON`；直接探测 `make_pose_graph_solver()->name()` 返回 **`gtsam`**，
+证实优先级 GTSAM > Ceres > 内置。结果已回填到 [decisions.md](decisions.md) D1（Status: Done）。
 
 ## 6. 坑表（Pitfalls）
 
@@ -126,6 +129,10 @@ grep -iE 'ceres|gtsam' build-real/CMakeCache.txt | head
 | **GTSAM-only 下的 `-Werror=unused-function`**（S2 实测） | 只开 GTSAM 时 `array_from_quat`（仅 Ceres 使用）被判未使用，构建失败 | 将 `array_from_quat` 单独包进 `#if defined(SPATIALAI_USE_CERES)`；S2 起每个可选后端必须单独跑 `/WX` |
 | **GTSAM `Constrained` 不是硬约束**（S2 实测） | `noiseModel::Constrained::All(6)` 只是 `mu=1000` 的强先验，优化后固定节点仍会微小漂移，违反 `PoseGraphSolver` 固定节点契约 | 先验只负责优化中锚定，优化后把 fixed 节点恢复为原值；契约测试断言 1e-12 不变 |
 | **GTSAM 键语义与节点 id 不一致**（S2 实测） | GTSAM 适配层曾用 `node.id` 作键，而边与其它后端按数组下标寻址；非连续 id 时错连/缺键 | 统一用向量索引作 `gtsam::Key`，`PoseGraphNode::id` 仅作元数据；契约测试用 id=7/3 锁定 |
+| **`spatialai::SpatialIndex` 与 libspatialindex 命名空间同名**（S3 实测） | 适配层内写 `SpatialIndex::RTree` 被解析为 `spatialai::SpatialIndex` 的成员，编译失败 | 适配文件内加别名 `namespace sidx = ::SpatialIndex;`，全部库类型用 `sidx::` 限定 |
+| **libspatialindex 无 CMake config/pkg-config**（S3 实测） | `find_package` 不可用；静态库导出后下游链接缺 `SpatialAI::spatialindex` | 依赖发现用 `find_path`/`find_library` 探测头与库；`SpatialAIConfig.cmake.in` 按探测结果重建 imported target（已用下游消费验证） |
+| **范围查询边界闭区间**（S3 实测） | 浮点边界与库边界约定可能少 1 个点，破坏与扁平实现 parity | 查询框按 1 ULP 外扩取候选，再用 payload 坐标做精确闭区间过滤；parity 测试锁定 |
+| **R-tree 逐点插入构建慢**（S3 实测） | 10⁵ 点约 5.9 s（约 59 µs/点），扁平仅 3 ms；宽半径/最近邻收益有限 | 基准成对报告 insert 与查询，分两档选择率；Auto 优先 R-tree 但保留显式 Flat 回滚（D5） |
 | Ceres 2.x vs 1.14 API 差异 | 旧教程的 API 在新版废弃 | 以本机 2.2.0 头文件为准，不照搬 CSDN 的 1.14 代码 |
 | MSVC C4819 | Windows 代码页 936 下中文注释告警 | 已由 `compile_options` 的 `/utf-8` 消除；WSL GCC 无此问题 |
 | `--coverage` 在 MSVC 无效 | Windows 上覆盖率构建失败 | 覆盖率验证用 GCC/WSL（见 [build.md](build.md)） |
@@ -237,3 +244,62 @@ cmake --build build-default-s1 -j && ctest --test-dir build-default-s1 --output-
 5×、松弛的 10×，主要来自因子图构建与 LM 启动开销，而非迭代收敛本身。该结论只说明
 「小图延迟不能支持 GTSAM 优先」；优先级依据见 [decisions.md](decisions.md) D4，
 公开数据集（g2o/KITTI 子集）对照仍待后续迭代。
+
+## 10. S3 实测结果：R-tree 空间索引（2026-12-22）
+
+### 10.1 命令（WSL Ubuntu 24.04.1 / root 通道，预设路径）
+
+```bash
+# R-tree 真库构建（含基准与 /WX）
+cmake --preset spatialindex && cmake --build --preset spatialindex -j
+ctest --preset spatialindex --output-junit "$PWD/build/spatialindex/ctest-junit.xml"
+./build/spatialindex/benchmarks/bench_spatial_index
+python3 scripts/quality_metrics.py --junit "$PWD/build/spatialindex/ctest-junit.xml" \
+  --gates scripts/quality_gates.json --output build/spatialindex/quality-report.json
+
+# 默认零依赖回归（显式关闭全部可选依赖）
+cmake -S . -B build-default-s3 -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_CERES=OFF -DSPATIALAI_WITH_GTSAM=OFF \
+  -DSPATIALAI_WITH_SPATIALINDEX=OFF -DSPATIALAI_WITH_EIGEN=OFF \
+  -DSPATIALAI_WITH_OPENCV=OFF -DSPATIALAI_WITH_OPEN3D=OFF \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+cmake --build build-default-s3 -j && ctest --test-dir build-default-s3 --output-on-failure
+
+# 全依赖共存（Ceres + GTSAM + R-tree）与安装包下游消费
+cmake -S . -B build-all-s3 -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_CERES=ON -DSPATIALAI_WITH_GTSAM=ON \
+  -DSPATIALAI_WITH_SPATIALINDEX=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+cmake --build build-all-s3 -j && ctest --test-dir build-all-s3 --output-on-failure
+cmake --install build/spatialindex --prefix /tmp/sai-install  # 下游 find_package 实测 auto=rtree
+```
+
+### 10.2 结果
+
+| 检查 | 实测 |
+|---|---|
+| R-tree 配置摘要 | `Eigen=ON OpenCV=OFF Ceres=OFF GTSAM=OFF SpatialIndex=ON Open3D=OFF`，`/WX` 通过 |
+| R-tree 测试 | 45/45 通过（新增 `spatial_index_backend_selection`、`spatial_index_contract_all_backends`、`spatial_index_backends_match_reference`） |
+| R-tree 质量门禁 | `H=1.0`，`verdict=pass`（warn 模式）；基准 `parity=ok` |
+| 默认零依赖 | 45/45 通过；CLI demo 正常；`SpatialIndex=OFF`，Auto 返回 `flat`，显式 `RTree` 返回 nullptr |
+| Ceres/GTSAM 预设回归 | 各自 45/45 通过（预设显式关闭 SpatialIndex，避免混入非目标后端） |
+| 全依赖共存 | `Ceres=ON GTSAM=ON SpatialIndex=ON`，45/45 通过；`H=1.0`；双基准 parity 通过 |
+| 安装导出 | 下游 `find_package(SpatialAI CONFIG REQUIRED)` + `SpatialAI::gis` 构建运行成功，`auto=rtree` |
+
+### 10.3 对照基准（固定种子 10⁵ 均匀点，1 km × 1 km，200 查询，单位 ms）
+
+| 指标（命中数均值） | 扁平 P50 / P85 / P95 | R-tree P50 / P85 / P95 | 加速比（扁平/R-tree P50） |
+|---|---|---|---|
+| 紧半径 r=5（7.73） | 0.0890 / 0.1292 / 0.1861 | 0.0218 / 0.0315 / 0.0408 | **4.08×** |
+| 中半径 r=25（188.85） | 0.0922 / 0.1499 / 0.2554 | 0.0930 / 0.1213 / 0.1687 | 0.99×（持平） |
+| 紧包围盒 ±5（9.74） | 0.3459 / 0.5035 / 0.6054 | 0.0252 / 0.0399 / 0.0542 | **13.75×** |
+| 中包围盒 ±25（239.62） | 0.3949 / 0.5448 / 0.6334 | 0.0944 / 0.1416 / 0.1742 | **4.18×** |
+| 最近邻 k=1 | 0.0917 / 0.1437 / 0.2131 | 0.0633 / 0.1029 / 0.1518 | 1.45× |
+| 插入构建 10⁵ 点 | **2.99** | **5925.09** | 0.0005×（约 2000× 慢） |
+
+**结论与边界**：R-tree 的收益集中在**高选择性范围查询**（本机 4–14×）；中半径与最近邻
+在 2D 均匀 10⁵ 点上仅持平或小幅占优（最近邻受库固定开销与 91 µs 扁平扫描摊薄影响），
+而逐点插入构建约慢 2000×（≈59 µs/点），批建/批量装载路径不在 `ISpatialIndex` 现有契约内。
+换到全依赖共存构建复跑，方向一致但绝对值有波动（紧半径 7.11×、紧包围盒 16.70×、
+中半径 1.24×、中包围盒 4.76×、最近邻 1.78×，`parity=ok`），说明单机共享环境噪声存在，
+公开/外部真实数据集（如 OSM POI）对照仍列为 Phase 1 余项。

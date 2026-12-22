@@ -84,9 +84,10 @@ virtual void query_batch(const Vec3* points, const Vec3* view_dirs,
 ## 5. 迁移策略（避免大爆炸）
 
 1. 新代码：从第一天按本规范写，DoD 强制。
-2. 存量代码：按接缝逐个补齐——S1 Ceres、S2 GTSAM、S4 辐射场、S5 生成、S6 具身、S7 索引，
+2. 存量代码：按接缝逐个补齐——S1 Ceres、S2 GTSAM、S3 索引、S4 辐射场、S5 生成、S6 具身，
    每个 sprint 只补所触模块的公开 API，不一次性全量改造。
 3. 示范：`modules/core/include/spatialai/core/types.hpp` 已按三级给出可复制范例。
 4. 进度：`PoseGraphSolver` 接缝（`modules/slam/include/spatialai/slam/slam.hpp` 与
    `modules/slam/src/pose_graph_backends.cpp`）已在 S1（Ceres）与 S2（GTSAM 适配、选择策略）
-   完成三级迁移；其余接缝按 S3–S7 继续。
+   完成三级迁移；`ISpatialIndex` 接缝（`modules/gis/include/spatialai/gis/index.hpp` 与
+   `modules/gis/src/spatial_index_backends.cpp`）已在 S3 完成；其余接缝按 S4–S7 继续。

@@ -1,37 +1,91 @@
 #pragma once
 /// @file index.hpp
-/// @brief In-memory 2D spatial index (planar metre coordinates).
-///
-/// `ISpatialIndex` is the backend seam: an R-tree / R*-tree / H3 / PostGIS
-/// client implements it without any call-site change.  `SpatialIndex` is the
-/// brute-force reference implementation.
-
-#include <cstddef>
-#include <vector>
+/// @brief 【中】2D 空间索引抽象与零依赖暴力实现；真实索引后端通过 ISpatialIndex 注入。
+/// @brief 【EN】2D spatial-index abstraction and zero-dependency flat reference implementation.
+/// @details 【中】默认构建只含暴力遍历；libspatialindex R-tree 后端在探测到时编译，
+///          自动工厂优先选择 R-tree，显式请求未编译后端时返回 nullptr。
+///          【EN】The default build ships only the flat scan; a libspatialindex R-tree backend is
+///          compiled when discovered. Auto prefers R-tree; explicit requests return nullptr when
+///          the backend was not compiled.
 
 #include "spatialai/core/types.hpp"
 
+#include <cstddef>
+#include <memory>
+#include <vector>
+
 namespace spatialai {
 
+/// @brief 【中】空间索引后端请求：自动选择、暴力遍历或 R-tree。
+/// @brief 【EN】Requested spatial-index backend: automatic, flat scan or R-tree.
+/// @details 【中】Auto 保持历史行为并优先 R-tree，未编译 R-tree 时回退暴力遍历；
+///          Flat 始终可用，RTree 未编译时返回 nullptr，便于测试与可选依赖回滚。
+///          【EN】Auto prefers R-tree and falls back to the flat scan when it was not compiled;
+///          Flat is always available, while RTree returns nullptr when absent.
+enum class SpatialIndexBackend {
+  Auto,  ///< 【中】按编译期能力自动选择；【EN】pick by compile-time availability.
+  Flat,  ///< 【中】零依赖暴力遍历参考实现；【EN】zero-dependency brute-force reference.
+  RTree,  ///< 【中】libspatialindex R-tree 后端；【EN】libspatialindex R-tree backend.
+};
+
+/// @brief 【中】空间索引抽象：按 id 维护 2D 点，支持半径、包围盒与最近邻查询。
+/// @brief 【EN】Spatial-index contract: stores 2D points by id and answers range/NN queries.
+/// @details 【中】@invariant 同一 id 可重复插入（每次插入视为独立条目）；半径与包围盒
+///          边界均为闭区间（<=），结果顺序不作承诺；空索引 nearest 返回 -1 且不写 distance。
+///          可替换后端：R-tree / R*-tree / PostGIS 客户端 / H3 球面索引。
+/// @backend 【中】可替换真实后端：libspatialindex R-tree / R*-tree / PostGIS / H3；@see
+/// docs/roadmap.md §3。
+/// @thread_safety 【中】实现未承诺线程安全，调用方须自行同步并发读写。
+/// @see docs/roadmap.md §3
 class ISpatialIndex {
  public:
   virtual ~ISpatialIndex() = default;
+
+  /// @brief 【中】后端名称，用于测试与诊断；【EN】Backend name for tests and diagnostics.
+  /// @return 【中】"flat" / "rtree"，自定义实现默认 "custom"。
+  virtual const char* name() const { return "custom"; }
+
+  /// @brief 【中】插入一个点条目；【EN】Insert one point entry.
+  /// @param id 【中】调用方条目 id，可重复、可为负。
+  /// @param position 【中】平面坐标，单位由调用方约定（通常为米）。
   virtual void insert(int id, const Vec2& position) = 0;
+
+  /// @brief 【中】当前条目数；【EN】Number of stored entries.
   virtual std::size_t size() const = 0;
+
+  /// @brief 【中】清空全部条目并回到初始状态；【EN】Remove all entries and reset state.
   virtual void clear() = 0;
 
-  /// Ids whose position is within `radius` of `query`.
+  /// @brief 【中】返回与 query 距离不超过 radius 的条目 id（闭区间）。
+  /// @brief 【EN】Ids whose position is within `radius` of `query` (inclusive).
+  /// @param query 【中】查询点。
+  /// @param radius 【中】搜索半径；负值返回空结果。
+  /// @return 【中】匹配的 id 列表，顺序不作承诺。
   virtual std::vector<int> within_radius(const Vec2& query, Scalar radius) const = 0;
 
-  /// Ids whose position falls inside the axis-aligned rectangle.
+  /// @brief 【中】返回落在轴对齐闭区间 [min, max] 内的条目 id。
+  /// @brief 【EN】Ids whose position lies in the closed axis-aligned box [min, max].
+  /// @param min 【中】包围盒下界；@param max 【中】包围盒上界。
+  /// @return 【中】匹配的 id 列表；min 任一分量大于 max 时返回空。
   virtual std::vector<int> within_bbox(const Vec2& min, const Vec2& max) const = 0;
 
-  /// Id of the nearest entry, or -1 when empty.
+  /// @brief 【中】返回距 query 最近的条目 id。
+  /// @brief 【EN】Id of the nearest entry, or -1 when empty.
+  /// @param query 【中】查询点。
+  /// @param distance 【中】非空时写入欧氏距离；空索引时保持原值不变。
+  /// @return 【中】最近条目 id；空索引返回 -1；并列最近不保证确定性。
   virtual int nearest(const Vec2& query, Scalar* distance = nullptr) const = 0;
 };
 
+/// @brief 【中】零依赖暴力遍历参考实现，作为回退后端与正确性基线。
+/// @brief 【EN】Dependency-free brute-force reference implementation and fallback backend.
+/// @details 【中】按插入顺序线性扫描，查询复杂度 O(n)；不依赖任何第三方库，
+///          默认构建与所有跨后端契约测试都以它作为语义基准。
 class SpatialIndex : public ISpatialIndex {
  public:
+  /// @brief 【中】返回固定后端名 "flat"；【EN】Returns the fixed backend name "flat".
+  const char* name() const override { return "flat"; }
+
   void insert(int id, const Vec2& position) override;
   std::size_t size() const override { return entries_.size(); }
   void clear() override { entries_.clear(); }
@@ -47,5 +101,14 @@ class SpatialIndex : public ISpatialIndex {
   };
   std::vector<Entry> entries_;
 };
+
+/// @brief 【中】空间索引工厂：按请求返回可用后端。
+/// @brief 【EN】Spatial-index factory returning an available backend for the request.
+/// @param backend 【中】Auto（默认）优先 R-tree 否则 flat；Flat 始终可用；RTree 未编译返回
+/// nullptr。
+/// @return 【中】新索引实例；仅显式 RTree 且未编译时为 nullptr。
+/// @note 【中】调用方若传 RTree 应检查 nullptr 并回退 `SpatialIndex`（或直接用 Auto）。
+std::unique_ptr<ISpatialIndex> make_spatial_index(
+    SpatialIndexBackend backend = SpatialIndexBackend::Auto);
 
 }  // namespace spatialai

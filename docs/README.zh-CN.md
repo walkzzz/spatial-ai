@@ -26,18 +26,19 @@ Open3D / PCL / GTSAM 等成熟 CMake 项目的工程约定组织构建系统。
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-ctest --test-dir build --output-on-failure   # 42 个单元测试
+ctest --test-dir build --output-on-failure   # 45 个单元测试
 ./build/apps/spatialai_cli/spatialai_cli demo # 端到端演示
 ```
 
 多配置生成器（Visual Studio / Xcode）需给 `cmake --build` 加 `--config Release`、
 给 `ctest` 加 `-C Release`，可执行文件位于 `build/apps/spatialai_cli/Release/`。
 
-默认**零第三方依赖**；Eigen / OpenCV / Ceres / GTSAM / Open3D / pybind11 为
-可选依赖（`find_package(... QUIET)` 自动探测）。探测到 Ceres/GTSAM 时
-`SpatialAI::slam` 会实际链接并切换位姿图后端（优先 GTSAM，其次 Ceres，
-否则回退内置松弛求解器）；可用 `cmake --preset ceres` / `cmake --preset gtsam`
-做单后端真库复现，选择依据见 [decisions.md](decisions.md) D4。
+默认**零第三方依赖**；Eigen / OpenCV / Ceres / GTSAM / libspatialindex / Open3D / pybind11 为
+可选依赖（自动探测）。探测到 Ceres/GTSAM 时 `SpatialAI::slam` 会实际链接并切换位姿图后端
+（优先 GTSAM，其次 Ceres，否则回退内置松弛求解器）；探测到 libspatialindex 时
+`SpatialAI::gis` 链接 R-tree 后端，`make_spatial_index()` 优先 R-tree，否则回退扁平实现；
+可用 `cmake --preset ceres` / `cmake --preset gtsam` / `cmake --preset spatialindex`
+做单后端真库复现，选择依据见 [decisions.md](decisions.md) D4/D5。
 
 ## 工程约定（借鉴来源）
 
@@ -52,7 +53,7 @@ ctest --test-dir build --output-on-failure   # 42 个单元测试
 [roadmap.md](roadmap.md)（双闭环路线图：能力地图 / 阶段 / 价值门禁 / 风险台账）、
 [sprints.md](sprints.md)（迭代计划：DoR/DoD / WIP / 三节奏）、
 [comment-style.md](comment-style.md)（源码注释规范：中英双语 · 三级）、
-[decisions.md](decisions.md)（决策记录：S0 优先 / 目标 L3 / 注释逐接缝迁移 / 自动后端优先级），
+[decisions.md](decisions.md)（决策记录：S0 优先 / 目标 L3 / 注释逐接缝迁移 / GTSAM 优先 / R-tree 优先），
 [environment-matrix.md](environment-matrix.md)（环境矩阵：WSL 实测版本锁定与坑表）。
 
 ## 如何接入真实模型（扩展点）
@@ -63,7 +64,7 @@ ctest --test-dir build --output-on-failure   # 42 个单元测试
 | `Generator` | generation | DreamFusion / LRM / TRELLIS | 抽象类 + `GenerationResult`（latent/结构化输出） |
 | `NavigationPolicy` | embodied | RT-2 / OpenVLA / VLN | 抽象类 + `NavigationObservation`（图像/位姿/历史） |
 | `PoseGraphSolver` | slam | Ceres / GTSAM | 抽象类 + 工厂；探测到依赖时自动链接并切换 |
-| `ISpatialIndex` | gis | R-tree / H3 / PostGIS | 抽象类；参考实现 `SpatialIndex` 可直接替换 |
+| `ISpatialIndex` | gis | R-tree / H3 / PostGIS | 抽象类 + 工厂；`libspatialindex` R-tree 后端（`spatial_index_backends.cpp`）与零依赖扁平参考实现，探测到依赖时 Auto 优先 R-tree（D5） |
 
 > 建议按摸底报告 §6.8 的三阶段路线逐步把「参考算法」替换为「真实后端」：
 > 入门（点云/相机）→ 进阶（重建/SLAM/检测）→ 前沿（前馈重建 VGGT、3DGS、VLA/世界模型）。

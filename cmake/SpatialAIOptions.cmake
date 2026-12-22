@@ -12,6 +12,7 @@ option(SPATIALAI_WITH_EIGEN        "Use Eigen3 for linear algebra when found" ON
 option(SPATIALAI_WITH_OPENCV       "Enable OpenCV-backed image code paths" ON)
 option(SPATIALAI_WITH_CERES        "Enable Ceres-backed non-linear optimisation" ON)
 option(SPATIALAI_WITH_GTSAM        "Enable GTSAM-backed factor graphs" ON)
+option(SPATIALAI_WITH_SPATIALINDEX "Enable libspatialindex R-tree backend" ON)
 option(SPATIALAI_WITH_OPEN3D       "Enable Open3D-backed point-cloud IO" ON)
 option(SPATIALAI_WITH_PYBIND11     "Build optional Python bindings" OFF)
 option(SPATIALAI_ENABLE_WARNINGS   "Enable compiler warnings" ON)
