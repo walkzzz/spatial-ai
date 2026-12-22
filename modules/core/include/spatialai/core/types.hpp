@@ -1,11 +1,14 @@
 #pragma once
 /// @file types.hpp
-/// @brief Foundational scalar/vector/matrix types shared by every module.
+/// @brief 【中】所有模块共用的基础标量/向量/矩阵类型（三级注释示范文件）。
+/// @brief 【EN】Foundational scalar/vector/matrix types shared by every module.
+/// @details 【中】仅依赖标准库，保证裸 C++17 工具链即可构建。Eigen 可用时可选适配器
+///          位于 `spatialai/core/eigen_bridge.hpp`；此处 ABI 始终固定。
+///          注释规范见 docs/comment-style.md（中英双语 · 三级）。
 ///
-/// Deliberately dependency-free (standard library only) so the framework
-/// builds on a bare C++17 toolchain.  When Eigen is available the optional
-/// adapters live under `spatialai/core/eigen_bridge.hpp`; the ABI here stays
-/// fixed regardless.
+/// 【EN】Deliberately dependency-free (standard library only) so the framework
+/// builds on a bare C++17 toolchain. Eigen adapters, when available, live in
+/// `spatialai/core/eigen_bridge.hpp`; the ABI here stays fixed regardless.
 
 #include <array>
 #include <cmath>
@@ -24,12 +27,26 @@ inline constexpr Scalar kEpsilon = 1e-12;
 // Constant helpers
 // ---------------------------------------------------------------------------
 inline constexpr Scalar pi() { return 3.14159265358979323846; }
+
+/// @brief 【中】角度转弧度。
+/// @brief 【EN】Convert degrees to radians.
+/// @param d 【中】角度值（度）。
+/// @return 【中】对应的弧度值。
 inline Scalar deg2rad(Scalar d) { return d * pi() / 180.0; }
+
+/// @brief 【中】弧度转角度。
+/// @brief 【EN】Convert radians to degrees.
+/// @param r 【中】弧度值。
+/// @return 【中】对应的角度值（度）。
 inline Scalar rad2deg(Scalar r) { return r * 180.0 / pi(); }
 
 // ---------------------------------------------------------------------------
 // Vec2 / Vec3 / Vec4
 // ---------------------------------------------------------------------------
+/// @brief 【中】二维向量（x, y），用于平面几何与 GIS 米制坐标。
+/// @brief 【EN】Two-dimensional vector (x, y) for planar geometry and metric GIS.
+/// @details 【中】保持聚合类型以便初始化；operator[] 不做越界检查（i!=0 视为 y）。
+///          球面经纬度请改用 geo.hpp 的适配类型，勿直接塞入本结构。
 struct Vec2 {
   Scalar x{0}, y{0};
   constexpr Vec2() = default;

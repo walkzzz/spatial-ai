@@ -7,6 +7,10 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- Planning docs: `docs/roadmap.md` (dual-loop capability map, phases, value
+  gates, risk ledger), `docs/sprints.md` (DoR/DoD, WIP limits, three cadences),
+  and `docs/comment-style.md` (bilingual three-level API comment spec).
+- bilingual three-level doc-comment specimen in `types.hpp`.
 - `PoseGraphSolver` / `ISpatialIndex` abstractions with backend injection;
   `Mat6` information matrices and 6x6 weighted pose-graph residuals.
 - `GaussianSplatRadianceField` (3DGS → radiance field), batched radiance queries,

@@ -90,6 +90,9 @@ spatial-ai/
 - [Module reference](docs/modules.md) — per-module API and mapping to the survey
 - [Build & install](docs/build.md) — presets, options, packaging, sanitizers, coverage
 - [Test system](docs/testing-system.md) — four-layer model, state vector, health score H, gates
+- [Roadmap](docs/roadmap.md) — dual-loop capability map, phases, value gates, risk ledger
+- [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
+- [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
 - [CMake conventions](docs/frameworks-reference.md) — what was borrowed from which project
 - [Contributing](CONTRIBUTING.md)
 
