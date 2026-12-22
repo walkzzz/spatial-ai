@@ -111,6 +111,71 @@ jobs:
             ceres-benchmark.txt
           if-no-files-found: ignore
 
+  gtsam-backend:
+    name: GTSAM backend (optional, warn mode)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install GTSAM and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libgtsam-dev libtbb-dev libmetis-dev \
+            libeigen3-dev libboost-all-dev
+          # Debian/Ubuntu libgtsam-dev 4.2 export checks for libCppUnitLite.a,
+          # which the package does not ship; provide an empty placeholder.
+          TMPD=$(mktemp -d)
+          echo '/* placeholder for Debian GTSAM export */' > "$TMPD/empty.c"
+          gcc -c "$TMPD/empty.c" -o "$TMPD/empty.o"
+          sudo ar rcs /usr/lib/x86_64-linux-gnu/libCppUnitLite.a "$TMPD/empty.o"
+          rm -rf "$TMPD"
+
+      - name: Configure GTSAM-only build
+        run: >
+          cmake -S . -B build-gtsam -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DSPATIALAI_WITH_GTSAM=ON
+          -DSPATIALAI_WITH_CERES=OFF
+          -DSPATIALAI_BUILD_BENCHMARKS=ON
+          -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build build-gtsam -j
+
+      - name: Test with JUnit report
+        run: ctest --test-dir build-gtsam --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-gtsam/ctest-junit.xml"
+
+      - name: Health gates (warn mode)
+        run: >
+          python3 scripts/quality_metrics.py
+          --junit "$GITHUB_WORKSPACE/build-gtsam/ctest-junit.xml"
+          --gates scripts/quality_gates.json
+          --output gtsam-quality-report.json
+
+      - name: Backend comparison benchmark
+        run: |
+          ./build-gtsam/benchmarks/bench_pose_graph | tee gtsam-benchmark.txt
+          {
+            echo "### GTSAM backend benchmark"
+            cat gtsam-benchmark.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload GTSAM artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gtsam-backend
+          path: |
+            build-gtsam/ctest-junit.xml
+            gtsam-quality-report.json
+            gtsam-benchmark.txt
+          if-no-files-found: ignore
+
   quality-metrics:
     name: coverage + health score (warn mode)
     runs-on: ubuntu-latest

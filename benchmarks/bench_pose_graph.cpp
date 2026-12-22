@@ -1,9 +1,9 @@
 /// @file bench_pose_graph.cpp
-/// @brief 【中】位姿图后端对照基准：内置松弛 vs Ceres（可选），输出误差与延迟分位数。
-/// @brief 【EN】Pose-graph backend benchmark: relaxation vs optional Ceres with percentile stats.
-/// @details 【中】固定 4 节点含回环位姿图，避免随机数据；默认零依赖构建下 Ceres 显示 unavailable。
-///          【EN】A deterministic four-node loop avoids random input; Ceres reports unavailable in
-///          the zero-dependency build.
+/// @brief 【中】位姿图后端对照基准：内置松弛 vs 可选 Ceres/GTSAM，输出误差与延迟分位数。
+/// @brief 【EN】Pose-graph backend benchmark: relaxation vs optional Ceres/GTSAM percentiles.
+/// @details 【中】固定 4 节点含回环位姿图，避免随机数据；未编译的后端显示 unavailable。
+///          【EN】A deterministic four-node loop avoids random input; uncompiled backends report
+///          unavailable.
 
 #include "spatialai/slam/slam.hpp"
 
@@ -126,14 +126,18 @@ void report(const char* name, const Measurement& m) {
 int main() {
   const Measurement relaxation = measure(PoseGraphBackend::Relaxation);
   const Measurement ceres = measure(PoseGraphBackend::Ceres);
+  const Measurement gtsam = measure(PoseGraphBackend::Gtsam);
   report("relaxation", relaxation);
   report("ceres", ceres);
-  if (relaxation.available && ceres.available) {
-    const double base = percentile(relaxation.errors, 0.50);
-    const double real = percentile(ceres.errors, 0.50);
-    if (base > 0.0) {
-      std::cout << "error_ratio_ceres_over_relaxation=" << real / base << "\n";
-    }
+  report("gtsam", gtsam);
+  const double base = relaxation.available ? percentile(relaxation.errors, 0.50) : 0.0;
+  if (base > 0.0 && ceres.available) {
+    std::cout << "error_ratio_ceres_over_relaxation=" << percentile(ceres.errors, 0.50) / base
+              << "\n";
+  }
+  if (base > 0.0 && gtsam.available) {
+    std::cout << "error_ratio_gtsam_over_relaxation=" << percentile(gtsam.errors, 0.50) / base
+              << "\n";
   }
   return 0;
 }

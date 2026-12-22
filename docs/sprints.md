@@ -77,11 +77,28 @@
 
 ### S2 — GTSAM 后端与双后端选择（2 周，Phase 1）
 - **目标**：GTSAM 因子图后端可选启用；GTSAM/Ceres 共存时选择策略可测。
-- **DoR**：S1 完成；GTSAM 版本锁定（注意 C++17 与 Boost/Eigen 对齐，见 CSDN 坑表）。
-- **任务**：GTSAM 后端测试；`make_pose_graph_solver()` 优先级测试（GTSAM>Ceres>内置）；
-  依赖冲突记录进版本矩阵坑表。
-- **DoD**：双后端测试通过；选择策略有测试；默认构建不受影响。
-- **Θ 修订**：确立「GTSAM 优先」为默认策略参数并在文档登记依据。
+- **DoR**：S1 完成 ✅；GTSAM 版本锁定 4.2.0 ✅（见 [environment-matrix.md](environment-matrix.md) §2）。
+- **任务**（状态更新 2026-12-22，S2 已全部完成）
+  1. ✅ 新增 `gtsam` preset 并以 `-DSPATIALAI_WARNINGS_AS_ERRORS=ON` 独立构建 GTSAM-only，
+     暴露并修复 `-Werror=unused-function`（`array_from_quat` 仅 Ceres 使用）。
+  2. ✅ 修正 GTSAM 适配层两处契约偏差：因子图键统一为**向量索引**（与 `edge.from/to` 一致，
+     `PoseGraphNode::id` 仅作元数据），固定节点用 `Constrained` 先验锚定后**按原值恢复**
+     （`Constrained` 是 `mu=1000` 的强先验而非硬约束，单独使用会让固定节点漂移）。
+  3. ✅ 新增测试（39 → 42）：`gtsam_pose_graph_converges_on_small_chain`、
+     `pose_graph_auto_backend_priority`（单 Ceres / 单 GTSAM / 双后端 / 零依赖四种宏路径）、
+     `pose_graph_solver_contract_all_backends`（空图、负迭代、越界边、固定节点、非连续 id）。
+  4. ✅ `bench_pose_graph` 纳入 `gtsam` 对照并输出独立误差比；CI 增加非阻断
+     `gtsam-backend` job（含 Debian 包 workaround）；坑表与实测写入
+     [environment-matrix.md](environment-matrix.md) §9。
+- **DoD**：GTSAM-only 42 项测试 + `/WX` 通过 ✅；双后端共存 42 项测试通过 ✅；
+  Auto 优先级有测试锁定 ✅；默认零依赖 42 项测试 + demo 全绿 ✅；文档齐备 ✅。**S2 退出**。
+- **Θ 修订执行记录**：S2 实测双后端共存时 `Auto` 选 `gtsam`、显式请求 `Ceres` 仍可用；
+  同一 4 节点回环图上三者 P50 残差：松弛 `0.00617329`、Ceres `0.00464554`、GTSAM `0.00464555`
+  （两真后端比值均约 `0.7525`，最优解一致），但 P50 延迟 GTSAM `0.364 ms` ≫ Ceres `0.071 ms`
+  ＞松弛 `0.034 ms`。因此「GTSAM 优先」是面向因子图扩展的**默认策略**，不是延迟优势结论；
+  基准仍须同时报告误差与延迟，公开数据集对照（g2o/KITTI 子集）继续挂在 Phase 1。
+- **Θ 修订**：确立「自动工厂 `GTSAM > Ceres > nullptr`（回退松弛）」为默认策略参数
+  （见 [decisions.md](decisions.md) D4）；显式工厂保留全部已编译后端用于 A/B 与回滚。
 
 ### S3 — ISpatialIndex R-tree 实现（2 周，Phase 1）
 - **目标**：`ISpatialIndex` 有一个真实 R-tree 后端（可选），10⁵ 点查询快于暴力遍历。

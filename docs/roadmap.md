@@ -32,11 +32,11 @@
 |---|---|---|
 | 骨架 | C++17 + CMake，9 模块，零强制依赖 | `modules/`，`CMakeLists.txt` |
 | 接缝 | 五处抽象就位并可注入 mock | §6.8 五接缝 + 7 个 mock 测试 |
-| 测试 | 37 项用例全绿，`/WX` 通过 | `tests/`，CI |
+| 测试 | 42 项用例全绿，`/WX` 通过 | `tests/`，CI |
 | 质量度量 | S(t) + H + 门禁（warn 模式） | `scripts/quality_metrics.py` |
-| 依赖接线 | Ceres/GTSAM 真库均在 WSL 跑通；S1 补齐 Ceres 显式选择与对照基准 | `docs/environment-matrix.md` §8、`docs/sprints.md` S1 |
+| 依赖接线 | Ceres/GTSAM 真库均在 WSL 跑通；S1 Ceres、S2 GTSAM 均显式可选并有对照基准 | `docs/environment-matrix.md` §8–§9、`docs/sprints.md` S1/S2 |
 | 文档注释 | `PoseGraphSolver` 接缝已按三级中英规范迁移；其余接缝待逐 sprint 改造 | `modules/slam/include/spatialai/slam/slam.hpp` |
-| 慢环 | 价值判据已登记；S1 首次产出后端对照基准（误差↓25%、延迟↑43%） | `docs/sprints.md` S1 Θ 修订 |
+| 慢环 | 价值判据已登记；S1/S2 产出 Ceres/GTSAM 对照基准（误差↓约 25%，延迟均高于松弛） | `docs/sprints.md` S1/S2 Θ 修订 |
 
 基线判级：快环 ≈ 测试系统 M3；双环成熟度 ≈ **L1**（快环闭合，慢环无设定点标定）。
 Roadmap 目标：12 个月内推进到 **L3（双环解耦）**，不贪 L4（自适应需要元观测，先不承诺）。
@@ -84,8 +84,9 @@ Roadmap 目标：12 个月内推进到 **L3（双环解耦）**，不贪 L4（�
 - **验证判据**：PoseGraph 在公开 g2o/KITTI 位姿图子集上收敛误差下降；ISpatialIndex 在 10⁵ 级
   点上查询延迟下降且有对照数据；两个后端默认关闭、可选开启。
 - **退出条件**：§3 表 L1 完成定义满足 ≥2 个接缝。
-- **进度（2026-12-22）**：S1 已完成 Ceres 真库接入与对照基准；GTSAM 选择策略（S2）与
-  R-tree 索引（S3）仍待执行，Phase 1 尚未退出。
+- **进度（2026-12-22）**：S1（Ceres）与 S2（GTSAM 选择策略）已完成，二者在同一小图上残差一致、
+  延迟均高于松弛（GTSAM 启动开销最大）；S3 R-tree 索引仍待执行。Phase 1 的
+  「公开 g2o/KITTI 数据集对照」尚未完成，L1 达标判定仍暂缓，Phase 1 尚未退出。
 
 ### Phase 2 — 进阶：辐射场 + 生成真实化（约 8–10 周）
 - **价值假设**：NeRF/3DGS 能桥接到统一 `RadianceField`，TRELLIS 风格 latent 能被
@@ -138,7 +139,9 @@ P50/P85/P95，不报均值。
 ## 8. 成熟度自评与升级
 
 用理论第 10 节三问判级：
-1. 上一次回流具体改变了哪个策略参数？→ 当前：无（慢环缺失）→ L1。
+1. 上一次回流具体改变了哪个策略参数？→ S1 为后端 DoD 增加「对照基准」条目；S2 将
+   「自动工厂 GTSAM > Ceres > 内置」登记为默认策略参数（[decisions.md](decisions.md) D4）。
+   但慢环价值假设尚未在公开数据集上验证，双环成熟度仍判 L1。
 2. 最近一次门禁豁免记录在哪？→ 当前：`quality_gates.json` 的 enforce=false 是策略，非豁免；需补豁免台账。
 3. 慢环/快环滞后量级？→ 快环分钟~天（CI），慢环尚未量测 → 待 Phase 0 测绘。
 

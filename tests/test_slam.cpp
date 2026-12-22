@@ -28,7 +28,7 @@ class RecordingSolver : public PoseGraphSolver {
   mutable std::size_t seen_edges{0};
 };
 
-#if defined(SPATIALAI_TEST_HAS_CERES)
+#if defined(SPATIALAI_TEST_HAS_CERES) || defined(SPATIALAI_TEST_HAS_GTSAM)
 // Deterministic 4-node chain used for real-backend convergence checks.
 std::vector<Pose> small_chain_truth() {
   std::vector<Pose> truth;
@@ -62,7 +62,21 @@ PoseGraph make_small_chain(std::unique_ptr<PoseGraphSolver> solver,
   }
   return graph;
 }
-#endif  // SPATIALAI_TEST_HAS_CERES
+#endif  // SPATIALAI_TEST_HAS_CERES || SPATIALAI_TEST_HAS_GTSAM
+
+// Every compiled backend must obey the same contract: empty graphs, negative
+// iterations, out-of-range edges, fixed nodes and index-addressed edges.
+std::vector<std::unique_ptr<PoseGraphSolver>> available_backends() {
+  std::vector<std::unique_ptr<PoseGraphSolver>> solvers;
+  solvers.push_back(make_pose_graph_solver(PoseGraphBackend::Relaxation));
+  auto optional = make_pose_graph_solver(PoseGraphBackend::Ceres);
+  if (optional != nullptr)
+    solvers.push_back(std::move(optional));
+  optional = make_pose_graph_solver(PoseGraphBackend::Gtsam);
+  if (optional != nullptr)
+    solvers.push_back(std::move(optional));
+  return solvers;
+}
 
 }  // namespace
 
@@ -147,6 +161,90 @@ SPATIALAI_TEST(pose_graph_backend_requests) {
 #endif
 }
 
+SPATIALAI_TEST(pose_graph_auto_backend_priority) {
+  auto auto_solver = make_pose_graph_solver();
+  auto explicit_auto = make_pose_graph_solver(PoseGraphBackend::Auto);
+  CHECK((auto_solver == nullptr) == (explicit_auto == nullptr));
+  if (auto_solver && explicit_auto) {
+    CHECK(std::string(auto_solver->name()) == explicit_auto->name());
+  }
+
+  // Compile-time priority: GTSAM > Ceres > zero-dependency relaxation.
+#if defined(SPATIALAI_TEST_HAS_GTSAM)
+  CHECK(auto_solver != nullptr);
+  if (auto_solver)
+    CHECK(std::string(auto_solver->name()) == "gtsam");
+  PoseGraph graph;
+  CHECK(std::string(graph.solver().name()) == "gtsam");
+#if defined(SPATIALAI_TEST_HAS_CERES)
+  // In a dual-backend build the automatic choice is GTSAM while Ceres stays
+  // explicitly requestable for A/B benchmarking and rollback.
+  auto explicit_ceres = make_pose_graph_solver(PoseGraphBackend::Ceres);
+  CHECK(explicit_ceres != nullptr);
+  if (explicit_ceres)
+    CHECK(std::string(explicit_ceres->name()) == "ceres");
+  auto explicit_gtsam = make_pose_graph_solver(PoseGraphBackend::Gtsam);
+  CHECK(explicit_gtsam != nullptr);
+  if (explicit_gtsam)
+    CHECK(std::string(explicit_gtsam->name()) == "gtsam");
+#endif
+#elif defined(SPATIALAI_TEST_HAS_CERES)
+  CHECK(auto_solver != nullptr);
+  if (auto_solver)
+    CHECK(std::string(auto_solver->name()) == "ceres");
+  PoseGraph graph;
+  CHECK(std::string(graph.solver().name()) == "ceres");
+#else
+  CHECK(auto_solver == nullptr);
+  if (!auto_solver) {
+    PoseGraph graph;
+    CHECK(std::string(graph.solver().name()) == "relaxation");
+  }
+#endif
+}
+
+SPATIALAI_TEST(pose_graph_solver_contract_all_backends) {
+  for (auto& solver : available_backends()) {
+    if (!solver)
+      continue;
+
+    std::vector<PoseGraphNode> empty;
+    CHECK(solver->optimize(empty, {}, 10).code() == StatusCode::kFailedPrecondition);
+
+    PoseGraphNode fixed_node;
+    fixed_node.id = 7;  // ids are metadata; edges address vector indices
+    fixed_node.pose.t = {1.0, 0.25, 0.0};
+    fixed_node.fixed = true;
+    PoseGraphNode free_node;
+    free_node.id = 3;
+    std::vector<PoseGraphNode> nodes{fixed_node, free_node};
+
+    CHECK(solver->optimize(nodes, {}, -1).code() == StatusCode::kInvalidArgument);
+
+    PoseGraphEdge bad_edge;
+    bad_edge.from = 0;
+    bad_edge.to = 5;  // out of range: must be skipped, not crash
+    bad_edge.relative.t = {1.0, 0.0, 0.0};
+    bad_edge.information = Mat6::scaled(10.0);
+    CHECK(solver->optimize(nodes, {bad_edge}, 5).ok());
+    CHECK_NEAR(nodes[0].pose.t.x, 1.0, 1e-12);
+    CHECK_NEAR(nodes[0].pose.t.y, 0.25, 1e-12);
+
+    PoseGraphEdge edge;
+    edge.from = 0;
+    edge.to = 1;
+    edge.relative.t = {1.0, 0.0, 0.0};
+    edge.information = Mat6::scaled(10.0);
+    CHECK(solver->optimize(nodes, {edge}, 20).ok());
+    CHECK_NEAR(nodes[1].pose.t.x, 2.0, 1e-5);
+    CHECK_NEAR(nodes[1].pose.t.y, 0.25, 1e-5);
+    // Fixed nodes must be bit-for-bit untouched regardless of backend.
+    CHECK_NEAR(nodes[0].pose.t.x, 1.0, 1e-12);
+    CHECK_NEAR(nodes[0].pose.t.y, 0.25, 1e-12);
+    CHECK_NEAR(nodes[0].pose.t.z, 0.0, 1e-12);
+  }
+}
+
 SPATIALAI_TEST(ceres_pose_graph_converges_on_small_chain) {
   auto solver = make_pose_graph_solver(PoseGraphBackend::Ceres);
 #if !defined(SPATIALAI_TEST_HAS_CERES)
@@ -165,5 +263,32 @@ SPATIALAI_TEST(ceres_pose_graph_converges_on_small_chain) {
   CHECK(after < before * 0.25);
   CHECK_NEAR(graph.nodes()[3].pose.t.x, truth[3].t.x, 0.05);
   CHECK_NEAR(graph.nodes()[3].pose.t.y, truth[3].t.y, 0.05);
+  CHECK_NEAR(graph.nodes()[0].pose.t.x, truth[0].t.x, 1e-12);
+  CHECK_NEAR(graph.nodes()[0].pose.t.y, truth[0].t.y, 1e-12);
+#endif
+}
+
+SPATIALAI_TEST(gtsam_pose_graph_converges_on_small_chain) {
+  auto solver = make_pose_graph_solver(PoseGraphBackend::Gtsam);
+#if !defined(SPATIALAI_TEST_HAS_GTSAM)
+  CHECK(solver == nullptr);
+  return;
+#else
+  CHECK(solver != nullptr);
+  if (!solver)
+    return;
+  const std::vector<Pose> truth = small_chain_truth();
+  PoseGraph graph = make_small_chain(std::move(solver), truth);
+  CHECK(std::string(graph.solver().name()) == "gtsam");
+
+  const Scalar before = graph.total_error();
+  CHECK(graph.optimize(60).ok());
+  const Scalar after = graph.total_error();
+  CHECK(before > 0.0);
+  CHECK(after < before * 0.25);
+  CHECK_NEAR(graph.nodes()[3].pose.t.x, truth[3].t.x, 0.05);
+  CHECK_NEAR(graph.nodes()[3].pose.t.y, truth[3].t.y, 0.05);
+  CHECK_NEAR(graph.nodes()[0].pose.t.x, truth[0].t.x, 1e-12);
+  CHECK_NEAR(graph.nodes()[0].pose.t.y, truth[0].t.y, 1e-12);
 #endif
 }

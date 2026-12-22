@@ -12,6 +12,7 @@
 | D1 | 慢环 S0 是否优先执行 | **优先执行**，立即交付实测环境矩阵；真库 smoke test 列为 S0 下一动作 | Accepted |
 | D2 | 目标是否冲 L4 自适应 | **维持 L3**，不承诺 L4 | Accepted |
 | D3 | 中英三级注释迁移节奏 | **逐接缝增量迁移**（随 S1–S7），不一次性全量 | Accepted |
+| D4 | 自动后端选择策略 | **GTSAM > Ceres > 内置松弛**，显式工厂保留全部已编译后端 | Accepted |
 
 ---
 
@@ -98,11 +99,42 @@ Roadmap 目标维持 **L3（双环解耦）**，不承诺 L4。S8 达标口径�
 
 ### Consequences
 - [comment-style.md](comment-style.md) 为唯一规范源；DoD 已含「三级文档注释」检查项。
-- 迁移进度按接缝登记，review 时可逐接缝核对；S1 已完成 `PoseGraphSolver` 接缝迁移，
-  S2–S7 按接缝继续。
+- 迁移进度按接缝登记，review 时可逐接缝核对；S1（Ceres）与 S2（GTSAM 适配层）已完成
+  `PoseGraphSolver` 接缝迁移，S3–S7 按接缝继续。
 
 ### Revisit trigger
 若某接缝连续两个迭代因注释缺失阻塞 review → 对该接缝单独提前补齐。
+
+---
+
+## D4 — 自动后端选择维持 GTSAM > Ceres > 内置松弛
+
+- **Status**: Accepted · 2026-12-22（S2 落地并由测试锁定）
+
+### Context
+双后端共存时 `make_pose_graph_solver()` 的自动选择会影响默认行为与下游预期。
+S2 实测同一 4 节点回环图上 Ceres 与 GTSAM 收敛到同一残差（均约为松弛的 0.7525 倍），
+但 GTSAM P50 延迟约 0.364 ms、Ceres 约 0.071 ms、松弛约 0.034 ms。
+同时 roadmap §3 把 GTSAM 因子图（含 IMU）列为 `PoseGraphSolver` 的 L2 目标。
+
+### Decision
+自动工厂保持编译期优先级 **GTSAM > Ceres > nullptr**（`PoseGraph` 再将 nullptr 回退到内置
+松弛求解器）；显式工厂 `make_pose_graph_solver(PoseGraphBackend::Ceres/Gtsam)` 始终保留
+所有已编译后端。S2 新增 `pose_graph_auto_backend_priority` 测试在四种宏组合下锁定该策略。
+
+### Rationale
+- 与 S0 以来的历史行为一致，避免下游无感知切换后端。
+- GTSAM 的因子图/键值语义是后续接入 IMU 预积分与回环因子的主路径；优先选择为 L2 演进留接口。
+- 小图上的延迟差距反映的是初始化开销，不是大规模收敛效率结论；显式请求 Ceres 可随时做 A/B 与回滚。
+
+### Consequences
+- 双后端构建中 `Auto`/默认 `PoseGraph` 选 `gtsam`；显式请求 `Ceres` 仍返回 `ceres`，两者均有收敛测试。
+- `bench_pose_graph` 与 CI 的 `ceres-backend` / `gtsam-backend` 两个非阻断 job 成对报告误差与延迟。
+- 该策略不改变默认零依赖构建：无任何可选后端时工厂返回 nullptr，回退松弛。
+
+### Revisit trigger
+在 g2o/KITTI 子集等公开位姿图上若 GTSAM 相对 Ceres 在精度或延迟上出现数量级劣势，
+或以 Ceres 为主路径的需求成立 → 另开 ADR 评估优先级调整。
 
 ---
 

@@ -26,7 +26,7 @@ Open3D / PCL / GTSAM 等成熟 CMake 项目的工程约定组织构建系统。
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-ctest --test-dir build --output-on-failure   # 37 个单元测试
+ctest --test-dir build --output-on-failure   # 42 个单元测试
 ./build/apps/spatialai_cli/spatialai_cli demo # 端到端演示
 ```
 
@@ -36,7 +36,8 @@ ctest --test-dir build --output-on-failure   # 37 个单元测试
 默认**零第三方依赖**；Eigen / OpenCV / Ceres / GTSAM / Open3D / pybind11 为
 可选依赖（`find_package(... QUIET)` 自动探测）。探测到 Ceres/GTSAM 时
 `SpatialAI::slam` 会实际链接并切换位姿图后端（优先 GTSAM，其次 Ceres，
-否则回退内置松弛求解器）。
+否则回退内置松弛求解器）；可用 `cmake --preset ceres` / `cmake --preset gtsam`
+做单后端真库复现，选择依据见 [decisions.md](decisions.md) D4。
 
 ## 工程约定（借鉴来源）
 
@@ -51,7 +52,7 @@ ctest --test-dir build --output-on-failure   # 37 个单元测试
 [roadmap.md](roadmap.md)（双闭环路线图：能力地图 / 阶段 / 价值门禁 / 风险台账）、
 [sprints.md](sprints.md)（迭代计划：DoR/DoD / WIP / 三节奏）、
 [comment-style.md](comment-style.md)（源码注释规范：中英双语 · 三级）、
-[decisions.md](decisions.md)（决策记录：S0 优先 / 目标 L3 / 注释逐接缝迁移）、
+[decisions.md](decisions.md)（决策记录：S0 优先 / 目标 L3 / 注释逐接缝迁移 / 自动后端优先级），
 [environment-matrix.md](environment-matrix.md)（环境矩阵：WSL 实测版本锁定与坑表）。
 
 ## 如何接入真实模型（扩展点）

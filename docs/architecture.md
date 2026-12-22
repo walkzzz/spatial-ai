@@ -69,10 +69,11 @@ fast, tests isolated and backends swappable.
 All five are abstract classes. `PoseGraphSolver` is selected at runtime by
 `make_pose_graph_solver()`: if `SPATIALAI_WITH_GTSAM/CERES` are ON and the
 packages are found, `SpatialAI::slam` links `SpatialAI::gtsam`/`::ceres` and the
-corresponding adapter is compiled via `SPATIALAI_USE_GTSAM/USE_CERES`; otherwise
-`RelaxationPoseGraphSolver` is used. The other seams accept an injected
-implementation (constructor or virtual override), and mock backends in the
-test suite demonstrate swap-in without touching call sites.
+corresponding adapter is compiled via `SPATIALAI_USE_GTSAM/USE_CERES`. Every
+compiled adapter can be requested explicitly; automatic selection prefers
+GTSAM, then Ceres, and otherwise `RelaxationPoseGraphSolver` is used. The other
+seams accept an injected implementation (constructor or virtual override), and
+mock backends in the test suite demonstrate swap-in without touching call sites.
 
 ## Data flow of a typical pipeline
 

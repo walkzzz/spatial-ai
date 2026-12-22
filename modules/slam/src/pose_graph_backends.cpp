@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <utility>
 
 #if defined(SPATIALAI_USE_CERES)
 #include <ceres/ceres.h>
@@ -77,9 +78,11 @@ Mat3 matrix_from_quat(const Quat& q) {
   return q.to_rotation_matrix();
 }
 
+#if defined(SPATIALAI_USE_CERES)
 std::array<double, 4> array_from_quat(const Quat& q) {
   return {{q.w, q.x, q.y, q.z}};
 }
+#endif
 
 Pose pose_from_arrays(const Quat& q, const Vec3& t) {
   Pose pose;
@@ -277,14 +280,25 @@ class GtsamPoseGraphSolver : public PoseGraphSolver {
 
     gtsam::NonlinearFactorGraph graph;
     gtsam::Values initial;
-    for (const auto& node : nodes) {
+    // 固定节点：先验只负责优化中锚定，GTSAM 无常量参数块（Constrained 是 mu=1000 的强先验），
+    // 故优化结束后把固定节点恢复为原值，保证契约要求的零漂移。
+    // Fixed nodes are anchored with a stiff prior during optimisation and
+    // restored verbatim afterwards: GTSAM has no constant parameter blocks, so
+    // the prior alone (mu = 1000) would still let them drift slightly.
+    std::vector<std::pair<std::size_t, Pose>> fixed_poses;
+    // 键语义：向量索引与 edge.from/to 一致，PoseGraphNode::id 仅作元数据。
+    // GTSAM keys are vector indices, matching edge.from/edge.to and the
+    // relaxation/Ceres backends; PoseGraphNode::id is metadata only.
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
+      const PoseGraphNode& node = nodes[i];
+      const gtsam::Key key = static_cast<gtsam::Key>(i);
       const Quat q = quat_from_matrix(node.pose.R);
       const gtsam::Rot3 rotation(q.w, q.x, q.y, q.z);
       const gtsam::Point3 translation(node.pose.t.x, node.pose.t.y, node.pose.t.z);
-      initial.insert(static_cast<gtsam::Key>(node.id), gtsam::Pose3(rotation, translation));
+      initial.insert(key, gtsam::Pose3(rotation, translation));
       if (node.fixed) {
-        graph.add(gtsam::PriorFactor<gtsam::Pose3>(static_cast<gtsam::Key>(node.id),
-                                                   gtsam::Pose3(rotation, translation),
+        fixed_poses.emplace_back(i, node.pose);
+        graph.add(gtsam::PriorFactor<gtsam::Pose3>(key, gtsam::Pose3(rotation, translation),
                                                    gtsam::noiseModel::Constrained::All(6)));
       }
     }
@@ -310,8 +324,8 @@ class GtsamPoseGraphSolver : public PoseGraphSolver {
     params.setMaxIterations(iterations);
     const gtsam::Values result =
         gtsam::LevenbergMarquardtOptimizer(graph, initial, params).optimize();
-    for (auto& node : nodes) {
-      const gtsam::Pose3 pose = result.at<gtsam::Pose3>(static_cast<gtsam::Key>(node.id));
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
+      const gtsam::Pose3 pose = result.at<gtsam::Pose3>(static_cast<gtsam::Key>(i));
       const gtsam::Rot3 rotation = pose.rotation();
       const gtsam::Point3 translation = pose.translation();
       const auto eigen_q = rotation.toQuaternion();
@@ -320,7 +334,10 @@ class GtsamPoseGraphSolver : public PoseGraphSolver {
       q.x = eigen_q.x();
       q.y = eigen_q.y();
       q.z = eigen_q.z();
-      node.pose = pose_from_arrays(q, {translation.x(), translation.y(), translation.z()});
+      nodes[i].pose = pose_from_arrays(q, {translation.x(), translation.y(), translation.z()});
+    }
+    for (const auto& [index, pose] : fixed_poses) {
+      nodes[index].pose = pose;
     }
     return Status::Ok();
   }

@@ -25,6 +25,7 @@ Available configure presets (`CMakePresets.json`):
 | `relwithdebinfo` | optimised + debug info |
 | `ci` | Release + warnings-as-errors |
 | `ceres` | Release + real Ceres backend + pose-graph benchmark (optional) |
+| `gtsam` | Release + real GTSAM backend + pose-graph benchmark (optional) |
 | `asan` | Debug + AddressSanitizer/UBSan |
 | `coverage` | Debug + gcov instrumentation (for health-score reporting) |
 | `vcpkg` | Release using `$VCPKG_ROOT` toolchain |
@@ -91,9 +92,35 @@ The Ceres tests request the backend explicitly via
 `nullptr` and the test reports it as unavailable rather than failing the
 zero-dependency build. In a Ceres build the tests assert a small pose graph
 converges, and `bench_pose_graph` prints P50/P85/P95 final error and latency for
-`relaxation` versus `ceres`. CI runs the same path as a non-blocking optional
-job; `quality_metrics.py --gates scripts/quality_gates.json` supplies the health
-report in warn mode.
+`relaxation` versus `ceres` (and `gtsam` too when it is also compiled). CI runs
+the same path as a non-blocking optional job; `quality_metrics.py --gates
+scripts/quality_gates.json` supplies the health report in warn mode.
+
+## GTSAM backend (S2)
+
+Install the locked version from [environment-matrix.md](environment-matrix.md)
+(including `libtbb-dev`, `libmetis-dev` and the `libCppUnitLite.a` placeholder
+needed by Debian/Ubuntu packaging), then configure a GTSAM-only build:
+
+```bash
+cmake --preset gtsam          # WITH_GTSAM=ON, WITH_CERES=OFF, benchmarks=ON
+cmake --build --preset gtsam -j
+ctest --preset gtsam
+./build/gtsam/benchmarks/bench_pose_graph
+```
+
+Both optional backends are always compiled when discovered, so a dual build
+(`-DSPATIALAI_WITH_CERES=ON -DSPATIALAI_WITH_GTSAM=ON`) can request either
+backend explicitly. The no-argument factory keeps the automatic priority
+**GTSAM > Ceres > nullptr** (falling back to relaxation); see
+[decisions.md](decisions.md) D4 for the rationale and the revisit trigger.
+`pose_graph_auto_backend_priority` locks that policy, and
+`pose_graph_solver_contract_all_backends` checks the contract shared by every
+compiled backend (empty graphs, negative iterations, out-of-range edges, fixed
+nodes, non-sequential node ids). GTSAM keys are vector indices (not
+`PoseGraphNode::id`), and fixed nodes are restored verbatim after optimisation
+because `noiseModel::Constrained` is a stiff prior rather than a hard
+constraint. CI runs the same path in a non-blocking `gtsam-backend` job.
 
 ## Install and consume
 

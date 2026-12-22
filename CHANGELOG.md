@@ -32,6 +32,11 @@ All notable changes to this project are documented here. The format follows
 - S1: `PoseGraphBackend` explicit factory, Ceres 2.x `QuaternionManifold` adapter,
   Ceres convergence tests, `bench_pose_graph` percentile benchmark, `ceres`
   CMake preset and a non-blocking Ceres CI job.
+- S2: `gtsam` CMake preset and non-blocking GTSAM CI job (with Debian package
+  workarounds), GTSAM convergence test, automatic-priority test
+  (`GTSAM > Ceres > nullptr`) and a cross-backend contract test (42 tests total);
+  `bench_pose_graph` now reports relaxation, Ceres and GTSAM error/latency
+  percentiles with per-backend error ratios.
 
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
@@ -48,6 +53,11 @@ All notable changes to this project are documented here. The format follows
 - S1: fixed Hamilton quaternion rotation indexing in the Ceres between-cost and
   guarded dependency-only helpers so zero-dependency builds stay warning-free
   under `-Werror`.
+- S2: GTSAM-only builds under `-Werror` (guard the Ceres-only `array_from_quat`
+  helper), GTSAM factor keys now use vector indices to match `edge.from/to`
+  (`PoseGraphNode::id` is metadata), and fixed nodes are restored verbatim after
+  optimisation because `noiseModel::Constrained` is a stiff prior, not a hard
+  constraint.
 
 ## [0.1.0] - 2026-12-22
 
