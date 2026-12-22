@@ -50,7 +50,9 @@ ctest --test-dir build --output-on-failure   # 37 个单元测试
 [testing-system.md](testing-system.md)（测试系统：四层模型 / 状态向量 / 健康度 H / 门禁）、
 [roadmap.md](roadmap.md)（双闭环路线图：能力地图 / 阶段 / 价值门禁 / 风险台账）、
 [sprints.md](sprints.md)（迭代计划：DoR/DoD / WIP / 三节奏）、
-[comment-style.md](comment-style.md)（源码注释规范：中英双语 · 三级）。
+[comment-style.md](comment-style.md)（源码注释规范：中英双语 · 三级）、
+[decisions.md](decisions.md)（决策记录：S0 优先 / 目标 L3 / 注释逐接缝迁移）、
+[environment-matrix.md](environment-matrix.md)（环境矩阵：WSL 实测版本锁定与坑表）。
 
 ## 如何接入真实模型（扩展点）
 

@@ -93,6 +93,8 @@ spatial-ai/
 - [Roadmap](docs/roadmap.md) — dual-loop capability map, phases, value gates, risk ledger
 - [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
 - [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
+- [Decisions](docs/decisions.md) — ADRs resolving the three review rulings (S0-first / L3 / incremental comments)
+- [Environment matrix](docs/environment-matrix.md) — measured WSL toolchain and locked dependency versions
 - [CMake conventions](docs/frameworks-reference.md) — what was borrowed from which project
 - [Contributing](CONTRIBUTING.md)
 

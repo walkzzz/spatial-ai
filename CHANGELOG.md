@@ -10,6 +10,9 @@ All notable changes to this project are documented here. The format follows
 - Planning docs: `docs/roadmap.md` (dual-loop capability map, phases, value
   gates, risk ledger), `docs/sprints.md` (DoR/DoD, WIP limits, three cadences),
   and `docs/comment-style.md` (bilingual three-level API comment spec).
+- `docs/decisions.md` (ADRs for the three review rulings: S0-first, target L3,
+  incremental per-seam comment migration) and `docs/environment-matrix.md`
+  (measured WSL Ubuntu 24.04 baseline with locked Ceres/GTSAM/Eigen/Boost versions).
 - bilingual three-level doc-comment specimen in `types.hpp`.
 - `PoseGraphSolver` / `ISpatialIndex` abstractions with backend injection;
   `Mat6` information matrices and 6x6 weighted pose-graph residuals.

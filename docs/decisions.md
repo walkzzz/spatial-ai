@@ -1,0 +1,104 @@
+# SpatialAI 决策记录（ADR 汇总）
+
+> 本文记录 roadmap / sprints 评审阶段三项待决点的**最终决断**，供 GitHub PR 逐条 review。
+> 决断人：AI（经用户「全面授权决断」）；决断日期：2026-12-22；状态：Accepted / 已生效。
+> 采用轻量 ADR 格式（Context → Decision → Rationale → Consequences → Revisit trigger）。
+> 每一条都可通过 PR 评论推翻；推翻后须同步修改 [roadmap.md](roadmap.md) / [sprints.md](sprints.md)。
+
+## 总览
+
+| 编号 | 待决点 | 决断 | 状态 |
+|---|---|---|---|
+| D1 | 慢环 S0 是否优先执行 | **优先执行**，立即交付实测环境矩阵；真库 smoke test 列为 S0 下一动作 | Accepted |
+| D2 | 目标是否冲 L4 自适应 | **维持 L3**，不承诺 L4 | Accepted |
+| D3 | 中英三级注释迁移节奏 | **逐接缝增量迁移**（随 S1–S7），不一次性全量 | Accepted |
+
+---
+
+## D1 — 慢环 S0 优先执行
+
+- **Status**: Accepted · 2026-12-22
+
+### Context
+[roadmap.md](roadmap.md) Phase 0 / [sprints.md](sprints.md) S0 定位为「地基与可复现」：
+在 WSL 上锁定 Ceres/GTSAM 版本并做真库验证。此前五接缝只做了桩头文件语法校验，
+`SPATIALAI_HAS_*` 已驱动真实链接，但**没有任何真实库运行时证据**——这是接缝达 L1 的唯一硬阻塞。
+本机 WSL 实测：Ubuntu 24.04.1 LTS (noble, x86_64)、WSL 2.6.3.0、g++ 13.3.0、CMake 3.28.3，
+Ceres/GTSAM/Eigen/Boost 均未安装但 apt 候选版本齐全、网络可达。
+
+### Decision
+将 S0 作为下一个优先执行项。本轮立即交付 [environment-matrix.md](environment-matrix.md)
+（实测版本矩阵 + 安装/验证命令 + 坑表）。真库安装与 smoke test 列为 S0 的下一执行动作。
+
+### Rationale
+- 「版本矩阵先于代码」是 CSDN 参考文的核心纪律；不锁版本就接后端必然返工（roadmap F8）。
+- 真库验证是慢环价值判据成立的前提；没有它，任何接缝都不能宣布达 L1。
+- 本机 `sudo -n` 不可用（需交互密码），非交互 `apt install` 会挂起等待输入 → 按 roadmap Phase 0
+  的「逾期降级为文档 + 桩验证」预案，本轮交付矩阵与脚本，不执行系统级安装。
+
+### Consequences
+- 默认零依赖构建仍为不可让步基线，继续绿。
+- 真库 smoke test 完成前，五接缝保持「可注入但未做真实验证」的标注，不虚报 L1。
+- 安装须落在 WSL 根分区（931G 可用），**不可**放 `/mnt/c`（C 盘仅余 6.7G）。
+
+### Revisit trigger
+用户提供 sudo（或非交互安装途径）→ 立即执行矩阵中的验证命令，回填 smoke test 结果，
+并把本条 Status 改为 Done。
+
+---
+
+## D2 — 目标维持 L3，不承诺 L4
+
+- **Status**: Accepted · 2026-12-22
+
+### Context
+双闭环理论的成熟度 L4 = 自适应（系统对回路自身健康度做元观测并自调参）。
+当前状态：快环（测试系统）≈ M3，双环 ≈ L1；五接缝刚完成抽象改造，真实后端尚未接入验证。
+
+### Decision
+Roadmap 目标维持 **L3（双环解耦）**，不承诺 L4。S8 达标口径不变：
+五接缝 ≥L1、≥2 达 L2、成熟度三问可答、慢环回流机制可运行。
+
+### Rationale
+- L4 的前提是对回路做元观测；接缝价值判据尚未用真库证伪过一次，跳级会使判据不可证伪（roadmap F9）。
+- 双环纪律要求慢环周期比快环长 2–3 个数量级；在慢环还没跑通一轮时就上自适应，违反 F2/F9。
+
+### Consequences
+- Phase 0–3 与 S0–S9 结构不变，无需重排迭代。
+- 不引入元观测层，不给接缝增加额外策略参数。
+
+### Revisit trigger
+五接缝全部 ≥L2，且判据漂移历史已积累 ≥1 个季度 → 另开 ADR 评估 L4。
+
+---
+
+## D3 — 注释逐接缝增量迁移
+
+- **Status**: Accepted · 2026-12-22
+
+### Context
+[comment-style.md](comment-style.md) 定义中英双语三级注释（文件级 / 类接口级 / 函数级）。
+`types.hpp` 已有示范。存量源码以英文为主，尚未系统迁移。
+
+### Decision
+采用**逐接缝增量迁移**：随 S1–S7 每接入一个真实后端，同步把该接缝相关头文件补齐三级注释；
+不做一次性全量改造。存量代码暂保持英文注释。
+
+### Rationale
+- 符合 sprints 的 WIP ≤2 与小批量原则；全量改造属「大批量回滚」风险（roadmap F3）。
+- 注释价值随接缝接入同步兑现，孤立的全量注释不产生可评审的价值证据。
+
+### Consequences
+- [comment-style.md](comment-style.md) 为唯一规范源；DoD 已含「三级文档注释」检查项。
+- 迁移进度按接缝登记，review 时可逐接缝核对。
+
+### Revisit trigger
+若某接缝连续两个迭代因注释缺失阻塞 review → 对该接缝单独提前补齐。
+
+---
+
+## 决断对现有计划的影响
+
+- **不改** Phase 0–3 与 S0–S9 的结构与顺序。
+- S0 的 DoR 补充「WSL sudo 可用或提供非交互安装方式」；DoD 补充「`environment-matrix.md` 实测版本表」。
+- 全部决断纳入版本控制，review 意见直接落在 PR，通过后更新本文与关联文档。
