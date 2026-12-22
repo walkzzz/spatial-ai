@@ -1,0 +1,15 @@
+# Doxyfile — minimal configuration to generate API docs.
+# Run: doxygen docs/Doxyfile  (output in docs/api/)
+PROJECT_NAME           = "SpatialAI"
+PROJECT_NUMBER         = 0.1.0
+PROJECT_BRIEF          = "Modular C++17 framework for spatial intelligence"
+OUTPUT_DIRECTORY       = docs/api
+INPUT                  = modules apps
+RECURSIVE              = YES
+FILE_PATTERNS          = *.hpp *.h *.cpp
+EXCLUDE_PATTERNS       = */build/*
+EXTRACT_ALL            = YES
+GENERATE_LATEX         = NO
+GENERATE_HTML          = YES
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO

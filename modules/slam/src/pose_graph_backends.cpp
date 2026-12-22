@@ -1,0 +1,298 @@
+#include "spatialai/slam/slam.hpp"
+
+#include <array>
+#include <cmath>
+
+#if defined(SPATIALAI_USE_CERES)
+#include <ceres/ceres.h>
+#endif
+
+#if defined(SPATIALAI_USE_GTSAM)
+#include <gtsam/geometry/Pose3.h>
+#include <gtsam/geometry/Rot3.h>
+#include <gtsam/nonlinear/LevenbergMarquardtOptimizer.h>
+#include <gtsam/nonlinear/NonlinearFactorGraph.h>
+#include <gtsam/nonlinear/Values.h>
+#include <gtsam/slam/BetweenFactor.h>
+#endif
+
+namespace spatialai {
+namespace {
+
+// --- quaternion helpers (w, x, y, z), dependency-free --------------------
+
+Quat quat_from_matrix(const Mat3& r) {
+  const Scalar tr = r(0, 0) + r(1, 1) + r(2, 2);
+  Quat q;
+  if (tr > 0.0) {
+    const Scalar s = std::sqrt(tr + 1.0) * 2.0;
+    q.w = 0.25 * s;
+    q.x = (r(2, 1) - r(1, 2)) / s;
+    q.y = (r(0, 2) - r(2, 0)) / s;
+    q.z = (r(1, 0) - r(0, 1)) / s;
+  } else if (r(0, 0) > r(1, 1) && r(0, 0) > r(2, 2)) {
+    const Scalar s = std::sqrt(1.0 + r(0, 0) - r(1, 1) - r(2, 2)) * 2.0;
+    q.w = (r(2, 1) - r(1, 2)) / s;
+    q.x = 0.25 * s;
+    q.y = (r(0, 1) + r(1, 0)) / s;
+    q.z = (r(0, 2) + r(2, 0)) / s;
+  } else if (r(1, 1) > r(2, 2)) {
+    const Scalar s = std::sqrt(1.0 + r(1, 1) - r(0, 0) - r(2, 2)) * 2.0;
+    q.w = (r(0, 2) - r(2, 0)) / s;
+    q.x = (r(0, 1) + r(1, 0)) / s;
+    q.y = 0.25 * s;
+    q.z = (r(1, 2) + r(2, 1)) / s;
+  } else {
+    const Scalar s = std::sqrt(1.0 + r(2, 2) - r(0, 0) - r(1, 1)) * 2.0;
+    q.w = (r(1, 0) - r(0, 1)) / s;
+    q.x = (r(0, 2) + r(2, 0)) / s;
+    q.y = (r(1, 2) + r(2, 1)) / s;
+    q.z = 0.25 * s;
+  }
+  const Scalar n = std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
+  if (n > kEpsilon) {
+    q.w /= n; q.x /= n; q.y /= n; q.z /= n;
+  }
+  return q;
+}
+
+Mat3 matrix_from_quat(const Quat& q) { return q.to_rotation_matrix(); }
+
+std::array<double, 4> array_from_quat(const Quat& q) {
+  return {{q.w, q.x, q.y, q.z}};
+}
+
+Pose pose_from_arrays(const Quat& q, const Vec3& t) {
+  Pose pose;
+  pose.R = matrix_from_quat(q);
+  pose.t = t;
+  return pose;
+}
+
+#if defined(SPATIALAI_USE_CERES)
+
+template <typename T>
+void quat_product(const T* a, const T* b, T* out) {
+  out[0] = a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3];
+  out[1] = a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2];
+  out[2] = a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1];
+  out[3] = a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0];
+}
+
+template <typename T>
+void quat_conjugate(const T* q, T* out) {
+  out[0] = q[0];
+  out[1] = -q[1];
+  out[2] = -q[2];
+  out[3] = -q[3];
+}
+
+template <typename T>
+void quat_rotate(const T* q, const T* v, T* out) {
+  // v' = v + 2*q_w*(q_vec x v) + 2*q_vec x (q_vec x v).
+  const T cx = q[1] * v[2] - q[2] * v[1];
+  const T cy = q[2] * v[0] - q[0] * v[2];
+  const T cz = q[0] * v[1] - q[1] * v[0];
+  const T dx = q[1] * cz - q[2] * cy;
+  const T dy = q[2] * cx - q[0] * cz;
+  const T dz = q[0] * cy - q[1] * cx;
+  out[0] = v[0] + T(2) * (q[0] * cx + dx);
+  out[1] = v[1] + T(2) * (q[0] * cy + dy);
+  out[2] = v[2] + T(2) * (q[0] * cz + dz);
+}
+
+struct BetweenCost {
+  std::array<double, 4> q_rel{};
+  std::array<double, 3> t_rel{};
+  std::array<double, 6> sqrt_info{};
+
+  template <typename T>
+  bool operator()(const T* const q_from, const T* const t_from,
+                  const T* const q_to, const T* const t_to,
+                  T* residual) const {
+    T qr[4], tr[3];
+    for (int i = 0; i < 4; ++i) qr[i] = T(q_rel[static_cast<std::size_t>(i)]);
+    for (int i = 0; i < 3; ++i) tr[i] = T(t_rel[static_cast<std::size_t>(i)]);
+
+    T predicted_q[4], predicted_t[3], delta[3];
+    quat_product(q_from, qr, predicted_q);
+    quat_rotate(q_from, tr, predicted_t);
+    for (int i = 0; i < 3; ++i) predicted_t[i] += t_from[i];
+
+    T inv_q[4];
+    quat_conjugate(predicted_q, inv_q);
+    const T q_norm = ceres::sqrt(inv_q[0] * inv_q[0] + inv_q[1] * inv_q[1] +
+                                 inv_q[2] * inv_q[2] + inv_q[3] * inv_q[3]);
+    if (q_norm < T(1e-12)) return false;
+    for (int i = 0; i < 4; ++i) inv_q[i] /= q_norm;
+
+    for (int i = 0; i < 3; ++i) delta[i] = t_to[i] - predicted_t[i];
+    T error_q[4], error_t[3];
+    quat_product(inv_q, q_to, error_q);
+    quat_rotate(inv_q, delta, error_t);
+    if (error_q[0] < T(0)) {
+      for (int i = 0; i < 4; ++i) error_q[i] = -error_q[i];
+    }
+    for (int i = 0; i < 3; ++i) {
+      residual[i] = T(2) * error_q[i + 1] * T(sqrt_info[static_cast<std::size_t>(i)]);
+      residual[i + 3] = error_t[i] * T(sqrt_info[static_cast<std::size_t>(i + 3)]);
+    }
+    return true;
+  }
+};
+
+class CeresPoseGraphSolver : public PoseGraphSolver {
+ public:
+  const char* name() const override { return "ceres"; }
+
+  Status optimize(std::vector<PoseGraphNode>& nodes,
+                  const std::vector<PoseGraphEdge>& edges,
+                  int iterations) const override {
+    if (nodes.empty()) return Status::FailedPrecondition("pose graph has no nodes");
+    if (iterations < 0) return Status::InvalidArgument("iterations must be >= 0");
+
+    std::vector<std::array<double, 4>> orientations(nodes.size());
+    std::vector<std::array<double, 3>> translations(nodes.size());
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
+      const Quat q = quat_from_matrix(nodes[i].pose.R);
+      for (int k = 0; k < 4; ++k) orientations[i][static_cast<std::size_t>(k)] = (&q.w)[k];
+      translations[i][0] = nodes[i].pose.t.x;
+      translations[i][1] = nodes[i].pose.t.y;
+      translations[i][2] = nodes[i].pose.t.z;
+    }
+
+    ceres::Problem problem;
+    auto* quaternion_parameterization = new ceres::QuaternionParameterization;
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
+      problem.AddParameterBlock(orientations[i].data(), 4, quaternion_parameterization);
+      problem.AddParameterBlock(translations[i].data(), 3);
+      if (nodes[i].fixed) {
+        problem.SetParameterBlockConstant(orientations[i].data());
+        problem.SetParameterBlockConstant(translations[i].data());
+      }
+    }
+    for (const auto& edge : edges) {
+      if (edge.from < 0 || edge.to < 0 ||
+          static_cast<std::size_t>(edge.from) >= nodes.size() ||
+          static_cast<std::size_t>(edge.to) >= nodes.size()) {
+        continue;
+      }
+      auto* cost = new ceres::AutoDiffCostFunction<BetweenCost, 6, 4, 3, 4, 3>(
+          new BetweenCost{array_from_quat(quat_from_matrix(edge.relative.R)),
+                          {{edge.relative.t.x, edge.relative.t.y, edge.relative.t.z}},
+                          info_diagonal(edge.information)});
+      problem.AddResidualBlock(cost, nullptr,
+                               orientations[static_cast<std::size_t>(edge.from)].data(),
+                               translations[static_cast<std::size_t>(edge.from)].data(),
+                               orientations[static_cast<std::size_t>(edge.to)].data(),
+                               translations[static_cast<std::size_t>(edge.to)].data());
+    }
+
+    ceres::Solver::Options options;
+    options.linear_solver_type = ceres::DENSE_QR;
+    options.max_num_iterations = iterations;
+    options.num_threads = 1;
+    ceres::Solver::Summary summary;
+    ceres::Solve(options, &problem, &summary);
+    if (!summary.IsSolutionUsable()) {
+      return Status::Internal("Ceres pose-graph optimisation failed");
+    }
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
+      Quat q;
+      q.w = orientations[i][0]; q.x = orientations[i][1];
+      q.y = orientations[i][2]; q.z = orientations[i][3];
+      nodes[i].pose = pose_from_arrays(q, {translations[i][0],
+                                            translations[i][1],
+                                            translations[i][2]});
+    }
+    return Status::Ok();
+  }
+
+ private:
+  static std::array<double, 6> info_diagonal(const Mat6& information) {
+    std::array<double, 6> result{};
+    for (std::size_t i = 0; i < 6; ++i) {
+      result[i] = std::sqrt(std::max(0.0, information(i, i)));
+    }
+    return result;
+  }
+};
+
+#endif  // SPATIALAI_USE_CERES
+
+#if defined(SPATIALAI_USE_GTSAM)
+
+class GtsamPoseGraphSolver : public PoseGraphSolver {
+ public:
+  const char* name() const override { return "gtsam"; }
+
+  Status optimize(std::vector<PoseGraphNode>& nodes,
+                  const std::vector<PoseGraphEdge>& edges,
+                  int iterations) const override {
+    if (nodes.empty()) return Status::FailedPrecondition("pose graph has no nodes");
+    if (iterations < 0) return Status::InvalidArgument("iterations must be >= 0");
+
+    gtsam::NonlinearFactorGraph graph;
+    gtsam::Values initial;
+    for (const auto& node : nodes) {
+      const Quat q = quat_from_matrix(node.pose.R);
+      const gtsam::Rot3 rotation(q.w, q.x, q.y, q.z);
+      const gtsam::Point3 translation(node.pose.t.x, node.pose.t.y, node.pose.t.z);
+      initial.insert(static_cast<gtsam::Key>(node.id), gtsam::Pose3(rotation, translation));
+      if (node.fixed) {
+        graph.add(gtsam::PriorFactor<gtsam::Pose3>(
+            static_cast<gtsam::Key>(node.id), gtsam::Pose3(rotation, translation),
+            gtsam::noiseModel::Constrained::All(6)));
+      }
+    }
+    for (const auto& edge : edges) {
+      if (edge.from < 0 || edge.to < 0 ||
+          static_cast<std::size_t>(edge.from) >= nodes.size() ||
+          static_cast<std::size_t>(edge.to) >= nodes.size()) {
+        continue;
+      }
+      const Quat q = quat_from_matrix(edge.relative.R);
+      const gtsam::Pose3 relative(
+          gtsam::Rot3(q.w, q.x, q.y, q.z),
+          gtsam::Point3(edge.relative.t.x, edge.relative.t.y, edge.relative.t.z));
+      gtsam::Vector precisions(6);
+      for (std::size_t i = 0; i < 6; ++i) {
+        precisions(static_cast<gtsam::DenseIndex>(i)) = edge.information(i, i);
+      }
+      graph.add(gtsam::BetweenFactor<gtsam::Pose3>(
+          static_cast<gtsam::Key>(edge.from), static_cast<gtsam::Key>(edge.to), relative,
+          gtsam::noiseModel::Diagonal::Precisions(precisions)));
+    }
+
+    gtsam::LevenbergMarquardtParams params;
+    params.setMaxIterations(iterations);
+    const gtsam::Values result =
+        gtsam::LevenbergMarquardtOptimizer(graph, initial, params).optimize();
+    for (auto& node : nodes) {
+      const gtsam::Pose3 pose = result.at<gtsam::Pose3>(static_cast<gtsam::Key>(node.id));
+      const gtsam::Rot3 rotation = pose.rotation();
+      const gtsam::Point3 translation = pose.translation();
+      const auto eigen_q = rotation.toQuaternion();
+      Quat q;
+      q.w = eigen_q.w(); q.x = eigen_q.x(); q.y = eigen_q.y(); q.z = eigen_q.z();
+      node.pose = pose_from_arrays(q, {translation.x(), translation.y(), translation.z()});
+    }
+    return Status::Ok();
+  }
+};
+
+#endif  // SPATIALAI_USE_GTSAM
+
+}  // namespace
+
+std::unique_ptr<PoseGraphSolver> make_pose_graph_solver() {
+#if defined(SPATIALAI_USE_GTSAM)
+  return std::unique_ptr<PoseGraphSolver>(new GtsamPoseGraphSolver());
+#elif defined(SPATIALAI_USE_CERES)
+  return std::unique_ptr<PoseGraphSolver>(new CeresPoseGraphSolver());
+#else
+  return nullptr;  // PoseGraph falls back to RelaxationPoseGraphSolver.
+#endif
+}
+
+}  // namespace spatialai

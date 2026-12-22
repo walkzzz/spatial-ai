@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
+[Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- `PoseGraphSolver` / `ISpatialIndex` abstractions with backend injection;
+  `Mat6` information matrices and 6x6 weighted pose-graph residuals.
+- `GaussianSplatRadianceField` (3DGS → radiance field), batched radiance queries,
+  `GenerationResult` for structured latents, and `NavigationObservation` for
+  VLA policies. All legacy call sites remain source-compatible.
+- Ceres/GTSAM pose-graph backends selected by `make_pose_graph_solver()` and
+  linked through `SpatialAI::ceres` / `SpatialAI::gtsam` when discovered.
+- Seven mock-backend tests proving seam swap-in without call-site changes.
+
+### Fixed
+- Optional dependency discovery now drives real link/compile definitions.
+- Installed package now propagates C++17 compile features to downstream targets
+  via `SpatialAI::compile_features` (warnings stay private to the framework).
+- MSVC C4819 warnings under `/WX` (`/utf-8`), multi-config CTest/demo/install
+  docs, and a `find_package(QUIET)` documentation typo.
+
+## [0.1.0] - 2026-12-22
+
+### Added
+- Initial framework scaffold covering the seven spatial-intelligence
+  sub-directions (perception, reasoning, generation, reconstruction, SLAM,
+  embodied, GIS) plus `core` and `geometry` foundations.
+- Modern target-based CMake build with namespaced `SpatialAI::*` targets.
+- Relocatable install/export package (`find_package(SpatialAI)`).
+- Optional dependency detection (Eigen, OpenCV, Ceres, GTSAM, Open3D, pybind11).
+- Zero-dependency unit-test harness and 30 unit tests (CTest).
+- CLI (`spatialai_cli`), per-module examples and an opt-in benchmark.
+- Presets, clang-format/clang-tidy config, pre-commit, CI workflow, packaging
+  manifests (vcpkg + Conan).

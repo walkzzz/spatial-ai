@@ -1,0 +1,62 @@
+# 空间智能框架（SpatialAI）总览
+
+本仓库是面向**整个空间智能（Spatial AI）领域**的 C++17 工程框架骨架，覆盖
+《空间智能学习摸底报告》§3 的七个技术子方向，并参考 OpenCV / COLMAP / Ceres /
+Open3D / PCL / GTSAM 等成熟 CMake 项目的工程约定组织构建系统。
+
+> 定位：**框架而非模型全集**。每个模块提供稳定接口 + 少量零依赖参考算法，
+> 真实后端（NeRF/3DGS 训练、VLM 推理、VLA 策略、COLMAP、Ceres/GTSAM）通过接口接入。
+
+## 子方向 ↔ 模块映射
+
+| 报告章节 | 子方向 | 模块 / 目标 | 已提供内容 |
+|---|---|---|---|
+| — | 基础设施 | `core` → `SpatialAI::core` | 向量/矩阵/位姿、Status、日志、配置、版本 |
+| — | 几何内核 | `geometry` → `SpatialAI::geometry` | 针孔相机、SE(3)/SO(3) |
+| §3.1 | 空间感知 | `perception` → `SpatialAI::perception` | 深度→点云、体素降采样、ICP、3D NMS |
+| §3.2 | 空间推理 | `reasoning` → `SpatialAI::reasoning` | 定性空间关系、3D 场景图 |
+| §3.3 | 空间生成 | `generation` → `SpatialAI::generation` | 生成器接口、SDS 调度 |
+| §3.4 | 3D 重建与隐式表示 | `reconstruction` → `SpatialAI::reconstruction` | 三角化、重投影误差、高斯泼溅表示 |
+| §3.5 | SLAM 与多视图几何 | `slam` → `SpatialAI::slam` | 匀速里程计、位姿图 |
+| §3.6 | 具身智能与导航 | `embodied` → `SpatialAI::embodied` | 占据栅格、A* 规划、策略接口 |
+| §3.7 | 空间数据与检索 | `gis` → `SpatialAI::gis` | Geohash、WGS84↔ECEF、空间索引 |
+
+## 构建与验证
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure   # 37 个单元测试
+./build/apps/spatialai_cli/spatialai_cli demo # 端到端演示
+```
+
+多配置生成器（Visual Studio / Xcode）需给 `cmake --build` 加 `--config Release`、
+给 `ctest` 加 `-C Release`，可执行文件位于 `build/apps/spatialai_cli/Release/`。
+
+默认**零第三方依赖**；Eigen / OpenCV / Ceres / GTSAM / Open3D / pybind11 为
+可选依赖（`find_package(... QUIET)` 自动探测）。探测到 Ceres/GTSAM 时
+`SpatialAI::slam` 会实际链接并切换位姿图后端（优先 GTSAM，其次 Ceres，
+否则回退内置松弛求解器）。
+
+## 工程约定（借鉴来源）
+
+- **模块化目录 + 命名空间目标** `SpatialAI::<name>` —— 参考 OpenCV / Open3D。
+- **install/export 可重定位包**（`find_package(SpatialAI)`）—— 参考 Ceres / GTSAM。
+- **`WITH_*` 可选依赖 + `cmake/` 辅助模块** —— 参考 OpenCV / PCL / COLMAP。
+- **CMakePresets + CTest + clang-format/clang-tidy + CI** —— 参考 Open3D / COLMAP。
+
+详见 [architecture.md](architecture.md)、[modules.md](modules.md)、
+[build.md](build.md)、[frameworks-reference.md](frameworks-reference.md)。
+
+## 如何接入真实模型（扩展点）
+
+| 扩展点（接口） | 模块 | 可接入的真实后端 | 当前状态 |
+|---|---|---|---|
+| `RadianceField` | reconstruction | NeRF / Instant-NGP / 3DGS | 抽象类 + 批量查询；`GaussianSplatRadianceField` 桥接显式表示 |
+| `Generator` | generation | DreamFusion / LRM / TRELLIS | 抽象类 + `GenerationResult`（latent/结构化输出） |
+| `NavigationPolicy` | embodied | RT-2 / OpenVLA / VLN | 抽象类 + `NavigationObservation`（图像/位姿/历史） |
+| `PoseGraphSolver` | slam | Ceres / GTSAM | 抽象类 + 工厂；探测到依赖时自动链接并切换 |
+| `ISpatialIndex` | gis | R-tree / H3 / PostGIS | 抽象类；参考实现 `SpatialIndex` 可直接替换 |
+
+> 建议按摸底报告 §6.8 的三阶段路线逐步把「参考算法」替换为「真实后端」：
+> 入门（点云/相机）→ 进阶（重建/SLAM/检测）→ 前沿（前馈重建 VGGT、3DGS、VLA/世界模型）。

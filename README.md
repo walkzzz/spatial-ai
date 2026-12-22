@@ -1,0 +1,97 @@
+# SpatialAI
+
+A modular **C++17 framework scaffold for spatial intelligence (Spatial AI)** — the
+"whole-domain" skeleton covering perception, spatial reasoning, 3D generation,
+reconstruction, SLAM, embodied navigation and geospatial data.
+
+The build system follows the conventions of mature CMake-based scientific
+projects such as **OpenCV, COLMAP, Ceres Solver, Open3D, PCL and GTSAM**: modern
+target-based CMake, namespaced imported targets, a relocatable install/export
+package, optional dependencies and presets.
+
+> This repository is a *framework*, not a re-implementation of every model. Each
+> module exposes stable interfaces plus small, dependency-free reference
+> algorithms, so real backends (NeRF/3DGS trainers, VLM reasoners, VLA policies,
+> COLMAP, Ceres/GTSAM) can be dropped in behind them.
+
+---
+
+## Module map (aligned with the Spatial AI survey)
+
+| Module | Target | Survey sub-direction | Example contents |
+|---|---|---|---|
+| `core` | `SpatialAI::core` | foundations | `Vec3/Mat3/Pose`, `Status`, logging, config |
+| `geometry` | `SpatialAI::geometry` | perception / SLAM base | pinhole camera, SE(3)/SO(3) |
+| `perception` | `SpatialAI::perception` | §3.1 空间感知 | depth→cloud, voxel grid, ICP, 3D NMS |
+| `reasoning` | `SpatialAI::reasoning` | §3.2 空间推理 | qualitative relations, 3D scene graph |
+| `generation` | `SpatialAI::generation` | §3.3 空间生成 | generator interface, SDS schedule |
+| `reconstruction` | `SpatialAI::reconstruction` | §3.4 3D 重建与隐式表示 | triangulation, reprojection, Gaussian splats |
+| `slam` | `SpatialAI::slam` | §3.5 SLAM 与多视图几何 | constant-velocity odometry, pose graph |
+| `embodied` | `SpatialAI::embodied` | §3.6 具身智能与导航 | occupancy grid, A* planner |
+| `gis` | `SpatialAI::gis` | §3.7 空间数据与检索 | geohash, WGS84/ECEF, spatial index |
+
+---
+
+## Quick start
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+
+./build/apps/spatialai_cli/spatialai_cli demo
+./build/apps/spatialai_cli/spatialai_cli modules
+```
+
+For multi-config generators (Visual Studio, Xcode), pass `--config Release` to
+`cmake --build`, `-C Release` to `ctest`, and look for the executable under
+`build/apps/spatialai_cli/Release/`.
+
+No third-party dependency is required; optional integrations (Eigen, OpenCV,
+Ceres, GTSAM, Open3D, pybind11) are auto-detected with `find_package`. When
+Ceres or GTSAM is found, `SpatialAI::slam` links it and the pose-graph backend
+is selected automatically (GTSAM first, then Ceres, then the bundled solver).
+
+## Repository layout
+
+```
+spatial-ai/
+├── CMakeLists.txt          # top-level build
+├── CMakePresets.json       # debug/release/ci/asan/vcpkg presets
+├── cmake/                  # options, deps, helpers, install/export, version
+├── modules/<name>/         # include/spatialai/<name> + src + CMakeLists
+├── apps/spatialai_cli/     # command-line entry point
+├── examples/               # focused per-module demos
+├── benchmarks/             # opt-in micro-benchmarks
+├── tests/                  # zero-dependency unit-test harness
+├── docs/                   # architecture, build, module, convention docs
+├── scripts/                # format / check helpers
+└── .github/workflows/      # CI
+```
+
+## Design principles
+
+1. **Target-based CMake** — every module is an `add_library` with an
+   `SpatialAI::<name>` alias; no directory-scope variables leak.
+2. **Zero mandatory dependencies** — the framework configures and builds with a
+   bare C++17 compiler; heavy libraries are opt-in.
+3. **Interfaces at the seams** — `Generator`, `RadianceField`,
+   `NavigationPolicy`, `PoseGraphSolver` and `ISpatialIndex` are abstract;
+   concrete models live outside the core and are proven swappable by mock
+   backend tests.
+4. **Relocatable packaging** — `install(EXPORT ...)` + `SpatialAIConfig.cmake`
+   allow `find_package(SpatialAI CONFIG REQUIRED)` in downstream projects.
+5. **Scientific hygiene** — warnings, clang-format/clang-tidy, sanitizers,
+   coverage, CTest and CI hooks are wired in from day one.
+
+## Documentation
+
+- [Architecture](docs/architecture.md) — layering, dependency graph, extension points
+- [Module reference](docs/modules.md) — per-module API and mapping to the survey
+- [Build & install](docs/build.md) — presets, options, packaging, sanitizers
+- [CMake conventions](docs/frameworks-reference.md) — what was borrowed from which project
+- [Contributing](CONTRIBUTING.md)
+
+## License
+
+MIT — see [LICENSE](LICENSE).

@@ -1,0 +1,46 @@
+#include "spatialai/gis/index.hpp"
+
+#include <cmath>
+#include <limits>
+
+namespace spatialai {
+
+void SpatialIndex::insert(int id, const Vec2& position) {
+  entries_.push_back(Entry{id, position});
+}
+
+std::vector<int> SpatialIndex::within_radius(const Vec2& query, Scalar radius) const {
+  std::vector<int> out;
+  const Scalar r2 = radius * radius;
+  for (const auto& e : entries_) {
+    if (squared_norm(e.position - query) <= r2) out.push_back(e.id);
+  }
+  return out;
+}
+
+std::vector<int> SpatialIndex::within_bbox(const Vec2& min, const Vec2& max) const {
+  std::vector<int> out;
+  for (const auto& e : entries_) {
+    if (e.position.x >= min.x && e.position.x <= max.x &&
+        e.position.y >= min.y && e.position.y <= max.y) {
+      out.push_back(e.id);
+    }
+  }
+  return out;
+}
+
+int SpatialIndex::nearest(const Vec2& query, Scalar* distance) const {
+  int best = -1;
+  Scalar best_sq = std::numeric_limits<Scalar>::max();
+  for (const auto& e : entries_) {
+    const Scalar d = squared_norm(e.position - query);
+    if (d < best_sq) {
+      best_sq = d;
+      best = e.id;
+    }
+  }
+  if (distance && best >= 0) *distance = std::sqrt(best_sq);
+  return best;
+}
+
+}  // namespace spatialai

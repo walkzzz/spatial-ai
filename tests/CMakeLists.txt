@@ -1,0 +1,30 @@
+# Aggregated unit tests, built with the bundled zero-dependency harness.
+add_library(spatialai_test_main STATIC "${CMAKE_CURRENT_SOURCE_DIR}/test_main.cpp")
+target_include_directories(spatialai_test_main PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(spatialai_test_main PUBLIC SpatialAI::compile_options)
+add_library(SpatialAI::test_main ALIAS spatialai_test_main)
+
+add_executable(spatialai_tests
+  test_core.cpp
+  test_geometry.cpp
+  test_perception.cpp
+  test_reasoning.cpp
+  test_generation.cpp
+  test_reconstruction.cpp
+  test_slam.cpp
+  test_embodied.cpp
+  test_gis.cpp)
+
+target_link_libraries(spatialai_tests PRIVATE
+  SpatialAI::core
+  SpatialAI::geometry
+  SpatialAI::perception
+  SpatialAI::reasoning
+  SpatialAI::generation
+  SpatialAI::reconstruction
+  SpatialAI::slam
+  SpatialAI::embodied
+  SpatialAI::gis
+  SpatialAI::test_main)
+
+add_test(NAME spatialai_unit_tests COMMAND spatialai_tests)

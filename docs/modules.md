@@ -1,0 +1,94 @@
+# Module reference
+
+Every module is a library target `SpatialAI::<name>` with public headers under
+`modules/<name>/include/spatialai/<name>/`.
+
+## `core` — foundations
+
+| Header | Provides |
+|---|---|
+| `types.hpp` | `Scalar`, `Vec2/3/4`, `Mat3`, `Quat`, `Pose`, `CameraIntrinsics`, `PointCloud`, `BoundingBox3`, `clamp`, `dot/cross/norm` |
+| `status.hpp` | `StatusCode`, `Status`, `StatusOr<T>` |
+| `log.hpp` | `LogLevel`, `SPATIALAI_INFO/WARN/ERROR` macros |
+| `config.hpp` | `Config` (`section.key = value` parser) |
+| `version.hpp` | generated `SPATIALAI_VERSION*`, `spatialai::version_string()` |
+
+## `geometry` — geometric kernel
+
+```cpp
+PinholeCamera cam(intrinsics);
+Projection p = cam.project(camera_point);      // -> pixel + depth + in_front
+StatusOr<Vec3> x = cam.unproject(pixel, depth);
+Mat3 R = so3_exp(omega);  Vec3 w = so3_log(R);
+Pose look = look_at(eye, target, up);          // +Z forward (OpenCV)
+```
+
+## `perception` — 空间感知 (§3.1)
+
+```cpp
+PointCloud cloud = depth_to_pointcloud(depth, intrinsics, pose, scale, max_depth);
+PointCloud down  = voxel_grid_downsample(cloud, 0.05);
+IcpResult r      = icp_point_to_point(src, dst, initial, max_iter, tol); // Horn + Jacobi
+std::vector<Detection3D> kept = nms3d(dets, 0.5);
+```
+
+## `reasoning` — 空间推理 (§3.2)
+
+```cpp
+SpatialRelation rel = classify_relation(box_a, box_b);  // left/right/above/...
+SceneGraph g; g.add_node("chair", box); g.build_relations(5.0);
+```
+
+## `generation` — 空间生成 (§3.3)
+
+```cpp
+Generator* gen = new ProceduralBoxGenerator();  // swap for a diffusion backend
+auto cloud = gen->generate({.prompt = "a chair", .seed = 3});
+GenerationRequest request{.prompt = "a chair", .target = SceneRepresentation::kStructuredLatent};
+auto asset = gen->generate_scene(request);       // latent / payload / cloud
+SdsSchedule s; s.weight(progress); s.timestep(step, total);
+```
+
+## `reconstruction` — 3D 重建与隐式表示 (§3.4)
+
+```cpp
+auto X = triangulate_point(pose_a, K_a, uv_a, pose_b, K_b, uv_b);
+Scalar e = reprojection_error(pose, K, X, observed);
+GaussianSplatModel m = gaussians_from_pointcloud(cloud, 0.05);
+RadianceField* field = new GaussianSplatRadianceField(m);  // 3DGS -> field seam
+field->query_batch(points, view_dirs, &densities, &colors);
+class MyNeRF : public RadianceField { /* query(...) */ };
+```
+
+## `slam` — SLAM 与多视图几何 (§3.5)
+
+```cpp
+ConstantVelocityOdometry odom(initial, t0);
+Pose predicted = odom.predict(t);
+odom.update(measured, t);
+PoseGraph pg; pg.add_node(Pose::identity(), true); pg.add_edge(0, 1, rel);
+pg.optimize(10); pg.total_error();
+pg.set_solver(make_pose_graph_solver());  // nullptr -> bundled relaxation solver
+// 6x6 information matrices are supported: pg.add_edge(0, 1, rel, Mat6::scaled(2.0));
+```
+
+## `embodied` — 具身智能与导航 (§3.6)
+
+```cpp
+OccupancyGrid2D grid(20, 20, 0.05, {0, 0});
+grid.mark_occupied(points, 0.1);
+AStarPlanner planner(grid);
+PlanResult path = planner.plan(start_world, goal_world);
+NavigationObservation obs; obs.image = rgb; obs.image_channels = 3;
+class MyVLA : public NavigationPolicy { /* next_waypoint(obs, ...) */ };
+```
+
+## `gis` — 空间数据与检索 (§3.7)
+
+```cpp
+std::string h = geohash_encode({39.9042, 116.4074}, 9);
+StatusOr<LatLon> c = geohash_decode(h);
+Ecef e = latlon_to_ecef(coord, 0.0);  LatLon back = ecef_to_latlon(e);
+SpatialIndex idx; idx.insert(1, {0, 0}); idx.within_radius(query, 2.0);
+ISpatialIndex& backend = idx;  // R-tree / H3 implementation drops in here
+```

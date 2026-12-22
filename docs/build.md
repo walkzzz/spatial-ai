@@ -1,0 +1,106 @@
+# Build & install
+
+## Prerequisites
+
+- CMake ≥ 3.20
+- A C++17 compiler (GCC ≥ 9, Clang ≥ 10, MSVC ≥ 2019)
+- *(optional)* Ninja, ccache, vcpkg or Conan
+
+No third-party library is required for a default build.
+
+## Presets (recommended)
+
+```bash
+cmake --preset release          # Ninja + Release
+cmake --build --preset release -j
+ctest --preset release
+```
+
+Available configure presets (`CMakePresets.json`):
+
+| Preset | Purpose |
+|---|---|
+| `debug` | `-g`, assertions, no optimisation |
+| `release` | `-O3`, `NDEBUG` |
+| `relwithdebinfo` | optimised + debug info |
+| `ci` | Release + warnings-as-errors |
+| `asan` | Debug + AddressSanitizer/UBSan |
+| `vcpkg` | Release using `$VCPKG_ROOT` toolchain |
+
+Other useful presets: `unix-makefiles` (when Ninja is unavailable).
+
+## Plain CMake
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+```
+
+With multi-config generators (Visual Studio / Xcode), use
+`cmake --build build --config Release`, `ctest --test-dir build -C Release`,
+and find the CLI at `build/apps/spatialai_cli/Release/spatialai_cli`.
+
+## Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `SPATIALAI_BUILD_SHARED_LIBS` | OFF | build shared instead of static |
+| `SPATIALAI_BUILD_APPS` | ON | build `spatialai_cli` |
+| `SPATIALAI_BUILD_EXAMPLES` | ON | build `examples/` |
+| `SPATIALAI_BUILD_TESTS` | ON | build + register unit tests |
+| `SPATIALAI_BUILD_BENCHMARKS` | OFF | build micro-benchmarks |
+| `SPATIALAI_INSTALL` | ON | generate install/export rules |
+| `SPATIALAI_WITH_EIGEN` | ON | use Eigen when found |
+| `SPATIALAI_WITH_OPENCV` | ON | enable OpenCV image paths |
+| `SPATIALAI_WITH_CERES` | ON | enable Ceres optimisation |
+| `SPATIALAI_WITH_GTSAM` | ON | enable GTSAM factor graphs |
+| `SPATIALAI_WITH_OPEN3D` | ON | enable Open3D point-cloud IO |
+| `SPATIALAI_WITH_PYBIND11` | OFF | build Python bindings |
+| `SPATIALAI_ENABLE_WARNINGS` | ON | `-Wall -Wextra -Wpedantic ...` |
+| `SPATIALAI_WARNINGS_AS_ERRORS` | OFF | `-Werror` |
+| `SPATIALAI_ENABLE_SANITIZERS` | OFF | ASan + UBSan |
+| `SPATIALAI_ENABLE_COVERAGE` | OFF | gcov/llvm-cov instrumentation |
+
+`SPATIALAI_WITH_*` options only *permit* discovery; the actual `SPATIALAI_HAS_*`
+result is printed at configure time. When Ceres or GTSAM is found,
+`SpatialAI::slam` links the corresponding `SpatialAI::ceres` / `SpatialAI::gtsam`
+interface target and compiles the guarded adapter in
+`modules/slam/src/pose_graph_backends.cpp`. If both are available GTSAM wins;
+otherwise the bundled relaxation solver is used. Downstream consumers get the
+same backend definitions through `SpatialAIConfig.cmake`.
+
+## Install and consume
+
+```bash
+cmake --install build --prefix /opt/spatialai
+```
+
+For multi-config generators add `--config Release` (or the configuration you
+built) to the install command as well.
+
+Downstream `CMakeLists.txt`:
+
+```cmake
+find_package(SpatialAI CONFIG REQUIRED)
+add_executable(app main.cpp)
+target_link_libraries(app PRIVATE SpatialAI::reconstruction SpatialAI::slam)
+```
+
+The exported package is relocatable: targets, headers and the generated version
+header are all installed, and optional dependencies are re-found via
+`find_dependency`.
+
+## Sanitizers & coverage
+
+```bash
+cmake --preset asan && cmake --build --preset asan && ctest --preset asan
+cmake -S . -B build-cov -DSPATIALAI_ENABLE_COVERAGE=ON && \
+  cmake --build build-cov -j && ctest --test-dir build-cov
+# then: gcovr -r . build-cov
+```
+
+## Package managers
+
+- **vcpkg**: `cmake --preset vcpkg` with `VCPKG_ROOT` set (see `vcpkg.json`).
+- **Conan**: `conan install . --build=missing` (see `conanfile.py`).

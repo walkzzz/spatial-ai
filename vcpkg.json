@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "spatial-ai",
+  "version-string": "0.1.0",
+  "description": "Modular C++17 framework scaffold for spatial intelligence",
+  "homepage": "https://example.com/spatial-ai",
+  "license": "MIT",
+  "dependencies": [],
+  "features": {
+    "eigen": {
+      "description": "Use Eigen3 for linear algebra",
+      "dependencies": ["eigen3"]
+    },
+    "opencv": {
+      "description": "Enable OpenCV-backed image code paths",
+      "dependencies": ["opencv4"]
+    },
+    "tests": {
+      "description": "Build with GoogleTest (optional; bundled harness is default)",
+      "dependencies": ["gtest"]
+    },
+    "python": {
+      "description": "Python bindings via pybind11",
+      "dependencies": ["pybind11"]
+    }
+  }
+}
