@@ -42,7 +42,74 @@ jobs:
         run: cmake --build build -j
 
       - name: Test
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/ctest-junit.xml"
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-${{ matrix.os }}-${{ matrix.cxx }}
+          path: build/ctest-junit.xml
+          if-no-files-found: ignore
+
+  quality-metrics:
+    name: coverage + health score (warn mode)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # diff coverage needs the merge-base
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure with coverage
+        run: >
+          cmake --preset coverage
+          -DSPATIALAI_BUILD_BENCHMARKS=OFF
+
+      - name: Build
+        run: cmake --build --preset coverage -j
+
+      - name: Test with JUnit report
+        # --output-junit is resolved relative to the test dir; use an absolute path.
+        run: ctest --preset coverage --output-junit "$GITHUB_WORKSPACE/build/coverage/ctest-junit.xml"
+
+      - name: Verify metric calculation
+        run: python3 scripts/quality_metrics.py --self-test
+
+      - name: Compute state vector and health score
+        # WARN mode only: quality_gates.json has enforce=false, so this job
+        # reports but never blocks a PR. Flip enforce after two stable weeks.
+        run: |
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
+          BASE="${BASE:-HEAD~1}"
+          python3 scripts/quality_metrics.py \
+            --junit build/coverage/ctest-junit.xml \
+            --gcov-dir build/coverage \
+            --source-root modules \
+            --diff-base "$BASE" \
+            --output quality-report.json
+
+      - name: Attach health score to summary
+        if: always()
+        run: |
+          if [ -f quality-report.json ]; then
+            echo "### Test-system health" >> "$GITHUB_STEP_SUMMARY"
+            python3 -c 'import json; r=json.load(open("quality-report.json")); s=r["state_vector"]; print("- H = **%s** (%s), completeness %s" % (r["health"], r["classification"], r["completeness"])); print("- pass rate p = %s" % s["p"]); print("- diff coverage c_delta = %s" % s["c_delta"]); print("- gate verdict = %s (%s)" % (r["gates"]["verdict"], r["gates"]["mode"]))' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-report
+          path: quality-report.json
+          if-no-files-found: ignore
 
   format:
     name: clang-format

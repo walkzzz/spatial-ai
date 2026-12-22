@@ -1,0 +1,10 @@
+{
+  "_comment": "Quality gates for spatial-ai, aligned with docs/testing-system.md §4. Thresholds follow the B2B SaaS / medium-risk profile (theory appendix B.1). Set enforce to true only after two stable weeks in warn mode.",
+  "min_pass_rate": 1.0,
+  "min_diff_coverage": 0.80,
+  "max_escape_rate": 0.08,
+  "max_feedback_minutes": 10,
+  "max_flaky_rate": 0.02,
+  "min_health": 0.18,
+  "enforce": false
+}

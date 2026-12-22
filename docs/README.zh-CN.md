@@ -46,7 +46,8 @@ ctest --test-dir build --output-on-failure   # 37 个单元测试
 - **CMakePresets + CTest + clang-format/clang-tidy + CI** —— 参考 Open3D / COLMAP。
 
 详见 [architecture.md](architecture.md)、[modules.md](modules.md)、
-[build.md](build.md)、[frameworks-reference.md](frameworks-reference.md)。
+[build.md](build.md)、[frameworks-reference.md](frameworks-reference.md)、
+[testing-system.md](testing-system.md)（测试系统：四层模型 / 状态向量 / 健康度 H / 门禁）。
 
 ## 如何接入真实模型（扩展点）
 

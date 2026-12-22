@@ -9,11 +9,17 @@ target_compile_features(spatialai_compile_features INTERFACE cxx_std_17)
 add_library(spatialai_compile_options INTERFACE)
 add_library(SpatialAI::compile_options ALIAS spatialai_compile_options)
 
+# MSVC: force UTF-8 source interpretation unconditionally. Without this,
+# CJK comments/literals emit C4819 on code page 936; that becomes an error
+# under /WX. Keep it outside the warnings switch so disabling warnings does
+# not silently reintroduce the warning.
+if(MSVC)
+  target_compile_options(spatialai_compile_options INTERFACE /utf-8)
+endif()
+
 if(SPATIALAI_ENABLE_WARNINGS)
   if(MSVC)
-    # UTF-8 source detection on code page 936 otherwise emits C4819, which
-    # becomes an error under the CI preset (/WX).
-    target_compile_options(spatialai_compile_options INTERFACE /utf-8 /W4)
+    target_compile_options(spatialai_compile_options INTERFACE /W4)
     if(SPATIALAI_WARNINGS_AS_ERRORS)
       target_compile_options(spatialai_compile_options INTERFACE /WX)
     endif()

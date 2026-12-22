@@ -15,6 +15,13 @@ All notable changes to this project are documented here. The format follows
 - Ceres/GTSAM pose-graph backends selected by `make_pose_graph_solver()` and
   linked through `SpatialAI::ceres` / `SpatialAI::gtsam` when discovered.
 - Seven mock-backend tests proving seam swap-in without call-site changes.
+- Test-system implementation of `docs/testing-system.md`: `quality_metrics.py`
+  computes the state vector S(t) and health score H with the theory's exact
+  normalisation, `quality_gates.json` holds versioned thresholds, `--self-test`
+  pins the calculation to the theory's worked example, and `check.sh --coverage`
+  measures diff coverage via gcov + `git diff`.
+- `coverage` CMake preset and a CI quality-metrics job that reports H in warn
+  mode (never blocks until `enforce` is flipped after two stable weeks).
 
 ### Fixed
 - Optional dependency discovery now drives real link/compile definitions.

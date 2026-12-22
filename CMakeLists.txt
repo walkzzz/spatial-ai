@@ -5,7 +5,7 @@
     - target-based modern CMake (no directory-scope variables leaking)
     - namespaced imported targets (SpatialAI::core, SpatialAI::slam, ...)
     - install/export of a relocatable package (find_package(SpatialAI))
-    - optional third-party dependencies discovered with find_package(QUIET)
+    - optional third-party dependencies discovered with find_package(... QUIET)
     - presets + CTest + clang-format/clang-tidy + CI
 ]]
 cmake_minimum_required(VERSION 3.20)

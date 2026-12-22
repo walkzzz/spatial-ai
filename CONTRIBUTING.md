@@ -11,10 +11,15 @@
    ```
 3. Format and lint before pushing:
    ```bash
-   ./scripts/format.sh        # clang-format in place
-   ./scripts/check.sh         # format check + build + tests
+   ./scripts/format.sh              # clang-format in place
+   ./scripts/check.sh               # format + build + tests + health report
+   ./scripts/check.sh --coverage    # also measure diff coverage c_delta
    ```
-4. Open a pull request. CI runs on GCC and Clang across Linux/macOS.
+   The health report (`quality-report.json`) is written by
+   `scripts/quality_metrics.py`; see [docs/testing-system.md](docs/testing-system.md)
+   for what each component of S(t) means and how the gates are tuned.
+4. Open a pull request. CI runs on GCC and Clang across Linux/macOS, plus a
+   coverage + health-score job in warn mode.
 
 ## Coding standards
 

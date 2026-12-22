@@ -53,6 +53,17 @@
       }
     },
     {
+      "name": "coverage",
+      "displayName": "Coverage (gcov instrumentation)",
+      "inherits": "base",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "SPATIALAI_ENABLE_COVERAGE": "ON",
+        "SPATIALAI_ENABLE_WARNINGS": "OFF"
+      }
+    },
+    {
       "name": "unix-makefiles",
       "displayName": "Release (Unix Makefiles fallback)",
       "inherits": "base",
@@ -74,6 +85,7 @@
     { "name": "relwithdebinfo", "configurePreset": "relwithdebinfo" },
     { "name": "ci", "configurePreset": "ci" },
     { "name": "asan", "configurePreset": "asan" },
+    { "name": "coverage", "configurePreset": "coverage" },
     { "name": "unix-makefiles", "configurePreset": "unix-makefiles" },
     { "name": "vcpkg", "configurePreset": "vcpkg" }
   ],
@@ -86,6 +98,11 @@
     {
       "name": "asan",
       "configurePreset": "asan",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "coverage",
+      "configurePreset": "coverage",
       "output": { "outputOnFailure": true }
     }
   ]

@@ -88,7 +88,8 @@ spatial-ai/
 
 - [Architecture](docs/architecture.md) — layering, dependency graph, extension points
 - [Module reference](docs/modules.md) — per-module API and mapping to the survey
-- [Build & install](docs/build.md) — presets, options, packaging, sanitizers
+- [Build & install](docs/build.md) — presets, options, packaging, sanitizers, coverage
+- [Test system](docs/testing-system.md) — four-layer model, state vector, health score H, gates
 - [CMake conventions](docs/frameworks-reference.md) — what was borrowed from which project
 - [Contributing](CONTRIBUTING.md)
 

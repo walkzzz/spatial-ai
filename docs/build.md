@@ -25,6 +25,7 @@ Available configure presets (`CMakePresets.json`):
 | `relwithdebinfo` | optimised + debug info |
 | `ci` | Release + warnings-as-errors |
 | `asan` | Debug + AddressSanitizer/UBSan |
+| `coverage` | Debug + gcov instrumentation (for health-score reporting) |
 | `vcpkg` | Release using `$VCPKG_ROOT` toolchain |
 
 Other useful presets: `unix-makefiles` (when Ninja is unavailable).
@@ -95,10 +96,24 @@ header are all installed, and optional dependencies are re-found via
 
 ```bash
 cmake --preset asan && cmake --build --preset asan && ctest --preset asan
-cmake -S . -B build-cov -DSPATIALAI_ENABLE_COVERAGE=ON && \
-  cmake --build build-cov -j && ctest --test-dir build-cov
-# then: gcovr -r . build-cov
+cmake --preset coverage && cmake --build --preset coverage && ctest --preset coverage
+# then: gcovr -r . build/coverage
 ```
+
+The coverage build feeds the test-system health report. Generate a CTest JUnit
+file and let `quality_metrics.py` compute the state vector S(t) and health H:
+
+```bash
+ctest --preset coverage --output-junit build/coverage/ctest-junit.xml
+python3 scripts/quality_metrics.py --self-test   # verify the H calculation
+python3 scripts/quality_metrics.py \
+  --junit build/coverage/ctest-junit.xml \
+  --gcov-dir build/coverage --source-root modules \
+  --output quality-report.json
+```
+
+See [testing-system.md](testing-system.md) for the full mapping of layers,
+components, gates and maturity levels.
 
 ## Package managers
 
