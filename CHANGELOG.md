@@ -31,6 +31,12 @@ All notable changes to this project are documented here. The format follows
   mode (never blocks until `enforce` is flipped after two stable weeks).
 
 ### Fixed
+- `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
+  observation-only override no longer hides the position-only overload under GCC's
+  `-Woverloaded-virtual` (not reported by MSVC).
+- `docs/environment-matrix.md`: added three Debian/Ubuntu GTSAM packaging workarounds
+  discovered during real-library verification (CppUnitLite placeholder, `libtbb-dev`,
+  `libmetis-dev`) and recorded the S0 result (PSolver factory selects GTSAM).
 - Optional dependency discovery now drives real link/compile definitions.
 - Installed package now propagates C++17 compile features to downstream targets
   via `SpatialAI::compile_features` (warnings stay private to the framework).

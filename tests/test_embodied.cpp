@@ -13,6 +13,10 @@ namespace {
 // Stands in for an RT-2 / OpenVLA backend consuming images and history.
 class ObservationPolicy : public NavigationPolicy {
  public:
+  // Keep the position-only overload visible; overriding the observation
+  // overload alone would otherwise hide it (-Woverloaded-virtual on GCC).
+  using NavigationPolicy::next_waypoint;
+
   std::string name() const override { return "fake-vla"; }
 
   StatusOr<Vec2> next_waypoint(const NavigationObservation& observation,

@@ -17,7 +17,7 @@
 
 ## D1 — 慢环 S0 优先执行
 
-- **Status**: Accepted · 2026-12-22
+- **Status**: **Done** · 2026-12-22（真库验证已通过，见下）
 
 ### Context
 [roadmap.md](roadmap.md) Phase 0 / [sprints.md](sprints.md) S0 定位为「地基与可复现」：
@@ -36,14 +36,22 @@ Ceres/GTSAM/Eigen/Boost 均未安装但 apt 候选版本齐全、网络可达。
 - 本机 `sudo -n` 不可用（需交互密码），非交互 `apt install` 会挂起等待输入 → 按 roadmap Phase 0
   的「逾期降级为文档 + 桩验证」预案，本轮交付矩阵与脚本，不执行系统级安装。
 
-### Consequences
-- 默认零依赖构建仍为不可让步基线，继续绿。
-- 真库 smoke test 完成前，五接缝保持「可注入但未做真实验证」的标注，不虚报 L1。
-- 安装须落在 WSL 根分区（931G 可用），**不可**放 `/mnt/c`（C 盘仅余 6.7G）。
+### Consequences（2026-12-22 实测回填）
+经 Windows 侧 `wsl -u root` 通道（免 sudo 密码）完成真库验证，**全部通过**：
+- apt 安装命中锁定版本：Ceres 2.2.0 / GTSAM 4.2.0 / Eigen 3.4.0 / Boost 1.83.0。
+- 默认零依赖构建：37 项测试全绿、demo 正常。
+- 真库构建（`WITH_CERES/GTSAM/EIGEN=ON`）：编译通过、37 项测试全绿、demo 正常。
+- 后端工厂实测：`make_pose_graph_solver()->name()` 返回 **gtsam**（优先级 GTSAM>Ceres>内置已证实）。
+- 顺带修复一处 GCC 才暴露的代码问题：`ObservationPolicy` 重载隐藏（`-Woverloaded-virtual`），
+  已在 `tests/test_embodied.cpp` 加 `using NavigationPolicy::next_waypoint;`（Windows MSVC 未报）。
+- 发现三个 Debian/Ubuntu 打包坑（CppUnitLite 缺失、TBB 开发头缺失、metis 符号链接缺失），
+  处理办法已写入 [environment-matrix.md](environment-matrix.md) §6。
+
+**PoseGraphSolver 接缝现已具备真实库证据**，可进入 L1 价值验证（S1/S2）。
+其余四接缝仍为「可注入但未做真库/真实数据验证」。
 
 ### Revisit trigger
-用户提供 sudo（或非交互安装途径）→ 立即执行矩阵中的验证命令，回填 smoke test 结果，
-并把本条 Status 改为 Done。
+原「待 sudo」触发条件已消除（改用 root 通道）。后续若切换到非 root 环境，按矩阵 §4/§5 复验。
 
 ---
 

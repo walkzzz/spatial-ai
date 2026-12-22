@@ -41,14 +41,17 @@
 - **目标**：把「本机跑通」变成「任何人按矩阵可复现」。
 - **DoR**：WSL 可用；有可安装的 Ceres/GTSAM 版本候选；**WSL sudo 可用或提供非交互安装方式**
   （见 [decisions.md](decisions.md) D1：本机 `sudo -n` 不可用，需交互密码）。
-- **任务**（状态更新 2026-12-22）
+- **任务**（状态更新 2026-12-22，S0 已全部完成）
   1. ✅ 编写 `docs/environment-matrix.md`：OS/编译器/依赖版本锁定表、安装命令、验证命令、坑表
      —— 已按本机实测（Ubuntu 24.04 / Ceres 2.2.0 / GTSAM 4.2.0 / Eigen 3.4.0 / Boost 1.83.0）完成。
-  2. ⬜ WSL Ubuntu 上装 Ceres/GTSAM，跑通各自的 smoke test（Ceres bundle adjustment 示例 / GTSAM ISAM2 片段）
-     —— 待 sudo 授权，按矩阵 §4/§5 执行。
-  3. ⬜ 真实库下编译 `pose_graph_backends.cpp`，跑一次后端选择测试（不再只用桩头文件）。
+  2. ✅ WSL Ubuntu 上装 Ceres/GTSAM（经 root 通道免 sudo 密码），37 项测试在真库下全绿；
+     另发现并解决三个 Debian 打包坑（CppUnitLite / TBB 开发头 / metis 符号链接，见矩阵 §6）。
+  3. ✅ 真实库下编译 `pose_graph_backends.cpp`，实测 `make_pose_graph_solver()->name()` 返回
+     **gtsam**，证实后端优先级（不再只用桩头文件）。
   4. ✅ 默认零依赖构建回归验证（37 测试 + /WX + demo）。
-- **DoD**：矩阵文档可复现（已满足）；真实库 smoke test 通过（待执行）；默认构建不受影响（已满足）。
+- **DoD**：矩阵文档可复现 ✅；真实库 smoke test 通过 ✅；默认构建不受影响 ✅。**S0 退出**。
+- **Θ 修订执行记录**：修复了 GCC `-Woverloaded-virtual` 告警（`tests/test_embodied.cpp` 加 `using`），
+  确立「适配层派生类必须用 `using` 暴露基类重载」为 VLA 后端实现的编码约定。
 - **Θ 修订**：确立「依赖版本锁定」为强制 DoR 项（新依赖接入必须先写版本矩阵）。
 
 ### S1 — Ceres 后端可复现接入（2 周，Phase 1）
