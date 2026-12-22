@@ -29,6 +29,9 @@ All notable changes to this project are documented here. The format follows
   measures diff coverage via gcov + `git diff`.
 - `coverage` CMake preset and a CI quality-metrics job that reports H in warn
   mode (never blocks until `enforce` is flipped after two stable weeks).
+- S1: `PoseGraphBackend` explicit factory, Ceres 2.x `QuaternionManifold` adapter,
+  Ceres convergence tests, `bench_pose_graph` percentile benchmark, `ceres`
+  CMake preset and a non-blocking Ceres CI job.
 
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
@@ -42,6 +45,9 @@ All notable changes to this project are documented here. The format follows
   via `SpatialAI::compile_features` (warnings stay private to the framework).
 - MSVC C4819 warnings under `/WX` (`/utf-8`), multi-config CTest/demo/install
   docs, and a `find_package(QUIET)` documentation typo.
+- S1: fixed Hamilton quaternion rotation indexing in the Ceres between-cost and
+  guarded dependency-only helpers so zero-dependency builds stay warning-free
+  under `-Werror`.
 
 ## [0.1.0] - 2026-12-22
 

@@ -27,4 +27,13 @@ target_link_libraries(spatialai_tests PRIVATE
   SpatialAI::gis
   SpatialAI::test_main)
 
+# Tests use these definitions to distinguish "backend unavailable" from a
+# regression; static libraries carry their link-only deps transitively.
+if(SPATIALAI_HAS_CERES)
+  target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_CERES=1)
+endif()
+if(SPATIALAI_HAS_GTSAM)
+  target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_GTSAM=1)
+endif()
+
 add_test(NAME spatialai_unit_tests COMMAND spatialai_tests)

@@ -56,11 +56,24 @@
 
 ### S1 — Ceres 后端可复现接入（2 周，Phase 1）
 - **目标**：让 `SPATIALAI_WITH_CERES=ON` 在真实 Ceres 下可选启用并通过测试。
-- **DoR**：S0 完成；Ceres 版本锁定。
-- **任务**：Ceres 后端单元测试（小位姿图收敛）；CI 增加可选 Ceres job（可 fail-fast 告警态）；
-  更新 build.md 的 Ceres 章节；三级注释示范。
-- **DoD**：真实 Ceres 下 `--gates` 测试通过；默认构建零依赖；文档齐备。
-- **Θ 修订**：后端接入的 DoD 增加「至少一个对照基准」条目。
+- **DoR**：S0 完成 ✅；Ceres 版本锁定 2.2.0 ✅（见 [environment-matrix.md](environment-matrix.md) §2）。
+- **任务**（状态更新 2026-12-22，S1 已全部完成）
+  1. ✅ 新增 `PoseGraphBackend` 显式请求与 `make_pose_graph_solver(Ceres)` 工厂；
+     `pose_graph_backends.cpp` 适配 Ceres 2.x `QuaternionManifold`（兼容 1.x Parameterization），
+     修复 Hamilton 四元数旋转实现的索引错误；显式后端未编译返回 nullptr。
+  2. ✅ Ceres 小位姿图收敛测试（`tests/test_slam.cpp`）：4 节点带旋转链，残差降至 <25%，
+     末端平移误差 <0.05；默认零依赖构建把该后端报告为 unavailable 而非失败。
+  3. ✅ 新增 `bench_pose_graph` 对照基准（P50/P85/P95 误差与延迟）；CI 增加非阻断
+     `ceres-backend` job，跑真库测试、health gates 与基准并上传证据。
+  4. ✅ 更新 `docs/build.md` Ceres 章节、`CMakePresets.json` 的 `ceres` preset、
+     `docs/environment-matrix.md` 坑表与 S1 实测数据；补 `PoseGraphSolver` 接缝三级中英注释。
+- **DoD**：真实 Ceres 39 项测试全绿 ✅；`quality_metrics.py --gates` verdict=pass ✅；
+  默认零依赖构建 39 项测试 + demo 全绿 ✅；双后端共存构建全绿 ✅；文档齐备 ✅。**S1 退出**。
+- **Θ 修订执行记录**：S1 把「至少一个对照基准」纳入后端接入 DoD，并新增
+  `benchmarks/bench_pose_graph.cpp`；实测 Ceres P50 残差 0.00465 vs 松弛 0.00617
+  （比值 0.75，误差下降约 25%），但延迟 P50 0.104 ms vs 0.072 ms（约 1.43×）。
+  该数据证明「精度收益有代价」，不得只报误差不报延迟。
+- **Θ 修订**：后端接入的 DoD 增加「至少一个对照基准」条目（生效）。
 
 ### S2 — GTSAM 后端与双后端选择（2 周，Phase 1）
 - **目标**：GTSAM 因子图后端可选启用；GTSAM/Ceres 共存时选择策略可测。
@@ -125,4 +138,4 @@
 
 本计划不承诺 L4 自适应（需对回路健康度设元观测）；不把理论当打分工具；
 所有「增益/滞后」为机制类比。真实依赖的版本号以 `docs/environment-matrix.md`
-（S0 产出，尚未创建）为准，本文不硬编码具体版本。
+（S0 产出，已创建并持续维护）为准，本文不硬编码具体版本。

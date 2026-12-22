@@ -24,6 +24,7 @@ Available configure presets (`CMakePresets.json`):
 | `release` | `-O3`, `NDEBUG` |
 | `relwithdebinfo` | optimised + debug info |
 | `ci` | Release + warnings-as-errors |
+| `ceres` | Release + real Ceres backend + pose-graph benchmark (optional) |
 | `asan` | Debug + AddressSanitizer/UBSan |
 | `coverage` | Debug + gcov instrumentation (for health-score reporting) |
 | `vcpkg` | Release using `$VCPKG_ROOT` toolchain |
@@ -67,9 +68,32 @@ and find the CLI at `build/apps/spatialai_cli/Release/spatialai_cli`.
 result is printed at configure time. When Ceres or GTSAM is found,
 `SpatialAI::slam` links the corresponding `SpatialAI::ceres` / `SpatialAI::gtsam`
 interface target and compiles the guarded adapter in
-`modules/slam/src/pose_graph_backends.cpp`. If both are available GTSAM wins;
-otherwise the bundled relaxation solver is used. Downstream consumers get the
-same backend definitions through `SpatialAIConfig.cmake`.
+`modules/slam/src/pose_graph_backends.cpp`. Every discovered backend is compiled,
+so `make_pose_graph_solver(PoseGraphBackend::Ceres/Gtsam)` can be tested
+independently; the no-argument factory keeps the automatic priority
+**GTSAM > Ceres > nullptr** (callers then fall back to relaxation). Downstream
+consumers get the same backend definitions through `SpatialAIConfig.cmake`.
+
+## Ceres backend (S1)
+
+Install the locked version from [environment-matrix.md](environment-matrix.md),
+then configure a Ceres-only build:
+
+```bash
+cmake --preset ceres          # WITH_CERES=ON, WITH_GTSAM=OFF, benchmarks=ON
+cmake --build --preset ceres -j
+ctest --preset ceres
+./build/ceres/benchmarks/bench_pose_graph
+```
+
+The Ceres tests request the backend explicitly via
+`make_pose_graph_solver(PoseGraphBackend::Ceres)`: absent Ceres returns
+`nullptr` and the test reports it as unavailable rather than failing the
+zero-dependency build. In a Ceres build the tests assert a small pose graph
+converges, and `bench_pose_graph` prints P50/P85/P95 final error and latency for
+`relaxation` versus `ceres`. CI runs the same path as a non-blocking optional
+job; `quality_metrics.py --gates scripts/quality_gates.json` supplies the health
+report in warn mode.
 
 ## Install and consume
 

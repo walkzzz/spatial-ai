@@ -98,7 +98,8 @@ Roadmap 目标维持 **L3（双环解耦）**，不承诺 L4。S8 达标口径�
 
 ### Consequences
 - [comment-style.md](comment-style.md) 为唯一规范源；DoD 已含「三级文档注释」检查项。
-- 迁移进度按接缝登记，review 时可逐接缝核对。
+- 迁移进度按接缝登记，review 时可逐接缝核对；S1 已完成 `PoseGraphSolver` 接缝迁移，
+  S2–S7 按接缝继续。
 
 ### Revisit trigger
 若某接缝连续两个迭代因注释缺失阻塞 review → 对该接缝单独提前补齐。

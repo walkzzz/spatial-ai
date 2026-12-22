@@ -1,9 +1,9 @@
-#include "spatialai_test.hpp"
+#include "spatialai/slam/slam.hpp"
 
 #include <memory>
 #include <string>
 
-#include "spatialai/slam/slam.hpp"
+#include "spatialai_test.hpp"
 
 using namespace spatialai;
 
@@ -13,13 +13,13 @@ class RecordingSolver : public PoseGraphSolver {
  public:
   const char* name() const override { return "recording"; }
 
-  Status optimize(std::vector<PoseGraphNode>& nodes,
-                  const std::vector<PoseGraphEdge>& edges,
+  Status optimize(std::vector<PoseGraphNode>& nodes, const std::vector<PoseGraphEdge>& edges,
                   int iterations) const override {
     called = true;
     seen_iterations = iterations;
     seen_edges = edges.size();
-    if (nodes.size() > 1) nodes[1].pose.t = {42.0, 0.0, 0.0};
+    if (nodes.size() > 1)
+      nodes[1].pose.t = {42.0, 0.0, 0.0};
     return Status::Ok();
   }
 
@@ -27,6 +27,42 @@ class RecordingSolver : public PoseGraphSolver {
   mutable int seen_iterations{0};
   mutable std::size_t seen_edges{0};
 };
+
+#if defined(SPATIALAI_TEST_HAS_CERES)
+// Deterministic 4-node chain used for real-backend convergence checks.
+std::vector<Pose> small_chain_truth() {
+  std::vector<Pose> truth;
+  for (int i = 0; i < 4; ++i) {
+    Pose pose;
+    pose.R = Quat::from_axis_angle(Vec3{0.0, 0.0, 1.0}, deg2rad(4.0 * i)).to_rotation_matrix();
+    pose.t = {static_cast<Scalar>(i), 0.15 * static_cast<Scalar>(i), 0.0};
+    truth.push_back(pose);
+  }
+  return truth;
+}
+
+PoseGraph make_small_chain(std::unique_ptr<PoseGraphSolver> solver,
+                           const std::vector<Pose>& truth) {
+  PoseGraph graph(std::move(solver));
+  for (std::size_t i = 0; i < truth.size(); ++i) {
+    Pose initial = truth[i];
+    if (i > 0) {
+      initial.t.x += (i % 2 == 0) ? 0.12 : -0.12;
+      initial.t.y -= 0.08;
+      const Scalar angle = (i % 2 == 0) ? 3.0 : -3.0;
+      initial.R = initial.R *
+                  Quat::from_axis_angle(Vec3{0.0, 0.0, 1.0}, deg2rad(angle)).to_rotation_matrix();
+    }
+    graph.add_node(initial, /*fixed=*/i == 0);
+  }
+  for (std::size_t i = 0; i + 1 < truth.size(); ++i) {
+    const Pose relative = truth[i].inverse().compose(truth[i + 1]);
+    CHECK(
+        graph.add_edge(static_cast<int>(i), static_cast<int>(i + 1), relative, Mat6::scaled(20.0)));
+  }
+  return graph;
+}
+#endif  // SPATIALAI_TEST_HAS_CERES
 
 }  // namespace
 
@@ -87,4 +123,47 @@ SPATIALAI_TEST(pose_graph_information_matrix) {
   CHECK(graph.add_edge(0, 1, relative, information));
   CHECK_NEAR(graph.edges()[0].information(0, 0), 3.0, 1e-9);
   CHECK(graph.total_error() > 0.0);
+}
+
+SPATIALAI_TEST(pose_graph_backend_requests) {
+  auto relaxation = make_pose_graph_solver(PoseGraphBackend::Relaxation);
+  CHECK(relaxation != nullptr);
+  CHECK(std::string(relaxation->name()) == "relaxation");
+
+#if defined(SPATIALAI_TEST_HAS_CERES)
+  auto ceres = make_pose_graph_solver(PoseGraphBackend::Ceres);
+  CHECK(ceres != nullptr);
+  CHECK(std::string(ceres->name()) == "ceres");
+#else
+  CHECK(make_pose_graph_solver(PoseGraphBackend::Ceres) == nullptr);
+#endif
+
+#if defined(SPATIALAI_TEST_HAS_GTSAM)
+  auto gtsam = make_pose_graph_solver(PoseGraphBackend::Gtsam);
+  CHECK(gtsam != nullptr);
+  CHECK(std::string(gtsam->name()) == "gtsam");
+#else
+  CHECK(make_pose_graph_solver(PoseGraphBackend::Gtsam) == nullptr);
+#endif
+}
+
+SPATIALAI_TEST(ceres_pose_graph_converges_on_small_chain) {
+  auto solver = make_pose_graph_solver(PoseGraphBackend::Ceres);
+#if !defined(SPATIALAI_TEST_HAS_CERES)
+  CHECK(solver == nullptr);
+  return;
+#else
+  CHECK(solver != nullptr);
+  const std::vector<Pose> truth = small_chain_truth();
+  PoseGraph graph = make_small_chain(std::move(solver), truth);
+  CHECK(std::string(graph.solver().name()) == "ceres");
+
+  const Scalar before = graph.total_error();
+  CHECK(graph.optimize(60).ok());
+  const Scalar after = graph.total_error();
+  CHECK(before > 0.0);
+  CHECK(after < before * 0.25);
+  CHECK_NEAR(graph.nodes()[3].pose.t.x, truth[3].t.x, 0.05);
+  CHECK_NEAR(graph.nodes()[3].pose.t.y, truth[3].t.y, 0.05);
+#endif
 }

@@ -1,10 +1,21 @@
+/// @file pose_graph_backends.cpp
+/// @brief 【中】位姿图真实后端适配层：Ceres 自微积分代价函数与 GTSAM 因子图。
+/// @brief 【EN】Real pose-graph backends: Ceres autodiff costs and GTSAM factor graphs.
+/// @details 【中】后端通过工厂显式请求或自动优先级选择；未编译的可选依赖返回 nullptr，
+///          默认构建保持零依赖。所有实现遵守 PoseGraphSolver 契约（固定节点、越界边、Status）。
+///          【EN】Backends are requested explicitly or selected by priority; uncompiled optional
+///          dependencies return nullptr so the default build stays dependency-free. All adapters
+///          honour the PoseGraphSolver contract (fixed nodes, invalid edges, Status).
+
 #include "spatialai/slam/slam.hpp"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 
 #if defined(SPATIALAI_USE_CERES)
 #include <ceres/ceres.h>
+#include <ceres/version.h>
 #endif
 
 #if defined(SPATIALAI_USE_GTSAM)
@@ -19,7 +30,10 @@
 namespace spatialai {
 namespace {
 
+#if defined(SPATIALAI_USE_CERES) || defined(SPATIALAI_USE_GTSAM)
 // --- quaternion helpers (w, x, y, z), dependency-free --------------------
+/// @brief 【中】旋转矩阵→单位四元数（w,x,y,z）；数值稳定分支取自最大对角元。
+/// @brief 【EN】Convert a rotation matrix to a unit quaternion (w,x,y,z).
 
 Quat quat_from_matrix(const Mat3& r) {
   const Scalar tr = r(0, 0) + r(1, 1) + r(2, 2);
@@ -51,12 +65,17 @@ Quat quat_from_matrix(const Mat3& r) {
   }
   const Scalar n = std::sqrt(q.w * q.w + q.x * q.x + q.y * q.y + q.z * q.z);
   if (n > kEpsilon) {
-    q.w /= n; q.x /= n; q.y /= n; q.z /= n;
+    q.w /= n;
+    q.x /= n;
+    q.y /= n;
+    q.z /= n;
   }
   return q;
 }
 
-Mat3 matrix_from_quat(const Quat& q) { return q.to_rotation_matrix(); }
+Mat3 matrix_from_quat(const Quat& q) {
+  return q.to_rotation_matrix();
+}
 
 std::array<double, 4> array_from_quat(const Quat& q) {
   return {{q.w, q.x, q.y, q.z}};
@@ -68,6 +87,7 @@ Pose pose_from_arrays(const Quat& q, const Vec3& t) {
   pose.t = t;
   return pose;
 }
+#endif  // any real backend compiled
 
 #if defined(SPATIALAI_USE_CERES)
 
@@ -89,27 +109,30 @@ void quat_conjugate(const T* q, T* out) {
 
 template <typename T>
 void quat_rotate(const T* q, const T* v, T* out) {
+  // Hamilton convention q = [w, x, y, z]:
   // v' = v + 2*q_w*(q_vec x v) + 2*q_vec x (q_vec x v).
-  const T cx = q[1] * v[2] - q[2] * v[1];
-  const T cy = q[2] * v[0] - q[0] * v[2];
-  const T cz = q[0] * v[1] - q[1] * v[0];
-  const T dx = q[1] * cz - q[2] * cy;
-  const T dy = q[2] * cx - q[0] * cz;
-  const T dz = q[0] * cy - q[1] * cx;
+  const T cx = q[2] * v[2] - q[3] * v[1];
+  const T cy = q[3] * v[0] - q[1] * v[2];
+  const T cz = q[1] * v[1] - q[2] * v[0];
+  const T dx = q[2] * cz - q[3] * cy;
+  const T dy = q[3] * cx - q[1] * cz;
+  const T dz = q[1] * cy - q[2] * cx;
   out[0] = v[0] + T(2) * (q[0] * cx + dx);
   out[1] = v[1] + T(2) * (q[0] * cy + dy);
   out[2] = v[2] + T(2) * (q[0] * cz + dz);
 }
 
+/// @brief 【中】Ceres 6D 位姿间残差：旋转取相对四元数虚部×2，平移取旋转到 from 系的差。
+/// @brief 【EN】Ceres 6D between-cost: rotation uses 2*imaginary quaternion error, translation uses
+///              the difference rotated into the from frame.
 struct BetweenCost {
   std::array<double, 4> q_rel{};
   std::array<double, 3> t_rel{};
   std::array<double, 6> sqrt_info{};
 
   template <typename T>
-  bool operator()(const T* const q_from, const T* const t_from,
-                  const T* const q_to, const T* const t_to,
-                  T* residual) const {
+  bool operator()(const T* const q_from, const T* const t_from, const T* const q_to,
+                  const T* const t_to, T* residual) const {
     T qr[4], tr[3];
     for (int i = 0; i < 4; ++i) qr[i] = T(q_rel[static_cast<std::size_t>(i)]);
     for (int i = 0; i < 3; ++i) tr[i] = T(t_rel[static_cast<std::size_t>(i)]);
@@ -121,9 +144,10 @@ struct BetweenCost {
 
     T inv_q[4];
     quat_conjugate(predicted_q, inv_q);
-    const T q_norm = ceres::sqrt(inv_q[0] * inv_q[0] + inv_q[1] * inv_q[1] +
-                                 inv_q[2] * inv_q[2] + inv_q[3] * inv_q[3]);
-    if (q_norm < T(1e-12)) return false;
+    const T q_norm = ceres::sqrt(inv_q[0] * inv_q[0] + inv_q[1] * inv_q[1] + inv_q[2] * inv_q[2] +
+                                 inv_q[3] * inv_q[3]);
+    if (q_norm < T(1e-12))
+      return false;
     for (int i = 0; i < 4; ++i) inv_q[i] /= q_norm;
 
     for (int i = 0; i < 3; ++i) delta[i] = t_to[i] - predicted_t[i];
@@ -141,30 +165,43 @@ struct BetweenCost {
   }
 };
 
+/// @brief 【中】Ceres Solver 位姿图后端；DENSE_QR + 四元数流形（2.x Manifold / 1.x
+/// Parameterization）。
+/// @brief 【EN】Ceres Solver pose-graph backend with DENSE_QR and quaternion manifold support.
+/// @details 【中】只在 SPATIALAI_USE_CERES 下编译；信息矩阵仅取对角线开方作为权重，
+///          后续可升级为完整 Cholesky 白化。
+///          【EN】Compiled only with SPATIALAI_USE_CERES; the information matrix is currently
+///          diagonal-whitened and can later be upgraded to full Cholesky whitening.
 class CeresPoseGraphSolver : public PoseGraphSolver {
  public:
   const char* name() const override { return "ceres"; }
 
-  Status optimize(std::vector<PoseGraphNode>& nodes,
-                  const std::vector<PoseGraphEdge>& edges,
+  Status optimize(std::vector<PoseGraphNode>& nodes, const std::vector<PoseGraphEdge>& edges,
                   int iterations) const override {
-    if (nodes.empty()) return Status::FailedPrecondition("pose graph has no nodes");
-    if (iterations < 0) return Status::InvalidArgument("iterations must be >= 0");
+    if (nodes.empty())
+      return Status::FailedPrecondition("pose graph has no nodes");
+    if (iterations < 0)
+      return Status::InvalidArgument("iterations must be >= 0");
 
     std::vector<std::array<double, 4>> orientations(nodes.size());
     std::vector<std::array<double, 3>> translations(nodes.size());
     for (std::size_t i = 0; i < nodes.size(); ++i) {
-      const Quat q = quat_from_matrix(nodes[i].pose.R);
-      for (int k = 0; k < 4; ++k) orientations[i][static_cast<std::size_t>(k)] = (&q.w)[k];
-      translations[i][0] = nodes[i].pose.t.x;
-      translations[i][1] = nodes[i].pose.t.y;
-      translations[i][2] = nodes[i].pose.t.z;
+      orientations[i] = array_from_quat(quat_from_matrix(nodes[i].pose.R));
+      translations[i] = {{nodes[i].pose.t.x, nodes[i].pose.t.y, nodes[i].pose.t.z}};
     }
 
     ceres::Problem problem;
-    auto* quaternion_parameterization = new ceres::QuaternionParameterization;
     for (std::size_t i = 0; i < nodes.size(); ++i) {
+      // Ceres 2.x replaced LocalParameterization with Manifold; allocate one
+      // owned object per block because Problem takes ownership.
+#if CERES_VERSION_MAJOR >= 2
+      auto* quaternion_manifold = new ceres::QuaternionManifold;
+      problem.AddParameterBlock(orientations[i].data(), 4);
+      problem.SetManifold(orientations[i].data(), quaternion_manifold);
+#else
+      auto* quaternion_parameterization = new ceres::QuaternionParameterization;
       problem.AddParameterBlock(orientations[i].data(), 4, quaternion_parameterization);
+#endif
       problem.AddParameterBlock(translations[i].data(), 3);
       if (nodes[i].fixed) {
         problem.SetParameterBlockConstant(orientations[i].data());
@@ -172,8 +209,7 @@ class CeresPoseGraphSolver : public PoseGraphSolver {
       }
     }
     for (const auto& edge : edges) {
-      if (edge.from < 0 || edge.to < 0 ||
-          static_cast<std::size_t>(edge.from) >= nodes.size() ||
+      if (edge.from < 0 || edge.to < 0 || static_cast<std::size_t>(edge.from) >= nodes.size() ||
           static_cast<std::size_t>(edge.to) >= nodes.size()) {
         continue;
       }
@@ -199,11 +235,12 @@ class CeresPoseGraphSolver : public PoseGraphSolver {
     }
     for (std::size_t i = 0; i < nodes.size(); ++i) {
       Quat q;
-      q.w = orientations[i][0]; q.x = orientations[i][1];
-      q.y = orientations[i][2]; q.z = orientations[i][3];
-      nodes[i].pose = pose_from_arrays(q, {translations[i][0],
-                                            translations[i][1],
-                                            translations[i][2]});
+      q.w = orientations[i][0];
+      q.x = orientations[i][1];
+      q.y = orientations[i][2];
+      q.z = orientations[i][3];
+      nodes[i].pose =
+          pose_from_arrays(q, {translations[i][0], translations[i][1], translations[i][2]});
     }
     return Status::Ok();
   }
@@ -222,15 +259,21 @@ class CeresPoseGraphSolver : public PoseGraphSolver {
 
 #if defined(SPATIALAI_USE_GTSAM)
 
+/// @brief 【中】GTSAM 因子图后端：BetweenFactor + Levenberg-Marquardt。
+/// @brief 【EN】GTSAM factor-graph backend: BetweenFactor plus Levenberg-Marquardt.
+/// @details 【中】只在 SPATIALAI_USE_GTSAM 下编译；信息矩阵对角线作为 Diagonal::Precisions。
+///          【EN】Compiled only with SPATIALAI_USE_GTSAM; diagonal information feeds
+///          Diagonal::Precisions.
 class GtsamPoseGraphSolver : public PoseGraphSolver {
  public:
   const char* name() const override { return "gtsam"; }
 
-  Status optimize(std::vector<PoseGraphNode>& nodes,
-                  const std::vector<PoseGraphEdge>& edges,
+  Status optimize(std::vector<PoseGraphNode>& nodes, const std::vector<PoseGraphEdge>& edges,
                   int iterations) const override {
-    if (nodes.empty()) return Status::FailedPrecondition("pose graph has no nodes");
-    if (iterations < 0) return Status::InvalidArgument("iterations must be >= 0");
+    if (nodes.empty())
+      return Status::FailedPrecondition("pose graph has no nodes");
+    if (iterations < 0)
+      return Status::InvalidArgument("iterations must be >= 0");
 
     gtsam::NonlinearFactorGraph graph;
     gtsam::Values initial;
@@ -240,14 +283,13 @@ class GtsamPoseGraphSolver : public PoseGraphSolver {
       const gtsam::Point3 translation(node.pose.t.x, node.pose.t.y, node.pose.t.z);
       initial.insert(static_cast<gtsam::Key>(node.id), gtsam::Pose3(rotation, translation));
       if (node.fixed) {
-        graph.add(gtsam::PriorFactor<gtsam::Pose3>(
-            static_cast<gtsam::Key>(node.id), gtsam::Pose3(rotation, translation),
-            gtsam::noiseModel::Constrained::All(6)));
+        graph.add(gtsam::PriorFactor<gtsam::Pose3>(static_cast<gtsam::Key>(node.id),
+                                                   gtsam::Pose3(rotation, translation),
+                                                   gtsam::noiseModel::Constrained::All(6)));
       }
     }
     for (const auto& edge : edges) {
-      if (edge.from < 0 || edge.to < 0 ||
-          static_cast<std::size_t>(edge.from) >= nodes.size() ||
+      if (edge.from < 0 || edge.to < 0 || static_cast<std::size_t>(edge.from) >= nodes.size() ||
           static_cast<std::size_t>(edge.to) >= nodes.size()) {
         continue;
       }
@@ -274,7 +316,10 @@ class GtsamPoseGraphSolver : public PoseGraphSolver {
       const gtsam::Point3 translation = pose.translation();
       const auto eigen_q = rotation.toQuaternion();
       Quat q;
-      q.w = eigen_q.w(); q.x = eigen_q.x(); q.y = eigen_q.y(); q.z = eigen_q.z();
+      q.w = eigen_q.w();
+      q.x = eigen_q.x();
+      q.y = eigen_q.y();
+      q.z = eigen_q.z();
       node.pose = pose_from_arrays(q, {translation.x(), translation.y(), translation.z()});
     }
     return Status::Ok();
@@ -284,6 +329,28 @@ class GtsamPoseGraphSolver : public PoseGraphSolver {
 #endif  // SPATIALAI_USE_GTSAM
 
 }  // namespace
+
+std::unique_ptr<PoseGraphSolver> make_pose_graph_solver(PoseGraphBackend backend) {
+  switch (backend) {
+    case PoseGraphBackend::Auto:
+      return make_pose_graph_solver();
+    case PoseGraphBackend::Relaxation:
+      return std::unique_ptr<PoseGraphSolver>(new RelaxationPoseGraphSolver());
+    case PoseGraphBackend::Ceres:
+#if defined(SPATIALAI_USE_CERES)
+      return std::unique_ptr<PoseGraphSolver>(new CeresPoseGraphSolver());
+#else
+      return nullptr;
+#endif
+    case PoseGraphBackend::Gtsam:
+#if defined(SPATIALAI_USE_GTSAM)
+      return std::unique_ptr<PoseGraphSolver>(new GtsamPoseGraphSolver());
+#else
+      return nullptr;
+#endif
+  }
+  return make_pose_graph_solver();
+}
 
 std::unique_ptr<PoseGraphSolver> make_pose_graph_solver() {
 #if defined(SPATIALAI_USE_GTSAM)

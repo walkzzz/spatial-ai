@@ -43,6 +43,19 @@
       }
     },
     {
+      "name": "ceres",
+      "displayName": "Release + Ceres backend (optional)",
+      "inherits": "base",
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "SPATIALAI_WITH_CERES": "ON",
+        "SPATIALAI_WITH_GTSAM": "OFF",
+        "SPATIALAI_BUILD_BENCHMARKS": "ON",
+        "SPATIALAI_WARNINGS_AS_ERRORS": "ON"
+      }
+    },
+    {
       "name": "asan",
       "displayName": "Debug + ASan/UBSan",
       "inherits": "base",
@@ -84,6 +97,7 @@
     { "name": "release", "configurePreset": "release" },
     { "name": "relwithdebinfo", "configurePreset": "relwithdebinfo" },
     { "name": "ci", "configurePreset": "ci" },
+    { "name": "ceres", "configurePreset": "ceres" },
     { "name": "asan", "configurePreset": "asan" },
     { "name": "coverage", "configurePreset": "coverage" },
     { "name": "unix-makefiles", "configurePreset": "unix-makefiles" },
@@ -93,6 +107,11 @@
     {
       "name": "release",
       "configurePreset": "release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "ceres",
+      "configurePreset": "ceres",
       "output": { "outputOnFailure": true }
     },
     {

@@ -37,6 +37,10 @@ jobs:
           -DCMAKE_CXX_COMPILER=${{ matrix.cxx }}
           -DSPATIALAI_WARNINGS_AS_ERRORS=ON
           -DSPATIALAI_BUILD_BENCHMARKS=OFF
+          -DSPATIALAI_WITH_CERES=OFF
+          -DSPATIALAI_WITH_GTSAM=OFF
+          -DSPATIALAI_WITH_OPENCV=OFF
+          -DSPATIALAI_WITH_OPEN3D=OFF
 
       - name: Build
         run: cmake --build build -j
@@ -50,6 +54,61 @@ jobs:
         with:
           name: junit-${{ matrix.os }}-${{ matrix.cxx }}
           path: build/ctest-junit.xml
+          if-no-files-found: ignore
+
+  ceres-backend:
+    name: Ceres backend (optional, warn mode)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ceres and Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libceres-dev
+
+      - name: Configure Ceres-only build
+        run: >
+          cmake -S . -B build-ceres -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DSPATIALAI_WITH_CERES=ON
+          -DSPATIALAI_WITH_GTSAM=OFF
+          -DSPATIALAI_BUILD_BENCHMARKS=ON
+          -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build build-ceres -j
+
+      - name: Test with JUnit report
+        run: ctest --test-dir build-ceres --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-ceres/ctest-junit.xml"
+
+      - name: Health gates (warn mode)
+        run: >
+          python3 scripts/quality_metrics.py
+          --junit "$GITHUB_WORKSPACE/build-ceres/ctest-junit.xml"
+          --gates scripts/quality_gates.json
+          --output ceres-quality-report.json
+
+      - name: Backend comparison benchmark
+        run: |
+          ./build-ceres/benchmarks/bench_pose_graph | tee ceres-benchmark.txt
+          {
+            echo "### Ceres backend benchmark"
+            cat ceres-benchmark.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Ceres artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ceres-backend
+          path: |
+            build-ceres/ctest-junit.xml
+            ceres-quality-report.json
+            ceres-benchmark.txt
           if-no-files-found: ignore
 
   quality-metrics:
@@ -71,6 +130,10 @@ jobs:
         run: >
           cmake --preset coverage
           -DSPATIALAI_BUILD_BENCHMARKS=OFF
+          -DSPATIALAI_WITH_CERES=OFF
+          -DSPATIALAI_WITH_GTSAM=OFF
+          -DSPATIALAI_WITH_OPENCV=OFF
+          -DSPATIALAI_WITH_OPEN3D=OFF
 
       - name: Build
         run: cmake --build --preset coverage -j

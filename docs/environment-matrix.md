@@ -119,6 +119,9 @@ grep -iE 'ceres|gtsam' build-real/CMakeCache.txt | head
 | GCC `-Woverloaded-virtual`（实测） | 派生类只覆盖 observation 重载时，position-only 重载被隐藏告警 | 派生类加 `using NavigationPolicy::next_waypoint;`（已修 `tests/test_embodied.cpp`） |
 | GTSAM 4.2 需 C++17 | 旧 `-std=c++14` 编译失败 | 项目已用 `cxx_std_17`，勿在下游降级 |
 | Eigen/Boost 混源 ABI 冲突 | 同时用 apt 与 conan/vcpkg 的头导致链接错 | 单一来源：真库验证统一用 apt 同源包 |
+| Ceres 2.x vs 1.14 API 差异（实测） | `ceres::QuaternionParameterization` 不存在；2.2 改用 `ceres::QuaternionManifold` + `Problem::SetManifold` | 适配层按 `CERES_VERSION_MAJOR` 分支：2.x 用 Manifold，1.x 保留 Parameterization；每块单独分配，避免重复释放 |
+| Hamilton 四元数旋转索引（实测） | 自写 `quat_rotate` 用错 `q_vec × v` 分量，Ceres 平移残差放大 10³ 倍 | 统一 `(w,x,y,z)` 与 `cross(u,v)` 索引；已由小位姿图收敛测试锁定 |
+| 可选后端关闭时的 `-Werror=unused-function`（实测） | 无 Ceres/GTSAM 时适配层四元数辅助函数未使用 | 用 `SPATIALAI_USE_*` 包裹辅助函数；测试夹具用 `SPATIALAI_TEST_HAS_CERES` 包裹 |
 | Ceres 2.x vs 1.14 API 差异 | 旧教程的 API 在新版废弃 | 以本机 2.2.0 头文件为准，不照搬 CSDN 的 1.14 代码 |
 | MSVC C4819 | Windows 代码页 936 下中文注释告警 | 已由 `compile_options` 的 `/utf-8` 消除；WSL GCC 无此问题 |
 | `--coverage` 在 MSVC 无效 | Windows 上覆盖率构建失败 | 覆盖率验证用 GCC/WSL（见 [build.md](build.md)） |
@@ -131,3 +134,50 @@ grep -iE 'ceres|gtsam' build-real/CMakeCache.txt | head
 - §5 验证**已通过**（2026-12-22）：接缝 `PoseGraphSolver` 已具备真实库证据，S1/S2 可进入价值验证。
 - CSDN 文中的版本号（Ubuntu 20.04 / Ceres 1.14 / GTSAM 4.0.3）是其 2021 年场景经验，
   本文按本机 C++17 工具链重新定矩阵，仅沿用「先锁版本、再写代码、装完即验证」的纪律。
+
+## 8. S1 实测结果：Ceres 可复现接入（2026-12-22）
+
+### 8.1 命令
+
+```bash
+# Ceres-only（显式后端 + 基准 + 质量门禁）
+cmake -S . -B build-ceres-s1 -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_CERES=ON -DSPATIALAI_WITH_GTSAM=OFF \
+  -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+cmake --build build-ceres-s1 -j
+ctest --test-dir build-ceres-s1 --output-on-failure \
+  --output-junit "$PWD/build-ceres-s1/ctest-junit.xml"
+./build-ceres-s1/benchmarks/bench_pose_graph
+python3 scripts/quality_metrics.py \
+  --junit "$PWD/build-ceres-s1/ctest-junit.xml" \
+  --gates scripts/quality_gates.json --output build-ceres-s1/quality-report.json
+
+# 默认零依赖回归（显式关闭可选依赖）
+cmake -S . -B build-default-s1 -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_CERES=OFF -DSPATIALAI_WITH_GTSAM=OFF \
+  -DSPATIALAI_WITH_EIGEN=OFF -DSPATIALAI_WITH_OPENCV=OFF \
+  -DSPATIALAI_WITH_OPEN3D=OFF -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+cmake --build build-default-s1 -j && ctest --test-dir build-default-s1 --output-on-failure
+```
+
+### 8.2 结果
+
+| 检查 | 实测 |
+|---|---|
+| Ceres-only 配置摘要 | `Eigen=ON OpenCV=OFF Ceres=ON GTSAM=OFF Open3D=OFF` |
+| Ceres-only 测试 | 39/39 通过（新增 `pose_graph_backend_requests`、`ceres_pose_graph_converges_on_small_chain`） |
+| 质量门禁 | `H=1.0`，`verdict=pass`（warn 模式；completeness=0.15，H 为暂定值） |
+| 默认零依赖 | 39/39 通过；CLI demo 正常；Ceres/GTSAM 未链接 |
+| 双后端共存 | `Ceres=ON GTSAM=ON` 配置、编译、39/39 测试通过（自动优先级仍 GTSAM） |
+| 显式后端请求 | `Relaxation` 始终可用；`Ceres`/`Gtsam` 未编译时返回 nullptr |
+
+### 8.3 对照基准（4 节点含回环，7 次固定输入重复）
+
+| 后端 | final_error P50 / P85 / P95 | latency ms P50 / P85 / P95 |
+|---|---|---|
+| relaxation | 0.00617329 / 0.00617329 / 0.00617329 | 0.072447 / 0.0852912 / 0.0890844 |
+| ceres 2.2.0 | 0.00464554 / 0.00464554 / 0.00464554 | 0.103831 / 0.157152 / 0.305247 |
+
+`error_ratio_ceres_over_relaxation = 0.752523`：Ceres 在该小图的 P50 残差下降约 **25%**，
+代价是 P50 延迟约 **1.43×**、P95 约 **3.4×**。样本量小且固定输入，只作为接入证据，
+不作为公开数据集上的泛化结论；后续 S2 需在 g2o/KITTI 子集上重测。

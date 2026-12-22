@@ -51,6 +51,8 @@ No third-party dependency is required; optional integrations (Eigen, OpenCV,
 Ceres, GTSAM, Open3D, pybind11) are auto-detected with `find_package`. When
 Ceres or GTSAM is found, `SpatialAI::slam` links it and the pose-graph backend
 is selected automatically (GTSAM first, then Ceres, then the bundled solver).
+Use `make_pose_graph_solver(PoseGraphBackend::Ceres/Gtsam)` for explicit backend
+tests, or `cmake --preset ceres` for the reproducible S1 Ceres build.
 
 ## Repository layout
 
