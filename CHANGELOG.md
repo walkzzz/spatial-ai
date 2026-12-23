@@ -53,6 +53,13 @@ All notable changes to this project are documented here. The format follows
   render quality comparison), six new tests (51 tests total), bilingual
   three-level comments for the `RadianceField` seam, a `radiance-field` CI job,
   and `docs/s4-radiance-field-report.md` with ADR D6.
+- S5: `StructuredLatent` (TRELLIS SLAT-compatible sparse grid latents) with
+  zero-dependency deterministic little-endian binary codec and hex IEEE754 JSON
+  codec (bit-exact for NaN/±Inf/-0), `make_structured_latent_result` /
+  `decode_structured_latent` bridge into `GenerationResult`, downstream consumer
+  example `example_structured_latent`, six new tests (57 total), bilingual
+  three-level comments for the `Generator` seam, a `generation-latent` CI job,
+  and `docs/s5-structured-latent-report.md` with ADR D7.
 
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the

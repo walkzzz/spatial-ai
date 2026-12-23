@@ -1,0 +1,957 @@
+modules/core/include/spatialai/core/config.hpp:6:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <cctype>
+^
+modules/core/include/spatialai/core/config.hpp:32:24: error: code should be clang-formatted [-Wclang-format-violations]
+    if (raw == nullptr) return fallback;
+                       ^
+modules/core/include/spatialai/core/config.hpp:35:20: error: code should be clang-formatted [-Wclang-format-violations]
+    if (iss >> out) return out;
+                   ^
+modules/core/include/spatialai/core/config.hpp:47:22: error: code should be clang-formatted [-Wclang-format-violations]
+  if (raw == nullptr) return fallback;
+                     ^
+modules/core/include/spatialai/core/config.hpp:50:58: error: code should be clang-formatted [-Wclang-format-violations]
+  if (v == "true" || v == "1" || v == "yes" || v == "on") return true;
+                                                         ^
+modules/core/include/spatialai/core/config.hpp:51:59: error: code should be clang-formatted [-Wclang-format-violations]
+  if (v == "false" || v == "0" || v == "no" || v == "off") return false;
+                                                          ^
+modules/core/include/spatialai/core/log.hpp:21:35: error: code should be clang-formatted [-Wclang-format-violations]
+#define SPATIALAI_LOG(level, expr)                                        \
+                                  ^
+modules/core/include/spatialai/core/log.hpp:22:7: error: code should be clang-formatted [-Wclang-format-violations]
+  do {                                                                    \
+      ^
+modules/core/include/spatialai/core/log.hpp:23:42: error: code should be clang-formatted [-Wclang-format-violations]
+    if (::spatialai::should_log(level)) {                                  \
+                                         ^
+modules/core/include/spatialai/core/log.hpp:24:40: error: code should be clang-formatted [-Wclang-format-violations]
+      std::ostringstream _spatialai_ss;                                    \
+                                       ^
+modules/core/include/spatialai/core/log.hpp:25:29: error: code should be clang-formatted [-Wclang-format-violations]
+      _spatialai_ss << expr;                                               \
+                            ^
+modules/core/include/spatialai/core/log.hpp:26:60: error: code should be clang-formatted [-Wclang-format-violations]
+      ::spatialai::log_message((level), __FILE__, __LINE__,                \
+                                                           ^
+modules/core/include/spatialai/core/log.hpp:27:53: error: code should be clang-formatted [-Wclang-format-violations]
+                               _spatialai_ss.str());                        \
+                                                    ^
+modules/core/include/spatialai/core/log.hpp:28:6: error: code should be clang-formatted [-Wclang-format-violations]
+    }                                                                     \
+     ^
+modules/core/include/spatialai/core/log.hpp:33:29: error: code should be clang-formatted [-Wclang-format-violations]
+#define SPATIALAI_INFO(expr)  SPATIALAI_LOG(::spatialai::LogLevel::kInfo, expr)
+                            ^
+modules/core/include/spatialai/core/log.hpp:34:29: error: code should be clang-formatted [-Wclang-format-violations]
+#define SPATIALAI_WARN(expr)  SPATIALAI_LOG(::spatialai::LogLevel::kWarn, expr)
+                            ^
+modules/core/include/spatialai/core/status.hpp:25:26: error: code should be clang-formatted [-Wclang-format-violations]
+    case StatusCode::kOk: return "OK";
+                         ^
+modules/core/include/spatialai/core/status.hpp:26:39: error: code should be clang-formatted [-Wclang-format-violations]
+    case StatusCode::kInvalidArgument: return "INVALID_ARGUMENT";
+                                      ^
+modules/core/include/spatialai/core/status.hpp:27:32: error: code should be clang-formatted [-Wclang-format-violations]
+    case StatusCode::kNotFound: return "NOT_FOUND";
+                               ^
+modules/core/include/spatialai/core/status.hpp:28:42: error: code should be clang-formatted [-Wclang-format-violations]
+    case StatusCode::kFailedPrecondition: return "FAILED_PRECONDITION";
+                                         ^
+modules/core/include/spatialai/core/status.hpp:29:34: error: code should be clang-formatted [-Wclang-format-violations]
+    case StatusCode::kOutOfRange: return "OUT_OF_RANGE";
+                                 ^
+modules/core/include/spatialai/core/status.hpp:30:37: error: code should be clang-formatted [-Wclang-format-violations]
+    case StatusCode::kUnimplemented: return "UNIMPLEMENTED";
+                                    ^
+modules/core/include/spatialai/core/status.hpp:31:32: error: code should be clang-formatted [-Wclang-format-violations]
+    case StatusCode::kInternal: return "INTERNAL";
+                               ^
+modules/core/include/spatialai/core/status.hpp:39:47: error: code should be clang-formatted [-Wclang-format-violations]
+  Status(StatusCode code, std::string message)
+                                              ^
+modules/core/include/spatialai/core/status.hpp:46:54: error: code should be clang-formatted [-Wclang-format-violations]
+    return std::string(spatialai::to_string(code_)) +
+                                                     ^
+modules/core/include/spatialai/core/status.hpp:51:49: error: code should be clang-formatted [-Wclang-format-violations]
+  static Status InvalidArgument(std::string m) { return {StatusCode::kInvalidArgument, std::move(m)}; }
+                                                ^
+modules/core/include/spatialai/core/status.hpp:51:102: error: code should be clang-formatted [-Wclang-format-violations]
+  static Status InvalidArgument(std::string m) { return {StatusCode::kInvalidArgument, std::move(m)}; }
+                                                                                                     ^
+modules/core/include/spatialai/core/status.hpp:53:52: error: code should be clang-formatted [-Wclang-format-violations]
+  static Status FailedPrecondition(std::string m) { return {StatusCode::kFailedPrecondition, std::move(m)}; }
+                                                   ^
+modules/core/include/spatialai/core/status.hpp:53:108: error: code should be clang-formatted [-Wclang-format-violations]
+  static Status FailedPrecondition(std::string m) { return {StatusCode::kFailedPrecondition, std::move(m)}; }
+                                                                                                           ^
+modules/core/include/spatialai/core/status.hpp:66:57: error: code should be clang-formatted [-Wclang-format-violations]
+  StatusOr(const T& value) : value_(value), ok_(true) {}          // NOLINT
+                                                        ^
+modules/core/include/spatialai/core/status.hpp:67:63: error: code should be clang-formatted [-Wclang-format-violations]
+  StatusOr(T&& value) : value_(std::move(value)), ok_(true) {}    // NOLINT
+                                                              ^
+modules/core/include/spatialai/core/status.hpp:68:66: error: code should be clang-formatted [-Wclang-format-violations]
+  StatusOr(const Status& status) : status_(status), ok_(false) {} // NOLINT
+                                                                 ^
+modules/core/include/spatialai/core/types.hpp:13:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <array>
+^
+modules/core/include/spatialai/core/types.hpp:29:31: error: code should be clang-formatted [-Wclang-format-violations]
+inline constexpr Scalar pi() { return 3.14159265358979323846; }
+                              ^
+modules/core/include/spatialai/core/types.hpp:29:62: error: code should be clang-formatted [-Wclang-format-violations]
+inline constexpr Scalar pi() { return 3.14159265358979323846; }
+                                                             ^
+modules/core/include/spatialai/core/types.hpp:35:34: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar deg2rad(Scalar d) { return d * pi() / 180.0; }
+                                 ^
+modules/core/include/spatialai/core/types.hpp:35:59: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar deg2rad(Scalar d) { return d * pi() / 180.0; }
+                                                          ^
+modules/core/include/spatialai/core/types.hpp:41:34: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar rad2deg(Scalar r) { return r * 180.0 / pi(); }
+                                 ^
+modules/core/include/spatialai/core/types.hpp:41:59: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar rad2deg(Scalar r) { return r * 180.0 / pi(); }
+                                                          ^
+modules/core/include/spatialai/core/types.hpp:70:61: error: code should be clang-formatted [-Wclang-format-violations]
+  constexpr Vec4(Scalar x_, Scalar y_, Scalar z_, Scalar w_)
+                                                            ^
+modules/core/include/spatialai/core/types.hpp:77:54: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec2 operator+(const Vec2& a, const Vec2& b) { return {a.x + b.x, a.y + b.y}; }
+                                                     ^
+modules/core/include/spatialai/core/types.hpp:77:85: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec2 operator+(const Vec2& a, const Vec2& b) { return {a.x + b.x, a.y + b.y}; }
+                                                                                    ^
+modules/core/include/spatialai/core/types.hpp:78:54: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec2 operator-(const Vec2& a, const Vec2& b) { return {a.x - b.x, a.y - b.y}; }
+                                                     ^
+modules/core/include/spatialai/core/types.hpp:78:85: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec2 operator-(const Vec2& a, const Vec2& b) { return {a.x - b.x, a.y - b.y}; }
+                                                                                    ^
+modules/core/include/spatialai/core/types.hpp:79:49: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec2 operator*(const Vec2& a, Scalar s) { return {a.x * s, a.y * s}; }
+                                                ^
+modules/core/include/spatialai/core/types.hpp:79:76: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec2 operator*(const Vec2& a, Scalar s) { return {a.x * s, a.y * s}; }
+                                                                           ^
+modules/core/include/spatialai/core/types.hpp:80:49: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec2 operator*(Scalar s, const Vec2& a) { return a * s; }
+                                                ^
+modules/core/include/spatialai/core/types.hpp:80:63: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec2 operator*(Scalar s, const Vec2& a) { return a * s; }
+                                                              ^
+modules/core/include/spatialai/core/types.hpp:82:54: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator+(const Vec3& a, const Vec3& b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
+                                                     ^
+modules/core/include/spatialai/core/types.hpp:82:96: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator+(const Vec3& a, const Vec3& b) { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
+                                                                                               ^
+modules/core/include/spatialai/core/types.hpp:83:54: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator-(const Vec3& a, const Vec3& b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+                                                     ^
+modules/core/include/spatialai/core/types.hpp:83:96: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator-(const Vec3& a, const Vec3& b) { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+                                                                                               ^
+modules/core/include/spatialai/core/types.hpp:84:39: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator-(const Vec3& a) { return {-a.x, -a.y, -a.z}; }
+                                      ^
+modules/core/include/spatialai/core/types.hpp:84:66: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator-(const Vec3& a) { return {-a.x, -a.y, -a.z}; }
+                                                                 ^
+modules/core/include/spatialai/core/types.hpp:85:49: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator*(const Vec3& a, Scalar s) { return {a.x * s, a.y * s, a.z * s}; }
+                                                ^
+modules/core/include/spatialai/core/types.hpp:85:85: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator*(const Vec3& a, Scalar s) { return {a.x * s, a.y * s, a.z * s}; }
+                                                                                    ^
+modules/core/include/spatialai/core/types.hpp:86:49: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator*(Scalar s, const Vec3& a) { return a * s; }
+                                                ^
+modules/core/include/spatialai/core/types.hpp:86:63: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator*(Scalar s, const Vec3& a) { return a * s; }
+                                                              ^
+modules/core/include/spatialai/core/types.hpp:87:49: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator/(const Vec3& a, Scalar s) { return {a.x / s, a.y / s, a.z / s}; }
+                                                ^
+modules/core/include/spatialai/core/types.hpp:87:85: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 operator/(const Vec3& a, Scalar s) { return {a.x / s, a.y / s, a.z / s}; }
+                                                                                    ^
+modules/core/include/spatialai/core/types.hpp:88:50: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3& operator+=(Vec3& a, const Vec3& b) { a.x += b.x; a.y += b.y; a.z += b.z; return a; }
+                                                 ^
+modules/core/include/spatialai/core/types.hpp:88:62: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3& operator+=(Vec3& a, const Vec3& b) { a.x += b.x; a.y += b.y; a.z += b.z; return a; }
+                                                             ^
+modules/core/include/spatialai/core/types.hpp:88:74: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3& operator+=(Vec3& a, const Vec3& b) { a.x += b.x; a.y += b.y; a.z += b.z; return a; }
+                                                                         ^
+modules/core/include/spatialai/core/types.hpp:88:86: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3& operator+=(Vec3& a, const Vec3& b) { a.x += b.x; a.y += b.y; a.z += b.z; return a; }
+                                                                                     ^
+modules/core/include/spatialai/core/types.hpp:88:96: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3& operator+=(Vec3& a, const Vec3& b) { a.x += b.x; a.y += b.y; a.z += b.z; return a; }
+                                                                                               ^
+modules/core/include/spatialai/core/types.hpp:89:50: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3& operator-=(Vec3& a, const Vec3& b) { a.x -= b.x; a.y -= b.y; a.z -= b.z; return a; }
+                                                 ^
+modules/core/include/spatialai/core/types.hpp:89:62: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3& operator-=(Vec3& a, const Vec3& b) { a.x -= b.x; a.y -= b.y; a.z -= b.z; return a; }
+                                                             ^
+modules/core/include/spatialai/core/types.hpp:89:74: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3& operator-=(Vec3& a, const Vec3& b) { a.x -= b.x; a.y -= b.y; a.z -= b.z; return a; }
+                                                                         ^
+modules/core/include/spatialai/core/types.hpp:89:86: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3& operator-=(Vec3& a, const Vec3& b) { a.x -= b.x; a.y -= b.y; a.z -= b.z; return a; }
+                                                                                     ^
+modules/core/include/spatialai/core/types.hpp:89:96: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3& operator-=(Vec3& a, const Vec3& b) { a.x -= b.x; a.y -= b.y; a.z -= b.z; return a; }
+                                                                                               ^
+modules/core/include/spatialai/core/types.hpp:90:55: error: code should be clang-formatted [-Wclang-format-violations]
+inline bool operator==(const Vec3& a, const Vec3& b) { return a.x == b.x && a.y == b.y && a.z == b.z; }
+                                                      ^
+modules/core/include/spatialai/core/types.hpp:90:102: error: code should be clang-formatted [-Wclang-format-violations]
+inline bool operator==(const Vec3& a, const Vec3& b) { return a.x == b.x && a.y == b.y && a.z == b.z; }
+                                                                                                     ^
+modules/core/include/spatialai/core/types.hpp:92:50: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar dot(const Vec2& a, const Vec2& b) { return a.x * b.x + a.y * b.y; }
+                                                 ^
+modules/core/include/spatialai/core/types.hpp:92:80: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar dot(const Vec2& a, const Vec2& b) { return a.x * b.x + a.y * b.y; }
+                                                                               ^
+modules/core/include/spatialai/core/types.hpp:93:50: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar dot(const Vec3& a, const Vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+                                                 ^
+modules/core/include/spatialai/core/types.hpp:93:92: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar dot(const Vec3& a, const Vec3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+                                                                                           ^
+modules/core/include/spatialai/core/types.hpp:97:44: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar squared_norm(const Vec2& a) { return dot(a, a); }
+                                           ^
+modules/core/include/spatialai/core/types.hpp:97:62: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar squared_norm(const Vec2& a) { return dot(a, a); }
+                                                             ^
+modules/core/include/spatialai/core/types.hpp:98:44: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar squared_norm(const Vec3& a) { return dot(a, a); }
+                                           ^
+modules/core/include/spatialai/core/types.hpp:98:62: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar squared_norm(const Vec3& a) { return dot(a, a); }
+                                                             ^
+modules/core/include/spatialai/core/types.hpp:99:36: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar norm(const Vec2& a) { return std::sqrt(squared_norm(a)); }
+                                   ^
+modules/core/include/spatialai/core/types.hpp:99:71: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar norm(const Vec2& a) { return std::sqrt(squared_norm(a)); }
+                                                                      ^
+modules/core/include/spatialai/core/types.hpp:100:36: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar norm(const Vec3& a) { return std::sqrt(squared_norm(a)); }
+                                   ^
+modules/core/include/spatialai/core/types.hpp:100:71: error: code should be clang-formatted [-Wclang-format-violations]
+inline Scalar norm(const Vec3& a) { return std::sqrt(squared_norm(a)); }
+                                                                      ^
+modules/core/include/spatialai/core/types.hpp:105:53: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 hadamard(const Vec3& a, const Vec3& b) { return {a.x * b.x, a.y * b.y, a.z * b.z}; }
+                                                    ^
+modules/core/include/spatialai/core/types.hpp:105:95: error: code should be clang-formatted [-Wclang-format-violations]
+inline Vec3 hadamard(const Vec3& a, const Vec3& b) { return {a.x * b.x, a.y * b.y, a.z * b.z}; }
+                                                                                              ^
+modules/core/include/spatialai/core/types.hpp:115:35: error: code should be clang-formatted [-Wclang-format-violations]
+  std::array<Scalar, 9> m{1, 0, 0,
+                                  ^
+modules/core/include/spatialai/core/types.hpp:116:35: error: code should be clang-formatted [-Wclang-format-violations]
+                          0, 1, 0,
+                                  ^
+modules/core/include/spatialai/core/types.hpp:194:33: error: code should be clang-formatted [-Wclang-format-violations]
+    r(0, 0) = 1 - 2 * (yy + zz); r(0, 1) = 2 * (xy - wz);     r(0, 2) = 2 * (xz + wy);
+                                ^
+modules/core/include/spatialai/core/types.hpp:194:58: error: code should be clang-formatted [-Wclang-format-violations]
+    r(0, 0) = 1 - 2 * (yy + zz); r(0, 1) = 2 * (xy - wz);     r(0, 2) = 2 * (xz + wy);
+                                                         ^
+modules/core/include/spatialai/core/types.hpp:195:29: error: code should be clang-formatted [-Wclang-format-violations]
+    r(1, 0) = 2 * (xy + wz);     r(1, 1) = 1 - 2 * (xx + zz); r(1, 2) = 2 * (yz - wx);
+                            ^
+modules/core/include/spatialai/core/types.hpp:195:62: error: code should be clang-formatted [-Wclang-format-violations]
+    r(1, 0) = 2 * (xy + wz);     r(1, 1) = 1 - 2 * (xx + zz); r(1, 2) = 2 * (yz - wx);
+                                                             ^
+modules/core/include/spatialai/core/types.hpp:196:29: error: code should be clang-formatted [-Wclang-format-violations]
+    r(2, 0) = 2 * (xz - wy);     r(2, 1) = 2 * (yz + wx);     r(2, 2) = 1 - 2 * (xx + yy);
+                            ^
+modules/core/include/spatialai/core/types.hpp:196:58: error: code should be clang-formatted [-Wclang-format-violations]
+    r(2, 0) = 2 * (xz - wy);     r(2, 1) = 2 * (yz + wx);     r(2, 2) = 1 - 2 * (xx + yy);
+                                                         ^
+modules/core/include/spatialai/core/types.hpp:242:32: error: code should be clang-formatted [-Wclang-format-violations]
+  void reserve(std::size_t n) { points.reserve(n); colors.reserve(n); }
+                               ^
+modules/core/include/spatialai/core/types.hpp:242:51: error: code should be clang-formatted [-Wclang-format-violations]
+  void reserve(std::size_t n) { points.reserve(n); colors.reserve(n); }
+                                                  ^
+modules/core/include/spatialai/core/types.hpp:242:70: error: code should be clang-formatted [-Wclang-format-violations]
+  void reserve(std::size_t n) { points.reserve(n); colors.reserve(n); }
+                                                                     ^
+modules/core/include/spatialai/core/types.hpp:244:17: error: code should be clang-formatted [-Wclang-format-violations]
+  void clear() { points.clear(); colors.clear(); }
+                ^
+modules/core/include/spatialai/core/types.hpp:244:33: error: code should be clang-formatted [-Wclang-format-violations]
+  void clear() { points.clear(); colors.clear(); }
+                                ^
+modules/core/include/spatialai/core/types.hpp:244:49: error: code should be clang-formatted [-Wclang-format-violations]
+  void clear() { points.clear(); colors.clear(); }
+                                                ^
+modules/core/include/spatialai/core/types.hpp:252:47: error: code should be clang-formatted [-Wclang-format-violations]
+  Vec3 min{std::numeric_limits<Scalar>::max(),
+                                              ^
+modules/core/include/spatialai/core/types.hpp:255:50: error: code should be clang-formatted [-Wclang-format-violations]
+  Vec3 max{std::numeric_limits<Scalar>::lowest(),
+                                                 ^
+modules/core/include/spatialai/core/types.hpp:267:35: error: code should be clang-formatted [-Wclang-format-violations]
+    min.x = std::fmin(min.x, p.x); min.y = std::fmin(min.y, p.y); min.z = std::fmin(min.z, p.z);
+                                  ^
+modules/core/include/spatialai/core/types.hpp:267:66: error: code should be clang-formatted [-Wclang-format-violations]
+    min.x = std::fmin(min.x, p.x); min.y = std::fmin(min.y, p.y); min.z = std::fmin(min.z, p.z);
+                                                                 ^
+modules/core/include/spatialai/core/types.hpp:268:35: error: code should be clang-formatted [-Wclang-format-violations]
+    max.x = std::fmax(max.x, p.x); max.y = std::fmax(max.y, p.y); max.z = std::fmax(max.z, p.z);
+                                  ^
+modules/core/include/spatialai/core/types.hpp:268:66: error: code should be clang-formatted [-Wclang-format-violations]
+    max.x = std::fmax(max.x, p.x); max.y = std::fmax(max.y, p.y); max.z = std::fmax(max.z, p.z);
+                                                                 ^
+modules/core/include/spatialai/core/types.hpp:271:75: error: code should be clang-formatted [-Wclang-format-violations]
+    return p.x >= min.x && p.x <= max.x && p.y >= min.y && p.y <= max.y &&
+                                                                          ^
+modules/core/include/spatialai/core/types.hpp:272:27: error: code should be clang-formatted [-Wclang-format-violations]
+           p.z >= min.z && p.z <= max.z;
+                          ^
+modules/core/include/spatialai/core/types.hpp:278:42: error: code should be clang-formatted [-Wclang-format-violations]
+    if (d.x <= 0 || d.y <= 0 || d.z <= 0) return 0.0;
+                                         ^
+modules/core/src/config.cpp:24:46: error: code should be clang-formatted [-Wclang-format-violations]
+    if (trimmed.empty() || trimmed[0] == '#') continue;
+                                             ^
+modules/core/src/config.cpp:27:79: error: code should be clang-formatted [-Wclang-format-violations]
+      return Status::InvalidArgument("config line " + std::to_string(lineno) +
+                                                                              ^
+modules/core/src/config.cpp:33:79: error: code should be clang-formatted [-Wclang-format-violations]
+      return Status::InvalidArgument("config line " + std::to_string(lineno) +
+                                                                              ^
+modules/core/src/config.cpp:43:13: error: code should be clang-formatted [-Wclang-format-violations]
+  if (!file) return Status::NotFound("cannot open config file: " + path);
+            ^
+modules/core/src/config.cpp:49:69: error: code should be clang-formatted [-Wclang-format-violations]
+void Config::set(const std::string& key, const std::string& value) { values_[key] = value; }
+                                                                    ^
+modules/core/src/config.cpp:49:91: error: code should be clang-formatted [-Wclang-format-violations]
+void Config::set(const std::string& key, const std::string& value) { values_[key] = value; }
+                                                                                          ^
+modules/core/src/config.cpp:51:49: error: code should be clang-formatted [-Wclang-format-violations]
+bool Config::has(const std::string& key) const { return values_.count(key) != 0; }
+                                                ^
+modules/core/src/config.cpp:51:81: error: code should be clang-formatted [-Wclang-format-violations]
+bool Config::has(const std::string& key) const { return values_.count(key) != 0; }
+                                                                                ^
+modules/core/src/log.cpp:14:27: error: code should be clang-formatted [-Wclang-format-violations]
+    case LogLevel::kTrace: return "TRACE";
+                          ^
+modules/core/src/log.cpp:15:27: error: code should be clang-formatted [-Wclang-format-violations]
+    case LogLevel::kDebug: return "DEBUG";
+                          ^
+modules/core/src/log.cpp:16:26: error: code should be clang-formatted [-Wclang-format-violations]
+    case LogLevel::kInfo: return "INFO";
+                         ^
+modules/core/src/log.cpp:17:26: error: code should be clang-formatted [-Wclang-format-violations]
+    case LogLevel::kWarn: return "WARN";
+                         ^
+modules/core/src/log.cpp:18:27: error: code should be clang-formatted [-Wclang-format-violations]
+    case LogLevel::kError: return "ERROR";
+                          ^
+modules/core/src/log.cpp:19:27: error: code should be clang-formatted [-Wclang-format-violations]
+    case LogLevel::kFatal: return "FATAL";
+                          ^
+modules/core/src/log.cpp:40:77: error: code should be clang-formatted [-Wclang-format-violations]
+  std::fprintf(stderr, "[%s] %s:%d %s\n", log_level_name(level), file, line,
+                                                                            ^
+modules/embodied/include/spatialai/embodied/grid_map.hpp:5:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <utility>
+^
+modules/embodied/include/spatialai/embodied/grid_map.hpp:22:39: error: code should be clang-formatted [-Wclang-format-violations]
+  bool in_bounds(int x, int y) const {
+                                      ^
+modules/embodied/include/spatialai/embodied/grid_map.hpp:23:58: error: code should be clang-formatted [-Wclang-format-violations]
+    return x >= 0 && y >= 0 && x < width_ && y < height_;
+                                                         ^
+modules/embodied/include/spatialai/embodied/planner.hpp:6:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <cstdint>
+^
+modules/embodied/include/spatialai/embodied/planner.hpp:37:23: error: code should be clang-formatted [-Wclang-format-violations]
+  Vec2 position{0, 0};        ///< planar position in world coordinates
+                      ^
+modules/embodied/include/spatialai/embodied/planner.hpp:38:15: error: code should be clang-formatted [-Wclang-format-violations]
+  Pose pose{};                ///< full 6-DoF pose when available
+              ^
+modules/embodied/src/grid_map.cpp:9:18: error: code should be clang-formatted [-Wclang-format-violations]
+  if (width_ < 0) width_ = 0;
+                 ^
+modules/embodied/src/grid_map.cpp:10:19: error: code should be clang-formatted [-Wclang-format-violations]
+  if (height_ < 0) height_ = 0;
+                  ^
+modules/embodied/src/grid_map.cpp:15:24: error: code should be clang-formatted [-Wclang-format-violations]
+  if (!in_bounds(x, y)) return true;  // treat outside as occupied
+                       ^
+modules/embodied/src/grid_map.cpp:20:24: error: code should be clang-formatted [-Wclang-format-violations]
+  if (!in_bounds(x, y)) return;
+                       ^
+modules/embodied/src/grid_map.cpp:30:48: error: code should be clang-formatted [-Wclang-format-violations]
+        if (dx * dx + dy * dy > r * r && r > 0) continue;
+                                               ^
+modules/embodied/src/planner.cpp:54:60: error: code should be clang-formatted [-Wclang-format-violations]
+  const int dirs[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1},
+                                                           ^
+modules/embodied/src/planner.cpp:61:21: error: code should be clang-formatted [-Wclang-format-violations]
+    if (closed[idx]) continue;
+                    ^
+modules/embodied/src/planner.cpp:72:62: error: code should be clang-formatted [-Wclang-format-violations]
+      if (!grid_.in_bounds(nx, ny) || grid_.occupied(nx, ny)) continue;
+                                                             ^
+modules/embodied/src/planner.cpp:93:26: error: code should be clang-formatted [-Wclang-format-violations]
+    if (cur == start_idx) break;
+                         ^
+modules/geometry/include/spatialai/geometry/camera.hpp:12:19: error: code should be clang-formatted [-Wclang-format-violations]
+  Scalar depth{0};      ///< z in camera coordinates
+                  ^
+modules/geometry/include/spatialai/geometry/camera.hpp:13:24: error: code should be clang-formatted [-Wclang-format-violations]
+  bool in_front{false}; ///< depth > 0 and inside the image bounds
+                       ^
+modules/geometry/src/camera.cpp:15:17: error: code should be clang-formatted [-Wclang-format-violations]
+  out.in_front = out.pixel.x >= 0 && out.pixel.x < K_.width &&
+                ^
+modules/geometry/src/camera.cpp:15:63: error: code should be clang-formatted [-Wclang-format-violations]
+  out.in_front = out.pixel.x >= 0 && out.pixel.x < K_.width &&
+                                                              ^
+modules/geometry/src/camera.cpp:21:19: error: code should be clang-formatted [-Wclang-format-violations]
+  if (!K_.valid()) return Status::FailedPrecondition("invalid intrinsics");
+                  ^
+modules/geometry/src/camera.cpp:22:18: error: code should be clang-formatted [-Wclang-format-violations]
+  if (depth <= 0) return Status::InvalidArgument("depth must be positive");
+                 ^
+modules/geometry/src/se3.cpp:12:24: error: code should be clang-formatted [-Wclang-format-violations]
+    R(0, 1) = -omega.z; R(0, 2) = omega.y;
+                       ^
+modules/geometry/src/se3.cpp:13:23: error: code should be clang-formatted [-Wclang-format-violations]
+    R(1, 0) = omega.z;  R(1, 2) = -omega.x;
+                      ^
+modules/geometry/src/se3.cpp:14:24: error: code should be clang-formatted [-Wclang-format-violations]
+    R(2, 0) = -omega.y; R(2, 1) = omega.x;
+                       ^
+modules/geometry/src/se3.cpp:37:43: error: code should be clang-formatted [-Wclang-format-violations]
+    return Vec3{(R(2, 1) - R(1, 2)) * 0.5,
+                                          ^
+modules/geometry/src/se3.cpp:38:43: error: code should be clang-formatted [-Wclang-format-violations]
+                (R(0, 2) - R(2, 0)) * 0.5,
+                                          ^
+modules/geometry/src/se3.cpp:46:31: error: code should be clang-formatted [-Wclang-format-violations]
+    if (R(2, 1) - R(1, 2) < 0) axis.x = -axis.x;
+                              ^
+modules/geometry/src/se3.cpp:47:31: error: code should be clang-formatted [-Wclang-format-violations]
+    if (R(0, 2) - R(2, 0) < 0) axis.y = -axis.y;
+                              ^
+modules/geometry/src/se3.cpp:48:31: error: code should be clang-formatted [-Wclang-format-violations]
+    if (R(1, 0) - R(0, 1) < 0) axis.z = -axis.z;
+                              ^
+modules/geometry/src/se3.cpp:52:44: error: code should be clang-formatted [-Wclang-format-violations]
+  return Vec3{(R(2, 1) - R(1, 2)) * factor,
+                                           ^
+modules/geometry/src/se3.cpp:70:21: error: code should be clang-formatted [-Wclang-format-violations]
+  R(0, 0) = right.x;   R(0, 1) = right.y;   R(0, 2) = right.z;
+                    ^
+modules/geometry/src/se3.cpp:70:42: error: code should be clang-formatted [-Wclang-format-violations]
+  R(0, 0) = right.x;   R(0, 1) = right.y;   R(0, 2) = right.z;
+                                         ^
+modules/geometry/src/se3.cpp:71:23: error: code should be clang-formatted [-Wclang-format-violations]
+  R(1, 0) = true_up.x; R(1, 1) = true_up.y; R(1, 2) = true_up.z;
+                      ^
+modules/geometry/src/se3.cpp:71:44: error: code should be clang-formatted [-Wclang-format-violations]
+  R(1, 0) = true_up.x; R(1, 1) = true_up.y; R(1, 2) = true_up.z;
+                                           ^
+modules/geometry/src/se3.cpp:72:23: error: code should be clang-formatted [-Wclang-format-violations]
+  R(2, 0) = forward.x; R(2, 1) = forward.y; R(2, 2) = forward.z;
+                      ^
+modules/geometry/src/se3.cpp:72:44: error: code should be clang-formatted [-Wclang-format-violations]
+  R(2, 0) = forward.x; R(2, 1) = forward.y; R(2, 2) = forward.z;
+                                           ^
+modules/gis/include/spatialai/gis/geo.hpp:5:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <string>
+^
+modules/gis/src/geo.cpp:11:21: error: code should be clang-formatted [-Wclang-format-violations]
+  if (precision < 1) precision = 1;
+                    ^
+modules/gis/src/geo.cpp:12:22: error: code should be clang-formatted [-Wclang-format-violations]
+  if (precision > 12) precision = 12;
+                     ^
+modules/gis/src/geo.cpp:53:23: error: code should be clang-formatted [-Wclang-format-violations]
+  if (geohash.empty()) return Status::InvalidArgument("empty geohash");
+                      ^
+modules/gis/src/geo.cpp:66:19: error: code should be clang-formatted [-Wclang-format-violations]
+    if (value < 0) return Status::InvalidArgument(std::string("bad geohash char: ") + c);
+                  ^
+modules/gis/src/geo.cpp:70:26: error: code should be clang-formatted [-Wclang-format-violations]
+        if (value & mask) lon_min = mid; else lon_max = mid;
+                         ^
+modules/gis/src/geo.cpp:70:41: error: code should be clang-formatted [-Wclang-format-violations]
+        if (value & mask) lon_min = mid; else lon_max = mid;
+                                        ^
+modules/gis/src/geo.cpp:70:46: error: code should be clang-formatted [-Wclang-format-violations]
+        if (value & mask) lon_min = mid; else lon_max = mid;
+                                             ^
+modules/gis/src/geo.cpp:73:26: error: code should be clang-formatted [-Wclang-format-violations]
+        if (value & mask) lat_min = mid; else lat_max = mid;
+                         ^
+modules/gis/src/geo.cpp:73:41: error: code should be clang-formatted [-Wclang-format-violations]
+        if (value & mask) lat_min = mid; else lat_max = mid;
+                                        ^
+modules/gis/src/geo.cpp:73:46: error: code should be clang-formatted [-Wclang-format-violations]
+        if (value & mask) lat_min = mid; else lat_max = mid;
+                                             ^
+modules/gis/src/geo.cpp:109:14: error: code should be clang-formatted [-Wclang-format-violations]
+  if (height) *height = h;
+             ^
+modules/perception/include/spatialai/perception/depth.hpp:5:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <vector>
+^
+modules/perception/include/spatialai/perception/depth.hpp:18:65: error: code should be clang-formatted [-Wclang-format-violations]
+PointCloud depth_to_pointcloud(const std::vector<Scalar>& depth,
+                                                                ^
+modules/perception/include/spatialai/perception/depth.hpp:20:75: error: code should be clang-formatted [-Wclang-format-violations]
+                               const Pose& camera_pose = Pose::identity(),
+                                                                          ^
+modules/perception/include/spatialai/perception/pointcloud.hpp:6:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <vector>
+^
+modules/perception/include/spatialai/perception/pointcloud.hpp:29:69: error: code should be clang-formatted [-Wclang-format-violations]
+                             const Pose& initial = Pose::identity(),
+                                                                    ^
+modules/perception/include/spatialai/perception/pointcloud.hpp:30:54: error: code should be clang-formatted [-Wclang-format-violations]
+                             int max_iterations = 30, Scalar tolerance = 1e-7);
+                                                     ^
+modules/perception/src/depth.cpp:9:65: error: code should be clang-formatted [-Wclang-format-violations]
+PointCloud depth_to_pointcloud(const std::vector<Scalar>& depth,
+                                                                ^
+modules/perception/src/depth.cpp:11:76: error: code should be clang-formatted [-Wclang-format-violations]
+                               const Pose& camera_pose, Scalar depth_scale,
+                                                                           ^
+modules/perception/src/depth.cpp:14:31: error: code should be clang-formatted [-Wclang-format-violations]
+  const std::size_t expected = static_cast<std::size_t>(intrinsics.width) *
+                              ^
+modules/perception/src/depth.cpp:14:76: error: code should be clang-formatted [-Wclang-format-violations]
+  const std::size_t expected = static_cast<std::size_t>(intrinsics.width) *
+                                                                           ^
+modules/perception/src/depth.cpp:16:31: error: code should be clang-formatted [-Wclang-format-violations]
+  if (depth.size() < expected) return cloud;
+                              ^
+modules/perception/src/depth.cpp:24:41: error: code should be clang-formatted [-Wclang-format-violations]
+      if (!(d > 0) || !std::isfinite(d)) continue;
+                                        ^
+modules/perception/src/depth.cpp:25:42: error: code should be clang-formatted [-Wclang-format-violations]
+      if (max_depth > 0 && d > max_depth) continue;
+                                         ^
+modules/perception/src/depth.cpp:27:23: error: code should be clang-formatted [-Wclang-format-violations]
+      if (!point.ok()) continue;
+                      ^
+modules/perception/src/depth.cpp:44:16: error: code should be clang-formatted [-Wclang-format-violations]
+  if (hi <= lo) return out;
+               ^
+modules/perception/src/pointcloud.cpp:1:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include "spatialai/perception/pointcloud.hpp"
+^
+modules/perception/src/pointcloud.cpp:18:63: error: code should be clang-formatted [-Wclang-format-violations]
+void jacobi_eigen_4x4(std::array<std::array<double, 4>, 4>& a,
+                                                              ^
+modules/perception/src/pointcloud.cpp:28:21: error: code should be clang-formatted [-Wclang-format-violations]
+    if (off < 1e-14) break;
+                    ^
+modules/perception/src/pointcloud.cpp:32:39: error: code should be clang-formatted [-Wclang-format-violations]
+        if (std::abs(a[p][q]) < 1e-16) continue;
+                                      ^
+modules/perception/src/pointcloud.cpp:76:22: error: code should be clang-formatted [-Wclang-format-violations]
+    sxx += p.x * q.x; sxy += p.x * q.y; sxz += p.x * q.z;
+                     ^
+modules/perception/src/pointcloud.cpp:76:40: error: code should be clang-formatted [-Wclang-format-violations]
+    sxx += p.x * q.x; sxy += p.x * q.y; sxz += p.x * q.z;
+                                       ^
+modules/perception/src/pointcloud.cpp:77:22: error: code should be clang-formatted [-Wclang-format-violations]
+    syx += p.y * q.x; syy += p.y * q.y; syz += p.y * q.z;
+                     ^
+modules/perception/src/pointcloud.cpp:77:40: error: code should be clang-formatted [-Wclang-format-violations]
+    syx += p.y * q.x; syy += p.y * q.y; syz += p.y * q.z;
+                                       ^
+modules/perception/src/pointcloud.cpp:78:22: error: code should be clang-formatted [-Wclang-format-violations]
+    szx += p.z * q.x; szy += p.z * q.y; szz += p.z * q.z;
+                     ^
+modules/perception/src/pointcloud.cpp:78:40: error: code should be clang-formatted [-Wclang-format-violations]
+    szx += p.z * q.x; szy += p.z * q.y; szz += p.z * q.z;
+                                       ^
+modules/perception/src/pointcloud.cpp:105:28: error: code should be clang-formatted [-Wclang-format-violations]
+    if (eig[i] > eig[best]) best = i;
+                           ^
+modules/perception/src/pointcloud.cpp:112:20: error: code should be clang-formatted [-Wclang-format-violations]
+  const double qn = std::sqrt(quat.w * quat.w + quat.x * quat.x + quat.y * quat.y + quat.z * quat.z);
+                   ^
+modules/perception/src/pointcloud.cpp:113:16: error: code should be clang-formatted [-Wclang-format-violations]
+  if (qn > 0) { quat.w /= qn; quat.x /= qn; quat.y /= qn; quat.z /= qn; }
+               ^
+modules/perception/src/pointcloud.cpp:113:30: error: code should be clang-formatted [-Wclang-format-violations]
+  if (qn > 0) { quat.w /= qn; quat.x /= qn; quat.y /= qn; quat.z /= qn; }
+                             ^
+modules/perception/src/pointcloud.cpp:113:44: error: code should be clang-formatted [-Wclang-format-violations]
+  if (qn > 0) { quat.w /= qn; quat.x /= qn; quat.y /= qn; quat.z /= qn; }
+                                           ^
+modules/perception/src/pointcloud.cpp:113:58: error: code should be clang-formatted [-Wclang-format-violations]
+  if (qn > 0) { quat.w /= qn; quat.x /= qn; quat.y /= qn; quat.z /= qn; }
+                                                         ^
+modules/perception/src/pointcloud.cpp:113:72: error: code should be clang-formatted [-Wclang-format-violations]
+  if (qn > 0) { quat.w /= qn; quat.x /= qn; quat.y /= qn; quat.z /= qn; }
+                                                                       ^
+modules/perception/src/pointcloud.cpp:121:78: error: code should be clang-formatted [-Wclang-format-violations]
+std::size_t nearest_index(const std::vector<Vec3>& points, const Vec3& query,
+                                                                             ^
+modules/perception/src/pointcloud.cpp:132:17: error: code should be clang-formatted [-Wclang-format-violations]
+  if (best_dist) *best_dist = best_sq;
+                ^
+modules/perception/src/pointcloud.cpp:164:17: error: code should be clang-formatted [-Wclang-format-violations]
+    if (colored) acc.color_sum += cloud.colors[i];
+                ^
+modules/perception/src/pointcloud.cpp:172:17: error: code should be clang-formatted [-Wclang-format-violations]
+    if (colored) out.colors.push_back(acc.color_sum / count);
+                ^
+modules/perception/src/pointcloud.cpp:178:70: error: code should be clang-formatted [-Wclang-format-violations]
+                             const Pose& initial, int max_iterations,
+                                                                     ^
+modules/perception/src/pointcloud.cpp:182:40: error: code should be clang-formatted [-Wclang-format-violations]
+  if (source.empty() || target.empty()) return result;
+                                       ^
+modules/perception/src/pointcloud.cpp:226:21: error: code should be clang-formatted [-Wclang-format-violations]
+    if (!suppressed) kept.push_back(det);
+                    ^
+modules/reasoning/include/spatialai/reasoning/scene_graph.hpp:8:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <string>
+^
+modules/reasoning/src/scene_graph.cpp:17:76: error: code should be clang-formatted [-Wclang-format-violations]
+  if (index_.find(from) == index_.end() || index_.find(to) == index_.end()) return false;
+                                                                           ^
+modules/reasoning/src/scene_graph.cpp:26:18: error: code should be clang-formatted [-Wclang-format-violations]
+      if (i == j) continue;
+                 ^
+modules/reasoning/src/scene_graph.cpp:28:22: error: code should be clang-formatted [-Wclang-format-violations]
+      if (d > radius) continue;
+                     ^
+modules/reasoning/src/scene_graph.cpp:37:26: error: code should be clang-formatted [-Wclang-format-violations]
+  if (it == index_.end()) return nullptr;
+                         ^
+modules/reasoning/src/scene_graph.cpp:44:29: error: code should be clang-formatted [-Wclang-format-violations]
+    if (node.label == label) out.push_back(&node);
+                            ^
+modules/reasoning/src/scene_graph.cpp:51:25: error: code should be clang-formatted [-Wclang-format-violations]
+    if (edge.from == id) out.push_back(&edge);
+                        ^
+modules/reasoning/src/spatial.cpp:10:33: error: code should be clang-formatted [-Wclang-format-violations]
+    case SpatialRelation::kLeft: return "left";
+                                ^
+modules/reasoning/src/spatial.cpp:11:34: error: code should be clang-formatted [-Wclang-format-violations]
+    case SpatialRelation::kRight: return "right";
+                                 ^
+modules/reasoning/src/spatial.cpp:12:34: error: code should be clang-formatted [-Wclang-format-violations]
+    case SpatialRelation::kAbove: return "above";
+                                 ^
+modules/reasoning/src/spatial.cpp:13:34: error: code should be clang-formatted [-Wclang-format-violations]
+    case SpatialRelation::kBelow: return "below";
+                                 ^
+modules/reasoning/src/spatial.cpp:14:34: error: code should be clang-formatted [-Wclang-format-violations]
+    case SpatialRelation::kFront: return "front";
+                                 ^
+modules/reasoning/src/spatial.cpp:15:35: error: code should be clang-formatted [-Wclang-format-violations]
+    case SpatialRelation::kBehind: return "behind";
+                                  ^
+modules/reasoning/src/spatial.cpp:16:33: error: code should be clang-formatted [-Wclang-format-violations]
+    case SpatialRelation::kNear: return "near";
+                                ^
+modules/reasoning/src/spatial.cpp:17:32: error: code should be clang-formatted [-Wclang-format-violations]
+    case SpatialRelation::kFar: return "far";
+                               ^
+modules/reasoning/src/spatial.cpp:18:35: error: code should be clang-formatted [-Wclang-format-violations]
+    case SpatialRelation::kInside: return "inside";
+                                  ^
+modules/reasoning/src/spatial.cpp:19:40: error: code should be clang-formatted [-Wclang-format-violations]
+    case SpatialRelation::kOverlapping: return "overlapping";
+                                       ^
+modules/reasoning/src/spatial.cpp:27:46: error: code should be clang-formatted [-Wclang-format-violations]
+  if (b.contains(a.min) && b.contains(a.max)) return SpatialRelation::kInside;
+                                             ^
+modules/reconstruction/src/triangulation.cpp:12:68: error: code should be clang-formatted [-Wclang-format-violations]
+  if (std::abs(K(0, 0)) < kEpsilon || std::abs(K(1, 1)) < kEpsilon) return false;
+                                                                   ^
+modules/reconstruction/src/triangulation.cpp:16:42: error: code should be clang-formatted [-Wclang-format-violations]
+  *direction = transpose(pose.R) * d_cam;      // camera -> world
+                                         ^
+modules/reconstruction/src/triangulation.cpp:17:43: error: code should be clang-formatted [-Wclang-format-violations]
+  *origin = -(transpose(pose.R) * pose.t);     // camera centre in world
+                                          ^
+modules/reconstruction/src/triangulation.cpp:54:33: error: code should be clang-formatted [-Wclang-format-violations]
+  if (std::abs(xc.z) < kEpsilon) return std::numeric_limits<Scalar>::max();
+                                ^
+modules/slam/src/slam.cpp:1:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include "spatialai/slam/slam.hpp"
+^
+modules/slam/src/slam.cpp:25:15: error: code should be clang-formatted [-Wclang-format-violations]
+  if (dt <= 0) return last_pose_;
+              ^
+modules/slam/src/slam.cpp:52:21: error: code should be clang-formatted [-Wclang-format-violations]
+  if (nodes.empty()) return Status::FailedPrecondition("pose graph has no nodes");
+                    ^
+modules/slam/src/slam.cpp:53:22: error: code should be clang-formatted [-Wclang-format-violations]
+  if (iterations < 0) return Status::InvalidArgument("iterations must be >= 0");
+                     ^
+modules/slam/src/slam.cpp:59:42: error: code should be clang-formatted [-Wclang-format-violations]
+      if (edge.from < 0 || edge.to < 0 ||
+                                         ^
+modules/slam/src/slam.cpp:73:50: error: code should be clang-formatted [-Wclang-format-violations]
+      if (nodes[i].fixed || proposals[i].empty()) continue;
+                                                 ^
+modules/slam/src/slam.cpp:84:31: error: code should be clang-formatted [-Wclang-format-violations]
+      if (w_total <= kEpsilon) continue;
+                              ^
+modules/slam/src/slam.cpp:133:40: error: code should be clang-formatted [-Wclang-format-violations]
+    if (edge.from < 0 || edge.to < 0 ||
+                                       ^
+modules/slam/src/slam.cpp:142:68: error: code should be clang-formatted [-Wclang-format-violations]
+    const Scalar residual[6] = {rotation.x, rotation.y, rotation.z,
+                                                                   ^
+modules/slam/src/slam.cpp:146:31: error: code should be clang-formatted [-Wclang-format-violations]
+        total += residual[i] * edge.information(static_cast<std::size_t>(i),
+                              ^
+modules/slam/src/slam.cpp:146:77: error: code should be clang-formatted [-Wclang-format-violations]
+        total += residual[i] * edge.information(static_cast<std::size_t>(i),
+                                                                            ^
+modules/slam/src/slam.cpp:147:79: error: code should be clang-formatted [-Wclang-format-violations]
+                                                static_cast<std::size_t>(j)) * residual[j];
+                                                                              ^
+apps/spatialai_cli/src/main.cpp:1:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <iostream>
+^
+apps/spatialai_cli/src/main.cpp:52:14: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 200; k.fy = 200; k.cx = 4; k.cy = 4; k.width = 8; k.height = 8;
+             ^
+apps/spatialai_cli/src/main.cpp:52:26: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 200; k.fy = 200; k.cx = 4; k.cy = 4; k.width = 8; k.height = 8;
+                         ^
+apps/spatialai_cli/src/main.cpp:52:36: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 200; k.fy = 200; k.cx = 4; k.cy = 4; k.width = 8; k.height = 8;
+                                   ^
+apps/spatialai_cli/src/main.cpp:52:46: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 200; k.fy = 200; k.cx = 4; k.cy = 4; k.width = 8; k.height = 8;
+                                             ^
+apps/spatialai_cli/src/main.cpp:52:59: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 200; k.fy = 200; k.cx = 4; k.cy = 4; k.width = 8; k.height = 8;
+                                                          ^
+apps/spatialai_cli/src/main.cpp:66:19: error: code should be clang-formatted [-Wclang-format-violations]
+  const auto tri = triangulate_point(Pose::identity(), cam.matrix(), a.pixel, pose_b,
+                  ^
+apps/spatialai_cli/src/main.cpp:66:86: error: code should be clang-formatted [-Wclang-format-violations]
+  const auto tri = triangulate_point(Pose::identity(), cam.matrix(), a.pixel, pose_b,
+                                                                                     ^
+apps/spatialai_cli/src/main.cpp:69:87: error: code should be clang-formatted [-Wclang-format-violations]
+    std::cout << "[reconstruction] triangulated (" << tri->x << ", " << tri->y << ", "
+                                                                                      ^
+apps/spatialai_cli/src/main.cpp:70:24: error: code should be clang-formatted [-Wclang-format-violations]
+              << tri->z << ")\n";
+                       ^
+apps/spatialai_cli/src/main.cpp:80:31: error: code should be clang-formatted [-Wclang-format-violations]
+  chair.expand({-1, -0.5, 0}); chair.expand({0, 0.5, 1});
+                              ^
+apps/spatialai_cli/src/main.cpp:82:30: error: code should be clang-formatted [-Wclang-format-violations]
+  table.expand({1, -0.5, 0}); table.expand({3, 0.5, 1});
+                             ^
+apps/spatialai_cli/src/main.cpp:91:11: error: code should be clang-formatted [-Wclang-format-violations]
+  Pose p1; p1.t = {1.1, 0.0, 0};
+          ^
+apps/spatialai_cli/src/main.cpp:93:12: error: code should be clang-formatted [-Wclang-format-violations]
+  Pose rel; rel.t = {1.0, 0.0, 0};
+           ^
+apps/spatialai_cli/src/main.cpp:103:74: error: code should be clang-formatted [-Wclang-format-violations]
+  std::cout << "[embodied] path found: " << (path.success ? "yes" : "no")
+                                                                         ^
+apps/spatialai_cli/src/main.cpp:104:20: error: code should be clang-formatted [-Wclang-format-violations]
+            << " (" << path.waypoints.size() << " waypoints)\n";
+                   ^
+examples/astar.cpp:2:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <iostream>
+^
+examples/camera.cpp:2:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <iostream>
+^
+examples/camera.cpp:9:14: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 800; k.fy = 800; k.cx = 320; k.cy = 240;
+             ^
+examples/camera.cpp:9:26: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 800; k.fy = 800; k.cx = 320; k.cy = 240;
+                         ^
+examples/camera.cpp:9:38: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 800; k.fy = 800; k.cx = 320; k.cy = 240;
+                                     ^
+examples/camera.cpp:15:83: error: code should be clang-formatted [-Wclang-format-violations]
+            << "-> pixel (" << proj.pixel.x << ", " << proj.pixel.y << "), depth "
+                                                                                  ^
+examples/camera.cpp:16:26: error: code should be clang-formatted [-Wclang-format-violations]
+            << proj.depth << "\n";
+                         ^
+examples/pose_graph.cpp:2:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <iostream>
+^
+examples/pose_graph.cpp:20:70: error: code should be clang-formatted [-Wclang-format-violations]
+  std::cout << "node1 pose  : (" << graph.nodes()[1].pose.t.x << ", "
+                                                                     ^
+examples/pose_graph.cpp:21:41: error: code should be clang-formatted [-Wclang-format-violations]
+            << graph.nodes()[1].pose.t.y << ", " << graph.nodes()[1].pose.t.z << ")\n";
+                                        ^
+tests/spatialai_test.hpp:57:29: error: code should be clang-formatted [-Wclang-format-violations]
+#define SPATIALAI_TEST(name)                                            \
+                            ^
+tests/spatialai_test.hpp:58:22: error: code should be clang-formatted [-Wclang-format-violations]
+  static void name();                                                   \
+                     ^
+tests/spatialai_test.hpp:64:17: error: code should be clang-formatted [-Wclang-format-violations]
+    if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+                ^
+tests/spatialai_test.hpp:67:30: error: code should be clang-formatted [-Wclang-format-violations]
+#define CHECK_NEAR(a, b, eps)                                          \
+                             ^
+tests/spatialai_test.hpp:68:7: error: code should be clang-formatted [-Wclang-format-violations]
+  do {                                                                 \
+      ^
+tests/spatialai_test.hpp:69:27: error: code should be clang-formatted [-Wclang-format-violations]
+    const double _a = (a);                                             \
+                          ^
+tests/spatialai_test.hpp:70:27: error: code should be clang-formatted [-Wclang-format-violations]
+    const double _b = (b);                                             \
+                          ^
+tests/spatialai_test.hpp:71:29: error: code should be clang-formatted [-Wclang-format-violations]
+    const double _e = (eps);                                           \
+                            ^
+tests/spatialai_test.hpp:72:35: error: code should be clang-formatted [-Wclang-format-violations]
+    if (std::fabs(_a - _b) > _e) {                                     \
+                                  ^
+tests/spatialai_test.hpp:73:22: error: code should be clang-formatted [-Wclang-format-violations]
+      char _buf[256];                                                  \
+                     ^
+tests/spatialai_test.hpp:74:69: error: code should be clang-formatted [-Wclang-format-violations]
+      std::snprintf(_buf, sizeof(_buf), " (%.6g vs %.6g, eps=%.3g)",   \
+                                                                    ^
+tests/spatialai_test.hpp:75:33: error: code should be clang-formatted [-Wclang-format-violations]
+                    _a, _b, _e);                                       \
+                                ^
+tests/spatialai_test.hpp:77:6: error: code should be clang-formatted [-Wclang-format-violations]
+    }                                                                  \
+     ^
+tests/test_core.cpp:1:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include "spatialai_test.hpp"
+^
+tests/test_core.cpp:22:15: error: code should be clang-formatted [-Wclang-format-violations]
+  a(0, 0) = 2; a(0, 1) = 0; a(0, 2) = 0;
+              ^
+tests/test_core.cpp:22:28: error: code should be clang-formatted [-Wclang-format-violations]
+  a(0, 0) = 2; a(0, 1) = 0; a(0, 2) = 0;
+                           ^
+tests/test_core.cpp:23:15: error: code should be clang-formatted [-Wclang-format-violations]
+  a(1, 0) = 0; a(1, 1) = 3; a(1, 2) = 0;
+              ^
+tests/test_core.cpp:23:28: error: code should be clang-formatted [-Wclang-format-violations]
+  a(1, 0) = 0; a(1, 1) = 3; a(1, 2) = 0;
+                           ^
+tests/test_core.cpp:24:15: error: code should be clang-formatted [-Wclang-format-violations]
+  a(2, 0) = 0; a(2, 1) = 0; a(2, 2) = 4;
+              ^
+tests/test_core.cpp:24:28: error: code should be clang-formatted [-Wclang-format-violations]
+  a(2, 0) = 0; a(2, 1) = 0; a(2, 2) = 4;
+                           ^
+tests/test_embodied.cpp:1:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include "spatialai_test.hpp"
+^
+tests/test_geometry.cpp:1:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include "spatialai_test.hpp"
+^
+tests/test_geometry.cpp:10:14: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 600; k.fy = 600; k.cx = 320; k.cy = 240; k.width = 640; k.height = 480;
+             ^
+tests/test_geometry.cpp:10:26: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 600; k.fy = 600; k.cx = 320; k.cy = 240; k.width = 640; k.height = 480;
+                         ^
+tests/test_geometry.cpp:10:38: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 600; k.fy = 600; k.cx = 320; k.cy = 240; k.width = 640; k.height = 480;
+                                     ^
+tests/test_geometry.cpp:10:50: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 600; k.fy = 600; k.cx = 320; k.cy = 240; k.width = 640; k.height = 480;
+                                                 ^
+tests/test_geometry.cpp:10:65: error: code should be clang-formatted [-Wclang-format-violations]
+  k.fx = 600; k.fy = 600; k.cx = 320; k.cy = 240; k.width = 640; k.height = 480;
+                                                                ^
+tests/test_main.cpp:3:13: error: code should be clang-formatted [-Wclang-format-violations]
+int main() { return spatialai::testing::run_all(); }
+            ^
+tests/test_main.cpp:3:51: error: code should be clang-formatted [-Wclang-format-violations]
+int main() { return spatialai::testing::run_all(); }
+                                                  ^
+tests/test_perception.cpp:1:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include "spatialai_test.hpp"
+^
+tests/test_perception.cpp:13:15: error: code should be clang-formatted [-Wclang-format-violations]
+  k.width = 4; k.height = 4; k.fx = 100; k.fy = 100; k.cx = 2; k.cy = 2;
+              ^
+tests/test_perception.cpp:13:29: error: code should be clang-formatted [-Wclang-format-violations]
+  k.width = 4; k.height = 4; k.fx = 100; k.fy = 100; k.cx = 2; k.cy = 2;
+                            ^
+tests/test_perception.cpp:13:41: error: code should be clang-formatted [-Wclang-format-violations]
+  k.width = 4; k.height = 4; k.fx = 100; k.fy = 100; k.cx = 2; k.cy = 2;
+                                        ^
+tests/test_perception.cpp:13:53: error: code should be clang-formatted [-Wclang-format-violations]
+  k.width = 4; k.height = 4; k.fx = 100; k.fy = 100; k.cx = 2; k.cy = 2;
+                                                    ^
+tests/test_perception.cpp:13:63: error: code should be clang-formatted [-Wclang-format-violations]
+  k.width = 4; k.height = 4; k.fx = 100; k.fy = 100; k.cx = 2; k.cy = 2;
+                                                              ^
+tests/test_perception.cpp:53:17: error: code should be clang-formatted [-Wclang-format-violations]
+  Detection3D a; a.box.expand({0, 0, 0}); a.box.expand({1, 1, 1}); a.score = 0.9; a.class_id = 0;
+                ^
+tests/test_perception.cpp:53:42: error: code should be clang-formatted [-Wclang-format-violations]
+  Detection3D a; a.box.expand({0, 0, 0}); a.box.expand({1, 1, 1}); a.score = 0.9; a.class_id = 0;
+                                         ^
+tests/test_perception.cpp:53:67: error: code should be clang-formatted [-Wclang-format-violations]
+  Detection3D a; a.box.expand({0, 0, 0}); a.box.expand({1, 1, 1}); a.score = 0.9; a.class_id = 0;
+                                                                  ^
+tests/test_perception.cpp:53:82: error: code should be clang-formatted [-Wclang-format-violations]
+  Detection3D a; a.box.expand({0, 0, 0}); a.box.expand({1, 1, 1}); a.score = 0.9; a.class_id = 0;
+                                                                                 ^
+tests/test_perception.cpp:54:21: error: code should be clang-formatted [-Wclang-format-violations]
+  Detection3D b = a; b.score = 0.8;
+                    ^
+tests/test_perception.cpp:55:17: error: code should be clang-formatted [-Wclang-format-violations]
+  Detection3D c; c.box.expand({5, 5, 5}); c.box.expand({6, 6, 6}); c.score = 0.7; c.class_id = 0;
+                ^
+tests/test_perception.cpp:55:42: error: code should be clang-formatted [-Wclang-format-violations]
+  Detection3D c; c.box.expand({5, 5, 5}); c.box.expand({6, 6, 6}); c.score = 0.7; c.class_id = 0;
+                                         ^
+tests/test_perception.cpp:55:67: error: code should be clang-formatted [-Wclang-format-violations]
+  Detection3D c; c.box.expand({5, 5, 5}); c.box.expand({6, 6, 6}); c.score = 0.7; c.class_id = 0;
+                                                                  ^
+tests/test_perception.cpp:55:82: error: code should be clang-formatted [-Wclang-format-violations]
+  Detection3D c; c.box.expand({5, 5, 5}); c.box.expand({6, 6, 6}); c.score = 0.7; c.class_id = 0;
+                                                                                 ^
+tests/test_reasoning.cpp:1:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include "spatialai_test.hpp"
+^
+benchmarks/bench_pointcloud.cpp:2:1: error: code should be clang-formatted [-Wclang-format-violations]
+#include <chrono>
+^
+benchmarks/bench_pointcloud.cpp:24:77: error: code should be clang-formatted [-Wclang-format-violations]
+  std::cout << "voxel downsample: " << cloud.size() << " -> " << down.size()
+                                                                            ^
+benchmarks/bench_pointcloud.cpp:25:35: error: code should be clang-formatted [-Wclang-format-violations]
+            << " points in " << ms << " ms\n";
+                                  ^

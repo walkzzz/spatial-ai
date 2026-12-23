@@ -32,11 +32,11 @@
 |---|---|---|
 | 骨架 | C++17 + CMake，9 模块，零强制依赖 | `modules/`，`CMakeLists.txt` |
 | 接缝 | 五处抽象就位并可注入 mock | §6.8 五接缝 + 7 个 mock 测试 |
-| 测试 | 51 项用例全绿，`/WX` 通过 | `tests/`，CI |
+| 测试 | 57 项用例全绿，`/WX` 通过 | `tests/`，CI |
 | 质量度量 | S(t) + H + 门禁（warn 模式） | `scripts/quality_metrics.py` |
-| 依赖接线 | Ceres/GTSAM/libspatialindex 真库均在 WSL 跑通；S1 Ceres、S2 GTSAM、S3 R-tree 均显式可选并有对照基准；S4 辐射场接缝完成零依赖 3DGS PLY 加载与基准 | `docs/environment-matrix.md` §8–§11、`docs/sprints.md` S1–S4 |
-| 文档注释 | `PoseGraphSolver`、`ISpatialIndex`、`RadianceField` 接缝已按三级中英规范迁移；其余接缝待 S5+ | `modules/slam/.../slam.hpp`、`modules/gis/.../index.hpp`、`modules/reconstruction/.../representation.hpp` |
-| 慢环 | 价值判据已登记；S1/S2/S3/S4 均产出对照基准与边界结论（S4：缓存+6σ 截断约 5.45×，批量接口本身持平；渲染质量基线 PSNR 18.99 dB @ 12 vs 96 samples） | `docs/sprints.md` S1–S4 Θ 修订、`docs/s4-radiance-field-report.md` |
+| 依赖接线 | Ceres/GTSAM/libspatialindex 真库均在 WSL 跑通；S1 Ceres、S2 GTSAM、S3 R-tree 均显式可选并有对照基准；S4 辐射场接缝完成零依赖 3DGS PLY 加载与基准；S5 生成接缝完成零依赖 SLAT 兼容结构化 latent 无损编解码与双路径消费 | `docs/environment-matrix.md` §8–§11、`docs/sprints.md` S1–S5 |
+| 文档注释 | `PoseGraphSolver`、`ISpatialIndex`、`RadianceField`、`Generator` 接缝已按三级中英规范迁移；其余接缝待 S6+ | `modules/slam/.../slam.hpp`、`modules/gis/.../index.hpp`、`modules/reconstruction/.../representation.hpp`、`modules/generation/.../generation.hpp` |
+| 慢环 | 价值判据已登记；S1/S2/S3/S4 均产出对照基准与边界结论（S4：缓存+6σ 截断约 5.45×，批量接口本身持平；渲染质量基线 PSNR 18.99 dB @ 12 vs 96 samples）；S5 产出二进制/JSON 逐位无损对照与下游消费样例 | `docs/sprints.md` S1–S5 Θ 修订、`docs/s4-radiance-field-report.md`、`docs/s5-structured-latent-report.md` |
 
 基线判级：快环 ≈ 测试系统 M3；双环成熟度 ≈ **L1**（快环闭合，慢环无设定点标定）。
 Roadmap 目标：12 个月内推进到 **L3（双环解耦）**，不贪 L4（自适应需要元观测，先不承诺）。
@@ -96,8 +96,10 @@ Roadmap 目标：12 个月内推进到 **L3（双环解耦）**，不贪 L4（�
 - **进度（2026-12-23）**：S4 已完成——零依赖读取标准 3DGS PLY（72 高斯夹具）、
   `query_batch` 基准（缓存精度+6σ 截断相对旧路径 5.45×；批量 vs 标量持平）、
   64×48 渲染质量基线（12 vs 96 samples：PSNR 18.99 dB、耗时 8.65×）；
-  测试 45 → 51，默认构建 `H=1.0 verdict=pass`。**仍欠公开 3DGS 数据集对照**，
-  且当前适配器为视角无关近似（忽略 SH/视线方向），故 Phase 2 尚未退出。
+  测试 45 → 51，默认构建 `H=1.0 verdict=pass`。S5 接着完成 `GenerationResult`
+  SLAT 兼容结构化 latent 无损表达（二进制 v1 + 确定性十六进制 JSON 双形态，57/57 测试，
+  下游消费示例 `parity=ok`，D7）；**仍欠公开 3DGS / TRELLIS 数据集对照**，
+  且辐射场适配器为视角无关近似（忽略 SH/视线方向），故 Phase 2 尚未退出。
 - **退出条件**：≥4 个接缝达 L1，其中 ≥1 个达 L2。
 
 ### Phase 3 — 前沿：具身策略 + 球面索引（约 8–10 周）
@@ -150,7 +152,8 @@ P50/P85/P95，不报均值。
    S3 将「空间索引自动优先 R-tree、显式 Flat 保留回滚」登记为 D5，并把
    「固定 10⁵ 数据集 + 两档选择率 + 构建耗时 + parity」纳入索引基准口径；
    S4 将「渲染质量对照（PSNR/MAE/覆盖率/耗时，至少两档采样）」登记为辐射场价值判据（D6），
-   并把旧路径/标量/批量三条曲线与 parity 纳入基准口径。
+   并把旧路径/标量/批量三条曲线与 parity 纳入基准口径；S5 将「结构化 latent 无损表达」
+   纳入生成接缝 L2 判据（D7），并把二进制/JSON 逐位对照纳入消费口径。
    但慢环价值假设尚未在公开数据集上验证，双环成熟度仍判 L1。
 2. 最近一次门禁豁免记录在哪？→ 当前：`quality_gates.json` 的 enforce=false 是策略，非豁免；需补豁免台账。
 3. 慢环/快环滞后量级？→ 快环分钟~天（CI），慢环尚未量测 → 待 Phase 0 测绘。

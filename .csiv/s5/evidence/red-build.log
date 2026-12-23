@@ -1,0 +1,309 @@
+[0/2] Re-checking globbed directories...
+[1/49] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/spatial.cpp.o
+[2/49] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/se3.cpp.o
+[3/49] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/camera.cpp.o
+[4/49] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/depth.cpp.o
+[5/49] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/triangulation.cpp.o
+[6/49] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/generation.cpp.o
+[7/49] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/log.cpp.o
+[8/49] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/representation.cpp.o
+[9/49] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/pointcloud.cpp.o
+[10/49] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/scene_graph.cpp.o
+[11/49] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/grid_map.cpp.o
+[12/49] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/config.cpp.o
+[13/49] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/slam.cpp.o
+[14/49] Building CXX object tests/CMakeFiles/spatialai_test_main.dir/test_main.cpp.o
+[15/49] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/geo.cpp.o
+[16/49] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/index.cpp.o
+[17/49] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/gaussian_splat_io.cpp.o
+[18/49] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/planner.cpp.o
+[19/49] Building CXX object examples/CMakeFiles/example_camera.dir/camera.cpp.o
+[20/49] Building CXX object examples/CMakeFiles/example_astar.dir/astar.cpp.o
+[21/49] Building CXX object examples/CMakeFiles/example_pose_graph.dir/pose_graph.cpp.o
+[22/49] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o
+[23/49] Linking CXX static library tests/libspatialai_test_main.a
+[24/49] Linking CXX static library modules/core/libspatialai_core.a
+[25/49] Linking CXX static library modules/geometry/libspatialai_geometry.a
+[26/49] Linking CXX static library modules/reasoning/libspatialai_reasoning.a
+[27/49] Linking CXX static library modules/generation/libspatialai_generation.a
+[28/49] Linking CXX static library modules/perception/libspatialai_perception.a
+[29/49] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_geometry.cpp.o
+[30/49] Linking CXX static library modules/embodied/libspatialai_embodied.a
+[31/49] Linking CXX static library modules/reconstruction/libspatialai_reconstruction.a
+[32/49] Linking CXX static library modules/gis/libspatialai_gis.a
+[33/49] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_perception.cpp.o
+[34/49] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reasoning.cpp.o
+[35/49] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o
+FAILED: tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o 
+/usr/bin/c++ -DSPATIALAI_TEST_DATA_DIR=\"/mnt/d/forWorkbuddy/spatial-ai/tests/data\" -DSPATIALAI_TEST_HAS_CERES=1 -DSPATIALAI_TEST_HAS_GTSAM=1 -DSPATIALAI_TEST_HAS_SPATIALINDEX=1 -I/mnt/d/forWorkbuddy/spatial-ai/modules/core/include -I/mnt/d/forWorkbuddy/spatial-ai/build/ci/generated -I/mnt/d/forWorkbuddy/spatial-ai/modules/geometry/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/perception/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reasoning/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/generation/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reconstruction/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/slam/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/embodied/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/gis/include -I/mnt/d/forWorkbuddy/spatial-ai/tests -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -Werror -MD -MT tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o -MF tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o.d -o tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o -c /mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:101:24: error: ‘StructuredLatent’ does not name a type
+  101 | bool same_latent(const StructuredLatent& a, const StructuredLatent& b) {
+      |                        ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:101:51: error: ‘StructuredLatent’ does not name a type
+  101 | bool same_latent(const StructuredLatent& a, const StructuredLatent& b) {
+      |                                                   ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp: In function ‘bool {anonymous}::same_latent(const int&, const int&)’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:102:9: error: request for member ‘grid_shape’ in ‘a’, which is of non-class type ‘const int’
+  102 |   if (a.grid_shape != b.grid_shape || a.feature_dim != b.feature_dim ||
+      |         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:102:25: error: request for member ‘grid_shape’ in ‘b’, which is of non-class type ‘const int’
+  102 |   if (a.grid_shape != b.grid_shape || a.feature_dim != b.feature_dim ||
+      |                         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:102:41: error: request for member ‘feature_dim’ in ‘a’, which is of non-class type ‘const int’
+  102 |   if (a.grid_shape != b.grid_shape || a.feature_dim != b.feature_dim ||
+      |                                         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:102:58: error: request for member ‘feature_dim’ in ‘b’, which is of non-class type ‘const int’
+  102 |   if (a.grid_shape != b.grid_shape || a.feature_dim != b.feature_dim ||
+      |                                                          ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:103:9: error: request for member ‘coords’ in ‘a’, which is of non-class type ‘const int’
+  103 |       a.coords.size() != b.coords.size() || a.features.size() != b.features.size()) {
+      |         ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:103:28: error: request for member ‘coords’ in ‘b’, which is of non-class type ‘const int’
+  103 |       a.coords.size() != b.coords.size() || a.features.size() != b.features.size()) {
+      |                            ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:103:47: error: request for member ‘features’ in ‘a’, which is of non-class type ‘const int’
+  103 |       a.coords.size() != b.coords.size() || a.features.size() != b.features.size()) {
+      |                                               ^~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:103:68: error: request for member ‘features’ in ‘b’, which is of non-class type ‘const int’
+  103 |       a.coords.size() != b.coords.size() || a.features.size() != b.features.size()) {
+      |                                                                    ^~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:106:33: error: request for member ‘coords’ in ‘a’, which is of non-class type ‘const int’
+  106 |   for (std::size_t i = 0; i < a.coords.size(); ++i) {
+      |                                 ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:107:11: error: request for member ‘coords’ in ‘a’, which is of non-class type ‘const int’
+  107 |     if (a.coords[i] != b.coords[i]) return false;
+      |           ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:107:26: error: request for member ‘coords’ in ‘b’, which is of non-class type ‘const int’
+  107 |     if (a.coords[i] != b.coords[i]) return false;
+      |                          ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:109:33: error: request for member ‘features’ in ‘a’, which is of non-class type ‘const int’
+  109 |   for (std::size_t i = 0; i < a.features.size(); ++i) {
+      |                                 ^~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:110:29: error: request for member ‘features’ in ‘a’, which is of non-class type ‘const int’
+  110 |     if (!same_scalar_bits(a.features[i], b.features[i])) return false;
+      |                             ^~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:110:44: error: request for member ‘features’ in ‘b’, which is of non-class type ‘const int’
+  110 |     if (!same_scalar_bits(a.features[i], b.features[i])) return false;
+      |                                            ^~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp: At global scope:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:116:1: error: ‘StructuredLatent’ does not name a type
+  116 | StructuredLatent sample_slat() {
+      | ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp: In member function ‘virtual spatialai::StatusOr<spatialai::GenerationResult> {anonymous}::SlatGenerator::generate_scene(const spatialai::GenerationRequest&) const’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:145:42: error: ‘sample_slat’ was not declared in this scope
+  145 |     return make_structured_latent_result(sample_slat(), name());
+      |                                          ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:145:12: error: ‘make_structured_latent_result’ was not declared in this scope
+  145 |     return make_structured_latent_result(sample_slat(), name());
+      |            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp: In function ‘void structured_latent_payload_roundtrip_bit_exact()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:152:9: error: ‘StructuredLatent’ does not name a type
+  152 |   const StructuredLatent sample = sample_slat();
+      |         ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:153:49: error: ‘sample’ was not declared in this scope
+  153 |   const auto encoded = encode_structured_latent(sample);
+      |                                                 ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:153:24: error: ‘encode_structured_latent’ was not declared in this scope
+  153 |   const auto encoded = encode_structured_latent(sample);
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:157:24: error: ‘decode_structured_latent_payload’ was not declared in this scope
+  157 |   const auto decoded = decode_structured_latent_payload(*encoded);
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:162:3: error: ‘StructuredLatent’ was not declared in this scope
+  162 |   StructuredLatent empty;
+      |   ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:163:55: error: ‘empty’ was not declared in this scope; did you mean ‘std::empty’?
+  163 |   const auto empty_payload = encode_structured_latent(empty);
+      |                                                       ^~~~~
+      |                                                       std::empty
+In file included from /usr/include/c++/13/string:53,
+                 from /mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:11,
+                 from /mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:1:
+/usr/include/c++/13/bits/range_access.h:304:5: note: ‘std::empty’ declared here
+  304 |     empty(initializer_list<_Tp> __il) noexcept
+      |     ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:170:19: error: expected ‘;’ before ‘zero_dim’
+  170 |   StructuredLatent zero_dim;
+      |                   ^~~~~~~~~
+      |                   ;
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:171:3: error: ‘zero_dim’ was not declared in this scope
+  171 |   zero_dim.grid_shape = {4, 4, 4};
+      |   ^~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp: In function ‘void structured_latent_json_roundtrip_deterministic()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:183:9: error: ‘StructuredLatent’ does not name a type
+  183 |   const StructuredLatent sample = sample_slat();
+      |         ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:184:54: error: ‘sample’ was not declared in this scope
+  184 |   const std::string json = structured_latent_to_json(sample);
+      |                                                      ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:184:28: error: ‘structured_latent_to_json’ was not declared in this scope
+  184 |   const std::string json = structured_latent_to_json(sample);
+      |                            ^~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:187:24: error: ‘structured_latent_from_json’ was not declared in this scope
+  187 |   const auto decoded = structured_latent_from_json(json);
+      |                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp: In function ‘void structured_latent_json_payload_parity()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:193:9: error: ‘StructuredLatent’ does not name a type
+  193 |   const StructuredLatent sample = sample_slat();
+      |         ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:194:88: error: ‘sample’ was not declared in this scope
+  194 |   const auto from_payload = decode_structured_latent_payload(*encode_structured_latent(sample));
+      |                                                                                        ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:194:63: error: ‘encode_structured_latent’ was not declared in this scope
+  194 |   const auto from_payload = decode_structured_latent_payload(*encode_structured_latent(sample));
+      |                                                               ^~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:194:29: error: ‘decode_structured_latent_payload’ was not declared in this scope
+  194 |   const auto from_payload = decode_structured_latent_payload(*encode_structured_latent(sample));
+      |                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:195:54: error: ‘structured_latent_to_json’ was not declared in this scope
+  195 |   const auto from_json = structured_latent_from_json(structured_latent_to_json(sample));
+      |                                                      ^~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:195:26: error: ‘structured_latent_from_json’ was not declared in this scope
+  195 |   const auto from_json = structured_latent_from_json(structured_latent_to_json(sample));
+      |                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp: In function ‘void structured_latent_result_three_representations()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:214:15: error: ‘decode_structured_latent’ was not declared in this scope
+  214 |   CHECK_FALSE(decode_structured_latent(*flat_result).ok());
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:214:3: note: in expansion of macro ‘CHECK_FALSE’
+  214 |   CHECK_FALSE(decode_structured_latent(*flat_result).ok());
+      |   ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:216:64: error: ‘sample_slat’ was not declared in this scope
+  216 |   const auto structured_result = make_structured_latent_result(sample_slat(), "trellis-slat");
+      |                                                                ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:216:34: error: ‘make_structured_latent_result’ was not declared in this scope
+  216 |   const auto structured_result = make_structured_latent_result(sample_slat(), "trellis-slat");
+      |                                  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:225:26: error: ‘decode_structured_latent’ was not declared in this scope
+  225 |     const auto decoded = decode_structured_latent(*structured_result);
+      |                          ^~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp: In function ‘void structured_latent_generator_injection()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:241:26: error: ‘decode_structured_latent’ was not declared in this scope
+  241 |     const auto decoded = decode_structured_latent(*result);
+      |                          ^~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:244:25: error: ‘sample_slat’ was not declared in this scope
+  244 |       CHECK(same_latent(sample_slat(), *decoded));
+      |                         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp: In function ‘void structured_latent_rejects_corrupt_inputs()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:254:47: error: ‘sample_slat’ was not declared in this scope
+  254 |   const auto valid = encode_structured_latent(sample_slat());
+      |                                               ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:254:22: error: ‘encode_structured_latent’ was not declared in this scope
+  254 |   const auto valid = encode_structured_latent(sample_slat());
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:260:9: error: ‘decode_structured_latent_payload’ was not declared in this scope
+  260 |   CHECK(decode_structured_latent_payload(bad_magic).status().code() ==
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:265:9: error: ‘decode_structured_latent_payload’ was not declared in this scope
+  265 |   CHECK(decode_structured_latent_payload(bad_version).status().code() ==
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:270:9: error: ‘decode_structured_latent_payload’ was not declared in this scope
+  270 |   CHECK(decode_structured_latent_payload(truncated).status().code() == StatusCode::kOutOfRange);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:271:15: error: ‘decode_structured_latent_payload’ was not declared in this scope
+  271 |   CHECK_FALSE(decode_structured_latent_payload({}).ok());
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:271:3: note: in expansion of macro ‘CHECK_FALSE’
+  271 |   CHECK_FALSE(decode_structured_latent_payload({}).ok());
+      |   ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:273:3: error: ‘StructuredLatent’ was not declared in this scope
+  273 |   StructuredLatent bad_dims;
+      |   ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:274:3: error: ‘bad_dims’ was not declared in this scope
+  274 |   bad_dims.grid_shape = {-1, 4, 4};
+      |   ^~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:276:19: error: expected ‘;’ before ‘bad_features’
+  276 |   StructuredLatent bad_features = sample_slat();
+      |                   ^~~~~~~~~~~~~
+      |                   ;
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:277:3: error: ‘bad_features’ was not declared in this scope
+  277 |   bad_features.features.pop_back();
+      |   ^~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:280:15: error: ‘structured_latent_from_json’ was not declared in this scope; did you mean ‘structured_latent_generator_injection’?
+  280 |   CHECK_FALSE(structured_latent_from_json("").ok());
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:280:3: note: in expansion of macro ‘CHECK_FALSE’
+  280 |   CHECK_FALSE(structured_latent_from_json("").ok());
+      |   ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:281:15: error: ‘structured_latent_from_json’ was not declared in this scope; did you mean ‘structured_latent_generator_injection’?
+  281 |   CHECK_FALSE(structured_latent_from_json("{\"magic\":\"OTHER\"}").ok());
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:281:3: note: in expansion of macro ‘CHECK_FALSE’
+  281 |   CHECK_FALSE(structured_latent_from_json("{\"magic\":\"OTHER\"}").ok());
+      |   ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:282:43: error: ‘structured_latent_to_json’ was not declared in this scope; did you mean ‘structured_latent_generator_injection’?
+  282 |   CHECK_FALSE(structured_latent_from_json(structured_latent_to_json(sample_slat()) + "}").ok());
+      |                                           ^~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:282:3: note: in expansion of macro ‘CHECK_FALSE’
+  282 |   CHECK_FALSE(structured_latent_from_json(structured_latent_to_json(sample_slat()) + "}").ok());
+      |   ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:282:15: error: ‘structured_latent_from_json’ was not declared in this scope; did you mean ‘structured_latent_generator_injection’?
+  282 |   CHECK_FALSE(structured_latent_from_json(structured_latent_to_json(sample_slat()) + "}").ok());
+      |               ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:282:3: note: in expansion of macro ‘CHECK_FALSE’
+  282 |   CHECK_FALSE(structured_latent_from_json(structured_latent_to_json(sample_slat()) + "}").ok());
+      |   ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:284:17: error: ‘make_structured_latent_result’ was not declared in this scope
+  284 |   auto mixed = *make_structured_latent_result(sample_slat(), "x");
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:286:9: error: ‘decode_structured_latent’ was not declared in this scope
+  286 |   CHECK(decode_structured_latent(mixed).status().code() == StatusCode::kFailedPrecondition);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:289:9: error: ‘decode_structured_latent’ was not declared in this scope
+  289 |   CHECK(decode_structured_latent(mismatched).status().code() == StatusCode::kInvalidArgument);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp: At global scope:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:101:6: error: ‘bool {anonymous}::same_latent(const int&, const int&)’ defined but not used [-Werror=unused-function]
+  101 | bool same_latent(const StructuredLatent& a, const StructuredLatent& b) {
+      |      ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_generation.cpp:93:6: error: ‘bool {anonymous}::same_scalar_bits(spatialai::Scalar, spatialai::Scalar)’ defined but not used [-Werror=unused-function]
+   93 | bool same_scalar_bits(Scalar a, Scalar b) {
+      |      ^~~~~~~~~~~~~~~~
+cc1plus: all warnings being treated as errors
+[36/49] Linking CXX executable examples/example_camera
+[37/49] Linking CXX executable examples/example_astar
+[38/49] Building CXX object apps/spatialai_cli/CMakeFiles/spatialai_cli.dir/src/main.cpp.o
+[39/49] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_core.cpp.o
+[40/49] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reconstruction.cpp.o
+[41/49] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o
+[42/49] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
+[43/49] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+[44/49] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_radiance.cpp.o
+[45/49] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/pose_graph_backends.cpp.o
+ninja: build stopped: subcommand failed.

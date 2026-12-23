@@ -292,6 +292,63 @@ jobs:
             radiance-benchmark.txt
           if-no-files-found: ignore
 
+  generation-latent:
+    name: Generation / structured latent (S5)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure zero-dependency build
+        run: >
+          cmake -S . -B build-generation -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DSPATIALAI_BUILD_BENCHMARKS=OFF
+          -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+          -DSPATIALAI_WITH_CERES=OFF
+          -DSPATIALAI_WITH_GTSAM=OFF
+          -DSPATIALAI_WITH_SPATIALINDEX=OFF
+          -DSPATIALAI_WITH_OPENCV=OFF
+          -DSPATIALAI_WITH_OPEN3D=OFF
+
+      - name: Build
+        run: cmake --build build-generation -j
+
+      - name: Test with JUnit report
+        run: ctest --test-dir build-generation --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-generation/ctest-junit.xml"
+
+      - name: Health gates (warn mode)
+        run: >
+          python3 scripts/quality_metrics.py
+          --junit "$GITHUB_WORKSPACE/build-generation/ctest-junit.xml"
+          --gates scripts/quality_gates.json
+          --output generation-quality-report.json
+
+      - name: Structured latent consumer example
+        run: |
+          ./build-generation/examples/example_structured_latent | tee generation-latent.txt
+          {
+            echo "### Structured latent consumer (S5)"
+            cat generation-latent.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload generation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generation-latent
+          path: |
+            build-generation/ctest-junit.xml
+            generation-quality-report.json
+            generation-latent.txt
+          if-no-files-found: ignore
+
   quality-metrics:
     name: coverage + health score (warn mode)
     runs-on: ubuntu-latest

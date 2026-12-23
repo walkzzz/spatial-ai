@@ -1,26 +1,27 @@
 {
-  "task_id": "RERUN-S0-S3-v140",
+  "task_id": "S5-GENERATION",
   "tier": "M",
   "stage": "RETRO",
-  "goal": "以 CSIV 1.4.0 重新执行 S0–S3 验证闭环（doctor/自愈、5 种构建矩阵、后端基准、安装消费、质量门禁、复盘与迭代）",
-  "spec": ".csiv/rerun-S0-S3-v140/规格卡.md",
-  "verification_matrix": ".csiv/rerun-S0-S3-v140/验证矩阵.md",
-  "base_commit": "f9112c4234a1d11d2fc012ef23a986585707f56a",
-  "head": "f9112c4234a1d11d2fc012ef23a986585707f56a",
+  "goal": "以 CSIV 1.4.4 完成结构化的 TRELLIS SLAT 兼容 latent 无损表达、二进制/JSON 双形态对照、下游消费示例与 Generator 接缝三级注释迁移",
+  "spec": ".csiv/s5/规格卡.md",
+  "verification_matrix": ".csiv/s5/验证矩阵.md",
+  "base_commit": "42b4d5c",
+  "head": "working-tree",
   "status": "done_with_known_limitations",
-  "result": "engineering_matrix_13_of_13_pass; tests_51_of_51_in_5_builds; H=1.0; skill_suite_56_of_56; retrospective_blocked_by_skill_major",
-  "report": ".csiv/rerun-S0-S3-v140/复跑报告.md",
+  "result": "verification_matrix_8_of_8_pass; tests_57_of_57; /WX; H=1.0; example_parity=ok; s5_format_pass; repo_legacy_format_violations=319",
+  "report": ".csiv/s5/执行报告.md",
+  "skill_version": "1.4.4",
   "started_at": "2026-12-23",
   "retrospective": {
     "status": "blocked",
-    "issues_path": ".csiv/rerun-S0-S3-v140/issues.json",
+    "issues_path": ".csiv/s5/retro/issues.json",
     "counts": {
       "blocker": 0,
-      "major": 1,
-      "minor": 1,
+      "major": 2,
+      "minor": 4,
       "nit": 2
     },
-    "disposition": ".csiv/rerun-S0-S3-v140/问题处置台账.md",
-    "known_limitation": "CSIV 1.4.0 自我迭代.py --apply 假回滚并污染运行全套测试.py；已恢复官方基线 29/29、重跑套件 56/56，未修改技能分发包，待技能侧修复并重发"
+    "disposition": ".csiv/问题处置台账.md",
+    "known_limitation": "1) 全仓 clang-format 18.1.8 存量违规（发现时 403 处，S5 格式化自身 5 文件后 319 处；CI format 作业带 --Werror 会失败；S4 的 format_rc=0 属弱门禁漏报）；2) CSIV 1.4.0 自我迭代.py --apply 假回滚缺陷未修复，本轮仅生成提案未应用。"
   }
 }

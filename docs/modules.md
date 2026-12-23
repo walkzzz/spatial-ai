@@ -46,6 +46,17 @@ Generator* gen = new ProceduralBoxGenerator();  // swap for a diffusion backend
 auto cloud = gen->generate({.prompt = "a chair", .seed = 3});
 GenerationRequest request{.prompt = "a chair", .target = SceneRepresentation::kStructuredLatent};
 auto asset = gen->generate_scene(request);       // latent / payload / cloud
+// SLAT-compatible structured latent: lossless binary payload + deterministic JSON
+StructuredLatent slat;
+slat.grid_shape = {8, 8, 8};
+slat.feature_dim = 2;
+slat.coords = {{1, 1, 1}, {2, 3, 4}};
+slat.features = {0.25, -0.5, 1.0, 0.0};
+auto result = make_structured_latent_result(slat, "trellis-slat");
+if (result.ok()) {
+  auto decoded = decode_structured_latent(*result);       // bit-exact
+  auto from_json = structured_latent_from_json(structured_latent_to_json(*decoded));
+}
 SdsSchedule s; s.weight(progress); s.timestep(step, total);
 ```
 

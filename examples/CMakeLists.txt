@@ -7,3 +7,6 @@ target_link_libraries(example_astar PRIVATE SpatialAI::embodied SpatialAI::compi
 
 add_executable(example_pose_graph pose_graph.cpp)
 target_link_libraries(example_pose_graph PRIVATE SpatialAI::slam SpatialAI::compile_options)
+
+add_executable(example_structured_latent structured_latent.cpp)
+target_link_libraries(example_structured_latent PRIVATE SpatialAI::generation SpatialAI::compile_options)

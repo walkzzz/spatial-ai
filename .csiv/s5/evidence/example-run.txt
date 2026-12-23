@@ -1,0 +1,2 @@
+backend=demo-slat representation=structured_latent voxels=3 feature_dim=2 occupancy=0.00586
+payload_bytes=112 json_bytes=232 parity=ok

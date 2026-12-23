@@ -15,6 +15,7 @@
 | D4 | 自动后端选择策略 | **GTSAM > Ceres > 内置松弛**，显式工厂保留全部已编译后端 | Accepted |
 | D5 | 空间索引自动选择策略 | **R-tree > Flat**（未编译时回退 Flat），显式 Flat 始终可用；基准须成对报告构建开销与两档选择率 | Accepted |
 | D6 | 辐射场求值与渲染质量口径 | **6σ 支撑截断 + 缓存精度矩阵**；基准三曲线并报 parity，渲染质量对照作为慢环判据 | Accepted |
+| D7 | 结构化 latent 无损表达口径 | **SLAT 兼容子集**：小端二进制 payload + 确定性十六进制 JSON 双形态；`latent` 与 payload 特征逐位一致；把「结构化 latent 无损表达」纳入 `Generator` L2 判据 | Accepted |
 
 ---
 
@@ -104,7 +105,8 @@ Roadmap 目标维持 **L3（双环解耦）**，不承诺 L4。S8 达标口径�
 - 迁移进度按接缝登记，review 时可逐接缝核对；S1（Ceres）与 S2（GTSAM 适配层）已完成
   `PoseGraphSolver` 接缝迁移，S3 完成 `ISpatialIndex` 接缝迁移（`modules/gis/include/spatialai/gis/index.hpp`），
   S4 完成 `RadianceField` 接缝迁移（`modules/reconstruction/include/spatialai/reconstruction/representation.hpp`），
-  S5–S7 按接缝继续。
+  S5 完成 `Generator` 接缝迁移（`modules/generation/include/spatialai/generation/generation.hpp`），
+  S6–S7 按接缝继续。
 
 ### Revisit trigger
 若某接缝连续两个迭代因注释缺失阻塞 review → 对该接缝单独提前补齐。
@@ -216,6 +218,49 @@ MAE 0.0731、覆盖率 0.747、耗时 9.33 vs 80.76 ms。
 接入公开 3DGS 数据集或完整 SH/视角相关渲染器时，若 6σ 截断在真实场景导致可感知质量损失，
 或批量接口在 10⁵ 级高斯上仍未体现相对标量的吞吐优势 → 重新评估截断半径、分块/空间裁剪与
 批处理实现。
+
+---
+
+## D7 — 结构化 latent 无损表达与双形态口径
+
+- **Status**: Accepted · 2026-12-23（S5 落地并由测试锁定）
+
+### Context
+`GenerationResult` 在接缝改造时预留 `latent`（Scalar 序列）与 `payload`（字节序列），
+但没有结构契约；TRELLIS SLAT 风格稀疏体素 latent（稀疏坐标 + 每体素特征 + 网格尺寸）
+既无法在 C++ 侧往返，也没有下游消费样例。同时必须守住「默认构建零强制依赖」与
+「旧调用点源码兼容」两条不可让步约束（roadmap §2）。
+
+### Decision
+1. 新增零依赖 `StructuredLatent`（`grid_shape[3]`、`feature_dim`、`coords`、`features`），
+   约定 `features` 按 `coords` 行优先展平；坐标允许负值与重复，不强制落在 `grid_shape` 内。
+2. 定义自包含小端二进制 payload（magic `SLAT`、version 1、网格/维度/计数、坐标、
+   IEEE754 64 位特征位）与确定性十六进制 JSON 双形态；两者均按浮点**位模式**无损，
+   支持 `NaN` / `±Inf` / `±0`。`decode_structured_latent(result)` 额外逐位校验
+   `result.latent` 与 payload 特征一致。
+3. 把「结构化 latent 无损表达（三类返回形态 + 二进制/JSON 对照 + 下游消费样例）」
+   纳入 `Generator` 接缝 L2 判据。
+
+### Rationale
+- 稀疏坐标与网格元数据若只塞进 `std::vector<Scalar>` 会丢失结构；自包含 payload 保证
+  跨进程/持久化往返无损，`latent` 保留扁平视图兼容既有消费方。
+- 特征用 IEEE754 十六进制位模式而非十进制文本，避免 NaN/Inf 非标准 JSON 与十进制舍入，
+  且使 payload/JSON 两条路径可做逐位 parity 对照（防 F6「指标漂亮价值不升」）。
+- 仅实现本模块格式的严格解析器，不引入通用 JSON 库，保持默认构建零依赖。
+
+### Consequences
+- 新增 `make_structured_latent_result` / `decode_structured_latent` /
+  `encode_structured_latent` / `decode_structured_latent_payload` /
+  `structured_latent_to_json` / `structured_latent_from_json`，既有签名与 51 项测试不变；
+  测试增至 57 项，新增 `generation-latent` CI 作业运行消费示例。
+- 这是 TRELLIS SLAT 的兼容子集，不含真实模型权重与稀疏 Transformer 解码；
+  公开数据集/真实 TRELLIS 对照仍挂 Phase 2。
+- 全仓 clang-format 存量违规（S5 前 403 处，当前 319 处）已登记；S5 保证自身 5 个
+  C++ 文件合规（顺带消除 84 处存量违规），不越界改写其他模块。
+
+### Revisit trigger
+接入真实 TRELLIS 解码器时若需要多尺度/bitmask 空体素索引、非 64 位特征或官方
+SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用编码，不得破坏 v1 解码兼容。
 
 ---
 

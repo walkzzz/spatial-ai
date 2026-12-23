@@ -1,20 +1,27 @@
 {
-  "at": "2026-12-23T09:56:03Z",
-  "task": "RERUN-S0-S3-v140",
+  "at": "2026-12-23T10:41:56Z",
+  "task": "S5-GENERATION",
   "proposals": [
     {
       "kind": "test",
       "file": "scripts/运行全套测试.py",
       "action": "补充用例：退出码契约（成功=0/门禁失败=非0/用法错误=2）",
       "id": "PROP-001",
-      "at": "2026-12-23T09:56:03Z"
+      "at": "2026-12-23T10:41:56Z"
     },
     {
       "kind": "test",
       "file": "scripts/运行全套测试.py",
       "action": "补充用例：退出码契约（成功=0/门禁失败=非0/用法错误=2）",
       "id": "PROP-002",
-      "at": "2026-12-23T09:56:03Z"
+      "at": "2026-12-23T10:41:56Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-3408: 运行全套测试.py 第14行断言消息在 q() 定义前引用 q，SKILL 根解析失败时报 NameError 而非清晰错误",
+      "id": "PROP-003",
+      "at": "2026-12-23T10:41:56Z"
     }
   ],
   "applied": [],

@@ -160,10 +160,28 @@
 
 ### S5 — GenerationResult 结构化 latent（2 周，Phase 2）
 - **目标**：TRELLIS 风格结构化 latent 能被 `GenerationResult` 表达并有可消费样例。
-- **DoR**：S4 完成；确认序列化格式与下游消费方式。
-- **任务**：latent/payload 分支的单元测试；下游消费示例；JSON/payload 对照测试。
-- **DoD**：三类返回形态（点云/latent/payload）均有测试；文档齐备。
-- **Θ 修订**：把「结构化 latent 无损表达」纳入生成接缝 L2 判据。
+- **DoR**：S4 完成 ✅；确认序列化格式与下游消费方式——以 [decisions.md](decisions.md) D7
+  锁定 SLAT 兼容子集（自包含小端二进制 payload + 确定性十六进制 JSON 双形态）✅。
+- **任务**（状态更新 2026-12-23，S5 已全部完成）
+  1. ✅ 新增 `StructuredLatent` 与零依赖编解码（`modules/generation/src/structured_latent.cpp`）：
+     二进制 v1（显式小端、IEEE754 位精确）与确定性紧凑 JSON（16 位十六进制位模式），
+     校验 magic/version/维度/长度/尾随字节，区分 INVALID_ARGUMENT / OUT_OF_RANGE。
+  2. ✅ `make_structured_latent_result` / `decode_structured_latent` 把结构化 latent 接入
+     `GenerationResult`：`latent` 为扁平特征、`payload` 为自包含二进制，解码逐位校验一致性。
+  3. ✅ 新增下游消费示例 `examples/structured_latent.cpp`：自定义 `Generator` 注入 →
+     二进制与 JSON 双路径消费对照（`parity=ok`）。
+  4. ✅ 测试 51 → 57（`tests/test_generation.cpp` 新增 6 个四级路径用例，覆盖三类返回形态、
+     位精确往返、JSON/payload parity、异常输入、空与极值边界、接缝注入）；
+     `Generator` 接缝三级中英注释迁移；CI 新增 `generation-latent` 作业。
+- **DoD**：三类返回形态（点云/latent/payload）均有测试 ✅；下游消费示例与 JSON/payload 对照通过 ✅；
+  默认零依赖构建 57/57 + `/WX` + `H=1.0 verdict=pass` ✅；文档与 D7 齐备 ✅。**S5 退出**。
+- **Θ 修订执行记录**：S5 实测示例 3 体素 × 2 维特征，payload 112 B vs JSON 232 B，
+  双路径逐位一致；含 `NaN`/`±Inf`/`±0` 与 int32 极值的确定性夹具通过二进制与 JSON 往返。
+  过程中发现解码游标在长度校验后被提前推进导致特征读取失败（已修复并由 6 项测试锁定），
+  以及全仓 clang-format 存量违规（S5 前 403 处，格式化 5 个触及文件后降至 319 处；
+  非 S5 引入，已登记为已知限制）。
+- **Θ 修订**：把「结构化 latent 无损表达（三类返回形态 + 二进制/JSON 逐位对照 + 下游消费样例）」
+  纳入生成接缝 L2 判据（[decisions.md](decisions.md) D7）。
 
 ### S6 — NavigationObservation VLA 对接（2–3 周，Phase 3）
 - **目标**：VLA 风格策略可消费图像+位姿+历史观测。

@@ -92,4 +92,6 @@ virtual void query_batch(const Vec3* points, const Vec3* view_dirs,
    完成三级迁移；`ISpatialIndex` 接缝（`modules/gis/include/spatialai/gis/index.hpp` 与
    `modules/gis/src/spatial_index_backends.cpp`）已在 S3 完成；`RadianceField` 接缝
    （`modules/reconstruction/include/spatialai/reconstruction/representation.hpp` 与
-   `modules/reconstruction/src/representation.cpp`）已在 S4 完成；其余接缝按 S5–S7 继续。
+   `modules/reconstruction/src/representation.cpp`）已在 S4 完成；`Generator` 接缝
+   （`modules/generation/include/spatialai/generation/generation.hpp` 与
+   `modules/generation/src/structured_latent.cpp`）已在 S5 完成；其余接缝按 S6–S7 继续。

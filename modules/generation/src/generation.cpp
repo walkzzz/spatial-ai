@@ -1,3 +1,7 @@
+/// @file generation.cpp
+/// @brief 【中】场景生成参考后端与 SDS 调度实现。
+/// @brief 【EN】Reference scene-generation backend and SDS schedule implementation.
+
 #include "spatialai/generation/generation.hpp"
 
 #include <cmath>
@@ -6,11 +10,16 @@ namespace spatialai {
 
 const char* to_string(SceneRepresentation representation) {
   switch (representation) {
-    case SceneRepresentation::kMesh: return "mesh";
-    case SceneRepresentation::kPointCloud: return "point_cloud";
-    case SceneRepresentation::kNeRF: return "nerf";
-    case SceneRepresentation::kGaussianSplat: return "gaussian_splat";
-    case SceneRepresentation::kStructuredLatent: return "structured_latent";
+    case SceneRepresentation::kMesh:
+      return "mesh";
+    case SceneRepresentation::kPointCloud:
+      return "point_cloud";
+    case SceneRepresentation::kNeRF:
+      return "nerf";
+    case SceneRepresentation::kGaussianSplat:
+      return "gaussian_splat";
+    case SceneRepresentation::kStructuredLatent:
+      return "structured_latent";
   }
   return "unknown";
 }
@@ -31,7 +40,8 @@ StatusOr<PointCloud> ProceduralBoxGenerator::generate(const GenerationRequest& r
         const Scalar z = (static_cast<Scalar>(k) / n - 0.5) * scale;
         // Keep only the shell so it looks like a surface sample.
         const bool shell = i == 0 || i == n || j == 0 || j == n || k == 0 || k == n;
-        if (shell) cloud.push_back({x, y, z});
+        if (shell)
+          cloud.push_back({x, y, z});
       }
     }
   }
@@ -40,7 +50,8 @@ StatusOr<PointCloud> ProceduralBoxGenerator::generate(const GenerationRequest& r
 
 StatusOr<GenerationResult> Generator::generate_scene(const GenerationRequest& request) const {
   const StatusOr<PointCloud> cloud = generate(request);
-  if (!cloud.ok()) return cloud.status();
+  if (!cloud.ok())
+    return cloud.status();
   GenerationResult result;
   result.representation = request.target;
   result.cloud = *cloud;
@@ -51,7 +62,8 @@ StatusOr<GenerationResult> Generator::generate_scene(const GenerationRequest& re
 StatusOr<GenerationResult> ProceduralBoxGenerator::generate_scene(
     const GenerationRequest& request) const {
   const StatusOr<PointCloud> cloud = generate(request);
-  if (!cloud.ok()) return cloud.status();
+  if (!cloud.ok())
+    return cloud.status();
   GenerationResult result;
   result.representation = SceneRepresentation::kPointCloud;
   result.cloud = *cloud;
@@ -66,7 +78,8 @@ Scalar SdsSchedule::weight(Scalar progress) const {
 }
 
 int SdsSchedule::timestep(int step, int total, int max_timestep) const {
-  if (total <= 0) return max_timestep;
+  if (total <= 0)
+    return max_timestep;
   const Scalar progress = clamp(static_cast<Scalar>(step) / static_cast<Scalar>(total), 0.0, 1.0);
   return static_cast<int>(std::lround((1.0 - progress) * max_timestep));
 }
