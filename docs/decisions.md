@@ -255,8 +255,8 @@ MAE 0.0731、覆盖率 0.747、耗时 9.33 vs 80.76 ms。
   测试增至 57 项，新增 `generation-latent` CI 作业运行消费示例。
 - 这是 TRELLIS SLAT 的兼容子集，不含真实模型权重与稀疏 Transformer 解码；
   公开数据集/真实 TRELLIS 对照仍挂 Phase 2。
-- 全仓 clang-format 存量违规（S5 前 403 处，当前 319 处）已登记；S5 保证自身 5 个
-  C++ 文件合规（顺带消除 84 处存量违规），不越界改写其他模块。
+- 全仓 clang-format 存量违规（S5 前 403 处，S5 后 319 处）已在 CI-FIX 迭代（提交 `566aef9`）
+  一次性治理至 0，保持 `.clang-format` + `--Werror` 严格门禁；详见 `.csiv/ci-fix/`。
 
 ### Revisit trigger
 接入真实 TRELLIS 解码器时若需要多尺度/bitmask 空体素索引、非 64 位特征或官方

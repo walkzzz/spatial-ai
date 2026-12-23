@@ -1,0 +1,8 @@
+GTSAM backend (optional, warn mode)	Backend comparison benchmark	2026-12-23T12:49:23.6320226Z backend=gtsam samples=7 final_error_p50=0.00464555 final_error_p85=0.00464555 final_error_p95=0.00464555 latency_ms_p50=0.172724 latency_ms_p85=0.272233 latency_ms_p95=0.728616
+GTSAM backend (optional, warn mode)	Backend comparison benchmark	2026-12-23T12:49:23.6321108Z error_ratio_gtsam_over_relaxation=0.752524
+GTSAM backend (optional, warn mode)	Upload GTSAM artifacts	2026-12-23T12:49:23.6410305Z   name: gtsam-backend
+GTSAM backend (optional, warn mode)	Upload GTSAM artifacts	2026-12-23T12:49:23.6410605Z   path: build-gtsam/ctest-junit.xml
+GTSAM backend (optional, warn mode)	Upload GTSAM artifacts	gtsam-quality-report.json
+GTSAM backend (optional, warn mode)	Upload GTSAM artifacts	gtsam-benchmark.txt
+GTSAM backend (optional, warn mode)	Upload GTSAM artifacts	2026-12-23T12:49:24.4055535Z Artifact gtsam-backend.zip successfully finalized. Artifact ID 17663822027
+GTSAM backend (optional, warn mode)	Upload GTSAM artifacts	2026-12-23T12:49:24.4056475Z Artifact gtsam-backend has been successfully uploaded! Final size is 1903 bytes. Artifact ID is 17663822027

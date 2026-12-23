@@ -39,6 +39,7 @@
 |---|---|---|---|
 | Intel TBB（开发头） | `libtbb-dev` | 2021.11.0-2ubuntu2 | GTSAM 头文件 `base/types.h` 包含 `tbb/scalable_allocator.h`；仅装运行时 `libtbb12` 不够 |
 | METIS（符号链接） | `libmetis-dev` | 5.1.0.dfsg-7build3 | GTSAM export 引用 `/usr/lib/x86_64-linux-gnu/libmetis.so`，仅装 `libmetis5` 只有版本化 `.so.5` |
+| SuiteSparse / CCOLAMD | `libsuitesparse-dev` | — | GTSAM 4.2 链接传递依赖 `-lccolamd`，由该包提供 `libccolamd.so`；CI 清单缺此包曾导致远程 `GTSAM backend` 链接失败（CI-FIX 已补，见 `.csiv/ci-fix/`） |
 | CppUnitLite（占位） | 手工空 archive | — | Debian 包缺陷：GTSAM export 校验 `libCppUnitLite.a` 存在性但包内缺失（详见 §6） |
 
 ## 3. 本机约束（Critical constraints）

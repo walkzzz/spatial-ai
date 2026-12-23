@@ -62,10 +62,10 @@ OUT_OF_RANGE，magic/版本/维度非法为 INVALID_ARGUMENT。浮点按位保�
 
 ### 已知限制与残余风险
 
-- **全仓 clang-format 存量违规（S5 前 403 处，当前 319 处）**：CI `format` 作业按
-  `.clang-format`（clang-format 18.1.8）带 `--Werror` 扫描全仓时会失败；该问题在 S5 前已存在
-  （S4 日志 `format_rc=0` 系未带 `--Werror` 的弱门禁漏报）。S5 格式化自身触及的 5 个文件
-  顺带消除 84 处存量违规，未越界改写其他模块；建议后续单开格式治理迭代或重建格式基线。
+- ~~全仓 clang-format 存量违规（S5 前 403 处，S5 后 319 处）~~：**已解除**（CI-FIX 迭代，
+  提交 `566aef9`；36 个 C++ 文件一次性按 clang-format 18.1.8 格式化，全仓违规降至 0，
+  本地与远程 `format` 硬门禁均通过，详见 `.csiv/ci-fix/执行报告.md`）。
+  历史成因：S4 日志 `format_rc=0` 系未带 `--Werror` 的弱门禁漏报，导致存量违规累积。
 - 这是 TRELLIS SLAT 的**兼容子集**，不含真实稀疏 Transformer 特征分布、多尺度空体素索引或
   神经解码器；真实 TRELLIS 权重与公开数据集对照仍挂 Phase 2。
 - JSON 解析器仅接受本模块输出格式（严格固定键序、无转义），不是通用 JSON 解析库。
