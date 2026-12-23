@@ -37,6 +37,10 @@
 | 端到端 | CLI 全链路 | `apps/spatialai_cli` 的 `demo` 子命令 | `spatialai_cli demo` 退出码 0 |
 | 构建与静态 | 告警、格式、可选依赖接线 | `ci.yml` 的 `format` job + `ci` preset | `/WX`（`-Werror`）下零告警；clang-format 零差异 |
 
+> **CI 触发面**：`ci.yml` 在 `push`/`pull_request` 上运行 Ubuntu `g++` + `clang++` 双硬门禁及可选真库/质量/格式作业；
+> macOS 验证独立在 `.github/workflows/macos.yml`（手动触发 + 每周调度），避免 GitHub 托管 macOS runner
+> 排队超时取消（`cancelled` 不受 `continue-on-error` 抑制）阻塞主流水线。详见 `.csiv/ci-fix/`。
+
 ### 1.2 准出判据（可机读）
 
 一次提交允许合并，当且仅当：
