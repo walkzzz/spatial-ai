@@ -1,0 +1,89 @@
+
+X main ci · 51317587896
+Triggered via push about 1 hour ago
+
+JOBS
+✓ Radiance field / 3DGS PLY (S4) in 39s (ID 158532273655)
+✓ Generation / structured latent (S5) in 23s (ID 158532273861)
+✓ ubuntu-latest / g++ in 18s (ID 158532273917)
+✓ Ceres backend (optional, warn mode) in 35s (ID 158532273995)
+X GTSAM backend (optional, warn mode) in 59s (ID 158532274069)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  X Build
+  - Test with JUnit report
+  - Health gates (warn mode)
+  - Backend comparison benchmark
+  ✓ Upload GTSAM artifacts
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 29s (ID 158532274081)
+X clang-format in 5s (ID 158532274153)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Run pip install clang-format==18.1.8
+  X Check formatting
+  - Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R-tree spatial index (optional, warn mode) in 38s (ID 158532274169)
+✓ ubuntu-latest / clang++ in 25s (ID 158532274206)
+X macos-latest / clang++ in 15m2s (ID 158532274425)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Radiance field / 3DGS PLY (S4): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Generation / structured latent (S5): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / g++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Ceres backend (optional, warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+GTSAM backend (optional, warn mode): .github#2
+
+X Process completed with exit code 1.
+GTSAM backend (optional, warn mode): .github#90
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+coverage + health score (warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+clang-format: .github#2
+
+X Process completed with exit code 1.
+clang-format: .github#971
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+R-tree spatial index (optional, warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / clang++: .github#2
+
+X The job was not acquired by Runner of type hosted even after multiple attempts
+macos-latest / clang++: .github#1
+
+- Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+macos-latest / clang++: .github#1
+
+
+ARTIFACTS
+junit-ubuntu-latest-g++
+spatialindex-backend
+junit-ubuntu-latest-clang++
+generation-latent
+radiance-field
+ceres-backend
+quality-report
+
+To see what failed, try: gh run view 51317587896 --log-failed
+View this run on GitHub: https://github.com/walkzzz/spatial-ai/actions/runs/51317587896

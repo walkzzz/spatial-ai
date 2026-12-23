@@ -51,14 +51,14 @@ PlanResult AStarPlanner::plan(const Vec2& start_world, const Vec2& goal_world) c
   g[start_idx] = 0;
   open.push({heuristic(start.first, start.second), start_idx});
 
-  const int dirs[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1},
-                          {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
+  const int dirs[8][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
   bool found = false;
   while (!open.empty()) {
     const auto [f, idx] = open.top();
     open.pop();
     (void)f;
-    if (closed[idx]) continue;
+    if (closed[idx])
+      continue;
     closed[idx] = 1;
     const int cx = idx % w;
     const int cy = idx / w;
@@ -69,7 +69,8 @@ PlanResult AStarPlanner::plan(const Vec2& start_world, const Vec2& goal_world) c
     for (const auto& dir : dirs) {
       const int nx = cx + dir[0];
       const int ny = cy + dir[1];
-      if (!grid_.in_bounds(nx, ny) || grid_.occupied(nx, ny)) continue;
+      if (!grid_.in_bounds(nx, ny) || grid_.occupied(nx, ny))
+        continue;
       const Scalar step = (dir[0] != 0 && dir[1] != 0) ? std::sqrt(2.0) : 1.0;
       const Scalar tentative = g[idx] + step * grid_.resolution();
       const int nidx = index(nx, ny);
@@ -90,7 +91,8 @@ PlanResult AStarPlanner::plan(const Vec2& start_world, const Vec2& goal_world) c
   std::vector<int> path;
   for (int cur = index(goal.first, goal.second); cur != -1; cur = came[cur]) {
     path.push_back(cur);
-    if (cur == start_idx) break;
+    if (cur == start_idx)
+      break;
   }
   std::reverse(path.begin(), path.end());
   result.waypoints.reserve(path.size());

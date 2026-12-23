@@ -2,10 +2,10 @@
 /// @file grid_map.hpp
 /// @brief 2D occupancy grid used by navigation / embodied agents.
 
+#include "spatialai/core/types.hpp"
+
 #include <utility>
 #include <vector>
-
-#include "spatialai/core/types.hpp"
 
 namespace spatialai {
 
@@ -19,9 +19,7 @@ class OccupancyGrid2D {
   Scalar resolution() const { return resolution_; }
   Vec2 origin() const { return origin_; }
 
-  bool in_bounds(int x, int y) const {
-    return x >= 0 && y >= 0 && x < width_ && y < height_;
-  }
+  bool in_bounds(int x, int y) const { return x >= 0 && y >= 0 && x < width_ && y < height_; }
   bool occupied(int x, int y) const;
   void set_occupied(int x, int y, bool value);
 

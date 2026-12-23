@@ -1,0 +1,14 @@
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7479920Z FAILED: [code=1] benchmarks/bench_pose_graph 
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7486695Z /usr/bin/x86_64-linux-gnu-ld.bfd: cannot find -lccolamd: No such file or directory
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7487308Z collect2: error: ld returned 1 exit status
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7488391Z FAILED: [code=1] examples/example_pose_graph 
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7495428Z /usr/bin/x86_64-linux-gnu-ld.bfd: cannot find -lccolamd: No such file or directory
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7496009Z collect2: error: ld returned 1 exit status
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7497219Z FAILED: [code=1] apps/spatialai_cli/spatialai_cli 
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7507431Z /usr/bin/x86_64-linux-gnu-ld.bfd: cannot find -lccolamd: No such file or directory
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7508025Z collect2: error: ld returned 1 exit status
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7508892Z FAILED: [code=1] tests/spatialai_tests 
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7522000Z /usr/bin/x86_64-linux-gnu-ld.bfd: cannot find -lccolamd: No such file or directory
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7522580Z collect2: error: ld returned 1 exit status
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7522991Z ninja: build stopped: subcommand failed.
+GTSAM backend (optional, warn mode)	UNKNOWN STEP	2026-12-23T11:11:33.7537377Z ##[error]Process completed with exit code 1.

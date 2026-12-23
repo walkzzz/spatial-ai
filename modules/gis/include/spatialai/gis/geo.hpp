@@ -2,10 +2,10 @@
 /// @file geo.hpp
 /// @brief Geospatial primitives: geohash encoding and WGS84 <-> ECEF.
 
-#include <string>
-
 #include "spatialai/core/status.hpp"
 #include "spatialai/core/types.hpp"
+
+#include <string>
 
 namespace spatialai {
 

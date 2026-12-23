@@ -3,9 +3,9 @@
 /// @brief Point-cloud operations: voxel downsampling, ICP registration,
 ///        3D non-maximum suppression and bounding boxes.
 
-#include <vector>
-
 #include "spatialai/core/types.hpp"
+
+#include <vector>
 
 namespace spatialai {
 
@@ -26,8 +26,8 @@ struct IcpResult {
 /// brute-force nearest-neighbour correspondence).  Deterministic and
 /// dependency-free; suitable for scaffold demos and small clouds.
 IcpResult icp_point_to_point(const PointCloud& source, const PointCloud& target,
-                             const Pose& initial = Pose::identity(),
-                             int max_iterations = 30, Scalar tolerance = 1e-7);
+                             const Pose& initial = Pose::identity(), int max_iterations = 30,
+                             Scalar tolerance = 1e-7);
 
 /// A single oriented 3D detection.
 struct Detection3D {

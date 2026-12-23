@@ -7,16 +7,26 @@ namespace spatialai {
 
 const char* to_string(SpatialRelation relation) {
   switch (relation) {
-    case SpatialRelation::kLeft: return "left";
-    case SpatialRelation::kRight: return "right";
-    case SpatialRelation::kAbove: return "above";
-    case SpatialRelation::kBelow: return "below";
-    case SpatialRelation::kFront: return "front";
-    case SpatialRelation::kBehind: return "behind";
-    case SpatialRelation::kNear: return "near";
-    case SpatialRelation::kFar: return "far";
-    case SpatialRelation::kInside: return "inside";
-    case SpatialRelation::kOverlapping: return "overlapping";
+    case SpatialRelation::kLeft:
+      return "left";
+    case SpatialRelation::kRight:
+      return "right";
+    case SpatialRelation::kAbove:
+      return "above";
+    case SpatialRelation::kBelow:
+      return "below";
+    case SpatialRelation::kFront:
+      return "front";
+    case SpatialRelation::kBehind:
+      return "behind";
+    case SpatialRelation::kNear:
+      return "near";
+    case SpatialRelation::kFar:
+      return "far";
+    case SpatialRelation::kInside:
+      return "inside";
+    case SpatialRelation::kOverlapping:
+      return "overlapping";
   }
   return "unknown";
 }
@@ -24,7 +34,8 @@ const char* to_string(SpatialRelation relation) {
 SpatialRelation classify_relation(const BoundingBox3& a, const BoundingBox3& b,
                                   Scalar near_threshold) {
   // Containment first.
-  if (b.contains(a.min) && b.contains(a.max)) return SpatialRelation::kInside;
+  if (b.contains(a.min) && b.contains(a.max))
+    return SpatialRelation::kInside;
 
   const Vec3 ca = a.center();
   const Vec3 cb = b.center();

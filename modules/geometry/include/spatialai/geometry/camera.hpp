@@ -9,8 +9,8 @@ namespace spatialai {
 
 struct Projection {
   Vec2 pixel;
-  Scalar depth{0};      ///< z in camera coordinates
-  bool in_front{false}; ///< depth > 0 and inside the image bounds
+  Scalar depth{0};       ///< z in camera coordinates
+  bool in_front{false};  ///< depth > 0 and inside the image bounds
 };
 
 /// A standard pinhole camera parameterised by CameraIntrinsics.

@@ -1,8 +1,8 @@
-#include "spatialai_test.hpp"
-
 #include "spatialai/core/config.hpp"
 #include "spatialai/core/status.hpp"
 #include "spatialai/core/types.hpp"
+
+#include "spatialai_test.hpp"
 
 using namespace spatialai;
 
@@ -19,9 +19,15 @@ SPATIALAI_TEST(vec3_arithmetic) {
 
 SPATIALAI_TEST(mat3_multiply_identity) {
   Mat3 a;
-  a(0, 0) = 2; a(0, 1) = 0; a(0, 2) = 0;
-  a(1, 0) = 0; a(1, 1) = 3; a(1, 2) = 0;
-  a(2, 0) = 0; a(2, 1) = 0; a(2, 2) = 4;
+  a(0, 0) = 2;
+  a(0, 1) = 0;
+  a(0, 2) = 0;
+  a(1, 0) = 0;
+  a(1, 1) = 3;
+  a(1, 2) = 0;
+  a(2, 0) = 0;
+  a(2, 1) = 0;
+  a(2, 2) = 4;
   const Mat3 prod = a * Mat3::identity();
   CHECK_NEAR(prod(0, 0), 2.0, 1e-12);
   CHECK_NEAR(prod(2, 2), 4.0, 1e-12);

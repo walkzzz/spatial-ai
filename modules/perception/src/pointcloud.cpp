@@ -1,5 +1,7 @@
 #include "spatialai/perception/pointcloud.hpp"
 
+#include "spatialai/geometry/se3.hpp"
+
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -7,16 +9,13 @@
 #include <map>
 #include <tuple>
 
-#include "spatialai/geometry/se3.hpp"
-
 namespace spatialai {
 namespace {
 
 // Jacobi eigenvalue decomposition for a symmetric 4x4 matrix.
 // On return `a` holds the eigenvalues on its diagonal and `v` the eigenvectors
 // as columns.
-void jacobi_eigen_4x4(std::array<std::array<double, 4>, 4>& a,
-                      std::array<double, 4>& eigenvalues,
+void jacobi_eigen_4x4(std::array<std::array<double, 4>, 4>& a, std::array<double, 4>& eigenvalues,
                       std::array<std::array<double, 4>, 4>& v) {
   for (int i = 0; i < 4; ++i)
     for (int j = 0; j < 4; ++j) v[i][j] = (i == j) ? 1.0 : 0.0;
@@ -25,11 +24,13 @@ void jacobi_eigen_4x4(std::array<std::array<double, 4>, 4>& a,
     double off = 0.0;
     for (int p = 0; p < 4; ++p)
       for (int q = p + 1; q < 4; ++q) off += std::abs(a[p][q]);
-    if (off < 1e-14) break;
+    if (off < 1e-14)
+      break;
 
     for (int p = 0; p < 3; ++p) {
       for (int q = p + 1; q < 4; ++q) {
-        if (std::abs(a[p][q]) < 1e-16) continue;
+        if (std::abs(a[p][q]) < 1e-16)
+          continue;
         const double theta = (a[q][q] - a[p][p]) / (2.0 * a[p][q]);
         const double sign = theta >= 0 ? 1.0 : -1.0;
         const double t = sign / (std::abs(theta) + std::sqrt(theta * theta + 1.0));
@@ -73,9 +74,15 @@ Pose horn_transform(const std::vector<Vec3>& src, const std::vector<Vec3>& dst) 
   for (std::size_t i = 0; i < src.size(); ++i) {
     const Vec3 p = src[i] - cs;
     const Vec3 q = dst[i] - cd;
-    sxx += p.x * q.x; sxy += p.x * q.y; sxz += p.x * q.z;
-    syx += p.y * q.x; syy += p.y * q.y; syz += p.y * q.z;
-    szx += p.z * q.x; szy += p.z * q.y; szz += p.z * q.z;
+    sxx += p.x * q.x;
+    sxy += p.x * q.y;
+    sxz += p.x * q.z;
+    syx += p.y * q.x;
+    syy += p.y * q.y;
+    syz += p.y * q.z;
+    szx += p.z * q.x;
+    szy += p.z * q.y;
+    szz += p.z * q.z;
   }
 
   std::array<std::array<double, 4>, 4> N{};
@@ -102,15 +109,22 @@ Pose horn_transform(const std::vector<Vec3>& src, const std::vector<Vec3>& dst) 
 
   int best = 0;
   for (int i = 1; i < 4; ++i)
-    if (eig[i] > eig[best]) best = i;
+    if (eig[i] > eig[best])
+      best = i;
 
   Quat quat;
   quat.w = v[0][best];
   quat.x = v[1][best];
   quat.y = v[2][best];
   quat.z = v[3][best];
-  const double qn = std::sqrt(quat.w * quat.w + quat.x * quat.x + quat.y * quat.y + quat.z * quat.z);
-  if (qn > 0) { quat.w /= qn; quat.x /= qn; quat.y /= qn; quat.z /= qn; }
+  const double qn =
+      std::sqrt(quat.w * quat.w + quat.x * quat.x + quat.y * quat.y + quat.z * quat.z);
+  if (qn > 0) {
+    quat.w /= qn;
+    quat.x /= qn;
+    quat.y /= qn;
+    quat.z /= qn;
+  }
 
   Pose pose;
   pose.R = quat.to_rotation_matrix();
@@ -118,8 +132,7 @@ Pose horn_transform(const std::vector<Vec3>& src, const std::vector<Vec3>& dst) 
   return pose;
 }
 
-std::size_t nearest_index(const std::vector<Vec3>& points, const Vec3& query,
-                          Scalar* best_dist) {
+std::size_t nearest_index(const std::vector<Vec3>& points, const Vec3& query, Scalar* best_dist) {
   std::size_t best = 0;
   Scalar best_sq = std::numeric_limits<Scalar>::max();
   for (std::size_t i = 0; i < points.size(); ++i) {
@@ -129,7 +142,8 @@ std::size_t nearest_index(const std::vector<Vec3>& points, const Vec3& query,
       best = i;
     }
   }
-  if (best_dist) *best_dist = best_sq;
+  if (best_dist)
+    *best_dist = best_sq;
   return best;
 }
 
@@ -161,7 +175,8 @@ PointCloud voxel_grid_downsample(const PointCloud& cloud, Scalar voxel_size) {
     const long long kz = static_cast<long long>(std::floor(p.z / voxel_size));
     Accum& acc = buckets[std::make_tuple(kx, ky, kz)];
     acc.sum += p;
-    if (colored) acc.color_sum += cloud.colors[i];
+    if (colored)
+      acc.color_sum += cloud.colors[i];
     acc.count += 1;
   }
   out.reserve(buckets.size());
@@ -169,17 +184,18 @@ PointCloud voxel_grid_downsample(const PointCloud& cloud, Scalar voxel_size) {
     const Accum& acc = kv.second;
     const auto count = static_cast<double>(acc.count);
     out.points.push_back(acc.sum / count);
-    if (colored) out.colors.push_back(acc.color_sum / count);
+    if (colored)
+      out.colors.push_back(acc.color_sum / count);
   }
   return out;
 }
 
 IcpResult icp_point_to_point(const PointCloud& source, const PointCloud& target,
-                             const Pose& initial, int max_iterations,
-                             Scalar tolerance) {
+                             const Pose& initial, int max_iterations, Scalar tolerance) {
   IcpResult result;
   result.transform = initial;
-  if (source.empty() || target.empty()) return result;
+  if (source.empty() || target.empty())
+    return result;
 
   Pose current = initial;
   for (int iter = 0; iter < max_iterations; ++iter) {
@@ -223,7 +239,8 @@ std::vector<Detection3D> nms3d(std::vector<Detection3D> detections, Scalar iou_t
         break;
       }
     }
-    if (!suppressed) kept.push_back(det);
+    if (!suppressed)
+      kept.push_back(det);
   }
   return kept;
 }

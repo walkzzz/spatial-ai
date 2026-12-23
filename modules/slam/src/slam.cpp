@@ -1,9 +1,9 @@
 #include "spatialai/slam/slam.hpp"
 
+#include "spatialai/geometry/se3.hpp"
+
 #include <cmath>
 #include <utility>
-
-#include "spatialai/geometry/se3.hpp"
 
 namespace spatialai {
 namespace {
@@ -22,7 +22,8 @@ ConstantVelocityOdometry::ConstantVelocityOdometry(const Pose& initial, Scalar t
 
 Pose ConstantVelocityOdometry::predict(Scalar timestamp) const {
   const Scalar dt = timestamp - last_timestamp_;
-  if (dt <= 0) return last_pose_;
+  if (dt <= 0)
+    return last_pose_;
   Pose predicted;
   predicted.R = last_pose_.R * so3_exp(angular_velocity_ * dt);
   predicted.t = last_pose_.t + linear_velocity_ * dt;
@@ -49,15 +50,16 @@ void ConstantVelocityOdometry::update(const Pose& measured, Scalar timestamp) {
 Status RelaxationPoseGraphSolver::optimize(std::vector<PoseGraphNode>& nodes,
                                            const std::vector<PoseGraphEdge>& edges,
                                            int iterations) const {
-  if (nodes.empty()) return Status::FailedPrecondition("pose graph has no nodes");
-  if (iterations < 0) return Status::InvalidArgument("iterations must be >= 0");
+  if (nodes.empty())
+    return Status::FailedPrecondition("pose graph has no nodes");
+  if (iterations < 0)
+    return Status::InvalidArgument("iterations must be >= 0");
 
   for (int iter = 0; iter < iterations; ++iter) {
     std::vector<std::vector<Pose>> proposals(nodes.size());
     std::vector<std::vector<Scalar>> weights(nodes.size());
     for (const auto& edge : edges) {
-      if (edge.from < 0 || edge.to < 0 ||
-          static_cast<std::size_t>(edge.from) >= nodes.size() ||
+      if (edge.from < 0 || edge.to < 0 || static_cast<std::size_t>(edge.from) >= nodes.size() ||
           static_cast<std::size_t>(edge.to) >= nodes.size()) {
         continue;
       }
@@ -70,7 +72,8 @@ Status RelaxationPoseGraphSolver::optimize(std::vector<PoseGraphNode>& nodes,
       weights[static_cast<std::size_t>(edge.from)].push_back(weight);
     }
     for (std::size_t i = 0; i < nodes.size(); ++i) {
-      if (nodes[i].fixed || proposals[i].empty()) continue;
+      if (nodes[i].fixed || proposals[i].empty())
+        continue;
       const Pose& ref = nodes[i].pose;
       Vec3 t_sum{0, 0, 0};
       Vec3 w_sum{0, 0, 0};
@@ -81,7 +84,8 @@ Status RelaxationPoseGraphSolver::optimize(std::vector<PoseGraphNode>& nodes,
         w_sum = w_sum + so3_log(transpose(ref.R) * proposals[i][k].R) * weight;
         w_total += weight;
       }
-      if (w_total <= kEpsilon) continue;
+      if (w_total <= kEpsilon)
+        continue;
       Pose averaged;
       averaged.R = ref.R * so3_exp(w_sum / w_total);
       averaged.t = t_sum / w_total;
@@ -130,8 +134,7 @@ Status PoseGraph::optimize(int iterations) {
 Scalar PoseGraph::total_error() const {
   Scalar total = 0.0;
   for (const auto& edge : edges_) {
-    if (edge.from < 0 || edge.to < 0 ||
-        static_cast<std::size_t>(edge.from) >= nodes_.size() ||
+    if (edge.from < 0 || edge.to < 0 || static_cast<std::size_t>(edge.from) >= nodes_.size() ||
         static_cast<std::size_t>(edge.to) >= nodes_.size()) {
       continue;
     }
@@ -139,12 +142,12 @@ Scalar PoseGraph::total_error() const {
     const Pose& to = nodes_[static_cast<std::size_t>(edge.to)].pose;
     const Pose err = to.inverse().compose(from.compose(edge.relative));
     const Vec3 rotation = so3_log(err.R);
-    const Scalar residual[6] = {rotation.x, rotation.y, rotation.z,
-                                err.t.x, err.t.y, err.t.z};
+    const Scalar residual[6] = {rotation.x, rotation.y, rotation.z, err.t.x, err.t.y, err.t.z};
     for (int i = 0; i < 6; ++i) {
       for (int j = 0; j < 6; ++j) {
-        total += residual[i] * edge.information(static_cast<std::size_t>(i),
-                                                static_cast<std::size_t>(j)) * residual[j];
+        total += residual[i] *
+                 edge.information(static_cast<std::size_t>(i), static_cast<std::size_t>(j)) *
+                 residual[j];
       }
     }
   }

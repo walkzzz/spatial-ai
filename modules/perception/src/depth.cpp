@@ -6,14 +6,13 @@
 
 namespace spatialai {
 
-PointCloud depth_to_pointcloud(const std::vector<Scalar>& depth,
-                               const CameraIntrinsics& intrinsics,
-                               const Pose& camera_pose, Scalar depth_scale,
-                               Scalar max_depth) {
+PointCloud depth_to_pointcloud(const std::vector<Scalar>& depth, const CameraIntrinsics& intrinsics,
+                               const Pose& camera_pose, Scalar depth_scale, Scalar max_depth) {
   PointCloud cloud;
-  const std::size_t expected = static_cast<std::size_t>(intrinsics.width) *
-                               static_cast<std::size_t>(intrinsics.height);
-  if (depth.size() < expected) return cloud;
+  const std::size_t expected =
+      static_cast<std::size_t>(intrinsics.width) * static_cast<std::size_t>(intrinsics.height);
+  if (depth.size() < expected)
+    return cloud;
 
   PinholeCamera camera(intrinsics);
   cloud.reserve(expected / 2);
@@ -21,10 +20,13 @@ PointCloud depth_to_pointcloud(const std::vector<Scalar>& depth,
     for (int u = 0; u < intrinsics.width; ++u) {
       const std::size_t idx = static_cast<std::size_t>(v) * intrinsics.width + u;
       const Scalar d = depth[idx] * depth_scale;
-      if (!(d > 0) || !std::isfinite(d)) continue;
-      if (max_depth > 0 && d > max_depth) continue;
+      if (!(d > 0) || !std::isfinite(d))
+        continue;
+      if (max_depth > 0 && d > max_depth)
+        continue;
       const auto point = camera.unproject({static_cast<Scalar>(u), static_cast<Scalar>(v)}, d);
-      if (!point.ok()) continue;
+      if (!point.ok())
+        continue;
       cloud.push_back(camera_pose.transform_point(*point));
     }
   }
@@ -41,7 +43,8 @@ std::vector<Scalar> normalize_depth(const std::vector<Scalar>& depth) {
       hi = std::max(hi, d);
     }
   }
-  if (hi <= lo) return out;
+  if (hi <= lo)
+    return out;
   const Scalar range = hi - lo;
   for (std::size_t i = 0; i < depth.size(); ++i) {
     const Scalar d = depth[i];

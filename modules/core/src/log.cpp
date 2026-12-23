@@ -11,12 +11,18 @@ LogLevel g_min_level = LogLevel::kInfo;
 
 const char* log_level_name(LogLevel level) {
   switch (level) {
-    case LogLevel::kTrace: return "TRACE";
-    case LogLevel::kDebug: return "DEBUG";
-    case LogLevel::kInfo: return "INFO";
-    case LogLevel::kWarn: return "WARN";
-    case LogLevel::kError: return "ERROR";
-    case LogLevel::kFatal: return "FATAL";
+    case LogLevel::kTrace:
+      return "TRACE";
+    case LogLevel::kDebug:
+      return "DEBUG";
+    case LogLevel::kInfo:
+      return "INFO";
+    case LogLevel::kWarn:
+      return "WARN";
+    case LogLevel::kError:
+      return "ERROR";
+    case LogLevel::kFatal:
+      return "FATAL";
   }
   return "?";
 }
@@ -37,8 +43,7 @@ bool should_log(LogLevel level) {
 
 void log_message(LogLevel level, const char* file, int line, const std::string& message) {
   std::lock_guard<std::mutex> lock(g_mutex);
-  std::fprintf(stderr, "[%s] %s:%d %s\n", log_level_name(level), file, line,
-               message.c_str());
+  std::fprintf(stderr, "[%s] %s:%d %s\n", log_level_name(level), file, line, message.c_str());
 }
 
 }  // namespace spatialai

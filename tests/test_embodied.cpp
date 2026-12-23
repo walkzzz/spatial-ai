@@ -1,10 +1,10 @@
-#include "spatialai_test.hpp"
+#include "spatialai/embodied/grid_map.hpp"
+#include "spatialai/embodied/planner.hpp"
 
 #include <cstdint>
 #include <string>
 
-#include "spatialai/embodied/grid_map.hpp"
-#include "spatialai/embodied/planner.hpp"
+#include "spatialai_test.hpp"
 
 using namespace spatialai;
 

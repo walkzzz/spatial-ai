@@ -5,12 +5,12 @@
 /// This is the representation used by "3D-LLM / 3D Scene Graph" style pipelines
 /// where geometry is anchored before language reasoning.
 
+#include "spatialai/core/types.hpp"
+#include "spatialai/reasoning/spatial.hpp"
+
 #include <string>
 #include <unordered_map>
 #include <vector>
-
-#include "spatialai/core/types.hpp"
-#include "spatialai/reasoning/spatial.hpp"
 
 namespace spatialai {
 

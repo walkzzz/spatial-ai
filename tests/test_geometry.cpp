@@ -1,13 +1,18 @@
-#include "spatialai_test.hpp"
-
 #include "spatialai/geometry/camera.hpp"
 #include "spatialai/geometry/se3.hpp"
+
+#include "spatialai_test.hpp"
 
 using namespace spatialai;
 
 SPATIALAI_TEST(camera_project_unproject_roundtrip) {
   CameraIntrinsics k;
-  k.fx = 600; k.fy = 600; k.cx = 320; k.cy = 240; k.width = 640; k.height = 480;
+  k.fx = 600;
+  k.fy = 600;
+  k.cx = 320;
+  k.cy = 240;
+  k.width = 640;
+  k.height = 480;
   PinholeCamera cam(k);
   const Vec3 point{0.3, -0.2, 2.0};
   const Projection proj = cam.project(point);

@@ -1,0 +1,7 @@
+configure=0
+build=0
+ctest=0
+tests=0
+example=0
+quality=0
+format=0

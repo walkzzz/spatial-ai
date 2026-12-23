@@ -9,12 +9,13 @@ namespace {
 // Back-project a pixel to a world-space ray (origin = camera centre).
 bool back_project_ray(const Pose& pose, const Mat3& K, const Vec2& uv, Vec3* origin,
                       Vec3* direction) {
-  if (std::abs(K(0, 0)) < kEpsilon || std::abs(K(1, 1)) < kEpsilon) return false;
+  if (std::abs(K(0, 0)) < kEpsilon || std::abs(K(1, 1)) < kEpsilon)
+    return false;
   const Scalar xn = (uv.x - K(0, 2)) / K(0, 0);
   const Scalar yn = (uv.y - K(1, 2)) / K(1, 1);
   const Vec3 d_cam = normalized(Vec3{xn, yn, 1.0});
-  *direction = transpose(pose.R) * d_cam;      // camera -> world
-  *origin = -(transpose(pose.R) * pose.t);     // camera centre in world
+  *direction = transpose(pose.R) * d_cam;   // camera -> world
+  *origin = -(transpose(pose.R) * pose.t);  // camera centre in world
   return true;
 }
 
@@ -51,7 +52,8 @@ StatusOr<Vec3> triangulate_point(const Pose& pose_a, const Mat3& K_a, const Vec2
 Scalar reprojection_error(const Pose& pose, const Mat3& K, const Vec3& point_world,
                           const Vec2& observed_pixel) {
   const Vec3 xc = pose.transform_point(point_world);
-  if (std::abs(xc.z) < kEpsilon) return std::numeric_limits<Scalar>::max();
+  if (std::abs(xc.z) < kEpsilon)
+    return std::numeric_limits<Scalar>::max();
   const Vec2 uv{K(0, 0) * xc.x / xc.z + K(0, 2), K(1, 1) * xc.y / xc.z + K(1, 2)};
   return norm(uv - observed_pixel);
 }

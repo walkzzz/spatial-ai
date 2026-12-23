@@ -3,13 +3,13 @@
 /// @brief Grid-based A* navigation planner and a navigation-policy interface
 ///        (the classical baseline behind VLN / ObjectNav systems).
 
-#include <cstdint>
-#include <string>
-#include <vector>
-
 #include "spatialai/core/status.hpp"
 #include "spatialai/core/types.hpp"
 #include "spatialai/embodied/grid_map.hpp"
+
+#include <cstdint>
+#include <string>
+#include <vector>
 
 namespace spatialai {
 
@@ -34,8 +34,8 @@ class AStarPlanner {
 /// Observation bundle for vision-language-action policies (RT-2 / OpenVLA).
 /// `image` is a packed RGB/RGBA buffer; no image-library dependency is imposed.
 struct NavigationObservation {
-  Vec2 position{0, 0};        ///< planar position in world coordinates
-  Pose pose{};                ///< full 6-DoF pose when available
+  Vec2 position{0, 0};  ///< planar position in world coordinates
+  Pose pose{};          ///< full 6-DoF pose when available
   int image_width{0};
   int image_height{0};
   int image_channels{0};

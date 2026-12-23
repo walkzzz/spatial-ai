@@ -1,7 +1,3 @@
-#include <iostream>
-#include <string>
-#include <vector>
-
 #include "spatialai/core/config.hpp"
 #include "spatialai/core/log.hpp"
 #include "spatialai/core/version.hpp"
@@ -16,6 +12,10 @@
 #include "spatialai/reconstruction/representation.hpp"
 #include "spatialai/reconstruction/triangulation.hpp"
 #include "spatialai/slam/slam.hpp"
+
+#include <iostream>
+#include <string>
+#include <vector>
 
 namespace {
 
@@ -49,7 +49,12 @@ int run_demo() {
 
   // 1. Perception: back-project a synthetic depth image.
   CameraIntrinsics k;
-  k.fx = 200; k.fy = 200; k.cx = 4; k.cy = 4; k.width = 8; k.height = 8;
+  k.fx = 200;
+  k.fy = 200;
+  k.cx = 4;
+  k.cy = 4;
+  k.width = 8;
+  k.height = 8;
   std::vector<Scalar> depth(64, 2.0);
   const PointCloud cloud = depth_to_pointcloud(depth, k);
   std::cout << "[perception] depth -> " << cloud.size() << " points\n";
@@ -63,11 +68,11 @@ int run_demo() {
   pose_b.t = {-0.5, 0.0, 0.0};
   const Projection a = cam.project(world);
   const Projection b = cam.project(pose_b.transform_point(world));
-  const auto tri = triangulate_point(Pose::identity(), cam.matrix(), a.pixel, pose_b,
-                                     cam.matrix(), b.pixel);
+  const auto tri =
+      triangulate_point(Pose::identity(), cam.matrix(), a.pixel, pose_b, cam.matrix(), b.pixel);
   if (tri.ok()) {
-    std::cout << "[reconstruction] triangulated (" << tri->x << ", " << tri->y << ", "
-              << tri->z << ")\n";
+    std::cout << "[reconstruction] triangulated (" << tri->x << ", " << tri->y << ", " << tri->z
+              << ")\n";
   }
 
   // 3. Representation: build Gaussian splats from the cloud.
@@ -77,9 +82,11 @@ int run_demo() {
   // 4. Reasoning: spatial relations.
   SceneGraph graph;
   BoundingBox3 chair;
-  chair.expand({-1, -0.5, 0}); chair.expand({0, 0.5, 1});
+  chair.expand({-1, -0.5, 0});
+  chair.expand({0, 0.5, 1});
   BoundingBox3 table;
-  table.expand({1, -0.5, 0}); table.expand({3, 0.5, 1});
+  table.expand({1, -0.5, 0});
+  table.expand({3, 0.5, 1});
   graph.add_node("chair", chair);
   graph.add_node("table", table);
   graph.build_relations(10.0);
@@ -88,9 +95,11 @@ int run_demo() {
   // 5. SLAM: pose-graph relaxation.
   PoseGraph pg;
   pg.add_node(Pose::identity(), true);
-  Pose p1; p1.t = {1.1, 0.0, 0};
+  Pose p1;
+  p1.t = {1.1, 0.0, 0};
   pg.add_node(p1, false);
-  Pose rel; rel.t = {1.0, 0.0, 0};
+  Pose rel;
+  rel.t = {1.0, 0.0, 0};
   pg.add_edge(0, 1, rel);
   pg.optimize(10);
   std::cout << "[slam] optimized node1.x = " << pg.nodes()[1].pose.t.x << "\n";
@@ -100,8 +109,8 @@ int run_demo() {
   for (int y = 0; y < 11; ++y) grid.set_occupied(6, y, true);
   AStarPlanner planner(grid);
   const PlanResult path = planner.plan({1.5, 1.5}, {10.5, 1.5});
-  std::cout << "[embodied] path found: " << (path.success ? "yes" : "no")
-            << " (" << path.waypoints.size() << " waypoints)\n";
+  std::cout << "[embodied] path found: " << (path.success ? "yes" : "no") << " ("
+            << path.waypoints.size() << " waypoints)\n";
 
   // 7. GIS: geohash.
   const std::string hash = geohash_encode({39.9042, 116.4074}, 7);

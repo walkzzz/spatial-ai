@@ -12,14 +12,16 @@ Projection PinholeCamera::project(const Vec3& camera_point) const {
   }
   out.pixel.x = K_.fx * camera_point.x / camera_point.z + K_.cx;
   out.pixel.y = K_.fy * camera_point.y / camera_point.z + K_.cy;
-  out.in_front = out.pixel.x >= 0 && out.pixel.x < K_.width &&
-                 out.pixel.y >= 0 && out.pixel.y < K_.height;
+  out.in_front =
+      out.pixel.x >= 0 && out.pixel.x < K_.width && out.pixel.y >= 0 && out.pixel.y < K_.height;
   return out;
 }
 
 StatusOr<Vec3> PinholeCamera::unproject(const Vec2& pixel, Scalar depth) const {
-  if (!K_.valid()) return Status::FailedPrecondition("invalid intrinsics");
-  if (depth <= 0) return Status::InvalidArgument("depth must be positive");
+  if (!K_.valid())
+    return Status::FailedPrecondition("invalid intrinsics");
+  if (depth <= 0)
+    return Status::InvalidArgument("depth must be positive");
   const Scalar x = (pixel.x - K_.cx) / K_.fx * depth;
   const Scalar y = (pixel.y - K_.cy) / K_.fy * depth;
   return Vec3{x, y, depth};

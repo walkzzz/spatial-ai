@@ -9,6 +9,10 @@ jobs:
   build-and-test:
     name: ${{ matrix.os }} / ${{ matrix.cxx }}
     runs-on: ${{ matrix.os }}
+    # macOS hosted runners intermittently hang before emitting any step logs;
+    # cap the job and keep it in warn mode so Linux g++/clang++ stay the hard gate.
+    timeout-minutes: 10
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -128,7 +132,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ninja-build libgtsam-dev libtbb-dev libmetis-dev \
-            libeigen3-dev libboost-all-dev
+            libeigen3-dev libboost-all-dev libsuitesparse-dev
           # Debian/Ubuntu libgtsam-dev 4.2 export checks for libCppUnitLite.a,
           # which the package does not ship; provide an empty placeholder.
           TMPD=$(mktemp -d)

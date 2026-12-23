@@ -18,20 +18,19 @@ LogLevel min_log_level();
 bool should_log(LogLevel level);
 void log_message(LogLevel level, const char* file, int line, const std::string& message);
 
-#define SPATIALAI_LOG(level, expr)                                        \
-  do {                                                                    \
-    if (::spatialai::should_log(level)) {                                  \
-      std::ostringstream _spatialai_ss;                                    \
-      _spatialai_ss << expr;                                               \
-      ::spatialai::log_message((level), __FILE__, __LINE__,                \
-                               _spatialai_ss.str());                        \
-    }                                                                     \
+#define SPATIALAI_LOG(level, expr)                                                \
+  do {                                                                            \
+    if (::spatialai::should_log(level)) {                                         \
+      std::ostringstream _spatialai_ss;                                           \
+      _spatialai_ss << expr;                                                      \
+      ::spatialai::log_message((level), __FILE__, __LINE__, _spatialai_ss.str()); \
+    }                                                                             \
   } while (0)
 
 #define SPATIALAI_TRACE(expr) SPATIALAI_LOG(::spatialai::LogLevel::kTrace, expr)
 #define SPATIALAI_DEBUG(expr) SPATIALAI_LOG(::spatialai::LogLevel::kDebug, expr)
-#define SPATIALAI_INFO(expr)  SPATIALAI_LOG(::spatialai::LogLevel::kInfo, expr)
-#define SPATIALAI_WARN(expr)  SPATIALAI_LOG(::spatialai::LogLevel::kWarn, expr)
+#define SPATIALAI_INFO(expr) SPATIALAI_LOG(::spatialai::LogLevel::kInfo, expr)
+#define SPATIALAI_WARN(expr) SPATIALAI_LOG(::spatialai::LogLevel::kWarn, expr)
 #define SPATIALAI_ERROR(expr) SPATIALAI_LOG(::spatialai::LogLevel::kError, expr)
 
 }  // namespace spatialai

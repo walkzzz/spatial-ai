@@ -3,13 +3,13 @@
 /// @brief Simple hierarchical key/value configuration (aligned with the
 ///        `section.key = value` style used by many C++ robotics stacks).
 
+#include "spatialai/core/status.hpp"
+
 #include <cctype>
 #include <map>
 #include <sstream>
 #include <string>
 #include <vector>
-
-#include "spatialai/core/status.hpp"
 
 namespace spatialai {
 
@@ -29,10 +29,12 @@ class Config {
   template <typename T>
   T get_or(const std::string& key, const T& fallback) const {
     const std::string* raw = find(key);
-    if (raw == nullptr) return fallback;
+    if (raw == nullptr)
+      return fallback;
     std::istringstream iss(*raw);
     T out{};
-    if (iss >> out) return out;
+    if (iss >> out)
+      return out;
     return fallback;
   }
 
@@ -44,11 +46,14 @@ class Config {
 template <>
 inline bool Config::get_or<bool>(const std::string& key, const bool& fallback) const {
   const std::string* raw = find(key);
-  if (raw == nullptr) return fallback;
+  if (raw == nullptr)
+    return fallback;
   std::string v = *raw;
   for (auto& c : v) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-  if (v == "true" || v == "1" || v == "yes" || v == "on") return true;
-  if (v == "false" || v == "0" || v == "no" || v == "off") return false;
+  if (v == "true" || v == "1" || v == "yes" || v == "on")
+    return true;
+  if (v == "false" || v == "0" || v == "no" || v == "off")
+    return false;
   return fallback;
 }
 

@@ -1,9 +1,9 @@
 // Timing micro-benchmark for voxel downsampling and brute-force queries.
+#include "spatialai/perception/pointcloud.hpp"
+
 #include <chrono>
 #include <cmath>
 #include <iostream>
-
-#include "spatialai/perception/pointcloud.hpp"
 
 int main() {
   using namespace spatialai;
@@ -21,7 +21,7 @@ int main() {
   const PointCloud down = voxel_grid_downsample(cloud, 0.1);
   const auto t1 = clock::now();
   const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(t1 - t0).count();
-  std::cout << "voxel downsample: " << cloud.size() << " -> " << down.size()
-            << " points in " << ms << " ms\n";
+  std::cout << "voxel downsample: " << cloud.size() << " -> " << down.size() << " points in " << ms
+            << " ms\n";
   return 0;
 }

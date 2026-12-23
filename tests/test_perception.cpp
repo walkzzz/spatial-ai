@@ -1,16 +1,21 @@
-#include "spatialai_test.hpp"
+#include "spatialai/perception/depth.hpp"
+#include "spatialai/perception/pointcloud.hpp"
 
 #include <cmath>
 #include <vector>
 
-#include "spatialai/perception/depth.hpp"
-#include "spatialai/perception/pointcloud.hpp"
+#include "spatialai_test.hpp"
 
 using namespace spatialai;
 
 SPATIALAI_TEST(depth_to_pointcloud_count) {
   CameraIntrinsics k;
-  k.width = 4; k.height = 4; k.fx = 100; k.fy = 100; k.cx = 2; k.cy = 2;
+  k.width = 4;
+  k.height = 4;
+  k.fx = 100;
+  k.fy = 100;
+  k.cx = 2;
+  k.cy = 2;
   std::vector<Scalar> depth(16, 2.0);
   const PointCloud cloud = depth_to_pointcloud(depth, k);
   CHECK(cloud.size() == 16);
@@ -50,9 +55,18 @@ SPATIALAI_TEST(icp_recovers_small_translation) {
 }
 
 SPATIALAI_TEST(nms3d_keeps_best) {
-  Detection3D a; a.box.expand({0, 0, 0}); a.box.expand({1, 1, 1}); a.score = 0.9; a.class_id = 0;
-  Detection3D b = a; b.score = 0.8;
-  Detection3D c; c.box.expand({5, 5, 5}); c.box.expand({6, 6, 6}); c.score = 0.7; c.class_id = 0;
+  Detection3D a;
+  a.box.expand({0, 0, 0});
+  a.box.expand({1, 1, 1});
+  a.score = 0.9;
+  a.class_id = 0;
+  Detection3D b = a;
+  b.score = 0.8;
+  Detection3D c;
+  c.box.expand({5, 5, 5});
+  c.box.expand({6, 6, 6});
+  c.score = 0.7;
+  c.class_id = 0;
   const auto kept = nms3d({a, b, c}, 0.5);
   CHECK(kept.size() == 2);
   CHECK_NEAR(kept[0].score, 0.9, 1e-12);

@@ -8,8 +8,10 @@ constexpr char kBase32[] = "0123456789bcdefghjkmnpqrstuvwxyz";
 }  // namespace
 
 std::string geohash_encode(const LatLon& coordinate, int precision) {
-  if (precision < 1) precision = 1;
-  if (precision > 12) precision = 12;
+  if (precision < 1)
+    precision = 1;
+  if (precision > 12)
+    precision = 12;
 
   Scalar lat_min = -90.0, lat_max = 90.0;
   Scalar lon_min = -180.0, lon_max = 180.0;
@@ -50,7 +52,8 @@ std::string geohash_encode(const LatLon& coordinate, int precision) {
 }
 
 StatusOr<LatLon> geohash_decode(const std::string& geohash) {
-  if (geohash.empty()) return Status::InvalidArgument("empty geohash");
+  if (geohash.empty())
+    return Status::InvalidArgument("empty geohash");
 
   Scalar lat_min = -90.0, lat_max = 90.0;
   Scalar lon_min = -180.0, lon_max = 180.0;
@@ -63,14 +66,21 @@ StatusOr<LatLon> geohash_decode(const std::string& geohash) {
         break;
       }
     }
-    if (value < 0) return Status::InvalidArgument(std::string("bad geohash char: ") + c);
+    if (value < 0)
+      return Status::InvalidArgument(std::string("bad geohash char: ") + c);
     for (int mask = 16; mask > 0; mask >>= 1) {
       if (even) {
         const Scalar mid = (lon_min + lon_max) * 0.5;
-        if (value & mask) lon_min = mid; else lon_max = mid;
+        if (value & mask)
+          lon_min = mid;
+        else
+          lon_max = mid;
       } else {
         const Scalar mid = (lat_min + lat_max) * 0.5;
-        if (value & mask) lat_min = mid; else lat_max = mid;
+        if (value & mask)
+          lat_min = mid;
+        else
+          lat_max = mid;
       }
       even = !even;
     }
@@ -106,7 +116,8 @@ LatLon ecef_to_latlon(const Ecef& ecef, Scalar* height) {
     h = p / std::cos(lat) - n;
     lat = std::atan2(ecef.z, p * (1.0 - e2 * n / (n + h)));
   }
-  if (height) *height = h;
+  if (height)
+    *height = h;
   return LatLon{rad2deg(lat), rad2deg(lon)};
 }
 

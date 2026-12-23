@@ -54,27 +54,27 @@ inline int run_all() {
 }  // namespace testing
 }  // namespace spatialai
 
-#define SPATIALAI_TEST(name)                                            \
-  static void name();                                                   \
+#define SPATIALAI_TEST(name)                                                 \
+  static void name();                                                        \
   static ::spatialai::testing::Registrar spatialai_reg_##name(#name, &name); \
   static void name()
 
 #define CHECK(cond)                                                    \
   do {                                                                 \
-    if (!(cond)) ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
+    if (!(cond))                                                       \
+      ::spatialai::testing::report_failure(#cond, __FILE__, __LINE__); \
   } while (0)
 
-#define CHECK_NEAR(a, b, eps)                                          \
-  do {                                                                 \
-    const double _a = (a);                                             \
-    const double _b = (b);                                             \
-    const double _e = (eps);                                           \
-    if (std::fabs(_a - _b) > _e) {                                     \
-      char _buf[256];                                                  \
-      std::snprintf(_buf, sizeof(_buf), " (%.6g vs %.6g, eps=%.3g)",   \
-                    _a, _b, _e);                                       \
+#define CHECK_NEAR(a, b, eps)                                                       \
+  do {                                                                              \
+    const double _a = (a);                                                          \
+    const double _b = (b);                                                          \
+    const double _e = (eps);                                                        \
+    if (std::fabs(_a - _b) > _e) {                                                  \
+      char _buf[256];                                                               \
+      std::snprintf(_buf, sizeof(_buf), " (%.6g vs %.6g, eps=%.3g)", _a, _b, _e);   \
       ::spatialai::testing::report_failure(#a " ~= " #b, __FILE__, __LINE__, _buf); \
-    }                                                                  \
+    }                                                                               \
   } while (0)
 
 #define CHECK_TRUE(cond) CHECK(cond)

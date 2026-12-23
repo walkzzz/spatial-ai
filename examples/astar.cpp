@@ -1,8 +1,8 @@
 // Demonstrate the A* grid planner with an obstacle wall and a gap.
-#include <iostream>
-
 #include "spatialai/embodied/grid_map.hpp"
 #include "spatialai/embodied/planner.hpp"
+
+#include <iostream>
 
 int main() {
   using namespace spatialai;

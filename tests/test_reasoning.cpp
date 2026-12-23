@@ -1,7 +1,7 @@
-#include "spatialai_test.hpp"
-
 #include "spatialai/reasoning/scene_graph.hpp"
 #include "spatialai/reasoning/spatial.hpp"
+
+#include "spatialai_test.hpp"
 
 using namespace spatialai;
 
