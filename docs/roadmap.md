@@ -32,11 +32,11 @@
 |---|---|---|
 | 骨架 | C++17 + CMake，9 模块，零强制依赖 | `modules/`，`CMakeLists.txt` |
 | 接缝 | 五处抽象就位并可注入 mock | §6.8 五接缝 + 7 个 mock 测试 |
-| 测试 | 57 项用例全绿，`/WX` 通过 | `tests/`，CI |
+| 测试 | 65 项用例全绿，`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（macOS 独立工作流隔离） | `tests/`，CI，`.csiv/ci-fix/` |
 | 质量度量 | S(t) + H + 门禁（warn 模式） | `scripts/quality_metrics.py` |
-| 依赖接线 | Ceres/GTSAM/libspatialindex 真库均在 WSL 跑通；S1 Ceres、S2 GTSAM、S3 R-tree 均显式可选并有对照基准；S4 辐射场接缝完成零依赖 3DGS PLY 加载与基准；S5 生成接缝完成零依赖 SLAT 兼容结构化 latent 无损编解码与双路径消费 | `docs/environment-matrix.md` §8–§11、`docs/sprints.md` S1–S5 |
-| 文档注释 | `PoseGraphSolver`、`ISpatialIndex`、`RadianceField`、`Generator` 接缝已按三级中英规范迁移；其余接缝待 S6+ | `modules/slam/.../slam.hpp`、`modules/gis/.../index.hpp`、`modules/reconstruction/.../representation.hpp`、`modules/generation/.../generation.hpp` |
-| 慢环 | 价值判据已登记；S1/S2/S3/S4 均产出对照基准与边界结论（S4：缓存+6σ 截断约 5.45×，批量接口本身持平；渲染质量基线 PSNR 18.99 dB @ 12 vs 96 samples）；S5 产出二进制/JSON 逐位无损对照与下游消费样例 | `docs/sprints.md` S1–S5 Θ 修订、`docs/s4-radiance-field-report.md`、`docs/s5-structured-latent-report.md` |
+| 依赖接线 | Ceres/GTSAM/libspatialindex 真库均在 WSL 跑通；S1 Ceres、S2 GTSAM、S3 R-tree 均显式可选并有对照基准；S4 辐射场接缝完成零依赖 3DGS PLY 加载与基准；S5 生成接缝完成零依赖 SLAT 兼容结构化 latent 无损编解码与双路径消费；S6 具身接缝完成零依赖 VLA 观测契约、策略注入与确定性 VLN 仿真 | `docs/environment-matrix.md` §8–§11、`docs/sprints.md` S1–S6 |
+| 文档注释 | 五处接缝（`PoseGraphSolver`、`ISpatialIndex`、`RadianceField`、`Generator`、`NavigationPolicy`）全部按三级中英规范迁移完成 | `modules/slam/.../slam.hpp`、`modules/gis/.../index.hpp`、`modules/reconstruction/.../representation.hpp`、`modules/generation/.../generation.hpp`、`modules/embodied/.../planner.hpp`、`vla.hpp` |
+| 慢环 | 价值判据已登记；S1/S2/S3/S4 均产出对照基准与边界结论（S4：缓存+6σ 截断约 5.45×，批量接口本身持平；渲染质量基线 PSNR 18.99 dB @ 12 vs 96 samples）；S5 产出二进制/JSON 逐位无损对照与下游消费样例；S6 确立「仿真任务成功率」并实测 1.00 vs 0.50 | `docs/sprints.md` S1–S6 Θ 修订、`docs/s4-radiance-field-report.md`、`docs/s5-structured-latent-report.md`、`docs/s6-vla-navigation-report.md` |
 
 基线判级：快环 ≈ 测试系统 M3；双环成熟度 ≈ **L1**（快环闭合，慢环无设定点标定）。
 Roadmap 目标：12 个月内推进到 **L3（双环解耦）**，不贪 L4（自适应需要元观测，先不承诺）。

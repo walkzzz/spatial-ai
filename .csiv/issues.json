@@ -1,19 +1,19 @@
 {
-  "task_id": "S5-GENERATION",
+  "task_id": "S6-VLA-NAVIGATION",
   "level": "M",
   "project": "D:\\forWorkbuddy\\spatial-ai",
-  "finished_at": "2026-12-23T10:41:52Z",
+  "finished_at": "2026-12-23T14:38:51Z",
   "counts": {
     "blocker": 0,
-    "major": 2,
-    "minor": 4,
+    "major": 4,
+    "minor": 5,
     "nit": 2
   },
-  "total": 8,
+  "total": 11,
   "blocking": true,
   "issues": [
     {
-      "id": "ISS-issuesjsonl-1058",
+      "id": "ISS-issuesjsonl-6111",
       "severity": "major",
       "stage": "RETRO",
       "summary": "CSIV 1.4.0 自我迭代.py --apply 假回滚并污染运行全套测试.py，回归 56/56→54/56 未收敛",
@@ -24,7 +24,7 @@
       "at": "2026-12-23T09:55:29Z"
     },
     {
-      "id": "ISS-issuesjsonl-6513",
+      "id": "ISS-issuesjsonl-1414",
       "severity": "major",
       "stage": "VERIFY",
       "summary": "全仓 clang-format 18.1.8 存量 403 处违规，CI format 作业失败（S5 前已存在）",
@@ -35,7 +35,29 @@
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-8551",
+      "id": "ISS-issuesjsonl-245",
+      "severity": "major",
+      "stage": "VERIFY",
+      "summary": "首版 BeaconVLAPolicy 仅按红色信标扇区评分，绕障失败（价值判据 2/4，未超基线）",
+      "detail": "现象: example_vln_sim 视觉策略 episode=1/2 collision，success_rate=0.5 与仅位置基线持平，vln_value_criterion_visual_policy_beats_position_only 失败。\n根因: 3x3 扇区评分中信标吸引压过墙体排斥，且未把像素映射为局部占用格，策略直撞墙。\n处置: analyse_image 改为 5x5 相对占用格统计，决策加不可通行门控 + 2 步前瞻 + 历史动作惩罚；复验 4/4=1.00 vs 0.50，value_gap=0.5。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "视觉导航策略须同时消费墙体占用、目标方向与历史动作，禁止仅按目标方向贪心；价值判据测试必须覆盖绕障任务。",
+      "at": "2026-12-23T14:38:47Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-8605",
+      "severity": "major",
+      "stage": "VERIFY",
+      "summary": "CI 复发：continue-on-error 不抑制 macOS 平台级 cancelled，run 51338338236 判 failure",
+      "detail": "现象: 文档提交 5994844 的 CI run 51338338236 9/10 success，macos-latest 排队 15m2s 后被平台 cancelled，整条 run failure。\n处置: 提交 8b4cc53 将 macOS 移出主 ci.yml 矩阵、新建 .github/workflows/macos.yml（手动+每周）；随后 51355532122 与 51356023862 连续两次 9/9 success。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "外部 runner 平台级取消不受 continue-on-error 抑制；须做触发面隔离，并以连续两次真实 push 的 run 结论作为闭环证据。",
+      "at": "2026-12-23T14:38:47Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-5943",
       "severity": "minor",
       "stage": "RETRO",
       "summary": "v1.4.0 自我迭代.py 回归门禁未校验套件退出码且 TOOL 问题含'参数'字样会误追加 SKILL.md（1.3.1 修复回退）",
@@ -46,7 +68,7 @@
       "at": "2026-12-23T09:53:08Z"
     },
     {
-      "id": "ISS-issuesjsonl-3997",
+      "id": "ISS-issuesjsonl-4930",
       "severity": "minor",
       "stage": "TASK",
       "summary": "Git Bash->WSL 内联 bash -lc 单引号命令中 $? 被外层展开为空，后续条件分支未执行",
@@ -57,7 +79,7 @@
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-869",
+      "id": "ISS-issuesjsonl-8493",
       "severity": "minor",
       "stage": "TASK",
       "summary": "MSYS 路径转换把 /mnt/d/... 误拼到 PortableGit 前缀，verify.sh 找不到",
@@ -68,7 +90,7 @@
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-4670",
+      "id": "ISS-issuesjsonl-4362",
       "severity": "minor",
       "stage": "VERIFY",
       "summary": "SLAT 二进制解码器首版在长度校验时提前推进游标到末尾，导致特征读取越界",
@@ -79,7 +101,18 @@
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-6774",
+      "id": "ISS-issuesjsonl-3181",
+      "severity": "minor",
+      "stage": "GREEN",
+      "summary": "新增双重载派生类漏写 using 导致 -Woverloaded-virtual；测试误把 Status 当 StatusOr 访问 .status()",
+      "detail": "现象: /WX 编译报 PositionOnlyBaseline::next_waypoint 隐藏 observation 重载；测试对 validate_navigation_observation(Status) 调用 .status().code()。\n处置: PositionOnlyBaseline 加 using NavigationPolicy::next_waypoint; 测试改为 .code()（保留 StatusOr 的 .status().code() 两处）。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "凡覆写 NavigationPolicy 单个重载的派生类一律声明 using NavigationPolicy::next_waypoint; 区分 Status 与 StatusOr 的返回值访问。",
+      "at": "2026-12-23T14:38:47Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-6020",
       "severity": "nit",
       "stage": "VERIFY",
       "summary": "复跑脚本 CRLF 导致 WSL bash set -euo pipefail 报 invalid option name",
@@ -90,7 +123,7 @@
       "at": "2026-12-23T09:46:31Z"
     },
     {
-      "id": "ISS-issuesjsonl-3408",
+      "id": "ISS-issuesjsonl-6141",
       "severity": "nit",
       "stage": "RETRO",
       "summary": "运行全套测试.py 第14行断言消息在 q() 定义前引用 q，SKILL 根解析失败时报 NameError 而非清晰错误",

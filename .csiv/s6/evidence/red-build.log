@@ -1,0 +1,9 @@
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o
+FAILED: tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o 
+/usr/bin/c++ -DSPATIALAI_TEST_DATA_DIR=\"/mnt/d/forWorkbuddy/spatial-ai/tests/data\" -I/mnt/d/forWorkbuddy/spatial-ai/modules/core/include -I/mnt/d/forWorkbuddy/spatial-ai/build/ci/generated -I/mnt/d/forWorkbuddy/spatial-ai/modules/geometry/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/perception/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reasoning/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/generation/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reconstruction/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/slam/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/embodied/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/gis/include -I/mnt/d/forWorkbuddy/spatial-ai/tests -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -Werror -MD -MT tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o -MF tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o.d -o tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o -c /mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:3:10: fatal error: spatialai/embodied/vla.hpp: No such file or directory
+    3 | #include "spatialai/embodied/vla.hpp"
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+compilation terminated.
+ninja: build stopped: subcommand failed.

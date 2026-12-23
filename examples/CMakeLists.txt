@@ -10,3 +10,6 @@ target_link_libraries(example_pose_graph PRIVATE SpatialAI::slam SpatialAI::comp
 
 add_executable(example_structured_latent structured_latent.cpp)
 target_link_libraries(example_structured_latent PRIVATE SpatialAI::generation SpatialAI::compile_options)
+
+add_executable(example_vln_sim vln_sim.cpp)
+target_link_libraries(example_vln_sim PRIVATE SpatialAI::embodied SpatialAI::compile_options)

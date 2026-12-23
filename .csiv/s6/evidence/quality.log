@@ -1,0 +1,93 @@
+{
+  "state_vector": {
+    "p": 1.0,
+    "c_delta": null,
+    "d": null,
+    "e": null,
+    "tau": null,
+    "t_fb": null,
+    "f": null,
+    "source": {
+      "p": ".csiv/s6/evidence/ctest-junit.xml",
+      "c_delta": "unavailable"
+    }
+  },
+  "normalised": {
+    "p": 1.0
+  },
+  "health": 1.0,
+  "classification": "healthy",
+  "completeness": 0.15,
+  "collection": {
+    "ctest": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "executed": 1
+    }
+  },
+  "warnings": [
+    "component 'c_delta' unavailable; excluded from H (weight redistributed)",
+    "component 'd' unavailable; excluded from H (weight redistributed)",
+    "component 'e' unavailable; excluded from H (weight redistributed)",
+    "component 'tau' unavailable; excluded from H (weight redistributed)",
+    "component 't_fb' unavailable; excluded from H (weight redistributed)",
+    "component 'f' unavailable; excluded from H (weight redistributed)",
+    "health estimate based on only 15% of gate weight; treat H as provisional until missing components are instrumented"
+  ],
+  "gates": {
+    "mode": "warn",
+    "verdict": "pass",
+    "checks": [
+      {
+        "gate": "min_pass_rate",
+        "actual": 1.0,
+        "threshold": 1.0,
+        "op": ">=",
+        "status": "pass"
+      },
+      {
+        "gate": "min_diff_coverage",
+        "actual": null,
+        "threshold": 0.8,
+        "op": ">=",
+        "status": "unknown"
+      },
+      {
+        "gate": "max_escape_rate",
+        "actual": null,
+        "threshold": 0.08,
+        "op": "<=",
+        "status": "unknown"
+      },
+      {
+        "gate": "max_feedback_minutes",
+        "actual": null,
+        "threshold": 10,
+        "op": "<=",
+        "status": "unknown"
+      },
+      {
+        "gate": "max_flaky_rate",
+        "actual": null,
+        "threshold": 0.02,
+        "op": "<=",
+        "status": "unknown"
+      },
+      {
+        "gate": "min_health",
+        "actual": 1.0,
+        "threshold": 0.18,
+        "op": ">=",
+        "status": "pass"
+      }
+    ],
+    "failed": [],
+    "unknown": [
+      "min_diff_coverage",
+      "max_escape_rate",
+      "max_feedback_minutes",
+      "max_flaky_rate"
+    ]
+  }
+}

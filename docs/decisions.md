@@ -264,6 +264,28 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D8: VLA 观测契约与「仿真任务成功率」价值判据
+
+- **Status**: Accepted（2026-12-23，S6）
+- **Context**: `NavigationObservation` / `NavigationPolicy` 双重载已就位，但缺少观测一致性契约、
+  可注入 VLA 后端与端到端仿真任务；Without a reproducible success-rate criterion the
+  embodied seam cannot be falsified when swapping in RT-2 / OpenVLA.
+- **Decision**: 在 `modules/embodied/{include/spatialai/embodied/vla.hpp,src/vla.cpp}` 增加
+  零依赖观测校验（1/3/4 通道、uint64 溢出安全的 `w*h*c`、`pose.t` 与 `position` 同步）、
+  `SimulatedVLAPolicy` 注入桥接、确定性网格 VLN 仿真闭环与 4 episode 成功率对照，
+  并把「仿真任务成功率与相对仅位置基线的 value_gap」确立为具身接缝 L2 价值判据。
+- **Alternatives**: (a) 引入 OpenCV/Habitat 渲染与物理仿真——破坏默认构建零依赖；
+  (b) 让策略直接读取目标世界坐标——绕过图像/位姿/历史观测，接缝形同虚设。
+- **Consequences**: 既有 `NavigationPolicy` / `NavigationObservation` / `AStarPlanner` 签名与 57 项测试不变；
+  新增 8 项测试（65/65）、`examples/vln_sim.cpp` 与 CI `vln-simulation` 作业；
+  启发式视觉策略 1.00 vs 仅位置基线 0.50（`value_gap=0.5`）。
+  `NavigationPolicy` 接缝完成三级中英注释迁移，五处接缝注释迁移全部收口。
+- **Revisit trigger**: 接入真实 RT-2 / OpenVLA 权重或 Habitat/VLN 数据集时，若图像语义、
+  连续动作空间或时序上下文超出 `NavigationObservation` 当前字段，应另开 ADR 扩展观测契约
+  （保持既有字段与重载兼容），并在同一验收口径下重报成功率对照。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

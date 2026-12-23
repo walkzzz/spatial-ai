@@ -1,0 +1,17 @@
+[0/2] Re-checking globbed directories...
+[1/2] Re-running CMake...
+-- 
+-- SpatialAI 0.1.0 configuration
+--   Build type          : Release
+--   Compiler            : GNU 13.3.0
+--   Shared libs         : OFF
+--   Apps / Examples     : ON / ON
+--   Tests / Benchmarks  : ON / OFF
+--   Optional deps       : Eigen=ON OpenCV=OFF Ceres=OFF GTSAM=OFF SpatialIndex=OFF Open3D=OFF
+-- 
+-- Configuring done (7.3s)
+-- Generating done (0.9s)
+-- Build files have been written to: /mnt/d/forWorkbuddy/spatial-ai/build/ci
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object examples/CMakeFiles/example_vln_sim.dir/vln_sim.cpp.o
+[2/2] Linking CXX executable examples/example_vln_sim

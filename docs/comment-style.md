@@ -94,4 +94,6 @@ virtual void query_batch(const Vec3* points, const Vec3* view_dirs,
    （`modules/reconstruction/include/spatialai/reconstruction/representation.hpp` 与
    `modules/reconstruction/src/representation.cpp`）已在 S4 完成；`Generator` 接缝
    （`modules/generation/include/spatialai/generation/generation.hpp` 与
-   `modules/generation/src/structured_latent.cpp`）已在 S5 完成；其余接缝按 S6–S7 继续。
+   `modules/generation/src/structured_latent.cpp`）已在 S5 完成；`NavigationPolicy` 接缝
+   （`modules/embodied/include/spatialai/embodied/planner.hpp` 与 `vla.hpp`）已在 S6 完成，
+   **五处接缝三级迁移全部收口**。

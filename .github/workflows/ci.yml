@@ -346,6 +346,63 @@ jobs:
             generation-latent.txt
           if-no-files-found: ignore
 
+  vln-simulation:
+    name: VLA navigation / VLN success rate (S6)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Configure zero-dependency build
+        run: >
+          cmake -S . -B build-vln -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DSPATIALAI_BUILD_BENCHMARKS=OFF
+          -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+          -DSPATIALAI_WITH_CERES=OFF
+          -DSPATIALAI_WITH_GTSAM=OFF
+          -DSPATIALAI_WITH_SPATIALINDEX=OFF
+          -DSPATIALAI_WITH_OPENCV=OFF
+          -DSPATIALAI_WITH_OPEN3D=OFF
+
+      - name: Build
+        run: cmake --build build-vln -j
+
+      - name: Test with JUnit report
+        run: ctest --test-dir build-vln --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-vln/ctest-junit.xml"
+
+      - name: Health gates (warn mode)
+        run: >
+          python3 scripts/quality_metrics.py
+          --junit "$GITHUB_WORKSPACE/build-vln/ctest-junit.xml"
+          --gates scripts/quality_gates.json
+          --output vln-quality-report.json
+
+      - name: VLN simulated task success-rate comparison
+        run: |
+          ./build-vln/examples/example_vln_sim | tee vln-success-rate.txt
+          {
+            echo "### VLN simulated task success rate (S6)"
+            cat vln-success-rate.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload VLN artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vln-simulation
+          path: |
+            build-vln/ctest-junit.xml
+            vln-quality-report.json
+            vln-success-rate.txt
+          if-no-files-found: ignore
+
   quality-metrics:
     name: coverage + health score (warn mode)
     runs-on: ubuntu-latest

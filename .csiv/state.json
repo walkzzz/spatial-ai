@@ -1,29 +1,45 @@
 {
-  "task_id": "CI-FIX-20261223",
+  "task_id": "S6-VLA-NAVIGATION",
   "tier": "M",
-  "stage": "DONE",
-  "goal": "修复远程 CI 飘红：GTSAM 缺 libsuitesparse-dev、全仓 clang-format 存量违规、macOS runner 挂起",
-  "spec": ".csiv/ci-fix/规格卡.md",
-  "verification_matrix": ".csiv/ci-fix/验证矩阵.md",
-  "base_commit": "a7e6e30",
-  "head": "8b4cc53",
-  "status": "done",
-  "result": "verification_matrix_6_of_6_pass; remote_ci_run_51355532122_success_9_of_9_after_macos_isolation; repo_format_violations=0; tests_57_of_57; /WX; H=1.0",
-  "report": ".csiv/ci-fix/执行报告.md",
+  "stage": "RETRO",
+  "goal": "以 CSIV 1.4.4 完成 NavigationObservation VLA 观测契约、可注入策略桥接、确定性 VLN 仿真与仿真任务成功率价值判据",
+  "spec": ".csiv/s6/规格卡.md",
+  "verification_matrix": ".csiv/s6/验证矩阵.md",
+  "base_commit": "abc4269",
+  "head": "working-tree",
+  "status": "done_with_known_limitations",
+  "result": "verification_matrix_6_of_6_pass; tests_65_of_65; /WX; H=1.0; vln_success_rate_1.00_vs_0.50_value_gap_0.5; repo_format_violations=0; five_seams_comment_migration_complete",
+  "report": ".csiv/s6/执行报告.md",
   "skill_version": "1.4.4",
   "started_at": "2026-12-23",
   "retrospective": {
-    "status": "completed_for_ci_fix",
-    "issues_path": ".csiv/问题处置台账.md",
+    "status": "blocked",
+    "issues_path": ".csiv/s6/retro/issues.json",
+    "counts": {
+      "blocker": 0,
+      "major": 4,
+      "minor": 5,
+      "nit": 2
+    },
     "disposition": ".csiv/问题处置台账.md",
-    "known_limitation": "CSIV 1.4.0 自我迭代.py --apply 假回滚缺陷未修复（技能分发包侧，Project CI 不受影响）；macOS 托管 runner 排队挂起为外部平台风险，已用 timeout-minutes=10 + warn mode 隔离。"
+    "known_limitation": "CSIV 1.4.0 自我迭代.py --apply 假回滚缺陷未修复（技能分发包侧，S6 产品验证不受影响）；合成 2D VLN 仿真与启发式视觉策略，真实 RT-2/OpenVLA 权重与公开数据集对照仍挂 Phase 2/3 慢环。"
   },
   "history": [
+    {
+      "task_id": "CI-FIX-20261223",
+      "commit": "8b4cc53",
+      "report": ".csiv/ci-fix/执行报告.md"
+    },
     {
       "task_id": "S5-GENERATION",
       "commit": "a7e6e30",
       "report": ".csiv/s5/执行报告.md",
-      "counts": { "blocker": 0, "major": 2, "minor": 4, "nit": 2 }
+      "counts": {
+        "blocker": 0,
+        "major": 2,
+        "minor": 4,
+        "nit": 2
+      }
     }
   ]
 }

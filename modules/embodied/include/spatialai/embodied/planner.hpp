@@ -31,26 +31,41 @@ class AStarPlanner {
   const OccupancyGrid2D& grid_;
 };
 
-/// Observation bundle for vision-language-action policies (RT-2 / OpenVLA).
-/// `image` is a packed RGB/RGBA buffer; no image-library dependency is imposed.
+/// @brief 【中】VLA 策略观测包：聚合平面位置、6-DoF 位姿、packed 图像与历史动作 token。
+/// @brief 【EN】Observation bundle for vision-language-action policies (RT-2 / OpenVLA).
+/// @details 【中】@invariant `image.size() == image_width * image_height * image_channels`
+///          （1/3/4 通道），且 `pose.t` 的 xy 与 `position` 一致；
+///          由 `validate_navigation_observation` 统一校验。不引入图像库依赖。
+///          @backend 【中】可替换真实后端：RT-2 / OpenVLA / VLN；@see docs/roadmap.md §3。
 struct NavigationObservation {
-  Vec2 position{0, 0};  ///< planar position in world coordinates
-  Pose pose{};          ///< full 6-DoF pose when available
-  int image_width{0};
-  int image_height{0};
-  int image_channels{0};
-  std::vector<std::uint8_t> image;
-  std::vector<std::string> history;  ///< recent instructions / action tokens
+  Vec2 position{0, 0};               ///< 【中】世界坐标系平面位置（米）。
+  Pose pose{};                       ///< 【中】可用时的完整 6-DoF 位姿。
+  int image_width{0};                ///< 【中】图像宽度（像素）。
+  int image_height{0};               ///< 【中】图像高度（像素）。
+  int image_channels{0};             ///< 【中】通道数（1=灰度 / 3=RGB / 4=RGBA）。
+  std::vector<std::uint8_t> image;   ///< 【中】packed 像素缓冲，无图像库依赖。
+  std::vector<std::string> history;  ///< 【中】近期指令与动作 token（如 `move:1,0`）。
 };
 
-/// Interface for a language-conditioned navigation policy (VLN / ObjectNav).
-/// The observation overload is the seam for VLA backends; the position-only
-/// overload remains for lightweight callers and older implementations.
+/// @brief 【中】语言条件导航策略抽象：VLA 观测重载为具身接缝，位置重载兼容轻量调用方。
+/// @brief 【EN】Interface for a language-conditioned navigation policy (VLN / ObjectNav).
+/// @details 【中】观测重载是 VLA 后端注入接缝；默认实现回退至仅位置重载，
+///          而仅实现观测重载的后端在位置调用时返回 UNIMPLEMENTED。
+///          @backend 【中】可替换真实后端：RT-2 / OpenVLA / VLN；@see docs/roadmap.md §3。
+/// @thread_safety 【中】const 接口，实现须无共享可变状态或自行同步。
 class NavigationPolicy {
  public:
   virtual ~NavigationPolicy() = default;
+
+  /// @brief 【中】返回策略名称。
+  /// @brief 【EN】Return the policy identifier.
   virtual std::string name() const = 0;
 
+  /// @brief 【中】仅位置路点决策（兼容旧实现与轻量调用）。
+  /// @brief 【EN】Position-only waypoint decision for lightweight callers.
+  /// @param current_position 【中】当前平面位置。
+  /// @param instruction 【中】语言指令。
+  /// @return 【中】下一步世界坐标路点；仅实现观测重载的后端返回 UNIMPLEMENTED。
   virtual StatusOr<Vec2> next_waypoint(const Vec2& current_position,
                                        const std::string& instruction) const {
     (void)current_position;
@@ -58,6 +73,11 @@ class NavigationPolicy {
     return Status::Unimplemented("policy only implements the observation interface");
   }
 
+  /// @brief 【中】VLA 观测路点决策（图像+位姿+历史接缝）。
+  /// @brief 【EN】Observation-based waypoint decision (image + pose + history seam).
+  /// @param observation 【中】经校验的导航观测包。
+  /// @param instruction 【中】语言指令。
+  /// @return 【中】下一步世界坐标路点；默认回退到仅位置重载。
   virtual StatusOr<Vec2> next_waypoint(const NavigationObservation& observation,
                                        const std::string& instruction) const {
     return next_waypoint(observation.position, instruction);

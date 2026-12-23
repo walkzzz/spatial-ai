@@ -60,6 +60,15 @@ All notable changes to this project are documented here. The format follows
   example `example_structured_latent`, six new tests (57 total), bilingual
   three-level comments for the `Generator` seam, a `generation-latent` CI job,
   and `docs/s5-structured-latent-report.md` with ADR D7.
+- S6: zero-dependency VLA observation contract (`validate_navigation_observation`),
+  injectable `SimulatedVLAPolicy`, deterministic grid observation renderer and VLN
+  episode simulator (`run_vln_episode`, `make_vln_episode_suite`), success-rate
+  evaluation (`BeaconVLAPolicy` 1.00 vs `PositionOnlyBaseline` 0.50),
+  `example_vln_sim`, CI `vln-simulation` job, eight new tests (65 total),
+  bilingual three-level comments for the `NavigationPolicy` seam (all five seams
+  migrated), and `docs/s6-vla-navigation-report.md` with ADR D8.
+- Out-of-band macOS verification workflow (`.github/workflows/macos.yml`, manual
+  + weekly) so hosted-runner queue cancellations no longer fail main pushes.
 
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
@@ -85,6 +94,9 @@ All notable changes to this project are documented here. The format follows
   `within_bbox` short-circuits inverted boxes, matching the documented contract;
   installed `SpatialAIConfig.cmake` recreates `SpatialAI::spatialindex` via direct
   probes so downstream `find_package(SpatialAI)` links the R-tree dependency.
+- Remote CI: added `libsuitesparse-dev` to the GTSAM job (`-lccolamd` link error),
+  removed 319 legacy clang-format violations across 36 C++ files with stricter
+  `--Werror` gate kept intact, and isolated macOS from push-triggered CI.
 
 ## [0.1.0] - 2026-12-22
 

@@ -1,0 +1,7 @@
+[0/2] Re-checking globbed directories...
+[1/6] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/vla.cpp.o
+[2/6] Linking CXX static library modules/embodied/libspatialai_embodied.a
+[3/6] Linking CXX executable examples/example_astar
+[4/6] Linking CXX executable examples/example_vln_sim
+[5/6] Linking CXX executable apps/spatialai_cli/spatialai_cli
+[6/6] Linking CXX executable tests/spatialai_tests
