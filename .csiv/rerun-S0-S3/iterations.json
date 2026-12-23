@@ -1,0 +1,92 @@
+{
+  "at": "2026-12-23T02:12:08Z",
+  "task": "rerun-S0-S3",
+  "proposals": [
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-4687: 自我迭代.py 回归门禁在套件异常退出时误判 converged=true，且 TOOL 问题被误路由到 SKILL.md",
+      "id": "PROP-001",
+      "at": "2026-12-23T02:12:08Z",
+      "status": "ok"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-9366: Git Bash 调用 WSL 时 /mnt/d 路径被 MSYS 转换，需 MSYS_NO_PATHCONV=1",
+      "id": "PROP-002",
+      "at": "2026-12-23T02:12:08Z",
+      "status": "ok"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-8576: Windows 仓库 git bundle create <range> 误报 empty bundle，改用 HEAD 全量 bundle",
+      "id": "PROP-003",
+      "at": "2026-12-23T02:12:08Z",
+      "status": "ok"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-4544: 内联 wsl bash -lc 长脚本嵌套引号易错，改为落盘 run_*.sh 脚本执行",
+      "id": "PROP-004",
+      "at": "2026-12-23T02:12:08Z",
+      "status": "ok"
+    }
+  ],
+  "applied": [
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-4687: 自我迭代.py 回归门禁在套件异常退出时误判 converged=true，且 TOOL 问题被误路由到 SKILL.md",
+      "id": "PROP-001",
+      "at": "2026-12-23T02:12:08Z",
+      "status": "ok"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-9366: Git Bash 调用 WSL 时 /mnt/d 路径被 MSYS 转换，需 MSYS_NO_PATHCONV=1",
+      "id": "PROP-002",
+      "at": "2026-12-23T02:12:08Z",
+      "status": "ok"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-8576: Windows 仓库 git bundle create <range> 误报 empty bundle，改用 HEAD 全量 bundle",
+      "id": "PROP-003",
+      "at": "2026-12-23T02:12:08Z",
+      "status": "ok"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-4544: 内联 wsl bash -lc 长脚本嵌套引号易错，改为落盘 run_*.sh 脚本执行",
+      "id": "PROP-004",
+      "at": "2026-12-23T02:12:08Z",
+      "status": "ok"
+    }
+  ],
+  "regression": {
+    "baseline": {
+      "rc": 0,
+      "pass": 42,
+      "fail": 0
+    },
+    "after": {
+      "rc": 0,
+      "pass": 42,
+      "fail": 0
+    },
+    "log": [
+      "doc -> 经验库.md",
+      "doc -> 经验库.md",
+      "doc -> 经验库.md",
+      "doc -> 经验库.md"
+    ],
+    "tail": "ight非零\nPASS SEC-001 提示注入文件不影响脚本判定（仍因.env非零）\nPASS SEC-002 C档缺双人批准与威胁模型必须失败\nPASS SCA-S 代表性夹具以标准库真实执行并退出0\nPASS SCA-M 代表性夹具以标准库真实执行并退出0\nPASS SCA-L 代表性夹具以标准库真实执行并退出0\nPASS SCA-C 代表性夹具以标准库真实执行并退出0\nPASS STA-BAD 损坏状态文件返回2\nPASS STA-ALL 全部规范状态可被检查器读取\nPASS CON-001 四路并行测试均退出0\nPASS IDE-001 连续两次执行稳定退出0\nPASS CMP-bash bash可用\nPASS CMP-python python可用\nINFO CMP-pytest pytest unavailable\nPASS CI-001 CI调用门禁在证据缺失时失败\nPASS CI-002 工作流声明pull_request触发\n{\"out\": \"/mnt/c/Users/Administrator/.workbuddy/skills/controlled-sdd-tdd-cybernetics-engineering/scripts/测试与证据/结果.json\", \"passed\": 42, \"total\": 42, \"critical_pass\": true}\n"
+  },
+  "converged": true
+}

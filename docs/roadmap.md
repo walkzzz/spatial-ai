@@ -26,17 +26,17 @@
 用有判据、有期限、小步试验的低频闭环。两环周期差 2–3 个数量级，严禁用快环手法
 （两周冲刺）去验证需要数据集与基准的慢环价值假设。
 
-## 1. 现状基线（Baseline, 2026-12-22）
+## 1. 现状基线（Baseline, 2026-12-23）
 
 | 维度 | 状态 | 证据 |
 |---|---|---|
 | 骨架 | C++17 + CMake，9 模块，零强制依赖 | `modules/`，`CMakeLists.txt` |
 | 接缝 | 五处抽象就位并可注入 mock | §6.8 五接缝 + 7 个 mock 测试 |
-| 测试 | 45 项用例全绿，`/WX` 通过 | `tests/`，CI |
+| 测试 | 51 项用例全绿，`/WX` 通过 | `tests/`，CI |
 | 质量度量 | S(t) + H + 门禁（warn 模式） | `scripts/quality_metrics.py` |
-| 依赖接线 | Ceres/GTSAM/libspatialindex 真库均在 WSL 跑通；S1 Ceres、S2 GTSAM、S3 R-tree 均显式可选并有对照基准 | `docs/environment-matrix.md` §8–§10、`docs/sprints.md` S1–S3 |
-| 文档注释 | `PoseGraphSolver` 与 `ISpatialIndex` 接缝已按三级中英规范迁移；其余接缝待逐 sprint 改造 | `modules/slam/.../slam.hpp`、`modules/gis/.../index.hpp` |
-| 慢环 | 价值判据已登记；S1/S2/S3 均产出对照基准与边界结论（S3：紧查询 4–14×，中半径/构建代价需成对报告） | `docs/sprints.md` S1–S3 Θ 修订 |
+| 依赖接线 | Ceres/GTSAM/libspatialindex 真库均在 WSL 跑通；S1 Ceres、S2 GTSAM、S3 R-tree 均显式可选并有对照基准；S4 辐射场接缝完成零依赖 3DGS PLY 加载与基准 | `docs/environment-matrix.md` §8–§11、`docs/sprints.md` S1–S4 |
+| 文档注释 | `PoseGraphSolver`、`ISpatialIndex`、`RadianceField` 接缝已按三级中英规范迁移；其余接缝待 S5+ | `modules/slam/.../slam.hpp`、`modules/gis/.../index.hpp`、`modules/reconstruction/.../representation.hpp` |
+| 慢环 | 价值判据已登记；S1/S2/S3/S4 均产出对照基准与边界结论（S4：缓存+6σ 截断约 5.45×，批量接口本身持平；渲染质量基线 PSNR 18.99 dB @ 12 vs 96 samples） | `docs/sprints.md` S1–S4 Θ 修订、`docs/s4-radiance-field-report.md` |
 
 基线判级：快环 ≈ 测试系统 M3；双环成熟度 ≈ **L1**（快环闭合，慢环无设定点标定）。
 Roadmap 目标：12 个月内推进到 **L3（双环解耦）**，不贪 L4（自适应需要元观测，先不承诺）。
@@ -93,6 +93,11 @@ Roadmap 目标：12 个月内推进到 **L3（双环解耦）**，不贪 L4（�
 - **价值假设**：NeRF/3DGS 能桥接到统一 `RadianceField`，TRELLIS 风格 latent 能被
   `GenerationResult` 无损表达。
 - **验证判据**：在小场景数据集上跑通一次查询/渲染并给出质量对照；`query_batch` 有性能基准。
+- **进度（2026-12-23）**：S4 已完成——零依赖读取标准 3DGS PLY（72 高斯夹具）、
+  `query_batch` 基准（缓存精度+6σ 截断相对旧路径 5.45×；批量 vs 标量持平）、
+  64×48 渲染质量基线（12 vs 96 samples：PSNR 18.99 dB、耗时 8.65×）；
+  测试 45 → 51，默认构建 `H=1.0 verdict=pass`。**仍欠公开 3DGS 数据集对照**，
+  且当前适配器为视角无关近似（忽略 SH/视线方向），故 Phase 2 尚未退出。
 - **退出条件**：≥4 个接缝达 L1，其中 ≥1 个达 L2。
 
 ### Phase 3 — 前沿：具身策略 + 球面索引（约 8–10 周）
@@ -143,7 +148,9 @@ P50/P85/P95，不报均值。
 1. 上一次回流具体改变了哪个策略参数？→ S1 为后端 DoD 增加「对照基准」条目；S2 将
    「自动工厂 GTSAM > Ceres > 内置」登记为默认策略参数（[decisions.md](decisions.md) D4）；
    S3 将「空间索引自动优先 R-tree、显式 Flat 保留回滚」登记为 D5，并把
-   「固定 10⁵ 数据集 + 两档选择率 + 构建耗时 + parity」纳入索引基准口径。
+   「固定 10⁵ 数据集 + 两档选择率 + 构建耗时 + parity」纳入索引基准口径；
+   S4 将「渲染质量对照（PSNR/MAE/覆盖率/耗时，至少两档采样）」登记为辐射场价值判据（D6），
+   并把旧路径/标量/批量三条曲线与 parity 纳入基准口径。
    但慢环价值假设尚未在公开数据集上验证，双环成熟度仍判 L1。
 2. 最近一次门禁豁免记录在哪？→ 当前：`quality_gates.json` 的 enforce=false 是策略，非豁免；需补豁免台账。
 3. 慢环/快环滞后量级？→ 快环分钟~天（CI），慢环尚未量测 → 待 Phase 0 测绘。

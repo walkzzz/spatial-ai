@@ -11,6 +11,7 @@ add_executable(spatialai_tests
   test_reasoning.cpp
   test_generation.cpp
   test_reconstruction.cpp
+  test_radiance.cpp
   test_slam.cpp
   test_embodied.cpp
   test_gis.cpp)
@@ -38,5 +39,9 @@ endif()
 if(SPATIALAI_HAS_SPATIALINDEX)
   target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_SPATIALINDEX=1)
 endif()
+
+# Deterministic 3DGS PLY fixture used by reconstruction tests (S4).
+target_compile_definitions(spatialai_tests PRIVATE
+  SPATIALAI_TEST_DATA_DIR="${PROJECT_SOURCE_DIR}/tests/data")
 
 add_test(NAME spatialai_unit_tests COMMAND spatialai_tests)

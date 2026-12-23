@@ -131,11 +131,32 @@
 
 ### S4 — 3DGS/NeRF 桥接与批量查询（2–3 周，Phase 2）
 - **目标**：`RadianceField` 有真实后端样例；`query_batch` 有性能基准。
-- **DoR**：S3 完成；选定小型 NeRF 或 3DGS 数据源与基准场景。
-- **任务**：`GaussianSplatRadianceField` 真实数据加载；`query_batch` 基准；
-  小场景查询/渲染对照报告。
-- **DoD**：真实数据查询跑通；基准报告入库；四级路径测试（正常/边界/异常/性能）。
-- **Θ 修订**：确立「渲染质量对照」为辐射场接缝的慢环价值判据。
+- **DoR**：S3 完成 ✅；选定小型 NeRF 或 3DGS 数据源与基准场景——采用标准 INRIA 3DGS
+  `point_cloud.ply` 布局的确定性 72 高斯小场景（`tests/data/mini_scene_3dgs.ply`，
+  由 `scripts/make_3dgs_fixture.py` 生成），无需新增第三方依赖 ✅。
+- **任务**（状态更新 2026-12-23，S4 已全部完成）
+  1. ✅ `GaussianSplatRadianceField` 真实数据加载：新增零依赖 PLY 读取器
+     `load_gaussian_splat_ply` / `parse_gaussian_splat_ply`（binary little-endian + ascii，
+     按属性名解析、跳过未知 float 属性，按 3DGS 约定反演 SH/opacity/scale/quaternion→协方差）；
+     错误码区分 NOT_FOUND / INVALID_ARGUMENT / UNIMPLEMENTED / OUT_OF_RANGE。
+  2. ✅ `query_batch` 基准：新增 `bench_radiance_field`，固定 16 384 采样点 × 72 高斯、7 轮交错计时，
+     对照「旧逐点重算协方差逆 / 标量 query / 批量 query_batch」，输出 P50/P85/P95 与 parity。
+  3. ✅ 小场景查询/渲染对照：64×48 针孔体渲染，96 samples/ray 参考图 vs 12 samples/ray 快速图，
+     输出覆盖率、平均亮度、PSNR/MAE 与耗时，作为辐射场接缝的渲染质量基线。
+  4. ✅ 四级路径测试（45 → 51）：新增 `tests/test_radiance.cpp` 6 个用例（正常加载/精确转换、
+     批量-标量-基类三方一致、空/null/零不透明度/奇异协方差/6σ 边界、畸形 PLY 异常、性能守卫）；
+     补齐 `RadianceField` 接缝中英三级注释；CI 新增 `radiance-field` 作业。
+- **DoD**：真实 PLY 数据查询跑通（72 高斯加载 + 查询 + 渲染）✅；基准报告入库
+  [s4-radiance-field-report.md](s4-radiance-field-report.md) ✅；四级路径测试齐备 ✅；
+  默认零依赖构建 51 项测试全绿 + `/WX` + `H=1.0 verdict=pass` ✅。
+- **Θ 修订执行记录**：S4 实测 16 384 点 × 72 高斯（P50）：旧逐点路径 `24.40 ms`、
+  标量 API `4.47 ms`、批量 API `4.47 ms`；即「缓存精度矩阵 + 6σ 截断」相对旧路径约 **5.45×**，
+  而 `query_batch` 相对标量 `query` 为 **0.999×（持平）**——收益来自求值核而非批量接口本身，
+  因此基准必须三条曲线同时报告，不得把 5.45× 写成「批量加速」。渲染对照：12 vs 96 samples/ray
+  覆盖率同为 0.747，PSNR `18.99 dB`、MAE `0.0731`，耗时 `9.33 ms vs 80.76 ms`（约 8.65×）。
+- **Θ 修订**：把「渲染质量对照（固定场景/相机，同时报告 PSNR、MAE、覆盖率、耗时，至少两档
+  采样配置）」确立为辐射场接缝的慢环价值判据；基准必须同时报告旧路径/标量/批量与 parity
+  （见 [decisions.md](decisions.md) D6）。**未满足项**：公开 3DGS 数据集对照，Phase 2 继续跟踪。
 
 ### S5 — GenerationResult 结构化 latent（2 周，Phase 2）
 - **目标**：TRELLIS 风格结构化 latent 能被 `GenerationResult` 表达并有可消费样例。

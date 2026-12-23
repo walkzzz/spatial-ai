@@ -44,6 +44,15 @@ All notable changes to this project are documented here. The format follows
   (selection, cross-backend contract, reference parity; 45 tests total), and
   `bench_spatial_index` (seeded 1e5 points, 200 queries, tight/medium
   selectivity plus nearest neighbour, build cost and parity gate).
+- S4: zero-dependency 3DGS `point_cloud.ply` loader (`load_gaussian_splat_ply` /
+  `parse_gaussian_splat_ply`, binary little-endian + ASCII, property-by-name
+  parsing, SH/opacity/scale/quaternion conversion), cached-precision
+  `GaussianSplatRadianceField` with a shared 6-sigma support cutoff, a bundled
+  72-splat deterministic fixture (`scripts/make_3dgs_fixture.py`),
+  `bench_radiance_field` (old/scalar/batch query curves + parity + 64x48 volume
+  render quality comparison), six new tests (51 tests total), bilingual
+  three-level comments for the `RadianceField` seam, a `radiance-field` CI job,
+  and `docs/s4-radiance-field-report.md` with ADR D6.
 
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the

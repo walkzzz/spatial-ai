@@ -160,6 +160,30 @@ the `Auto` preference for query-bound workloads; explicit `Flat` remains the
 rollback for rebuild-heavy workloads (D5). CI runs the optional path as a
 non-blocking `spatialindex-backend` job.
 
+## Radiance field / 3DGS PLY (S4)
+
+S4 needs no third-party dependency; the benchmark reads the bundled deterministic
+72-splat scene `tests/data/mini_scene_3dgs.ply` (regenerate with
+`python3 scripts/make_3dgs_fixture.py`). Build the default configuration with
+benchmarks enabled:
+
+```bash
+cmake --preset ci -DSPATIALAI_BUILD_BENCHMARKS=ON
+cmake --build --preset ci -j
+ctest --preset ci
+./build/ci/benchmarks/bench_radiance_field        # optional explicit .ply path as argv[1]
+```
+
+`load_gaussian_splat_ply` / `parse_gaussian_splat_ply` accept binary little-endian and
+ASCII PLY files in the INRIA 3DGS `point_cloud.ply` layout, read properties by name,
+skip unknown float properties (e.g. `f_rest_*`) and reject malformed/truncated inputs
+with `StatusOr`. `GaussianSplatRadianceField` caches inverse covariances and applies a
+6-sigma support cutoff shared by `query` and `query_batch` (see D6). On WSL the fixed
+16 384-point benchmark reported P50: old per-point path 24.40 ms, scalar API 4.47 ms,
+`query_batch` 4.47 ms (cache + cutoff ~5.45x vs old; batch vs scalar ~1.0x, parity ok).
+The 64x48 volume render compares 12 vs 96 samples/ray: PSNR 18.99 dB, MAE 0.0731,
+coverage 0.747, 9.33 ms vs 80.76 ms. Full report: [s4-radiance-field-report.md](s4-radiance-field-report.md).
+
 ## Install and consume
 
 ```bash

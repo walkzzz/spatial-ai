@@ -90,4 +90,6 @@ virtual void query_batch(const Vec3* points, const Vec3* view_dirs,
 4. 进度：`PoseGraphSolver` 接缝（`modules/slam/include/spatialai/slam/slam.hpp` 与
    `modules/slam/src/pose_graph_backends.cpp`）已在 S1（Ceres）与 S2（GTSAM 适配、选择策略）
    完成三级迁移；`ISpatialIndex` 接缝（`modules/gis/include/spatialai/gis/index.hpp` 与
-   `modules/gis/src/spatial_index_backends.cpp`）已在 S3 完成；其余接缝按 S4–S7 继续。
+   `modules/gis/src/spatial_index_backends.cpp`）已在 S3 完成；`RadianceField` 接缝
+   （`modules/reconstruction/include/spatialai/reconstruction/representation.hpp` 与
+   `modules/reconstruction/src/representation.cpp`）已在 S4 完成；其余接缝按 S5–S7 继续。

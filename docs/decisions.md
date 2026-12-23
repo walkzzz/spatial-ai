@@ -14,6 +14,7 @@
 | D3 | 中英三级注释迁移节奏 | **逐接缝增量迁移**（随 S1–S7），不一次性全量 | Accepted |
 | D4 | 自动后端选择策略 | **GTSAM > Ceres > 内置松弛**，显式工厂保留全部已编译后端 | Accepted |
 | D5 | 空间索引自动选择策略 | **R-tree > Flat**（未编译时回退 Flat），显式 Flat 始终可用；基准须成对报告构建开销与两档选择率 | Accepted |
+| D6 | 辐射场求值与渲染质量口径 | **6σ 支撑截断 + 缓存精度矩阵**；基准三曲线并报 parity，渲染质量对照作为慢环判据 | Accepted |
 
 ---
 
@@ -102,7 +103,8 @@ Roadmap 目标维持 **L3（双环解耦）**，不承诺 L4。S8 达标口径�
 - [comment-style.md](comment-style.md) 为唯一规范源；DoD 已含「三级文档注释」检查项。
 - 迁移进度按接缝登记，review 时可逐接缝核对；S1（Ceres）与 S2（GTSAM 适配层）已完成
   `PoseGraphSolver` 接缝迁移，S3 完成 `ISpatialIndex` 接缝迁移（`modules/gis/include/spatialai/gis/index.hpp`），
-  S4–S7 按接缝继续。
+  S4 完成 `RadianceField` 接缝迁移（`modules/reconstruction/include/spatialai/reconstruction/representation.hpp`），
+  S5–S7 按接缝继续。
 
 ### Revisit trigger
 若某接缝连续两个迭代因注释缺失阻塞 review → 对该接缝单独提前补齐。
@@ -174,6 +176,46 @@ S2 实测同一 4 节点回环图上 Ceres 与 GTSAM 收敛到同一残差（均
 若目标工作负载以「每帧重建索引」为主（构建耗时占比压倒查询收益），或后续引入批量构建
 接口使 R-tree 构建降至与扁平同量级，或公开外部数据集上 R-tree 在默认查询分布下持续劣于
 Flat → 另开 ADR 评估默认策略或增加 bulk-load 后端。
+
+---
+
+## D6 — 辐射场求值与渲染质量口径
+
+- **Status**: Accepted · 2026-12-23（S4 落地并由测试锁定）
+
+### Context
+S4 把标准 3DGS PLY（72 高斯夹具）接入 `GaussianSplatRadianceField`，需要确定两件事：
+(1) 高斯求值是否做支撑截断、标量与批量如何保持一致；(2) 辐射场接缝的慢环价值判据如何度量。
+实测 16 384 采样点 × 72 高斯（P50）：旧逐点路径（每点每高斯重算协方差逆）24.40 ms，
+缓存精度矩阵后标量 4.47 ms、批量 4.47 ms；12 vs 96 samples/ray 体渲染 PSNR 18.99 dB、
+MAE 0.0731、覆盖率 0.747、耗时 9.33 vs 80.76 ms。
+
+### Decision
+1. `GaussianSplatRadianceField` 在构造时预计算精度矩阵，query/query_batch 共享同一求值核；
+   马氏距离平方 > 36（6σ）的贡献视为 0（单高斯截断上界 `exp(-18) ≈ 1.5e-8`），
+   两条路径逐点一致（测试容差 1e-12）；与未截断旧路径对比使用预乘颜色口径与 `1e-6` 容差。
+2. 确立「渲染质量对照」为辐射场接缝慢环价值判据：固定场景与相机下，基准必须同时报告
+   PSNR、MAE、有效像素覆盖率与渲染耗时，至少两档采样/质量配置，并同时打印
+   旧路径/标量/批量三条查询曲线与 parity。
+
+### Rationale
+- 6σ 截断是 3DGS 工程惯例，能把远距离高斯的指数运算省掉；本夹具上收益约 5.45×，
+  截断导致密度差 < 1e-6，可被合同测试与 parity 检查约束。
+- 批量接口本身在 72 小高斯、单线程下并未带来额外加速（0.999×）；把真实收益归因于
+  求值核而非「批量」才能避免基准口径误导（防 F6「指标漂亮价值不升」）。
+- 渲染质量若无固定相机/采样口径就会沦为可调参数；固定 64×48、96→12 samples 使后续
+  后端（完整 SH 3DGS / NeRF / Instant-NGP）有可对比的基线。
+
+### Consequences
+- `bench_radiance_field` 与 `radiance-field` CI 作业产出固定字段：查询三曲线、parity、
+  渲染 PSNR/MAE/覆盖率/耗时；阈值门禁暂不阻塞（warn 模式）。
+- 视角方向在当前近似中被忽略，SH 高阶项未加载；完整视角相关渲染需另立后端并复用该口径。
+- 公开 3DGS 数据集（Mip-NeRF 360 等）对照未完成前，辐射场接缝不宣称满足 L1 价值判据。
+
+### Revisit trigger
+接入公开 3DGS 数据集或完整 SH/视角相关渲染器时，若 6σ 截断在真实场景导致可感知质量损失，
+或批量接口在 10⁵ 级高斯上仍未体现相对标量的吞吐优势 → 重新评估截断半径、分块/空间裁剪与
+批处理实现。
 
 ---
 

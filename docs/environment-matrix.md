@@ -303,3 +303,43 @@ cmake --install build/spatialindex --prefix /tmp/sai-install  # 下游 find_pack
 换到全依赖共存构建复跑，方向一致但绝对值有波动（紧半径 7.11×、紧包围盒 16.70×、
 中半径 1.24×、中包围盒 4.76×、最近邻 1.78×，`parity=ok`），说明单机共享环境噪声存在，
 公开/外部真实数据集（如 OSM POI）对照仍列为 Phase 1 余项。
+
+## 11. S4 实测结果：辐射场 3DGS 桥接（2026-12-23）
+
+### 11.1 环境与依赖
+
+- S4 **不新增任何系统依赖**，沿用 S0 锁定工具链（Ubuntu 24.04.1 LTS / g++ 13.3.0 /
+  CMake 3.28.3 / Ninja 1.11.1；默认构建 `Ceres/GTSAM/SpatialIndex=OFF`，Eigen 可选 ON）。
+- 数据夹具：`tests/data/mini_scene_3dgs.ply`（72 高斯，5 358 B），由
+  `scripts/make_3dgs_fixture.py` 确定性生成；格式为 INRIA 3DGS `point_cloud.ply` 布局。
+
+### 11.2 命令与结果
+
+```bash
+cmake -S . -B build/s4 -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WITH_CERES=OFF -DSPATIALAI_WITH_GTSAM=OFF \
+  -DSPATIALAI_WITH_SPATIALINDEX=OFF -DSPATIALAI_WITH_OPENCV=OFF \
+  -DSPATIALAI_WITH_OPEN3D=OFF
+cmake --build build/s4 -j
+ctest --test-dir build/s4 --output-junit "$PWD/build/s4/ctest-junit.xml"
+python3 scripts/quality_metrics.py --junit build/s4/ctest-junit.xml \
+  --gates scripts/quality_gates.json --output build/s4/quality-report.json
+./build/s4/benchmarks/bench_radiance_field
+```
+
+| 检查 | 实测 |
+|---|---|
+| 构建 | `/WX` 通过；`Eigen=ON Ceres=OFF GTSAM=OFF SpatialIndex=OFF OpenCV=OFF Open3D=OFF` |
+| 测试 | **51/51** 通过（新增 6 个辐射场用例：正常加载/精确转换、批量-标量-基类一致、边界契约、异常 PLY、性能守卫） |
+| 质量门禁 | `H=1.0`，`verdict=pass`（warn 模式） |
+| 格式 | `clang-format 18.1.8 --dry-run --Werror` 全仓通过 |
+| 查询基准（16 384 点 × 72 高斯，7 轮交错，P50） | 旧逐点路径 **24.40 ms**、标量 API **4.47 ms**、批量 API **4.47 ms**；缓存+6σ 截断相对旧路径 **5.45×**，批量 vs 标量 **0.999×（持平）**；`parity=ok` |
+| 渲染对照（64×48，96 vs 12 samples/ray） | 覆盖率 0.747；PSNR **18.99 dB**、MAE **0.0731**；耗时 **80.76 ms vs 9.33 ms**（**8.65×**） |
+
+**结论与边界**：S4 证明零依赖加载标准 3DGS PLY 与统一 `RadianceField` 查询可跑通并有一致性
+证据；性能收益来自缓存精度矩阵与 6σ 截断，而非批量接口本身；渲染质量基线只对比同字段
+两档采样，不等同于公开数据集真实照片质量。公开 3DGS 数据集对照与完整视角相关 SH 渲染仍是
+Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.md)）。
+
+> 注：S4 结束后默认构建测试总数为 51 项；S3 及更早章节里的 45 项为其时间点的历史记录。

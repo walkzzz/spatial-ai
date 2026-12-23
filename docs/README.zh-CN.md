@@ -26,7 +26,7 @@ Open3D / PCL / GTSAM 等成熟 CMake 项目的工程约定组织构建系统。
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-ctest --test-dir build --output-on-failure   # 45 个单元测试
+ctest --test-dir build --output-on-failure   # 51 个单元测试
 ./build/apps/spatialai_cli/spatialai_cli demo # 端到端演示
 ```
 
@@ -38,7 +38,8 @@ ctest --test-dir build --output-on-failure   # 45 个单元测试
 （优先 GTSAM，其次 Ceres，否则回退内置松弛求解器）；探测到 libspatialindex 时
 `SpatialAI::gis` 链接 R-tree 后端，`make_spatial_index()` 优先 R-tree，否则回退扁平实现；
 可用 `cmake --preset ceres` / `cmake --preset gtsam` / `cmake --preset spatialindex`
-做单后端真库复现，选择依据见 [decisions.md](decisions.md) D4/D5。
+做单后端真库复现，选择依据见 [decisions.md](decisions.md) D4/D5。S4 的辐射场接缝零依赖可用
+`tests/data/mini_scene_3dgs.ply` 跑 `bench_radiance_field`（见下方 S4 报告）。
 
 ## 工程约定（借鉴来源）
 
@@ -53,14 +54,15 @@ ctest --test-dir build --output-on-failure   # 45 个单元测试
 [roadmap.md](roadmap.md)（双闭环路线图：能力地图 / 阶段 / 价值门禁 / 风险台账）、
 [sprints.md](sprints.md)（迭代计划：DoR/DoD / WIP / 三节奏）、
 [comment-style.md](comment-style.md)（源码注释规范：中英双语 · 三级）、
-[decisions.md](decisions.md)（决策记录：S0 优先 / 目标 L3 / 注释逐接缝迁移 / GTSAM 优先 / R-tree 优先），
-[environment-matrix.md](environment-matrix.md)（环境矩阵：WSL 实测版本锁定与坑表）。
+[decisions.md](decisions.md)（决策记录：S0 优先 / 目标 L3 / 注释逐接缝迁移 / GTSAM 优先 / R-tree 优先 / 辐射场口径）、
+[environment-matrix.md](environment-matrix.md)（环境矩阵：WSL 实测版本锁定与坑表）、
+[s4-radiance-field-report.md](s4-radiance-field-report.md)（S4：3DGS PLY 加载、批量查询与渲染质量对照）。
 
 ## 如何接入真实模型（扩展点）
 
 | 扩展点（接口） | 模块 | 可接入的真实后端 | 当前状态 |
 |---|---|---|---|
-| `RadianceField` | reconstruction | NeRF / Instant-NGP / 3DGS | 抽象类 + 批量查询；`GaussianSplatRadianceField` 桥接显式表示 |
+| `RadianceField` | reconstruction | NeRF / Instant-NGP / 3DGS / 4DGS | 抽象类 + 批量查询；`GaussianSplatRadianceField` 桥接显式表示，支持标准 3DGS PLY 加载与 6σ 截断（S4，见 [s4-radiance-field-report.md](s4-radiance-field-report.md)） |
 | `Generator` | generation | DreamFusion / LRM / TRELLIS | 抽象类 + `GenerationResult`（latent/结构化输出） |
 | `NavigationPolicy` | embodied | RT-2 / OpenVLA / VLN | 抽象类 + `NavigationObservation`（图像/位姿/历史） |
 | `PoseGraphSolver` | slam | Ceres / GTSAM | 抽象类 + 工厂；探测到依赖时自动链接并切换 |

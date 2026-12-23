@@ -55,6 +55,11 @@ SdsSchedule s; s.weight(progress); s.timestep(step, total);
 auto X = triangulate_point(pose_a, K_a, uv_a, pose_b, K_b, uv_b);
 Scalar e = reprojection_error(pose, K, X, observed);
 GaussianSplatModel m = gaussians_from_pointcloud(cloud, 0.05);
+auto loaded = load_gaussian_splat_ply("tests/data/mini_scene_3dgs.ply");  // 3DGS PLY
+if (loaded.ok()) {
+  GaussianSplatRadianceField field(*loaded);  // caches precision matrices, 6-sigma cutoff
+  field.query_batch(points, view_dirs, &densities, &colors);
+}
 RadianceField* field = new GaussianSplatRadianceField(m);  // 3DGS -> field seam
 field->query_batch(points, view_dirs, &densities, &colors);
 class MyNeRF : public RadianceField { /* query(...) */ };

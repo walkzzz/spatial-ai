@@ -9,3 +9,9 @@ target_link_libraries(bench_pose_graph PRIVATE SpatialAI::slam SpatialAI::compil
 # Backend comparison: flat scan vs R-tree when libspatialindex was discovered.
 add_executable(bench_spatial_index bench_spatial_index.cpp)
 target_link_libraries(bench_spatial_index PRIVATE SpatialAI::gis SpatialAI::compile_options)
+
+# Radiance-field benchmark: 3DGS PLY load, query_batch speedup and render quality (S4).
+add_executable(bench_radiance_field bench_radiance_field.cpp)
+target_link_libraries(bench_radiance_field PRIVATE SpatialAI::reconstruction SpatialAI::compile_options)
+target_compile_definitions(bench_radiance_field PRIVATE
+  SPATIALAI_BENCH_DATA_DIR="${PROJECT_SOURCE_DIR}/tests/data")

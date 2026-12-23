@@ -1,14 +1,27 @@
-#include "spatialai_test.hpp"
-
 #include "spatialai/geometry/camera.hpp"
 #include "spatialai/reconstruction/representation.hpp"
 #include "spatialai/reconstruction/triangulation.hpp"
+
+#include <chrono>
+#include <cmath>
+#include <cstdint>
+#include <cstring>
+#include <limits>
+#include <string>
+#include <vector>
+
+#include "spatialai_test.hpp"
 
 using namespace spatialai;
 
 SPATIALAI_TEST(triangulate_two_views) {
   CameraIntrinsics k;
-  k.fx = 500; k.fy = 500; k.cx = 320; k.cy = 240; k.width = 640; k.height = 480;
+  k.fx = 500;
+  k.fy = 500;
+  k.cx = 320;
+  k.cy = 240;
+  k.width = 640;
+  k.height = 480;
   PinholeCamera camera(k);
 
   const Pose pose_a = Pose::identity();  // camera A at origin
@@ -20,8 +33,8 @@ SPATIALAI_TEST(triangulate_two_views) {
   const Vec3 in_b = pose_b.transform_point(point);
   const Projection proj_b = camera.project(in_b);
 
-  const auto triangulated = triangulate_point(pose_a, camera.matrix(), proj_a.pixel,
-                                              pose_b, camera.matrix(), proj_b.pixel);
+  const auto triangulated = triangulate_point(pose_a, camera.matrix(), proj_a.pixel, pose_b,
+                                              camera.matrix(), proj_b.pixel);
   CHECK(triangulated.ok());
   if (triangulated.ok()) {
     CHECK_NEAR(triangulated->x, point.x, 1e-6);
