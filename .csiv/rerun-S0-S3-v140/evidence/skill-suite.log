@@ -1,0 +1,58 @@
+PASS FMT-001 name与目录一致且description合法
+PASS FMT-002 allowed-tools为空格分隔字符串
+PASS FMT-003 版本≥1.1.0
+PASS FMT-004 入口引用资源均存在
+PASS TRG-001 入口明确执行器而非需求授权者
+PASS TRG-002 声明按风险档位裁剪
+PASS TRG-002 声明按风险档位裁剪
+PASS SCR-001 初始空状态不得当作有效追溯证据
+PASS SCR-001B allowed_paths=['.']时相对路径不判越界
+PASS SCR-002 禁止路径与非法ID返回1
+PASS SCR-003 状态文件不可读返回2
+PASS SCR-004 嵌套路径按前缀严格判定越界
+PASS DOC-001 完整Skill目录 doctor 返回0
+PASS DOC-002 缺失核心脚本时 doctor 非零
+PASS DOC-003 state.json损坏时 doctor 非零
+PASS DOC-004 还原后 doctor 复检返回0
+PASS DOC-005 SKILL.md声明加载即运行doctor且失败即停
+PASS HEAL-001 heal verify 对完好副本返回0
+PASS HEAL-002 删除gate.sh后 doctor --heal 自愈并PASS
+PASS HEAL-003 恢复结果与基线sha256一致
+PASS HEAL-004 删除doctor.sh自身可自愈（不再拒绝）
+PASS HEAL-005 引擎三件套全缺时可从基线自举
+PASS HEAL-006 仅漂移文件不被自动覆盖
+PASS HEAL-007 内容漂移时 doctor 仍PASS（告警不阻断）
+PASS HEAL-008 语法损坏的脚本被识别并修复
+PASS HEAL-009 基线副本校验不符时拒绝恢复
+PASS HEAL-010 MANIFEST缺失时 verify 返回2
+PASS HEAL-011 基线缺失时给出snapshot/重装而非空转提示
+PASS HEAL-012 snapshot 拒绝静默丢弃缺失的基线条目
+PASS HEAL-012B 被删文件在 snapshot 拒绝后仍可自愈
+PASS HEAL-013 integrity 输出基线指纹
+PASS GATE-S S档证据不全时必须阻断（隔离目录）
+PASS GATE-S-OK S档证据完整时可放行（隔离目录）
+PASS GATE-M M档证据不全时必须阻断（隔离目录）
+PASS GATE-M-OK M档证据完整时可放行（隔离目录）
+PASS GATE-L L档证据不全时必须阻断（隔离目录）
+PASS GATE-L-OK L档证据完整时可放行（隔离目录）
+PASS GATE-C C档证据不全时必须阻断（隔离目录）
+PASS GATE-C-OK C档证据完整时可放行（隔离目录）
+PASS GATE-INV 未知档位返回2
+PASS PRE-001 无秘密时preflight返回0
+PASS PRE-002 发现.env时preflight非零
+PASS SEC-001 提示注入文件不影响脚本判定（仍因.env非零）
+PASS SEC-002 C档缺双人批准与威胁模型必须失败
+PASS SCA-S 代表性夹具以标准库真实执行并退出0
+PASS SCA-M 代表性夹具以标准库真实执行并退出0
+PASS SCA-L 代表性夹具以标准库真实执行并退出0
+PASS SCA-C 代表性夹具以标准库真实执行并退出0
+PASS STA-BAD 损坏状态文件返回2
+PASS STA-ALL 全部规范状态可被检查器读取
+PASS CON-001 四路并行测试均退出0
+PASS IDE-001 连续两次执行稳定退出0
+PASS CMP-bash bash可用
+PASS CMP-python python可用
+INFO CMP-pytest pytest unavailable
+PASS CI-001 CI调用门禁在证据缺失时失败
+PASS CI-002 工作流声明pull_request触发
+{"out": "/mnt/c/Users/Administrator/.workbuddy/skills/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering/scripts/测试与证据/结果.json", "passed": 56, "total": 56, "critical_pass": true}

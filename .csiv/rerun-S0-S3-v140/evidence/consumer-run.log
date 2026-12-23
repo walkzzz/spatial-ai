@@ -1,0 +1,2 @@
+auto=rtree size=1
+solver=gtsam

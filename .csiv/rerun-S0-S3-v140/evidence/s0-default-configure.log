@@ -1,0 +1,18 @@
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- 
+-- SpatialAI 0.1.0 configuration
+--   Build type          : Release
+--   Compiler            : GNU 13.3.0
+--   Shared libs         : OFF
+--   Apps / Examples     : ON / ON
+--   Tests / Benchmarks  : ON / ON
+--   Optional deps       : Eigen= OpenCV= Ceres=OFF GTSAM=OFF SpatialIndex=OFF Open3D=OFF
+-- 
+-- Configuring done (13.6s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/dev/spatial-ai/build/recheck-default

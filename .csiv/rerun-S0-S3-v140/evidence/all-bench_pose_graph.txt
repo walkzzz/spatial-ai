@@ -1,0 +1,5 @@
+backend=relaxation samples=7 final_error_p50=0.00617329 final_error_p85=0.00617329 final_error_p95=0.00617329 latency_ms_p50=0.042933 latency_ms_p85=0.0508453 latency_ms_p95=0.0521431
+backend=ceres samples=7 final_error_p50=0.00464554 final_error_p85=0.00464554 final_error_p95=0.00464554 latency_ms_p50=0.076759 latency_ms_p85=0.113484 latency_ms_p95=0.205417
+backend=gtsam samples=7 final_error_p50=0.00464555 final_error_p85=0.00464555 final_error_p95=0.00464555 latency_ms_p50=0.503825 latency_ms_p85=0.94515 latency_ms_p95=1.05398
+error_ratio_ceres_over_relaxation=0.752523
+error_ratio_gtsam_over_relaxation=0.752524

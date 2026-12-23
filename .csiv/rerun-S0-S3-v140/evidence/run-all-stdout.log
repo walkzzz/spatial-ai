@@ -1,0 +1,121 @@
+=== STEP default ===
+--   Optional deps       : Eigen= OpenCV= Ceres=OFF GTSAM=OFF SpatialIndex=OFF Open3D=OFF
+-- Configuring done (13.6s)
+[56/57] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_radiance.cpp.o
+[57/57] Linking CXX executable tests/spatialai_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.03 sec
+
+51 test(s), 0 failure(s)
+[embodied] path found: yes (21 waypoints)
+[gis] Beijing geohash: wx4g0bm
+[generation] generated points: 386
+== demo complete ==
+DEFAULT H=1.0 verdict=pass
+=== STEP ceres ===
+--   Optional deps       : Eigen=ON OpenCV=OFF Ceres=ON GTSAM=OFF SpatialIndex=OFF Open3D=OFF
+-- Configuring done (79.3s)
+[56/57] Linking CXX executable apps/spatialai_cli/spatialai_cli
+[57/57] Linking CXX executable tests/spatialai_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.31 sec
+
+51 test(s), 0 failure(s)
+-- bench_pose_graph --
+backend=relaxation samples=7 final_error_p50=0.00617329 final_error_p85=0.00617329 final_error_p95=0.00617329 latency_ms_p50=0.063953 latency_ms_p85=0.0662308 latency_ms_p95=0.0724456
+backend=ceres samples=7 final_error_p50=0.00464554 final_error_p85=0.00464554 final_error_p95=0.00464554 latency_ms_p50=0.055304 latency_ms_p85=0.085377 latency_ms_p95=0.195423
+backend=gtsam unavailable
+error_ratio_ceres_over_relaxation=0.752523
+CERES H=1.0 verdict=pass
+=== STEP gtsam ===
+--   Optional deps       : Eigen=ON OpenCV=OFF Ceres=OFF GTSAM=ON SpatialIndex=OFF Open3D=OFF
+-- Configuring done (18.0s)
+[56/57] Linking CXX executable apps/spatialai_cli/spatialai_cli
+[57/57] Linking CXX executable tests/spatialai_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.08 sec
+
+51 test(s), 0 failure(s)
+-- bench_pose_graph --
+backend=relaxation samples=7 final_error_p50=0.00617329 final_error_p85=0.00617329 final_error_p95=0.00617329 latency_ms_p50=0.038634 latency_ms_p85=0.0458858 latency_ms_p95=0.0601766
+backend=ceres unavailable
+backend=gtsam samples=7 final_error_p50=0.00464555 final_error_p85=0.00464555 final_error_p95=0.00464555 latency_ms_p50=0.517339 latency_ms_p85=0.801784 latency_ms_p95=1.28802
+error_ratio_gtsam_over_relaxation=0.752524
+GTSAM H=1.0 verdict=pass
+=== STEP spatialindex ===
+--   Optional deps       : Eigen=ON OpenCV=OFF Ceres=OFF GTSAM=OFF SpatialIndex=ON Open3D=OFF
+-- Configuring done (18.1s)
+[56/57] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_radiance.cpp.o
+[57/57] Linking CXX executable tests/spatialai_tests
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.02 sec
+
+51 test(s), 0 failure(s)
+-- bench_spatial_index --
+backend=flat points=100000 queries=200 build_ms=4.47102 radius_tight_hits_avg=7.73 radius_medium_hits_avg=188.85 bbox_tight_hits_avg=9.74 bbox_medium_hits_avg=239.615 radius_tight_ms_p50=0.15417 radius_tight_ms_p85=0.318747 radius_tight_ms_p95=0.483218 radius_medium_ms_p50=0.133113 radius_medium_ms_p85=0.195373 radius_medium_ms_p95=0.27111 bbox_tight_ms_p50=0.44003 bbox_tight_ms_p85=0.628905 bbox_tight_ms_p95=0.830797 bbox_medium_ms_p50=0.540137 bbox_medium_ms_p85=0.767187 bbox_medium_ms_p95=0.975289 nearest_ms_p50=0.143653 nearest_ms_p85=0.242737 nearest_ms_p95=0.361143
+backend=rtree points=100000 queries=200 build_ms=7088.64 radius_tight_hits_avg=7.73 radius_medium_hits_avg=188.85 bbox_tight_hits_avg=9.74 bbox_medium_hits_avg=239.615 radius_tight_ms_p50=0.023503 radius_tight_ms_p85=0.037899 radius_tight_ms_p95=0.0593756 radius_medium_ms_p50=0.100187 radius_medium_ms_p85=0.144855 radius_medium_ms_p95=0.189201 bbox_tight_ms_p50=0.0241105 bbox_tight_ms_p85=0.0395988 bbox_tight_ms_p95=0.067871 bbox_medium_ms_p50=0.094802 bbox_medium_ms_p85=0.133905 bbox_medium_ms_p95=0.15658 nearest_ms_p50=0.0605235 nearest_ms_p85=0.10714 nearest_ms_p95=0.140766
+parity=ok
+speedup_radius_tight_p50=6.55957
+speedup_radius_medium_p50=1.32863
+speedup_bbox_tight_p50=18.2506
+speedup_bbox_medium_p50=5.69752
+speedup_nearest_p50=2.37351
+SPATIALINDEX H=1.0 verdict=pass
+=== STEP all ===
+--   Optional deps       : Eigen=ON OpenCV=OFF Ceres=ON GTSAM=ON SpatialIndex=ON Open3D=OFF
+-- Configuring done (78.1s)
+[56/57] Linking CXX executable examples/example_pose_graph
+[57/57] Linking CXX executable benchmarks/bench_pose_graph
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.04 sec
+
+51 test(s), 0 failure(s)
+-- backend & contract tests --
+[PASS] pose_graph_auto_backend_priority
+[PASS] pose_graph_solver_contract_all_backends
+[PASS] ceres_pose_graph_converges_on_small_chain
+[PASS] gtsam_pose_graph_converges_on_small_chain
+[PASS] spatial_index_backend_selection
+[PASS] spatial_index_contract_all_backends
+[PASS] spatial_index_backends_match_reference
+-- bench_pose_graph --
+backend=relaxation samples=7 final_error_p50=0.00617329 final_error_p85=0.00617329 final_error_p95=0.00617329 latency_ms_p50=0.042933 latency_ms_p85=0.0508453 latency_ms_p95=0.0521431
+backend=ceres samples=7 final_error_p50=0.00464554 final_error_p85=0.00464554 final_error_p95=0.00464554 latency_ms_p50=0.076759 latency_ms_p85=0.113484 latency_ms_p95=0.205417
+backend=gtsam samples=7 final_error_p50=0.00464555 final_error_p85=0.00464555 final_error_p95=0.00464555 latency_ms_p50=0.503825 latency_ms_p85=0.94515 latency_ms_p95=1.05398
+error_ratio_ceres_over_relaxation=0.752523
+error_ratio_gtsam_over_relaxation=0.752524
+-- bench_spatial_index --
+backend=flat points=100000 queries=200 build_ms=3.00612 radius_tight_hits_avg=7.73 radius_medium_hits_avg=188.85 bbox_tight_hits_avg=9.74 bbox_medium_hits_avg=239.615 radius_tight_ms_p50=0.104024 radius_tight_ms_p85=0.152124 radius_tight_ms_p95=0.169618 radius_medium_ms_p50=0.112433 radius_medium_ms_p85=0.148326 radius_medium_ms_p95=0.177163 bbox_tight_ms_p50=0.365629 bbox_tight_ms_p85=0.533016 bbox_tight_ms_p95=0.626602 bbox_medium_ms_p50=0.407288 bbox_medium_ms_p85=0.564385 bbox_medium_ms_p95=0.690789 nearest_ms_p50=0.0884405 nearest_ms_p85=0.119393 nearest_ms_p95=0.140112
+backend=rtree points=100000 queries=200 build_ms=5055.35 radius_tight_hits_avg=7.73 radius_medium_hits_avg=188.85 bbox_tight_hits_avg=9.74 bbox_medium_hits_avg=239.615 radius_tight_ms_p50=0.018951 radius_tight_ms_p85=0.0267883 radius_tight_ms_p95=0.0351633 radius_medium_ms_p50=0.0820305 radius_medium_ms_p85=0.105647 radius_medium_ms_p95=0.128111 bbox_tight_ms_p50=0.01987 bbox_tight_ms_p85=0.0287799 bbox_tight_ms_p95=0.0396548 bbox_medium_ms_p50=0.0871315 bbox_medium_ms_p85=0.129135 bbox_medium_ms_p95=0.173322 nearest_ms_p50=0.056576 nearest_ms_p85=0.0887361 nearest_ms_p95=0.107596
+parity=ok
+speedup_radius_tight_p50=5.4891
+speedup_radius_medium_p50=1.37062
+speedup_bbox_tight_p50=18.4011
+speedup_bbox_medium_p50=4.6744
+speedup_nearest_p50=1.56322
+ALL H=1.0 verdict=pass
+=== STEP consumer ===
+auto=rtree size=1
+solver=gtsam
+=== STEP skill_suite ===
+heal_verify_rc=0
+heal_integrity_rc=0
+doctor_rc=0
+-- 项目 assets/state.json 未初始化（告警，不阻断）
+DOCTOR PASS
+suite_rc=0
+PASS CI-001 CI调用门禁在证据缺失时失败
+PASS CI-002 工作流声明pull_request触发
+{"out": "/mnt/c/Users/Administrator/.workbuddy/skills/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering/scripts/测试与证据/结果.json", "passed": 56, "total": 56, "critical_pass": true}
+PASS=56 FAIL=0
+=== ALL STEPS DONE ===

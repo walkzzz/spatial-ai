@@ -1,0 +1,8 @@
+backend=flat points=100000 queries=200 build_ms=3.00612 radius_tight_hits_avg=7.73 radius_medium_hits_avg=188.85 bbox_tight_hits_avg=9.74 bbox_medium_hits_avg=239.615 radius_tight_ms_p50=0.104024 radius_tight_ms_p85=0.152124 radius_tight_ms_p95=0.169618 radius_medium_ms_p50=0.112433 radius_medium_ms_p85=0.148326 radius_medium_ms_p95=0.177163 bbox_tight_ms_p50=0.365629 bbox_tight_ms_p85=0.533016 bbox_tight_ms_p95=0.626602 bbox_medium_ms_p50=0.407288 bbox_medium_ms_p85=0.564385 bbox_medium_ms_p95=0.690789 nearest_ms_p50=0.0884405 nearest_ms_p85=0.119393 nearest_ms_p95=0.140112
+backend=rtree points=100000 queries=200 build_ms=5055.35 radius_tight_hits_avg=7.73 radius_medium_hits_avg=188.85 bbox_tight_hits_avg=9.74 bbox_medium_hits_avg=239.615 radius_tight_ms_p50=0.018951 radius_tight_ms_p85=0.0267883 radius_tight_ms_p95=0.0351633 radius_medium_ms_p50=0.0820305 radius_medium_ms_p85=0.105647 radius_medium_ms_p95=0.128111 bbox_tight_ms_p50=0.01987 bbox_tight_ms_p85=0.0287799 bbox_tight_ms_p95=0.0396548 bbox_medium_ms_p50=0.0871315 bbox_medium_ms_p85=0.129135 bbox_medium_ms_p95=0.173322 nearest_ms_p50=0.056576 nearest_ms_p85=0.0887361 nearest_ms_p95=0.107596
+parity=ok
+speedup_radius_tight_p50=5.4891
+speedup_radius_medium_p50=1.37062
+speedup_bbox_tight_p50=18.4011
+speedup_bbox_medium_p50=4.6744
+speedup_nearest_p50=1.56322

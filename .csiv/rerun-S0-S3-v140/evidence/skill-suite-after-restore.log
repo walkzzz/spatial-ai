@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/mnt/c/Users/Administrator/.workbuddy/skills/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering/scripts/运行全套测试.py", line 14, in <module>
+    assert (SKILL / 'SKILL.md').exists(), f'未找到SKILL.md: {q(SKILL)}'
+                                                             ^
+NameError: name 'q' is not defined

@@ -1,40 +1,26 @@
 {
-  "task_id": "S4-radiance",
+  "task_id": "RERUN-S0-S3-v140",
   "tier": "M",
-  "stage": "DONE",
-  "goal": "S4：为 RadianceField 接入标准 3DGS PLY 真实数据加载，提供 query_batch 基准与小场景渲染质量对照，完成四级路径测试",
-  "spec": ".csiv/s4/规格卡.md",
-  "verification_matrix": ".csiv/s4/验证矩阵.md",
-  "base_commit": "d5a1043",
-  "head": "working-tree on d5a1043",
-  "status": "done",
-  "result": "matrix_8_of_8_pass; tests_51_of_51; H=1.0",
-  "report": ".csiv/s4/执行报告.md",
+  "stage": "RETRO",
+  "goal": "以 CSIV 1.4.0 重新执行 S0–S3 验证闭环（doctor/自愈、5 种构建矩阵、后端基准、安装消费、质量门禁、复盘与迭代）",
+  "spec": ".csiv/rerun-S0-S3-v140/规格卡.md",
+  "verification_matrix": ".csiv/rerun-S0-S3-v140/验证矩阵.md",
+  "base_commit": "f9112c4234a1d11d2fc012ef23a986585707f56a",
+  "head": "f9112c4234a1d11d2fc012ef23a986585707f56a",
+  "status": "done_with_known_limitations",
+  "result": "engineering_matrix_13_of_13_pass; tests_51_of_51_in_5_builds; H=1.0; skill_suite_56_of_56; retrospective_blocked_by_skill_major",
+  "report": ".csiv/rerun-S0-S3-v140/复跑报告.md",
   "started_at": "2026-12-23",
   "retrospective": {
-    "status": "done",
-    "issues_path": ".csiv/issues.json",
+    "status": "blocked",
+    "issues_path": ".csiv/rerun-S0-S3-v140/issues.json",
     "counts": {
       "blocker": 0,
-      "major": 0,
-      "minor": 0,
+      "major": 1,
+      "minor": 1,
       "nit": 2
     },
-    "disposition": ".csiv/问题处置台账.md",
-    "iterations": {
-      "rounds_used": 1,
-      "proposals_applied": 2,
-      "converged": true,
-      "baseline": {
-        "rc": 0,
-        "pass": 42,
-        "fail": 0
-      },
-      "after": {
-        "rc": 0,
-        "pass": 42,
-        "fail": 0
-      }
-    }
+    "disposition": ".csiv/rerun-S0-S3-v140/问题处置台账.md",
+    "known_limitation": "CSIV 1.4.0 自我迭代.py --apply 假回滚并污染运行全套测试.py；已恢复官方基线 29/29、重跑套件 56/56，未修改技能分发包，待技能侧修复并重发"
   }
 }

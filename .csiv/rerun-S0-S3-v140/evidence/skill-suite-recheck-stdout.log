@@ -1,0 +1,10 @@
+heal_verify_rc=0
+heal_integrity_rc=0
+doctor_rc=0
+-- 项目 assets/state.json 未初始化（告警，不阻断）
+DOCTOR PASS
+suite_rc=0
+PASS CI-001 CI调用门禁在证据缺失时失败
+PASS CI-002 工作流声明pull_request触发
+{"out": "/mnt/c/Users/Administrator/.workbuddy/skills/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering/scripts/测试与证据/结果.json", "passed": 56, "total": 56, "critical_pass": true}
+PASS=56 FAIL=0

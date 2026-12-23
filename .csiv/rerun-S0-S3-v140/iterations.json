@@ -1,0 +1,23 @@
+{
+  "at": "2026-12-23T09:56:03Z",
+  "task": "RERUN-S0-S3-v140",
+  "proposals": [
+    {
+      "kind": "test",
+      "file": "scripts/运行全套测试.py",
+      "action": "补充用例：退出码契约（成功=0/门禁失败=非0/用法错误=2）",
+      "id": "PROP-001",
+      "at": "2026-12-23T09:56:03Z"
+    },
+    {
+      "kind": "test",
+      "file": "scripts/运行全套测试.py",
+      "action": "补充用例：退出码契约（成功=0/门禁失败=非0/用法错误=2）",
+      "id": "PROP-002",
+      "at": "2026-12-23T09:56:03Z"
+    }
+  ],
+  "applied": [],
+  "regression": null,
+  "converged": null
+}
