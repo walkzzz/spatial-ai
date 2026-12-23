@@ -15,9 +15,25 @@
     "issues_path": ".csiv/issues.json",
     "counts": {
       "blocker": 0,
-      "major": 0,
+      "major": 1,
       "minor": 0,
       "nit": 3
+    },
+    "disposition": ".csiv/问题处置台账.md",
+    "iterations": {
+      "rounds_used": 1,
+      "proposals_applied": 4,
+      "converged": true,
+      "baseline": {
+        "rc": 0,
+        "pass": 42,
+        "fail": 0
+      },
+      "after": {
+        "rc": 0,
+        "pass": 42,
+        "fail": 0
+      }
     }
   }
 }
