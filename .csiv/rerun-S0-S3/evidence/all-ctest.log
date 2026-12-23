@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /home/dev/spatial-ai/build/recheck-all
+Test project /home/dev/spatial-ai/build/recheck-all
+    Start 1: spatialai_unit_tests
+1/1 Test #1: spatialai_unit_tests .............   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.02 sec

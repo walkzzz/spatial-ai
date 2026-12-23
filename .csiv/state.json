@@ -1,0 +1,23 @@
+{
+  "task_id": "rerun-S0-S3",
+  "tier": "M",
+  "stage": "DONE",
+  "goal": "按 CSIV 流程重新执行 S0–S3 的构建、测试、契约、基准与门禁验证，确认已提交实现可复现",
+  "spec": ".csiv/rerun-S0-S3/规格卡.md",
+  "verification_matrix": ".csiv/rerun-S0-S3/验证矩阵.md",
+  "head": "8a61182",
+  "status": "done",
+  "result": "matrix_13_of_13_pass",
+  "report": ".csiv/rerun-S0-S3/复跑报告.md",
+  "started_at": "2026-12-23",
+  "retrospective": {
+    "status": "done",
+    "issues_path": ".csiv/issues.json",
+    "counts": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 0,
+      "nit": 3
+    }
+  }
+}

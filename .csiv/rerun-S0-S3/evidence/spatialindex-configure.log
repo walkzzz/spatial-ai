@@ -1,0 +1,28 @@
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Release"
+  CMAKE_EXPORT_COMPILE_COMMANDS="ON"
+  SPATIALAI_BUILD_BENCHMARKS="ON"
+  SPATIALAI_WARNINGS_AS_ERRORS="ON"
+  SPATIALAI_WITH_CERES="OFF"
+  SPATIALAI_WITH_GTSAM="OFF"
+  SPATIALAI_WITH_SPATIALINDEX="ON"
+
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- 
+-- SpatialAI 0.1.0 configuration
+--   Build type          : Release
+--   Compiler            : GNU 13.3.0
+--   Shared libs         : OFF
+--   Apps / Examples     : ON / ON
+--   Tests / Benchmarks  : ON / ON
+--   Optional deps       : Eigen=ON OpenCV=OFF Ceres=OFF GTSAM=OFF SpatialIndex=ON Open3D=OFF
+-- 
+-- Configuring done (14.4s)
+-- Generating done (0.1s)
+-- Build files have been written to: /home/dev/spatial-ai/build/spatialindex

@@ -1,0 +1,11 @@
+== SpatialAI end-to-end demo ==
+[perception] depth -> 64 points
+[perception] voxel downsample -> 4 points
+[reconstruction] triangulated (0.4, 0.2, 3)
+[reconstruction] gaussian splats: 4
+[reasoning] scene edges: 2
+[slam] optimized node1.x = 1
+[embodied] path found: yes (21 waypoints)
+[gis] Beijing geohash: wx4g0bm
+[generation] generated points: 386
+== demo complete ==

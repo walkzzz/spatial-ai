@@ -1,0 +1,4 @@
+backend=relaxation samples=7 final_error_p50=0.00617329 final_error_p85=0.00617329 final_error_p95=0.00617329 latency_ms_p50=0.034236 latency_ms_p85=0.0368921 latency_ms_p95=0.0493667
+backend=ceres samples=7 final_error_p50=0.00464554 final_error_p85=0.00464554 final_error_p95=0.00464554 latency_ms_p50=0.05232 latency_ms_p85=0.0757193 latency_ms_p95=0.158281
+backend=gtsam unavailable
+error_ratio_ceres_over_relaxation=0.752523
