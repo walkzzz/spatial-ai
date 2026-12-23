@@ -1,0 +1,49 @@
+name: macos-verify
+
+# Out-of-band macOS verification: GitHub-hosted macOS runners intermittently
+# stall in the queue for ~15m and get cancelled by the platform, which marks
+# the whole workflow failed even with continue-on-error. Keeping macOS here
+# (manual + weekly) preserves platform coverage without blocking main pushes.
+# See .csiv/ci-fix/执行报告.md (ISS-CI-002 recurrence).
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+jobs:
+  macos-clang:
+    name: macos-latest / clang++
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ninja
+        run: brew install ninja
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DCMAKE_CXX_COMPILER=clang++
+          -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+          -DSPATIALAI_BUILD_BENCHMARKS=OFF
+          -DSPATIALAI_WITH_CERES=OFF
+          -DSPATIALAI_WITH_GTSAM=OFF
+          -DSPATIALAI_WITH_SPATIALINDEX=OFF
+          -DSPATIALAI_WITH_OPENCV=OFF
+          -DSPATIALAI_WITH_OPEN3D=OFF
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --output-junit "$GITHUB_WORKSPACE/build/ctest-junit.xml"
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-macos-latest-clang++
+          path: build/ctest-junit.xml
+          if-no-files-found: ignore
