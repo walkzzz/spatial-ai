@@ -1,0 +1,14 @@
+[0/2] Re-checking globbed directories...
+[1/13] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/camera.cpp.o
+[2/13] Linking CXX static library modules/geometry/libspatialai_geometry.a
+[3/13] Building CXX object examples/CMakeFiles/example_camera.dir/camera.cpp.o
+[4/13] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/depth.cpp.o
+[5/13] Linking CXX static library modules/perception/libspatialai_perception.a
+[6/13] Linking CXX executable examples/example_camera
+[7/13] Linking CXX executable examples/example_pose_graph
+[8/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_geometry.cpp.o
+[9/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_perception.cpp.o
+[10/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reconstruction.cpp.o
+[11/13] Building CXX object apps/spatialai_cli/CMakeFiles/spatialai_cli.dir/src/main.cpp.o
+[12/13] Linking CXX executable tests/spatialai_tests
+[13/13] Linking CXX executable apps/spatialai_cli/spatialai_cli

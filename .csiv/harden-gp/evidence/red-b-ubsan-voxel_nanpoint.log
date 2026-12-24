@@ -1,0 +1,7 @@
+modules/perception/src/pointcloud.cpp:173:59: runtime error: nan is outside the range of representable values of type 'long long int'
+    #0 0x62728d6740d1 in spatialai::voxel_grid_downsample(spatialai::PointCloud const&, double) modules/perception/src/pointcloud.cpp:173
+    #1 0x62728d66e56a in main .csiv/harden-gp/red-b/driver_voxel_nanpoint.cpp:9
+    #2 0x73450682a1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #3 0x73450682a28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #4 0x62728d66e404 in _start (/mnt/d/forWorkbuddy/spatial-ai/.csiv/harden-gp/red-b/driver_voxel_nanpoint+0x18404) (BuildId: 8c179488f7dda6dc8c1d1baa9e2d362f7661b995)
+

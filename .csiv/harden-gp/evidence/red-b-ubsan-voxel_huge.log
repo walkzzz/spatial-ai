@@ -1,0 +1,7 @@
+modules/perception/src/pointcloud.cpp:173:59: runtime error: 2e+300 is outside the range of representable values of type 'long long int'
+    #0 0x597342c280bb in spatialai::voxel_grid_downsample(spatialai::PointCloud const&, double) modules/perception/src/pointcloud.cpp:173
+    #1 0x597342c22567 in main .csiv/harden-gp/red-b/driver_voxel_huge.cpp:7
+    #2 0x7a826722a1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #3 0x7a826722a28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #4 0x597342c22404 in _start (/mnt/d/forWorkbuddy/spatial-ai/.csiv/harden-gp/red-b/driver_voxel_huge+0x18404) (BuildId: d2c7f4ed3d90aadf18e041b85ba766195e39f5ee)
+

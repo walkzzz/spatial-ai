@@ -1,19 +1,27 @@
 {
-  "task_id": "S6-HARDEN-20261224",
+  "task_id": "HARDEN-GP-20261224",
   "level": "M",
   "project": "D:\\forWorkbuddy\\spatial-ai",
-  "finished_at": "2026-12-24T09:47:34Z",
+  "finished_at": "2026-12-24T13:16:13Z",
   "counts": {
     "blocker": 0,
-    "major": 7,
-    "minor": 10,
-    "nit": 3
+    "major": 10,
+    "minor": 13,
+    "nit": 5
   },
-  "total": 20,
+  "total": 28,
+  "closed": 0,
+  "closed_counts": {
+    "blocker": 0,
+    "major": 0,
+    "minor": 0,
+    "nit": 0
+  },
+  "total_all": 28,
   "blocking": true,
   "issues": [
     {
-      "id": "ISS-issuesjsonl-8229",
+      "id": "ISS-issuesjsonl-22a74b61",
       "severity": "major",
       "stage": "RETRO",
       "summary": "CSIV 1.4.0 自我迭代.py --apply 假回滚并污染运行全套测试.py，回归 56/56→54/56 未收敛",
@@ -21,10 +29,12 @@
       "source": "issues.jsonl",
       "target": "skill",
       "fix_hint": "",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T09:55:29Z"
     },
     {
-      "id": "ISS-issuesjsonl-6898",
+      "id": "ISS-issuesjsonl-f01d7291",
       "severity": "major",
       "stage": "VERIFY",
       "summary": "全仓 clang-format 18.1.8 存量 403 处违规，CI format 作业失败（S5 前已存在）",
@@ -32,10 +42,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "对存量违规做一次性基线格式化或分模块治理；CI format 作业应落明细而不只报 rc。",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-1495",
+      "id": "ISS-issuesjsonl-7d7b39fc",
       "severity": "major",
       "stage": "VERIFY",
       "summary": "首版 BeaconVLAPolicy 仅按红色信标扇区评分，绕障失败（价值判据 2/4，未超基线）",
@@ -43,10 +55,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "视觉导航策略须同时消费墙体占用、目标方向与历史动作，禁止仅按目标方向贪心；价值判据测试必须覆盖绕障任务。",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T14:38:47Z"
     },
     {
-      "id": "ISS-issuesjsonl-5474",
+      "id": "ISS-issuesjsonl-7899db8b",
       "severity": "major",
       "stage": "VERIFY",
       "summary": "CI 复发：continue-on-error 不抑制 macOS 平台级 cancelled，run 51338338236 判 failure",
@@ -54,10 +68,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "外部 runner 平台级取消不受 continue-on-error 抑制；须做触发面隔离，并以连续两次真实 push 的 run 结论作为闭环证据。",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T14:38:47Z"
     },
     {
-      "id": "ISS-issuesjsonl-6984",
+      "id": "ISS-issuesjsonl-c7807b4e",
       "severity": "major",
       "stage": "DISCOVER",
       "summary": "OccupancyGrid2D 构造器不校验 resolution/origin，非法值成为后续除零与 float→int UB 源头；格数无上限",
@@ -65,10 +81,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "几何容器构造期归一化非法参数为不可用态，禁止静默改尺度",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-24T09:16:29Z"
     },
     {
-      "id": "ISS-issuesjsonl-6443",
+      "id": "ISS-issuesjsonl-b486341c",
       "severity": "major",
       "stage": "DISCOVER",
       "summary": "mark_occupied 负半径仍标记中心格；NaN/Inf 半径 cast UB；巨半径 (2r+1)^2 循环挂死且 r*r int 溢出",
@@ -76,10 +94,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "半径类参数 finite+range 校验；循环工作量必须以数据规模为界；平方判定用 int64",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-24T09:16:29Z"
     },
     {
-      "id": "ISS-issuesjsonl-1586",
+      "id": "ISS-issuesjsonl-407f8e81",
       "severity": "major",
       "stage": "DISCOVER",
       "summary": "AStarPlanner::plan 的 w*h 为 int 乘法，w*h>INT_MAX 时符号溢出 UB（负 n 或回绕越界）",
@@ -87,10 +107,51 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "容器尺寸乘法一律 int64/uint64 溢出前检查",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-24T09:16:29Z"
     },
     {
-      "id": "ISS-issuesjsonl-5158",
+      "id": "ISS-issuesjsonl-3abe3d93",
+      "severity": "major",
+      "stage": "DISCOVER",
+      "summary": "PinholeCamera::unproject 漏检 NaN/Inf depth 与非有限 pixel，返回 OK 携带 NaN 载荷",
+      "detail": "modules/geometry/src/camera.cpp:20-28 仅拒绝 depth<=0 与非法内参；depth=NaN 时 NaN<=0 为 false → 返回 OK+NaN Vec3。处置：depth 须有限且正、pixel 须有限，否则 InvalidArgument。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "StatusOr 接口对所有数值入参做 finite+range 校验，禁止 OK 携带 NaN",
+      "status": "open",
+      "resolution": "",
+      "at": "2026-12-24T10:05:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-4c45d975",
+      "severity": "major",
+      "stage": "DISCOVER",
+      "summary": "depth_to_pointcloud 的 width*height 无 valid()/溢出前检查，32 位 size_t 回绕后可越界读",
+      "detail": "modules/perception/src/depth.cpp:12-15 直接 size_t 相乘；负尺寸/超大尺寸在 32 位回绕后 depth.size()>=expected 可能成立 → idx 越界。处置：!intrinsics.valid() → 空云；uint64 计算 expected 再比较（与 embodied 约定一致）。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "尺寸乘法一律 uint64 溢出前检查 + 入口 valid() 校验",
+      "status": "open",
+      "resolution": "",
+      "at": "2026-12-24T10:05:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-8fbe6a39",
+      "severity": "major",
+      "stage": "DISCOVER",
+      "summary": "voxel_grid_downsample 对 NaN voxel_size / NaN 点 / 超大点做 floor→long long UB cast",
+      "detail": "modules/perception/src/pointcloud.cpp:158-191 voxel_size<=0 返回副本但 NaN 漏检；floor(NaN)→long long UB（x86 哨兵 LLONG_MIN 使 NaN 点与 1e300 点混桶污染结果）。处置：非有限/非正 voxel → 副本；每点 floor 商非有限或超 long long 范围 → 跳过。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "float→整型 cast 前必须 finite+range 钳制/拒绝（S6-HARDEN Θ 约定）",
+      "status": "open",
+      "resolution": "",
+      "at": "2026-12-24T10:05:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-82392973",
       "severity": "minor",
       "stage": "RETRO",
       "summary": "v1.4.0 自我迭代.py 回归门禁未校验套件退出码且 TOOL 问题含'参数'字样会误追加 SKILL.md（1.3.1 修复回退）",
@@ -98,10 +159,12 @@
       "source": "issues.jsonl",
       "target": "skill",
       "fix_hint": "",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T09:53:08Z"
     },
     {
-      "id": "ISS-issuesjsonl-6674",
+      "id": "ISS-issuesjsonl-e11c8620",
       "severity": "minor",
       "stage": "TASK",
       "summary": "Git Bash->WSL 内联 bash -lc 单引号命令中 $? 被外层展开为空，后续条件分支未执行",
@@ -109,10 +172,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "Windows->WSL 多步验证一律落盘 .sh 脚本并禁用 MSYS 路径转换，不用内联 $? 传参。",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-9437",
+      "id": "ISS-issuesjsonl-507d7d12",
       "severity": "minor",
       "stage": "TASK",
       "summary": "MSYS 路径转换把 /mnt/d/... 误拼到 PortableGit 前缀，verify.sh 找不到",
@@ -120,10 +185,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "调用 WSL 内 /mnt/d 路径时统一加 MSYS_NO_PATHCONV=1。",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-3017",
+      "id": "ISS-issuesjsonl-f314f108",
       "severity": "minor",
       "stage": "VERIFY",
       "summary": "SLAT 二进制解码器首版在长度校验时提前推进游标到末尾，导致特征读取越界",
@@ -131,10 +198,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "编解码实现规约: 长度校验不得改变读取游标；所有解码路径须有 roundtrip+特殊浮点夹具覆盖。",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-5765",
+      "id": "ISS-issuesjsonl-637945fb",
       "severity": "minor",
       "stage": "GREEN",
       "summary": "新增双重载派生类漏写 using 导致 -Woverloaded-virtual；测试误把 Status 当 StatusOr 访问 .status()",
@@ -142,10 +211,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "凡覆写 NavigationPolicy 单个重载的派生类一律声明 using NavigationPolicy::next_waypoint; 区分 Status 与 StatusOr 的返回值访问。",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T14:38:47Z"
     },
     {
-      "id": "ISS-issuesjsonl-4616",
+      "id": "ISS-issuesjsonl-7e6286a2",
       "severity": "minor",
       "stage": "GREEN",
       "summary": "render_grid_observation 在 width*height*channels 上先用 size_t 相乘后检查溢出，存在包裹后错误分配风险",
@@ -153,10 +224,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "所有尺寸乘法使用 uint64 溢出前检查，与 validate_navigation_observation 保持一致",
-      "at": "2026-12-24T09:47:34Z"
+      "status": "open",
+      "resolution": "",
+      "at": "2026-12-24T13:16:13Z"
     },
     {
-      "id": "ISS-issuesjsonl-2805",
+      "id": "ISS-issuesjsonl-df12ed11",
       "severity": "minor",
       "stage": "GREEN",
       "summary": "BeaconVLAPolicy/PositionOnlyBaseline/run_vln_episode 对非正/非有限步长或方向缺少校验",
@@ -164,10 +237,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "对外部可配数值参数统一做 finite+range 校验",
-      "at": "2026-12-24T09:47:34Z"
+      "status": "open",
+      "resolution": "",
+      "at": "2026-12-24T13:16:13Z"
     },
     {
-      "id": "ISS-issuesjsonl-6941",
+      "id": "ISS-issuesjsonl-24bd8919",
       "severity": "minor",
       "stage": "DISCOVER",
       "summary": "AStarPlanner 持 const 引用成员，绑定临时对象即悬垂，无编译期防护",
@@ -175,10 +250,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "持引用成员的类一律 =delete 右值构造重载",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-24T09:16:29Z"
     },
     {
-      "id": "ISS-issuesjsonl-4467",
+      "id": "ISS-issuesjsonl-b91d39f8",
       "severity": "minor",
       "stage": "DISCOVER",
       "summary": "render_grid_observation 不拒绝非有限 agent/goal 坐标，渲染全墙图像而非空缓冲",
@@ -186,10 +263,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "渲染/采样入口对世界坐标做 finite 校验",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-24T09:16:29Z"
     },
     {
-      "id": "ISS-issuesjsonl-2663",
+      "id": "ISS-issuesjsonl-d34e62df",
       "severity": "minor",
       "stage": "RED",
       "summary": "GCC 13 的 -fsanitize=undefined 不含 float-cast-overflow，项目 asan preset 对 NaN→int cast 类 UB 存在盲区",
@@ -197,10 +276,51 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "GCC 侧 sanitizer 门禁必须显式包含 float-cast-overflow；Clang 的 undefined 已含",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-24T09:25:00Z"
     },
     {
-      "id": "ISS-issuesjsonl-5976",
+      "id": "ISS-issuesjsonl-7c5b6790",
+      "severity": "minor",
+      "stage": "DISCOVER",
+      "summary": "PinholeCamera::project 不校验内参（与 unproject 不对称），非有限点产生 NaN 像素",
+      "detail": "modules/geometry/src/camera.cpp:5-18 无 K_.valid() 检查；fx=0 仍算出像素且 in_front 可能 true；NaN/Inf 点 → pixel NaN。处置：非法内参或非有限点 → in_front=false、pixel{-1,-1}（沿用 behind 哨兵）。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "投影/反投影入口对称校验内参与坐标有限性",
+      "status": "open",
+      "resolution": "",
+      "at": "2026-12-24T10:05:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-38790ad7",
+      "severity": "minor",
+      "stage": "DISCOVER",
+      "summary": "CSIV 1.4.10 升级后 _meta.json 基线漂移（升级链未自动重建基线）",
+      "detail": "doctor 报 drift: _meta.json（基线副本 1.4.5 vs 实际 1.4.10），非阻断。处置：bash scripts/heal.sh snapshot 重建基线（32 文件），doctor 复验一致性 ok。",
+      "source": "issues.jsonl",
+      "target": "skill",
+      "fix_hint": "sync 自动升级链应在 install 后对 _meta.json 等版本文件重建基线或豁免其漂移",
+      "status": "open",
+      "resolution": "",
+      "at": "2026-12-24T10:05:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-e94249a9",
+      "severity": "minor",
+      "stage": "RED",
+      "summary": "测试框架 CHECK_NEAR 放行 NaN（fabs(a-b)>eps 对 NaN 为 false）",
+      "detail": "tests/spatialai_test.hpp:73 原条件 std::fabs(_a-_b)>_e 在 a/b 为 NaN 时恒 false → NaN 静默通过，削弱全部近值断言（本轮 RED-A 中 p1/p2 NaN 像素断言因此未失败）。处置：改为 !(std::fabs(_a-_b)<=_e)，NaN 必须失败；重跑 RED-A 取完整证据。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "近值断言一律用 !(diff<=eps) 形式，禁止 NaN 通过",
+      "status": "open",
+      "resolution": "",
+      "at": "2026-12-24T10:20:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-c71be85b",
       "severity": "nit",
       "stage": "VERIFY",
       "summary": "复跑脚本 CRLF 导致 WSL bash set -euo pipefail 报 invalid option name",
@@ -208,10 +328,12 @@
       "source": "issues.jsonl",
       "target": "project",
       "fix_hint": "",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T09:46:31Z"
     },
     {
-      "id": "ISS-issuesjsonl-6692",
+      "id": "ISS-issuesjsonl-1aa67fb0",
       "severity": "nit",
       "stage": "RETRO",
       "summary": "运行全套测试.py 第14行断言消息在 q() 定义前引用 q，SKILL 根解析失败时报 NameError 而非清晰错误",
@@ -219,18 +341,48 @@
       "source": "issues.jsonl",
       "target": "skill",
       "fix_hint": "",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-23T09:57:08Z"
     },
     {
-      "id": "ISS-issuesjsonl-3025",
+      "id": "ISS-issuesjsonl-cd9cc7d1",
       "severity": "nit",
       "stage": "RED",
       "summary": "WSL g++ 偶发汇编器临时文件丢失（can't open /tmp/cc*.s），重试即恢复",
-      "detail": "red-b-fco.sh 首次编译 driver_world_to_cell 报 Assembler messages: Error: can't open /tmp/cc7mUg8H.s for reading: No such file or directory（compile rc=1）；同源文件首轮编译成功，属 WSL /tmp 瞬态故障。处置：原命令重试。",
+      "detail": "red-b-fco.sh 首次编译 driver_world_to_cell 报 Assembler messages: Error: can't open /tmp/cc7mUg8H.s for reading: No such file or directory（compile rc=1）；同源文件首轮编译成功，属 WSL /tmp 瞬态故障。处置：TMPDIR=$HOME/tmp 重试恢复。",
       "source": "issues.jsonl",
       "target": "project",
-      "fix_hint": "WSL 下偶发编译失败先原样重试一次再判代码问题",
+      "fix_hint": "WSL 下偶发编译失败先原样重试一次再判代码问题；必要时 TMPDIR 换 HOME",
+      "status": "open",
+      "resolution": "",
       "at": "2026-12-24T09:30:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-63d295ad",
+      "severity": "nit",
+      "stage": "RELEASE",
+      "summary": "CI 平台注解：checkout@v4/setup-python@v5/upload-artifact@v4 目标 Node.js 20 已弃用，被强制跑在 Node.js 24",
+      "detail": "run 51559362735 10/10 success；注解为 GitHub 平台侧弃用提示，不影响结论。处置：登记，留待后续统一升级 action 版本，本轮范围外（复盘后新发现）。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "升级到 Node24 兼容版本的 checkout/setup-python/upload-artifact",
+      "status": "open",
+      "resolution": "",
+      "at": "2026-12-24T09:55:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-eab0daae",
+      "severity": "nit",
+      "stage": "DISCOVER",
+      "summary": "se3 数学原语 NaN 传播语义与 look_at 退化前提未文档化（legacy 单语注释）",
+      "detail": "se3.hpp so3_exp/log/slerp 对非有限输入按 IEEE 传播 NaN（全函数无 UB）；look_at eye==target 或 up∥forward 产生奇异 R。处置：补双语 @note/@pre（文档加固，不改数学行为，避免掩盖 SLAM 下游诊断）。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "数学原语保留 IEEE 语义但须文档化退化/非有限行为",
+      "status": "open",
+      "resolution": "",
+      "at": "2026-12-24T10:05:00Z"
     }
   ]
 }
