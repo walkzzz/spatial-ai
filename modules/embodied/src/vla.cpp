@@ -174,13 +174,24 @@ std::vector<std::uint8_t> render_grid_observation(const OccupancyGrid2D& grid,
                                                   int width, int height, int channels) {
   if (width <= 0 || height <= 0 ||
       (channels != kChannelsGray && channels != kChannelsRgb && channels != kChannelsRgba) ||
-      grid.width() <= 0 || grid.height() <= 0 || !(grid.resolution() > 0.0)) {
+      grid.width() <= 0 || grid.height() <= 0 || !(grid.resolution() > 0.0) ||
+      !std::isfinite(agent_world.x) || !std::isfinite(agent_world.y) ||
+      !std::isfinite(goal_world.x) || !std::isfinite(goal_world.y)) {
     return {};
   }
-  const std::size_t count = static_cast<std::size_t>(width) * static_cast<std::size_t>(height) *
-                            static_cast<std::size_t>(channels);
-  if (count > std::numeric_limits<std::size_t>::max() / 2)
+  const auto w = static_cast<std::uint64_t>(width);
+  const auto h = static_cast<std::uint64_t>(height);
+  const auto c = static_cast<std::uint64_t>(channels);
+  const auto max_u64 = std::numeric_limits<std::uint64_t>::max();
+  if (w > max_u64 / h)
     return {};
+  const std::uint64_t wh = w * h;
+  if (wh > max_u64 / c)
+    return {};
+  const std::uint64_t pixel_count = wh * c;
+  if (pixel_count > static_cast<std::uint64_t>(std::numeric_limits<std::size_t>::max() / 2))
+    return {};
+  const std::size_t count = static_cast<std::size_t>(pixel_count);
 
   // The beacon is visible above walls (VLN visual cue); clamp it inside the
   // field of view along the goal direction when the goal itself is farther.
@@ -240,7 +251,7 @@ VLNEpisodeResult run_vln_episode(const VLNEpisodeConfig& config, const Navigatio
   VLNEpisodeResult result;
   result.final_position = config.start;
   result.history.push_back(config.instruction);
-  if (config.max_steps <= 0 || !(config.step_size > 0.0)) {
+  if (config.max_steps <= 0 || !(config.step_size > 0.0) || !std::isfinite(config.step_size)) {
     result.reason = "invalid_config";
     return result;
   }
@@ -325,6 +336,8 @@ StatusOr<Vec2> BeaconVLAPolicy::next_waypoint(const NavigationObservation& obser
     return valid;
   if (instruction.empty())
     return Status::InvalidArgument("empty navigation instruction");
+  if (!(step_length_ > 0.0) || !std::isfinite(step_length_))
+    return Status::InvalidArgument("invalid step length");
 
   const LocalViewStats stats = analyse_image(observation, step_length_);
   const Scalar bn = std::hypot(stats.beacon_x, stats.beacon_y);
@@ -369,8 +382,10 @@ std::string PositionOnlyBaseline::name() const {
 StatusOr<Vec2> PositionOnlyBaseline::next_waypoint(const Vec2& current_position,
                                                    const std::string& instruction) const {
   (void)instruction;
+  if (!std::isfinite(direction_.x) || !std::isfinite(direction_.y))
+    return Status::InvalidArgument("invalid baseline direction");
   const Scalar n = std::hypot(direction_.x, direction_.y);
-  if (n < kEpsilon)
+  if (!(n > kEpsilon) || !std::isfinite(n))
     return Status::InvalidArgument("zero baseline direction");
   return Vec2{current_position.x + direction_.x / n, current_position.y + direction_.y / n};
 }

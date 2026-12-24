@@ -4,7 +4,9 @@
 
 #include <cmath>
 #include <cstdint>
+#include <limits>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 #include "spatialai_test.hpp"
@@ -264,4 +266,178 @@ SPATIALAI_TEST(vln_episode_is_deterministic) {
   CHECK(a.history == b.history);
   CHECK_NEAR(a.final_position.x, b.final_position.x, 0.0);
   CHECK_NEAR(a.final_position.y, b.final_position.y, 0.0);
+}
+
+SPATIALAI_TEST(render_grid_observation_rejects_invalid_and_overflow_dimensions) {
+  const OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  CHECK(render_grid_observation(grid, {5.5, 5.5}, {6.5, 5.5}, 0, 16, 3).empty());
+  CHECK(render_grid_observation(grid, {5.5, 5.5}, {6.5, 5.5}, 16, 16, 2).empty());
+  // Overflow-prone dimensions must be rejected without wrapping size_t.
+  CHECK(render_grid_observation(grid, {5.5, 5.5}, {6.5, 5.5}, 2000000000, 2000000000, 4).empty());
+}
+
+SPATIALAI_TEST(vla_policies_reject_invalid_parameters) {
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  NavigationObservation obs;
+  obs.position = {1.0, 2.0};
+  obs.pose.t = {1.0, 2.0, 0.0};
+  obs.image_width = 1;
+  obs.image_height = 1;
+  obs.image_channels = 3;
+  obs.image = {10, 20, 30};
+
+  const BeaconVLAPolicy bad_step("bad-step", 0.0);
+  CHECK(bad_step.next_waypoint(obs, "go").status().code() == StatusCode::kInvalidArgument);
+  const BeaconVLAPolicy nan_step("nan-step", nan);
+  CHECK(nan_step.next_waypoint(obs, "go").status().code() == StatusCode::kInvalidArgument);
+
+  const PositionOnlyBaseline bad_dir({nan, 0.0});
+  CHECK(bad_dir.next_waypoint(obs.position, "go").status().code() == StatusCode::kInvalidArgument);
+  const PositionOnlyBaseline inf_dir({inf, 1.0});
+  CHECK(inf_dir.next_waypoint(obs.position, "go").status().code() == StatusCode::kInvalidArgument);
+
+  auto suite = make_vln_episode_suite();
+  VLNEpisodeConfig bad = suite[0];
+  bad.step_size = inf;
+  const auto result = run_vln_episode(bad, BeaconVLAPolicy{});
+  CHECK_FALSE(result.success);
+  CHECK(result.reason == "invalid_config");
+}
+
+SPATIALAI_TEST(grid_map_invalid_parameters_normalize_to_empty) {
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  const OccupancyGrid2D zero_res(10, 10, 0.0, {0, 0});
+  CHECK(zero_res.width() == 0);
+  CHECK(zero_res.height() == 0);
+  const OccupancyGrid2D neg_res(10, 10, -1.0, {0, 0});
+  CHECK(neg_res.width() == 0);
+  const OccupancyGrid2D nan_res(10, 10, nan, {0, 0});
+  CHECK(nan_res.width() == 0);
+  const OccupancyGrid2D inf_res(10, 10, inf, {0, 0});
+  CHECK(inf_res.width() == 0);
+  const OccupancyGrid2D nan_origin(10, 10, 1.0, {nan, 0.0});
+  CHECK(nan_origin.width() == 0);
+  const OccupancyGrid2D inf_origin(10, 10, 1.0, {0.0, inf});
+  CHECK(inf_origin.height() == 0);
+  const OccupancyGrid2D ok(10, 10, 1.0, {0, 0});
+  CHECK(ok.width() == 10);
+  CHECK(ok.height() == 10);
+}
+
+SPATIALAI_TEST(grid_map_world_to_cell_rejects_non_finite_and_huge) {
+  const OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  const auto check_outside = [&grid](const Vec2& p) {
+    const auto cell = grid.world_to_cell(p);
+    CHECK_FALSE(grid.in_bounds(cell.first, cell.second));
+    CHECK(grid.occupied(cell.first, cell.second));
+  };
+  check_outside({nan, 0.0});
+  check_outside({0.0, nan});
+  check_outside({inf, 0.0});
+  check_outside({-inf, 0.0});
+  check_outside({1e300, 1e300});
+  check_outside({-1e300, -1e300});
+  const auto inside = grid.world_to_cell({5.5, 5.5});
+  CHECK(inside.first == 5);
+  CHECK(inside.second == 5);
+}
+
+SPATIALAI_TEST(grid_map_mark_occupied_circle_and_bounds) {
+  OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  grid.mark_occupied({{5.5, 5.5}}, 1.5);  // r = ceil(1.5 / 1.0) = 2 cells
+  CHECK(grid.occupied(5, 5));
+  CHECK(grid.occupied(3, 5));
+  CHECK(grid.occupied(7, 5));
+  CHECK(grid.occupied(5, 3));
+  CHECK(grid.occupied(5, 7));
+  CHECK(grid.occupied(4, 4));
+  CHECK(grid.occupied(6, 6));
+  CHECK_FALSE(grid.occupied(3, 4));       // 4 + 1 = 5 > r^2
+  CHECK_FALSE(grid.occupied(7, 7));       // 4 + 4 = 8 > r^2
+  CHECK_FALSE(grid.occupied(2, 5));       // 9 > r^2
+  grid.mark_occupied({{0.5, 0.5}}, 1.5);  // stamp clipped at the border, no crash
+  CHECK(grid.occupied(0, 0));
+  CHECK(grid.occupied(1, 1));
+  OccupancyGrid2D zero(10, 10, 1.0, {0, 0});
+  zero.mark_occupied({{2.5, 2.5}}, 0.0);  // radius 0 marks the containing cell
+  CHECK(zero.occupied(2, 2));
+  CHECK_FALSE(zero.occupied(2, 3));
+}
+
+SPATIALAI_TEST(grid_map_mark_occupied_negative_radius_is_noop) {
+  OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  grid.mark_occupied({{5.5, 5.5}}, -0.5);
+  CHECK_FALSE(grid.occupied(5, 5));
+}
+
+SPATIALAI_TEST(astar_rejects_non_finite_start_goal) {
+  const OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  const AStarPlanner planner(grid);
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  const auto bad_start = planner.plan({nan, 0.5}, {8.5, 8.5});
+  CHECK_FALSE(bad_start.success);
+  CHECK(bad_start.message == "start or goal outside grid");
+  const auto bad_goal = planner.plan({0.5, 0.5}, {inf, 8.5});
+  CHECK_FALSE(bad_goal.success);
+  CHECK(bad_goal.message == "start or goal outside grid");
+}
+
+SPATIALAI_TEST(render_grid_observation_rejects_non_finite_agent_goal) {
+  const OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  CHECK(render_grid_observation(grid, {nan, 5.5}, {6.5, 5.5}, 8, 8, 3).empty());
+  CHECK(render_grid_observation(grid, {5.5, 5.5}, {inf, 5.5}, 8, 8, 3).empty());
+  CHECK(render_grid_observation(grid, {5.5, nan}, {6.5, 5.5}, 8, 8, 3).empty());
+  CHECK(render_grid_observation(grid, {5.5, 5.5}, {6.5, -inf}, 8, 8, 3).empty());
+}
+
+SPATIALAI_TEST(grid_map_mark_occupied_non_finite_radius_is_noop) {
+  OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  grid.mark_occupied({{5.5, 5.5}}, nan);
+  grid.mark_occupied({{5.5, 5.5}}, inf);
+  CHECK_FALSE(grid.occupied(5, 5));
+  grid.mark_occupied({{nan, 5.5}}, 1.5);  // non-finite point is skipped
+  CHECK_FALSE(grid.occupied(5, 5));
+}
+
+SPATIALAI_TEST(grid_map_mark_occupied_huge_radius_bounded) {
+  OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  grid.mark_occupied({{5.5, 5.5}}, 1e9);  // pre-fix: ~4e18 loop iterations (hang)
+  for (int y = 0; y < 10; ++y)
+    for (int x = 0; x < 10; ++x) CHECK(grid.occupied(x, y));
+}
+
+SPATIALAI_TEST(grid_map_oversized_dimensions_normalize_to_empty) {
+  // 50000 * 50000 = 2.5e9 > INT_MAX: normalise to empty WITHOUT allocating.
+  const OccupancyGrid2D huge(50000, 50000, 1.0, {0, 0});
+  CHECK(huge.width() == 0);
+  CHECK(huge.height() == 0);
+  // 46341^2 = 2147488281 is the first square above INT_MAX.
+  const OccupancyGrid2D over(46341, 46341, 1.0, {0, 0});
+  CHECK(over.width() == 0);
+  CHECK(over.height() == 0);
+}
+
+SPATIALAI_TEST(astar_oversized_grid_fails_cleanly) {
+  const OccupancyGrid2D huge(50000, 50000, 1.0, {0, 0});
+  const AStarPlanner planner(huge);
+  const auto result = planner.plan({0.5, 0.5}, {8.5, 8.5});
+  CHECK_FALSE(result.success);
+  CHECK(result.message == "empty grid");
+}
+
+SPATIALAI_TEST(astar_planner_rejects_temporary_grid_binding) {
+  static_assert(!std::is_constructible<AStarPlanner, OccupancyGrid2D&&>::value,
+                "AStarPlanner must not bind a temporary grid (dangling reference)");
+  static_assert(std::is_constructible<AStarPlanner, const OccupancyGrid2D&>::value,
+                "AStarPlanner must accept an lvalue grid");
+  CHECK(true);
 }

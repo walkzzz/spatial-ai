@@ -41,3 +41,28 @@
 - **确立「仿真任务成功率」为具身接缝 L2 价值判据**：接入真实 RT-2 / OpenVLA 时须在同一 episode 集上报告成功率及相对仅位置基线的 `value_gap`，不得以单次轨迹可视化代替。
 - 残余风险：当前为合成 2D 栅格观测与启发式视觉策略，不含真实图像纹理、语言编码器、连续控制或 3D 仿真器（Habitat/Isaac）；真实 VLA 权重与真实 VLN 数据集对照仍挂 Phase 2/3 慢环。
 - 兼容约束：未修改 `NavigationPolicy` / `NavigationObservation` / `AStarPlanner` 签名；旧 mock 测试保持不变。
+
+## 5. 加固附录 — S6-HARDEN-20261224（CSIV 1.4.5，M 档）
+
+S6 退出后对 embodied 模块做输入加固：收口上一轮中断的工作树半成品，并修复审计新发现的缺口。
+
+| 项 | 修复 | 锁定测试 |
+|---|---|---|
+| render 尺寸溢出 | uint64 溢出前检查（WIP 收口） | `render_grid_observation_rejects_invalid_and_overflow_dimensions` |
+| 策略/仿真参数 | step_length/direction/step_size finite+range 校验（WIP 收口） | `vla_policies_reject_invalid_parameters` |
+| 构造器非法几何 | resolution≤0/非有限、origin 非有限、格数>INT_MAX → 空栅格（不分配、不改尺度） | `grid_map_invalid_parameters_normalize_to_empty` / `grid_map_oversized_dimensions_normalize_to_empty` |
+| world_to_cell UB | 非有限→越界哨兵；超大→int 边界钳制 | `grid_map_world_to_cell_rejects_non_finite_and_huge` |
+| mark_occupied | 负/非有限半径忽略、非有限点跳过、盖章盒钳制到栅格、int64 圆判定 | `negative_radius_is_noop` / `non_finite_radius_is_noop` / `huge_radius_bounded` / `circle_and_bounds`（合法输入 parity） |
+| A* w*h 溢出 | int64 上限拒绝（防御层，经构造器归一化后公开路径不可达） | `astar_oversized_grid_fails_cleanly` |
+| A* 悬垂引用 | 删除右值构造重载 + 生命周期 @pre | `astar_planner_rejects_temporary_grid_binding`（static_assert） |
+| render 非有限坐标 | agent/goal 非有限提前返回空 | `render_grid_observation_rejects_non_finite_agent_goal` |
+| sanitizer 盲区 | asan preset 显式加 `float-cast-overflow`（GCC 的 undefined 不含，Clang 含） | RED-B 驱动 + asan 全套 0 报告 |
+
+- **实测**：78/78（65→78，新增 13）；ci 全链路 rc=0；`H=1.0 verdict=pass`；全仓格式 0 违规；
+  asan+UBSan+float-cast-overflow 全套 0 报告；价值判据不回退（1.00 vs 0.50，`value_gap=0.5`）。
+- **RED 证据**：RED-A 4 项具名失败（`evidence/red-a-tests.log`，73 项/18 CHECK 失败）；
+  RED-B 4 份 UBSan 中止报告（NaN→int cast ×2、INT_MIN 取负溢出、`r*r` 符号溢出）。
+- **Θ 修订**：确立「几何容器构造期把非法参数归一化为不可用态；float→int 一律先钳制；
+  循环工作量以数据规模为界；持引用成员的类删除右值构造；GCC sanitizer 门禁显式含
+  float-cast-overflow」为 embodied 及后续模块的编码/门禁约定。
+- 过程与证据详见 `.csiv/s6-harden/`（规格卡/任务卡/验证矩阵/evidence/复盘）。

@@ -193,6 +193,12 @@
   `pose.t` 与 `position` 一致、历史逐步累积；重复运行逐字段一致（详见 `docs/s6-vla-navigation-report.md`）。
   过程中首版策略仅按信标方向直行导致绕障失败（2/4），改为局部 5×5 占用格 + 2 步前瞻 + 历史去震荡后达标。
 - **Θ 修订**：确立「仿真任务成功率及相对仅位置基线的 value_gap」为具身接缝 L2 价值判据（[decisions.md](decisions.md) D8）。
+- **加固轮（S6-HARDEN-20261224，CSIV 1.4.5）**：收口工作树半成品并修复 embodied 输入校验/溢出/UB
+  缺口（构造器非法几何归一化为空栅格、world_to_cell 钳制、mark_occupied 有界盖章与负半径语义修正、
+  A* int64 守卫与右值构造删除、render 非有限拒绝、asan 门禁补 float-cast-overflow）；
+  78/78、H=1.0、价值判据不回退（1.00 vs 0.50）。Θ 修订：几何容器非法参数构造期归一化为不可用态；
+  float→int 先钳制；循环工作量以数据规模为界；持引用成员类删除右值构造；GCC sanitizer 显式含
+  float-cast-overflow（见 `.csiv/s6-harden/` 与 [s6 报告 §5](s6-vla-navigation-report.md)）。
 
 ### S7 — H3 球面索引与全球尺度验证（2 周，Phase 3）
 - **目标**：`ISpatialIndex` 经纬度适配层 + H3 后端可选接入。

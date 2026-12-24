@@ -97,6 +97,19 @@ All notable changes to this project are documented here. The format follows
 - Remote CI: added `libsuitesparse-dev` to the GTSAM job (`-lccolamd` link error),
   removed 319 legacy clang-format violations across 36 C++ files with stricter
   `--Werror` gate kept intact, and isolated macOS from push-triggered CI.
+- S6-HARDEN: embodied input hardening — `OccupancyGrid2D` normalises invalid
+  geometry (non-positive/non-finite resolution, non-finite origin, cell count
+  above `INT_MAX`) to an empty grid; `world_to_cell` clamps huge coordinates and
+  returns an out-of-bounds sentinel for non-finite input (no UB float->int cast);
+  `mark_occupied` ignores negative/non-finite radii, skips non-finite points and
+  bounds stamp work to the grid extent with overflow-free int64 circle math;
+  `AStarPlanner` guards `w*h` in int64 and deletes the rvalue constructor to
+  reject dangling temporary grids; `render_grid_observation` rejects non-finite
+  agent/goal coordinates and checks dimension products in uint64 before casting;
+  VLA policies and episode config validate finite positive step parameters.
+  The ASan/UBSan preset now explicitly enables `float-cast-overflow` (omitted by
+  GCC's `-fsanitize=undefined`). 13 new tests (78 total), UBSan RED evidence and
+  a clean sanitizer suite recorded in `.csiv/s6-harden/`.
 
 ## [0.1.0] - 2026-12-22
 

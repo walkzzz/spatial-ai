@@ -20,11 +20,21 @@ struct PlanResult {
   std::string message;
 };
 
+/// @brief 【中】8 连通 A* 规划器（octile 启发式），持栅格 const 引用。
+/// @brief 【EN】8-connected A* planner (octile heuristic) holding a const grid reference.
+/// @pre 【中】栅格生命周期必须覆盖规划器；禁止绑定临时对象（右值构造已删除）。
+///      【EN】The grid must outlive the planner; binding a temporary is rejected
+///      at compile time (rvalue constructor deleted).
 class AStarPlanner {
  public:
   explicit AStarPlanner(const OccupancyGrid2D& grid) : grid_(grid) {}
+  AStarPlanner(const OccupancyGrid2D&&) = delete;
 
-  /// 8-connected A* with octile heuristic.  Start/goal are world coordinates.
+  /// @brief 【中】规划 start→goal 路径；失败时 success=false 且 message 说明原因。
+  /// @brief 【EN】Plan a start->goal path; on failure success=false with a message.
+  /// @details 【中】message ∈ {empty grid, start or goal outside grid, goal is occupied,
+  ///          grid too large, no path found, ok}；非有限起终点按界外处理。
+  ///          【EN】Non-finite start/goal are treated as outside the grid.
   PlanResult plan(const Vec2& start_world, const Vec2& goal_world) const;
 
  private:

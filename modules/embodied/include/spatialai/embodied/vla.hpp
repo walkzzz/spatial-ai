@@ -82,6 +82,9 @@ class SimulatedVLAPolicy : public NavigationPolicy {
 /// @param channels 【中】通道数，仅支持 1/3/4。
 /// @return 【中】长度严格等于 `width * height * channels` 的像素缓冲；非法参数返回空。
 /// @note 【中】目标信标代表高处可见标记（VLN 视觉指示），即使位于墙后仍可见。
+///          agent/goal 含非有限坐标、或尺寸乘法溢出（uint64 溢出前检查）时返回空。
+///          【EN】Returns empty for non-finite agent/goal coordinates or when the
+///          dimension product would overflow (checked in uint64 before casting).
 std::vector<std::uint8_t> render_grid_observation(const OccupancyGrid2D& grid,
                                                   const Vec2& agent_world, const Vec2& goal_world,
                                                   int width, int height, int channels);

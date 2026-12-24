@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <functional>
 #include <limits>
 #include <queue>
@@ -31,7 +32,12 @@ PlanResult AStarPlanner::plan(const Vec2& start_world, const Vec2& goal_world) c
     return result;
   }
 
-  const int n = w * h;
+  const std::int64_t cell_count = static_cast<std::int64_t>(w) * h;
+  if (cell_count > std::numeric_limits<int>::max()) {
+    result.message = "grid too large";
+    return result;
+  }
+  const int n = static_cast<int>(cell_count);
   auto index = [w](int x, int y) { return y * w + x; };
   std::vector<Scalar> g(n, kInf);
   std::vector<int> came(n, -1);
