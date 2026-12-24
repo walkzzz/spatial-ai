@@ -1,15 +1,17 @@
 {
   "task_id": "HARDEN-GP-20261224",
   "tier": "M",
-  "stage": "RELEASE",
+  "stage": "DONE",
   "goal": "把 S6-HARDEN 的输入加固 Θ 约定推广到 geometry 相机契约与 perception 输入校验（unproject/project/depth_to_pointcloud/voxel_grid_downsample），se3 契约文档化，不改既有签名与数学行为",
   "spec": ".csiv/harden-gp/规格卡.md",
   "verification_matrix": ".csiv/harden-gp/验证矩阵.md",
   "base_commit": "910b9ff",
   "head": "873cdb3",
-  "status": "in_progress",
+  "status": "done",
   "skill_version": "1.4.10",
   "started_at": "2026-12-24",
+  "report": ".csiv/harden-gp/执行报告.md",
+  "remote_ci": { "run": 51593239050, "conclusion": "success", "jobs": "10/10" },
   "verify": {
     "ci": "10/10 rc=0",
     "tests": "83/83 (ci + asan)",
@@ -17,6 +19,7 @@
     "format": "0 violations",
     "value_criterion": "1.00 vs 0.50, value_gap=0.5, criterion=ok"
   },
+  "retro": { "new_issues": 8, "disposed": 8, "blocker": 0, "proposals": 13, "applied": 0 },
   "history": [
     {
       "task_id": "S6-HARDEN-20261224",
