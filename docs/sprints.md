@@ -206,6 +206,16 @@
   se3 数学原语保留 IEEE NaN 传播并补双语 @note/@pre（不改行为）。83/83、H=1.0、格式 0、价值判据不回退
   （1.00 vs 0.50，value_gap=0.5）。Θ 推广：StatusOr 数值入参一律 finite+range；投影/反投影入口对称校验；
   体素/索引键 float→int 前 finite+range 守卫；近值断言禁止 NaN 通过（见 `.csiv/harden-gp/`）。
+- **加固轮（HARDEN-GSS-20261225，CSIV 1.4.14）**：把 Θ 约定推广到 gis/reconstruction/slam——
+  `geohash_encode` 非有限坐标返回空串（有限越界显式钳制后逐位等价原行为）、`ecef_to_latlon` 对极轴/地心
+  特判（p≤ε：极点 lat=±90、lon=0、h=|z|−b；地心 lat=0、lon=0、h=−a），消除 0/0=NaN；
+  `triangulate_point` 入口校验 pose/K/uv 全有限（否则 InvalidArgument），中点为非有限时 OutOfRange
+  （禁止 OK+NaN；`reprojection_error` 保留 IEEE NaN 传播并补 @note）；`ConstantVelocityOdometry`
+  忽略非有限时间戳/位姿（构造时间归一化为 0，predict 要求有限正 dt），单次坏样本不再毒化状态；
+  `PoseGraph::add_edge` 两个重载拒绝非有限 relative/information，松弛求解跳过非有限边与权重。
+  三份头文件（geo.hpp/triangulation.hpp/slam.hpp）补双语 @note/@pre。88/88、H=1.0、格式 0、
+  价值判据不回退（1.00 vs 0.50，value_gap=0.5）。Θ 推广：不可用态 + 状态不中毒；非有限数据不得以 OK 载荷
+  或合法输出泄漏（见 `.csiv/harden-gss/`）。
 
 ### S7 — H3 球面索引与全球尺度验证（2 周，Phase 3）
 - **目标**：`ISpatialIndex` 经纬度适配层 + H3 后端可选接入。

@@ -13,6 +13,15 @@ std::string geohash_encode(const LatLon& coordinate, int precision) {
   if (precision > 12)
     precision = 12;
 
+  // Non-finite coordinates have no geohash: return the empty (unavailable) string
+  // instead of silently producing the south-west corner hash.
+  if (!std::isfinite(coordinate.lat) || !std::isfinite(coordinate.lon))
+    return std::string();
+  // Finite out-of-range values clamp to the WGS84 domain (bit-identical to the
+  // historical implicit clamp of the binary search).
+  const Scalar lat = clamp(coordinate.lat, -90.0, 90.0);
+  const Scalar lon = clamp(coordinate.lon, -180.0, 180.0);
+
   Scalar lat_min = -90.0, lat_max = 90.0;
   Scalar lon_min = -180.0, lon_max = 180.0;
   std::string out;
@@ -24,7 +33,7 @@ std::string geohash_encode(const LatLon& coordinate, int precision) {
   while (static_cast<int>(out.size()) < precision) {
     if (even) {
       const Scalar mid = (lon_min + lon_max) * 0.5;
-      if (coordinate.lon >= mid) {
+      if (lon >= mid) {
         ch = (ch << 1) | 1;
         lon_min = mid;
       } else {
@@ -33,7 +42,7 @@ std::string geohash_encode(const LatLon& coordinate, int precision) {
       }
     } else {
       const Scalar mid = (lat_min + lat_max) * 0.5;
-      if (coordinate.lat >= mid) {
+      if (lat >= mid) {
         ch = (ch << 1) | 1;
         lat_min = mid;
       } else {
@@ -108,6 +117,20 @@ LatLon ecef_to_latlon(const Ecef& ecef, Scalar* height) {
   constexpr Scalar e2 = 6.69437999014e-3;
   const Scalar p = std::sqrt(ecef.x * ecef.x + ecef.y * ecef.y);
   const Scalar lon = std::atan2(ecef.y, ecef.x);
+  // Points on the polar axis (pol) or the geocentre degenerate the iterative
+  // height formula (p / cos(lat) and n + h both become 0/0).  Special-case:
+  // geocentre -> lat 0, lon 0, h = -a; poles -> lat +-90, lon 0, h = |z| - b.
+  if (p <= kEpsilon && std::isfinite(ecef.z)) {
+    const Scalar b = a * std::sqrt(1.0 - e2);  // WGS84 semi-minor axis
+    if (std::abs(ecef.z) <= kEpsilon) {
+      if (height)
+        *height = -a;
+      return LatLon{0.0, 0.0};
+    }
+    if (height)
+      *height = std::abs(ecef.z) - b;
+    return LatLon{ecef.z > 0.0 ? 90.0 : -90.0, 0.0};
+  }
   Scalar lat = std::atan2(ecef.z, p * (1.0 - e2));
   Scalar h = 0;
   for (int i = 0; i < 6; ++i) {

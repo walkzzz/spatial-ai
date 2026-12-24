@@ -32,19 +32,23 @@ enum class PoseGraphBackend {
 /// @brief 【中】恒速运动模型，用于里程计更新间的短期位姿预测。
 /// @brief 【EN】Constant-velocity model for short-term prediction between odom updates.
 /// @details 【中】世界坐标系下维护线速度与角速度；时间戳非递增时不预测。
+///          非有限时间戳或非有限位姿样本被静默忽略（状态完全不变），不会毒化模型。
 ///          【EN】Velocities live in the world frame; non-increasing timestamps yield no motion.
+///          Non-finite timestamps or pose samples are ignored and leave the state untouched.
 class ConstantVelocityOdometry {
  public:
   /// @brief 【中】用初始位姿与时间构造恒速模型；【EN】Construct from an initial pose/time.
+  /// @param initial 【中】初始位姿；@param timestamp 【中】初始时间，非有限值归一化为 0。
   explicit ConstantVelocityOdometry(const Pose& initial = Pose::identity(), Scalar timestamp = 0.0);
 
   /// @brief 【中】按上次速度外推指定时刻位姿；【EN】Extrapolate the pose at a timestamp.
   /// @param timestamp 【中】目标时间，须大于最近一次更新时间。
-  /// @return 【中】预测位姿；时间无效时返回最近位姿。
+  /// @return 【中】预测位姿；时间无效（非递增或非有限）时返回最近位姿。
   Pose predict(Scalar timestamp) const;
 
   /// @brief 【中】喂入新观测并更新速度估计；【EN】Feed a measurement and refresh velocity.
   /// @param measured 【中】观测位姿；@param timestamp 【中】观测时间，须递增。
+  /// @note 【中】非有限 timestamp 或非有限 measured 被忽略（不推进时钟/速度）。
   void update(const Pose& measured, Scalar timestamp);
 
   const Pose& last_pose() const { return last_pose_; }
@@ -89,7 +93,7 @@ class PoseGraphSolver {
 
   /// @brief 【中】优化位姿图并原地写回节点；【EN】Optimise the graph and update nodes in place.
   /// @param nodes 【中】节点数组，fixed 节点不得被修改。
-  /// @param edges 【中】边数组，越界索引须跳过。
+  /// @param edges 【中】边数组，越界索引与非有限边须跳过。
   /// @param iterations 【中】迭代次数，负值返回 InvalidArgument。
   /// @return 【中】成功返回 Ok；空图返回 FailedPrecondition。
   virtual Status optimize(std::vector<PoseGraphNode>& nodes,
@@ -145,9 +149,12 @@ class PoseGraph {
   int add_node(const Pose& pose, bool fixed = false);
 
   /// @brief 【中】新增边，标量信息按 s·I6 展开；【EN】Add an edge with information s*I6.
+  /// @param information 【中】标量信息；非有限值返回 false 且不入边。
   bool add_edge(int from, int to, const Pose& relative, Scalar information = 1.0);
 
   /// @brief 【中】新增带完整信息矩阵的边；【EN】Add an edge with a full information matrix.
+  /// @note 【中】越界索引、非有限 relative（R 9 项 + t 3 项）或非有限 information（36 项任一项）
+  ///       均返回 false，不追加边。非有限边会把松弛求解的加权平均变成 NaN。
   bool add_edge(int from, int to, const Pose& relative, const Mat6& information);
 
   /// @brief 【中】调用当前后端优化；【EN】Optimise through the current backend.

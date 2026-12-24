@@ -52,6 +52,52 @@ SPATIALAI_TEST(gaussians_from_pointcloud) {
   CHECK(model.bounds().valid());
 }
 
+SPATIALAI_TEST(triangulate_point_rejects_non_finite) {
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  Mat3 K = Mat3::identity();
+  K(0, 0) = 500.0;
+  K(1, 1) = 500.0;
+  K(0, 2) = 320.0;
+  K(1, 2) = 240.0;
+  const Pose pose_a = Pose::identity();
+  Pose pose_b;
+  pose_b.t = {-1.0, 0.0, 0.0};
+  const Vec2 uv_a{403.0, 273.0};
+  const Vec2 uv_b{236.0, 273.0};
+  // Parity: finite inputs still triangulate to a finite point in front of both views.
+  const auto good = triangulate_point(pose_a, K, uv_a, pose_b, K, uv_b);
+  CHECK(good.ok());
+  if (good.ok()) {
+    CHECK(std::isfinite(good->x) && std::isfinite(good->y) && std::isfinite(good->z));
+  }
+  // Non-finite inputs must never pass the abs()<eps guards and return OK+NaN.
+  CHECK(triangulate_point(pose_a, K, {nan, 273.0}, pose_b, K, uv_b).status().code() ==
+        StatusCode::kInvalidArgument);
+  CHECK(triangulate_point(pose_a, K, uv_a, pose_b, K, {236.0, inf}).status().code() ==
+        StatusCode::kInvalidArgument);
+  Mat3 K_nan = K;
+  K_nan(0, 0) = nan;
+  CHECK(triangulate_point(pose_a, K_nan, uv_a, pose_b, K, uv_b).status().code() ==
+        StatusCode::kInvalidArgument);
+  Pose pose_nan = pose_b;
+  pose_nan.t.y = nan;
+  CHECK(triangulate_point(pose_a, K, uv_a, pose_nan, K, uv_b).status().code() ==
+        StatusCode::kInvalidArgument);
+  // Extreme-but-finite inputs that overflow the ray intersection must not be
+  // reported as OK with a non-finite point.
+  Pose far_a;
+  far_a.t = {1e308, 0.0, 0.0};
+  Pose far_b;
+  far_b.t = {-1e308, 0.0, 0.0};
+  const auto overflow = triangulate_point(far_a, K, uv_a, far_b, K, uv_b);
+  CHECK_FALSE(overflow.ok());
+  if (!overflow.ok()) {
+    CHECK(overflow.status().code() == StatusCode::kOutOfRange ||
+          overflow.status().code() == StatusCode::kInvalidArgument);
+  }
+}
+
 namespace {
 
 class ConstantField : public RadianceField {

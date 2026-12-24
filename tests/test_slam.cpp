@@ -1,7 +1,10 @@
 #include "spatialai/slam/slam.hpp"
 
+#include <cmath>
+#include <limits>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "spatialai_test.hpp"
 
@@ -88,6 +91,67 @@ SPATIALAI_TEST(constant_velocity_predict) {
   const Pose predicted = odom.predict(2.0);
   CHECK_NEAR(predicted.t.x, 2.0, 1e-9);
   CHECK_NEAR(predicted.t.y, 0.0, 1e-9);
+}
+
+SPATIALAI_TEST(constant_velocity_odometry_ignores_non_finite) {
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  ConstantVelocityOdometry odom(Pose::identity(), 0.0);
+  Pose measured;
+  measured.t = {1.0, 0.0, 0.0};
+  odom.update(measured, 1.0);
+  // Non-finite timestamps are ignored and must not poison the clock.
+  odom.update(measured, nan);
+  odom.update(measured, inf);
+  const Pose predicted = odom.predict(2.0);
+  CHECK_NEAR(predicted.t.x, 2.0, 1e-9);
+  CHECK(std::isfinite(predicted.R(0, 0)));
+  // Non-finite pose samples are ignored as well.
+  Pose bad;
+  bad.t = {nan, 0.0, 0.0};
+  odom.update(bad, 2.0);
+  const Pose predicted2 = odom.predict(3.0);
+  CHECK_NEAR(predicted2.t.x, 3.0, 1e-9);
+  // Non-finite query timestamps return the last pose unchanged.
+  CHECK_NEAR(odom.predict(nan).t.x, 1.0, 1e-9);
+  CHECK_NEAR(odom.predict(inf).t.x, 1.0, 1e-9);
+  // A non-finite constructor timestamp normalises to time 0.
+  ConstantVelocityOdometry odom2(Pose::identity(), nan);
+  CHECK_NEAR(odom2.predict(1.0).t.x, 0.0, 1e-9);
+}
+
+SPATIALAI_TEST(pose_graph_rejects_non_finite_edge) {
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  PoseGraph graph;
+  graph.add_node(Pose::identity(), true);
+  graph.add_node(Pose::identity());
+  Pose relative;
+  relative.t = {1.0, 0.0, 0.0};
+  CHECK(graph.add_edge(0, 1, relative));  // parity: finite edge accepted
+  CHECK(graph.edges().size() == 1);
+  CHECK_FALSE(graph.add_edge(0, 1, relative, nan));
+  CHECK_FALSE(graph.add_edge(0, 1, relative, inf));
+  Pose bad_pose = relative;
+  bad_pose.t.z = nan;
+  CHECK_FALSE(graph.add_edge(0, 1, bad_pose, 1.0));
+  Pose bad_rot = relative;
+  bad_rot.R(1, 2) = nan;
+  Mat6 info = Mat6::scaled(1.0);
+  CHECK_FALSE(graph.add_edge(0, 1, bad_rot, info));
+  info(4, 4) = nan;
+  CHECK_FALSE(graph.add_edge(0, 1, relative, info));
+  CHECK(graph.edges().size() == 1);  // none of the bad edges were appended
+  // Defensive layer: the relaxation solver skips non-finite edges passed directly.
+  std::vector<PoseGraphNode> nodes(2);
+  PoseGraphEdge bad_edge;
+  bad_edge.from = 0;
+  bad_edge.to = 1;
+  bad_edge.relative.t = {1.0, 0.0, 0.0};
+  bad_edge.information = Mat6::scaled(nan);
+  RelaxationPoseGraphSolver solver;
+  CHECK(solver.optimize(nodes, {bad_edge}, 5).ok());
+  CHECK_NEAR(nodes[1].pose.t.x, 0.0, 1e-12);
 }
 
 SPATIALAI_TEST(pose_graph_reduces_error) {

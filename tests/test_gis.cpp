@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <string>
 #include <utility>
@@ -61,6 +62,42 @@ SPATIALAI_TEST(ecef_roundtrip) {
   CHECK_NEAR(back.lat, coord.lat, 1e-6);
   CHECK_NEAR(back.lon, coord.lon, 1e-6);
   CHECK_NEAR(height, 0.0, 1e-3);
+}
+
+SPATIALAI_TEST(geohash_encode_rejects_non_finite_and_clamps_range) {
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  // Non-finite coordinates have no geohash: empty string (unavailable state).
+  CHECK(geohash_encode({nan, 116.0}, 9).empty());
+  CHECK(geohash_encode({39.0, nan}, 9).empty());
+  CHECK(geohash_encode({inf, 0.0}, 9).empty());
+  CHECK(geohash_encode({0.0, -inf}, 9).empty());
+  // Finite out-of-range values clamp to the WGS84 domain.
+  CHECK(geohash_encode({95.0, 200.0}, 9) == geohash_encode({90.0, 180.0}, 9));
+  CHECK(geohash_encode({-95.0, -200.0}, 9) == geohash_encode({-90.0, -180.0}, 9));
+  // Parity: valid coordinates keep producing a full-length hash.
+  CHECK(geohash_encode({39.9042, 116.4074}, 7).size() == 7);
+}
+
+SPATIALAI_TEST(ecef_to_latlon_polar_axis) {
+  constexpr Scalar a = 6378137.0;
+  constexpr Scalar e2 = 6.69437999014e-3;
+  const Scalar b = a * std::sqrt(1.0 - e2);  // WGS84 semi-minor axis
+  Scalar height = 0.0;
+  const LatLon north = ecef_to_latlon({0.0, 0.0, b}, &height);
+  CHECK_NEAR(north.lat, 90.0, 1e-9);
+  CHECK_NEAR(north.lon, 0.0, 1e-12);
+  CHECK_NEAR(height, 0.0, 1e-6);
+  const LatLon south = ecef_to_latlon({0.0, 0.0, -b}, &height);
+  CHECK_NEAR(south.lat, -90.0, 1e-9);
+  CHECK_NEAR(height, 0.0, 1e-6);
+  const LatLon above = ecef_to_latlon({0.0, 0.0, b + 100.0}, &height);
+  CHECK_NEAR(above.lat, 90.0, 1e-9);
+  CHECK_NEAR(height, 100.0, 1e-6);
+  const LatLon centre = ecef_to_latlon({0.0, 0.0, 0.0}, &height);
+  CHECK_NEAR(centre.lat, 0.0, 1e-12);
+  CHECK_NEAR(centre.lon, 0.0, 1e-12);
+  CHECK_NEAR(height, -a, 1e-6);
 }
 
 SPATIALAI_TEST(spatial_index_queries) {

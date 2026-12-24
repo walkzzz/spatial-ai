@@ -123,6 +123,20 @@ All notable changes to this project are documented here. The format follows
   propagation, documented with `@note`/`@pre` (no behaviour change). 5 new
   tests (83 total), UBSan RED evidence and a clean sanitizer suite recorded in
   `.csiv/harden-gp/`.
+- HARDEN-GSS: gis/reconstruction/slam input hardening — `geohash_encode` returns
+  an empty string for non-finite coordinates (no silent valid hash) and clamps
+  finite out-of-range values to the WGS84 domain; `ecef_to_latlon` special-cases
+  points on the polar axis (`p <= eps`: poles → `lat=±90`, `lon=0`, `h=|z|-b`;
+  geocentre → `lat=0`, `lon=0`, `h=-a`) so the iterative formula no longer yields
+  NaN; `triangulate_point` rejects non-finite pose/intrinsics/pixels with
+  `InvalidArgument` and returns `OutOfRange` instead of OK-with-NaN when the
+  midpoint overflows (reprojection_error keeps documented IEEE NaN propagation).
+  `ConstantVelocityOdometry` ignores non-finite timestamps and pose samples
+  (constructor normalises timestamp to 0, `predict` requires finite positive dt),
+  so one bad sample can no longer poison the state; `PoseGraph::add_edge` rejects
+  non-finite relative poses and information matrices (both overloads) and the
+  relaxation solver skips non-finite edges and weights. 5 new tests (88 total),
+  RED-A evidence and a clean verify/sanitizer run recorded in `.csiv/harden-gss/`.
 
 ## [0.1.0] - 2026-12-22
 
