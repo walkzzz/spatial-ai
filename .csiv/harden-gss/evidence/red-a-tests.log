@@ -1,0 +1,119 @@
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_reconstruction.cpp:75: triangulate_point(pose_a, K, {nan, 273.0}, pose_b, K, uv_b).status().code() == StatusCode::kInvalidArgument
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_reconstruction.cpp:77: triangulate_point(pose_a, K, uv_a, pose_b, K, {236.0, inf}).status().code() == StatusCode::kInvalidArgument
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_reconstruction.cpp:81: triangulate_point(pose_a, K_nan, uv_a, pose_b, K, uv_b).status().code() == StatusCode::kInvalidArgument
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_reconstruction.cpp:85: triangulate_point(pose_a, K, uv_a, pose_nan, K, uv_b).status().code() == StatusCode::kInvalidArgument
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_reconstruction.cpp:94: !(overflow.ok())
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:107: predicted.t.x ~= 2.0 (1 vs 2, eps=1e-09)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:114: predicted2.t.x ~= 3.0 (nan vs 3, eps=1e-09)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:116: odom.predict(nan).t.x ~= 1.0 (nan vs 1, eps=1e-09)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:117: odom.predict(inf).t.x ~= 1.0 (nan vs 1, eps=1e-09)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:120: odom2.predict(1.0).t.x ~= 0.0 (nan vs 0, eps=1e-09)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:133: !(graph.add_edge(0, 1, relative, nan))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:134: !(graph.add_edge(0, 1, relative, inf))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:137: !(graph.add_edge(0, 1, bad_pose, 1.0))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:141: !(graph.add_edge(0, 1, bad_rot, info))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:143: !(graph.add_edge(0, 1, relative, info))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:144: graph.edges().size() == 1
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:154: nodes[1].pose.t.x ~= 0.0 (nan vs 0, eps=1e-12)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:71: geohash_encode({nan, 116.0}, 9).empty()
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:72: geohash_encode({39.0, nan}, 9).empty()
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:73: geohash_encode({inf, 0.0}, 9).empty()
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:74: geohash_encode({0.0, -inf}, 9).empty()
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:88: north.lat ~= 90.0 (-nan vs 90, eps=1e-09)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:90: height ~= 0.0 (-nan vs 0, eps=1e-06)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:92: south.lat ~= -90.0 (-nan vs -90, eps=1e-09)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:93: height ~= 0.0 (-nan vs 0, eps=1e-06)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:95: above.lat ~= 90.0 (-nan vs 90, eps=1e-09)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:96: height ~= 100.0 (-nan vs 100, eps=1e-06)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:98: centre.lat ~= 0.0 (-nan vs 0, eps=1e-12)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:100: height ~= -a (-nan vs -6.37814e+06, eps=1e-06)
+[PASS] vec3_arithmetic
+[PASS] mat3_multiply_identity
+[PASS] pose_compose_inverse
+[PASS] bounding_box_iou
+[PASS] status_and_config
+[PASS] camera_project_unproject_roundtrip
+[PASS] camera_rejects_behind
+[PASS] so3_exp_log_roundtrip
+[PASS] look_at_origin
+[PASS] camera_project_rejects_invalid_intrinsics_and_non_finite
+[PASS] camera_unproject_rejects_non_finite_depth_and_pixel
+[PASS] depth_to_pointcloud_count
+[PASS] voxel_downsample_reduces
+[PASS] icp_identity
+[PASS] icp_recovers_small_translation
+[PASS] nms3d_keeps_best
+[PASS] depth_to_pointcloud_rejects_invalid_intrinsics
+[PASS] voxel_downsample_non_finite_voxel_returns_copy
+[PASS] voxel_downsample_skips_non_finite_and_huge_points
+[PASS] relation_left_right
+[PASS] relation_inside
+[PASS] scene_graph_relations
+[PASS] procedural_generator
+[PASS] generator_rejects_empty_prompt
+[PASS] sds_schedule_bounds
+[PASS] generator_scene_result_backend_swap
+[PASS] structured_latent_payload_roundtrip_bit_exact
+[PASS] structured_latent_json_roundtrip_deterministic
+[PASS] structured_latent_json_payload_parity
+[PASS] structured_latent_result_three_representations
+[PASS] structured_latent_generator_injection
+[PASS] structured_latent_rejects_corrupt_inputs
+[PASS] triangulate_two_views
+[PASS] gaussians_from_pointcloud
+[FAIL] triangulate_point_rejects_non_finite
+[PASS] radiance_field_batch_query
+[PASS] gaussian_splat_field_bridge
+[PASS] gaussian_splat_ply_loads_fixture
+[PASS] gaussian_splat_ply_conversion_exact
+[PASS] gaussian_splat_field_batch_matches_scalar
+[PASS] gaussian_splat_field_boundary_contract
+[PASS] gaussian_splat_ply_rejects_invalid_inputs
+[PASS] radiance_field_batch_performance_path
+[PASS] constant_velocity_predict
+[FAIL] constant_velocity_odometry_ignores_non_finite
+[FAIL] pose_graph_rejects_non_finite_edge
+[PASS] pose_graph_reduces_error
+[PASS] pose_graph_backend_injection
+[PASS] pose_graph_information_matrix
+[PASS] pose_graph_backend_requests
+[PASS] pose_graph_auto_backend_priority
+[PASS] pose_graph_solver_contract_all_backends
+[PASS] ceres_pose_graph_converges_on_small_chain
+[PASS] gtsam_pose_graph_converges_on_small_chain
+[PASS] grid_map_occupancy
+[PASS] astar_finds_path_around_wall
+[PASS] astar_blocked
+[PASS] navigation_policy_accepts_observations
+[PASS] navigation_observation_contract_validation
+[PASS] simulated_vla_policy_injects_observation_backend
+[PASS] render_grid_observation_encodes_goal_beacon
+[PASS] vln_episode_propagates_image_pose_and_history
+[PASS] vln_episode_detects_collision_and_step_limit
+[PASS] vln_episode_rejects_invalid_step_and_policy_error
+[PASS] vln_value_criterion_visual_policy_beats_position_only
+[PASS] vln_episode_is_deterministic
+[PASS] render_grid_observation_rejects_invalid_and_overflow_dimensions
+[PASS] vla_policies_reject_invalid_parameters
+[PASS] grid_map_invalid_parameters_normalize_to_empty
+[PASS] grid_map_world_to_cell_rejects_non_finite_and_huge
+[PASS] grid_map_mark_occupied_circle_and_bounds
+[PASS] grid_map_mark_occupied_negative_radius_is_noop
+[PASS] astar_rejects_non_finite_start_goal
+[PASS] render_grid_observation_rejects_non_finite_agent_goal
+[PASS] grid_map_mark_occupied_non_finite_radius_is_noop
+[PASS] grid_map_mark_occupied_huge_radius_bounded
+[PASS] grid_map_oversized_dimensions_normalize_to_empty
+[PASS] astar_oversized_grid_fails_cleanly
+[PASS] astar_planner_rejects_temporary_grid_binding
+[PASS] geohash_roundtrip
+[PASS] ecef_roundtrip
+[FAIL] geohash_encode_rejects_non_finite_and_clamps_range
+[FAIL] ecef_to_latlon_polar_axis
+[PASS] spatial_index_queries
+[PASS] spatial_index_backend_swappable
+[PASS] spatial_index_backend_selection
+[PASS] spatial_index_contract_all_backends
+[PASS] spatial_index_backends_match_reference
+
+88 test(s), 29 failure(s)

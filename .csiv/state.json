@@ -1,26 +1,48 @@
 {
-  "task_id": "HARDEN-GP-20261224",
+  "task_id": "HARDEN-GSS-20261225",
   "tier": "M",
   "stage": "DONE",
-  "goal": "把 S6-HARDEN 的输入加固 Θ 约定推广到 geometry 相机契约与 perception 输入校验（unproject/project/depth_to_pointcloud/voxel_grid_downsample），se3 契约文档化，不改既有签名与数学行为",
-  "spec": ".csiv/harden-gp/规格卡.md",
-  "verification_matrix": ".csiv/harden-gp/验证矩阵.md",
-  "base_commit": "910b9ff",
-  "head": "873cdb3",
+  "goal": "把输入加固 Θ 约定推广到 gis（geohash 非有限/越界、ECEF 极点退化）、reconstruction（triangulate_point 非有限载荷）、slam（恒速里程计状态中毒、PoseGraph 非有限边），补三份头文件双语契约",
+  "spec": ".csiv/harden-gss/规格卡.md",
+  "verification_matrix": ".csiv/harden-gss/验证矩阵.md",
+  "base_commit": "c98e08a",
+  "head": "6e6d6f7",
   "status": "done",
-  "skill_version": "1.4.10",
-  "started_at": "2026-12-24",
-  "report": ".csiv/harden-gp/执行报告.md",
-  "remote_ci": { "runs": [51593239050, 51593638451, 51594035263], "conclusion": "success", "jobs": "10/10 each", "consecutive_green": 3 },
+  "skill_version": "1.4.14",
+  "started_at": "2026-12-25",
+  "finished_at": "2026-12-25",
   "verify": {
-    "ci": "10/10 rc=0",
-    "tests": "83/83 (ci + asan)",
-    "quality": "verdict=pass H=1.0 (completeness=0.15 provisional)",
-    "format": "0 violations",
-    "value_criterion": "1.00 vs 0.50, value_gap=0.5, criterion=ok"
+    "tests": "88/88",
+    "asan": "88/88 clean",
+    "quality_verdict": "pass",
+    "health": 1.0,
+    "completeness": 0.15,
+    "format_violations": 0,
+    "vln_value_gap": 0.5,
+    "summary": ".csiv/harden-gss/evidence/verify-summary.txt",
+    "report": ".csiv/harden-gss/执行报告.md"
   },
-  "retro": { "new_issues": 8, "disposed": 8, "blocker": 0, "proposals": 13, "applied": 0 },
+  "remote_ci": "pending-push",
+  "retro": {
+    "issues_total": 35,
+    "counts": { "blocker": 0, "major": 14, "minor": 14, "nit": 7 },
+    "round_new": { "blocker": 0, "major": 4, "minor": 1, "nit": 1 },
+    "iterations_proposals": 17,
+    "applied": 0
+  },
   "history": [
+    {
+      "task_id": "HARDEN-GSS-20261225",
+      "commit": "6e6d6f7",
+      "report": ".csiv/harden-gss/执行报告.md",
+      "counts": { "blocker": 0, "major": 4, "minor": 1, "nit": 1 }
+    },
+    {
+      "task_id": "HARDEN-GP-20261224",
+      "commit": "873cdb3",
+      "report": ".csiv/harden-gp/执行报告.md",
+      "counts": { "blocker": 0, "major": 3, "minor": 3, "nit": 2 }
+    },
     {
       "task_id": "S6-HARDEN-20261224",
       "commit": "ef80bf0",
@@ -32,11 +54,6 @@
       "commit": "725c8c4",
       "report": ".csiv/s6/执行报告.md",
       "counts": { "blocker": 0, "major": 4, "minor": 5, "nit": 2 }
-    },
-    {
-      "task_id": "CI-FIX-20261223",
-      "commit": "8b4cc53",
-      "report": ".csiv/ci-fix/执行报告.md"
     }
   ]
 }
