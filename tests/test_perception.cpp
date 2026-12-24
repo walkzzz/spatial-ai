@@ -2,6 +2,7 @@
 #include "spatialai/perception/pointcloud.hpp"
 
 #include <cmath>
+#include <limits>
 #include <vector>
 
 #include "spatialai_test.hpp"
@@ -70,4 +71,49 @@ SPATIALAI_TEST(nms3d_keeps_best) {
   const auto kept = nms3d({a, b, c}, 0.5);
   CHECK(kept.size() == 2);
   CHECK_NEAR(kept[0].score, 0.9, 1e-12);
+}
+
+SPATIALAI_TEST(depth_to_pointcloud_rejects_invalid_intrinsics) {
+  std::vector<Scalar> depth(16, 2.0);
+  CameraIntrinsics k;
+  k.width = 4;
+  k.height = 4;
+  k.fx = 0;  // invalid focal length
+  k.fy = 100;
+  k.cx = 2;
+  k.cy = 2;
+  CHECK(depth_to_pointcloud(depth, k).empty());
+  k.fx = 100;
+  k.width = -4;  // invalid dimension
+  CHECK(depth_to_pointcloud(depth, k).empty());
+  k.width = 2000000000;  // overflow-class dimensions must not wrap
+  k.height = 2000000000;
+  CHECK(depth_to_pointcloud(depth, k).empty());
+  k.width = 4;
+  k.height = 4;
+  CHECK(depth_to_pointcloud(depth, k).size() == 16);  // parity
+}
+
+SPATIALAI_TEST(voxel_downsample_non_finite_voxel_returns_copy) {
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  PointCloud cloud;
+  for (int i = 0; i < 8; ++i) cloud.push_back({0.01 * i, 0.0, 0.0});
+  CHECK(voxel_grid_downsample(cloud, nan).size() == 8);
+  CHECK(voxel_grid_downsample(cloud, inf).size() == 8);
+  CHECK(voxel_grid_downsample(cloud, -0.5).size() == 8);
+  CHECK(voxel_grid_downsample(cloud, 0.5).size() == 1);  // parity
+}
+
+SPATIALAI_TEST(voxel_downsample_skips_non_finite_and_huge_points) {
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  PointCloud cloud;
+  cloud.push_back({0.0, 0.0, 0.0});
+  cloud.push_back({0.1, 0.0, 0.0});
+  cloud.push_back({nan, 0.0, 0.0});
+  cloud.push_back({1e300, 0.0, 0.0});
+  const auto down = voxel_grid_downsample(cloud, 0.5);
+  // Only the two finite near-origin points survive, averaged into one voxel.
+  CHECK(down.size() == 1);
+  CHECK_NEAR(down.points[0].x, 0.05, 1e-9);
 }

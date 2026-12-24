@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 
 namespace spatialai {
@@ -9,9 +10,13 @@ namespace spatialai {
 PointCloud depth_to_pointcloud(const std::vector<Scalar>& depth, const CameraIntrinsics& intrinsics,
                                const Pose& camera_pose, Scalar depth_scale, Scalar max_depth) {
   PointCloud cloud;
-  const std::size_t expected =
-      static_cast<std::size_t>(intrinsics.width) * static_cast<std::size_t>(intrinsics.height);
-  if (depth.size() < expected)
+  if (!intrinsics.valid())
+    return cloud;
+  // uint64 product: no wrap even for INT_MAX-class dimensions; the buffer must
+  // cover the whole image (>= semantics preserved).
+  const std::uint64_t expected =
+      static_cast<std::uint64_t>(intrinsics.width) * static_cast<std::uint64_t>(intrinsics.height);
+  if (expected > static_cast<std::uint64_t>(depth.size()))
     return cloud;
 
   PinholeCamera camera(intrinsics);

@@ -70,7 +70,8 @@ inline int run_all() {
     const double _a = (a);                                                          \
     const double _b = (b);                                                          \
     const double _e = (eps);                                                        \
-    if (std::fabs(_a - _b) > _e) {                                                  \
+    /* NaN must fail: use !(diff <= eps), not (diff > eps). */                      \
+    if (!(std::fabs(_a - _b) <= _e)) {                                              \
       char _buf[256];                                                               \
       std::snprintf(_buf, sizeof(_buf), " (%.6g vs %.6g, eps=%.3g)", _a, _b, _e);   \
       ::spatialai::testing::report_failure(#a " ~= " #b, __FILE__, __LINE__, _buf); \

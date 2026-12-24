@@ -199,6 +199,13 @@
   78/78、H=1.0、价值判据不回退（1.00 vs 0.50）。Θ 修订：几何容器非法参数构造期归一化为不可用态；
   float→int 先钳制；循环工作量以数据规模为界；持引用成员类删除右值构造；GCC sanitizer 显式含
   float-cast-overflow（见 `.csiv/s6-harden/` 与 [s6 报告 §5](s6-vla-navigation-report.md)）。
+- **加固轮（HARDEN-GP-20261224，CSIV 1.4.10）**：把 S6-HARDEN 的 Θ 约定推广到 geometry/perception——
+  `PinholeCamera::project` 非法内参/非有限点返回哨兵、`unproject` 拒绝 NaN/Inf 深度与像素（禁止 OK+NaN）、
+  `depth_to_pointcloud` 内参 valid() + uint64 尺寸积比较、`voxel_grid_downsample` 非正/非有限 voxel 返回副本
+  且逐点 floor 商 finite+long long 范围守卫（消除 UB cast）；`CHECK_NEAR` 宏改为 `!(diff<=eps)` 使 NaN 必失败；
+  se3 数学原语保留 IEEE NaN 传播并补双语 @note/@pre（不改行为）。83/83、H=1.0、格式 0、价值判据不回退
+  （1.00 vs 0.50，value_gap=0.5）。Θ 推广：StatusOr 数值入参一律 finite+range；投影/反投影入口对称校验；
+  体素/索引键 float→int 前 finite+range 守卫；近值断言禁止 NaN 通过（见 `.csiv/harden-gp/`）。
 
 ### S7 — H3 球面索引与全球尺度验证（2 周，Phase 3）
 - **目标**：`ISpatialIndex` 经纬度适配层 + H3 后端可选接入。

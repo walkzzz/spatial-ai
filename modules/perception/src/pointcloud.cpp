@@ -157,7 +157,7 @@ BoundingBox3 compute_bounds(const PointCloud& cloud) {
 
 PointCloud voxel_grid_downsample(const PointCloud& cloud, Scalar voxel_size) {
   PointCloud out;
-  if (voxel_size <= 0 || cloud.empty()) {
+  if (!(voxel_size > 0) || !std::isfinite(voxel_size) || cloud.empty()) {
     out = cloud;
     return out;
   }
@@ -168,11 +168,26 @@ PointCloud voxel_grid_downsample(const PointCloud& cloud, Scalar voxel_size) {
   };
   std::map<std::tuple<long long, long long, long long>, Accum> buckets;
   const bool colored = cloud.has_colors();
+  // Safe voxel key: floor(p/size) must be finite and inside the long long
+  // range before the cast (no float->int UB). Non-finite points and
+  // out-of-range quotients are skipped. LLONG_MAX rounds up to 2^63 as a
+  // double, so the upper bound is exclusive (f >= 2^63 rejected).
+  const Scalar ll_lo = static_cast<Scalar>(std::numeric_limits<long long>::min());
+  const Scalar ll_hi = static_cast<Scalar>(std::numeric_limits<long long>::max());
+  const auto voxel_key = [voxel_size, ll_lo, ll_hi](Scalar w, long long& key) -> bool {
+    const Scalar f = std::floor(w / voxel_size);
+    if (!std::isfinite(f) || f < ll_lo || f >= ll_hi)
+      return false;
+    key = static_cast<long long>(f);
+    return true;
+  };
   for (std::size_t i = 0; i < cloud.points.size(); ++i) {
     const Vec3& p = cloud.points[i];
-    const long long kx = static_cast<long long>(std::floor(p.x / voxel_size));
-    const long long ky = static_cast<long long>(std::floor(p.y / voxel_size));
-    const long long kz = static_cast<long long>(std::floor(p.z / voxel_size));
+    long long kx = 0;
+    long long ky = 0;
+    long long kz = 0;
+    if (!voxel_key(p.x, kx) || !voxel_key(p.y, ky) || !voxel_key(p.z, kz))
+      continue;
     Accum& acc = buckets[std::make_tuple(kx, ky, kz)];
     acc.sum += p;
     if (colored)

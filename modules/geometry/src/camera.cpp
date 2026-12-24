@@ -1,11 +1,16 @@
 #include "spatialai/geometry/camera.hpp"
 
+#include <cmath>
+
 namespace spatialai {
 
 Projection PinholeCamera::project(const Vec3& camera_point) const {
   Projection out;
   out.depth = camera_point.z;
-  if (camera_point.z <= kEpsilon) {
+  // Invalid intrinsics or non-finite points get the same sentinel as
+  // behind-camera points: in_front=false, pixel {-1,-1}.
+  if (!K_.valid() || !std::isfinite(camera_point.x) || !std::isfinite(camera_point.y) ||
+      !std::isfinite(camera_point.z) || camera_point.z <= kEpsilon) {
     out.in_front = false;
     out.pixel = {-1, -1};
     return out;
@@ -20,8 +25,10 @@ Projection PinholeCamera::project(const Vec3& camera_point) const {
 StatusOr<Vec3> PinholeCamera::unproject(const Vec2& pixel, Scalar depth) const {
   if (!K_.valid())
     return Status::FailedPrecondition("invalid intrinsics");
-  if (depth <= 0)
-    return Status::InvalidArgument("depth must be positive");
+  if (!(depth > 0) || !std::isfinite(depth))
+    return Status::InvalidArgument("depth must be positive and finite");
+  if (!std::isfinite(pixel.x) || !std::isfinite(pixel.y))
+    return Status::InvalidArgument("pixel must be finite");
   const Scalar x = (pixel.x - K_.cx) / K_.fx * depth;
   const Scalar y = (pixel.y - K_.cy) / K_.fy * depth;
   return Vec3{x, y, depth};

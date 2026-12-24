@@ -1,6 +1,8 @@
 #include "spatialai/geometry/camera.hpp"
 #include "spatialai/geometry/se3.hpp"
 
+#include <limits>
+
 #include "spatialai_test.hpp"
 
 using namespace spatialai;
@@ -46,4 +48,46 @@ SPATIALAI_TEST(look_at_origin) {
   CHECK_NEAR(cam_point.z, 5.0, 1e-9);
   CHECK_NEAR(cam_point.x, 0.0, 1e-9);
   CHECK_NEAR(cam_point.y, 0.0, 1e-9);
+}
+
+SPATIALAI_TEST(camera_project_rejects_invalid_intrinsics_and_non_finite) {
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+
+  // Invalid intrinsics (fx == 0) must not produce a seemingly valid pixel.
+  CameraIntrinsics bad;
+  bad.fx = 0;
+  const PinholeCamera bad_cam(bad);
+  const auto p0 = bad_cam.project({0.3, -0.2, 2.0});
+  CHECK_FALSE(p0.in_front);
+  CHECK_NEAR(p0.pixel.x, -1.0, 0.0);
+  CHECK_NEAR(p0.pixel.y, -1.0, 0.0);
+
+  // Non-finite camera points get the same sentinel as behind-camera points.
+  PinholeCamera cam;  // default intrinsics are valid
+  const auto p1 = cam.project({nan, 0.0, 2.0});
+  CHECK_FALSE(p1.in_front);
+  CHECK_NEAR(p1.pixel.x, -1.0, 0.0);
+  const auto p2 = cam.project({0.0, 0.0, nan});
+  CHECK_FALSE(p2.in_front);
+  CHECK_NEAR(p2.pixel.x, -1.0, 0.0);
+  const auto p3 = cam.project({0.0, 0.0, inf});
+  CHECK_FALSE(p3.in_front);
+  CHECK_NEAR(p3.pixel.x, -1.0, 0.0);
+
+  // A valid point still projects (parity).
+  const auto ok = cam.project({0.3, -0.2, 2.0});
+  CHECK(ok.in_front);
+}
+
+SPATIALAI_TEST(camera_unproject_rejects_non_finite_depth_and_pixel) {
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  PinholeCamera cam;
+  CHECK(cam.unproject({320, 240}, nan).status().code() == StatusCode::kInvalidArgument);
+  CHECK(cam.unproject({320, 240}, inf).status().code() == StatusCode::kInvalidArgument);
+  CHECK(cam.unproject({nan, 240}, 2.0).status().code() == StatusCode::kInvalidArgument);
+  CHECK(cam.unproject({320, inf}, 2.0).status().code() == StatusCode::kInvalidArgument);
+  CHECK(cam.unproject({320, 240}, -1.0).status().code() == StatusCode::kInvalidArgument);
+  CHECK(cam.unproject({320, 240}, 2.0).ok());
 }

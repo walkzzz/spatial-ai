@@ -110,6 +110,19 @@ All notable changes to this project are documented here. The format follows
   The ASan/UBSan preset now explicitly enables `float-cast-overflow` (omitted by
   GCC's `-fsanitize=undefined`). 13 new tests (78 total), UBSan RED evidence and
   a clean sanitizer suite recorded in `.csiv/s6-harden/`.
+- HARDEN-GP: geometry/perception input hardening — `PinholeCamera::project`
+  rejects invalid intrinsics and non-finite points with the behind-camera
+  sentinel (`in_front=false`, pixel `{-1,-1}`); `unproject` requires finite
+  positive depth and finite pixels (no OK-with-NaN payloads);
+  `depth_to_pointcloud` validates intrinsics and compares the buffer against a
+  uint64 `width*height` product (no 32-bit wrap); `voxel_grid_downsample`
+  returns a copy for non-positive/non-finite voxel sizes and skips points whose
+  `floor(p/voxel)` is non-finite or outside the `long long` range (no UB
+  float->int cast). `CHECK_NEAR` now fails on NaN (`!(diff<=eps)`). Bilingual
+  three-level contracts for the changed APIs; se3 math primitives keep IEEE NaN
+  propagation, documented with `@note`/`@pre` (no behaviour change). 5 new
+  tests (83 total), UBSan RED evidence and a clean sanitizer suite recorded in
+  `.csiv/harden-gp/`.
 
 ## [0.1.0] - 2026-12-22
 
