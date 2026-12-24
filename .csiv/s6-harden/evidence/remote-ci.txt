@@ -1,0 +1,61 @@
+﻿
+✓ main ci · 51559362735
+Triggered via push about 1 minute ago
+
+JOBS
+✓ VLA navigation / VLN success rate (S6) in 37s (ID 159350473781)
+✓ R-tree spatial index (optional, warn mode) in 33s (ID 159350474228)
+✓ clang-format in 5s (ID 159350474260)
+✓ Generation / structured latent (S5) in 29s (ID 159350474263)
+✓ coverage + health score (warn mode) in 30s (ID 159350474306)
+✓ GTSAM backend (optional, warn mode) in 1m0s (ID 159350474376)
+✓ ubuntu-latest / clang++ in 32s (ID 159350474423)
+✓ Ceres backend (optional, warn mode) in 1m1s (ID 159350474483)
+✓ ubuntu-latest / g++ in 29s (ID 159350474532)
+✓ Radiance field / 3DGS PLY (S4) in 35s (ID 159350474739)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+VLA navigation / VLN success rate (S6): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+R-tree spatial index (optional, warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+clang-format: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Generation / structured latent (S5): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+coverage + health score (warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+GTSAM backend (optional, warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / clang++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Ceres backend (optional, warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / g++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Radiance field / 3DGS PLY (S4): .github#2
+
+
+ARTIFACTS
+quality-report
+vln-simulation
+generation-latent
+spatialindex-backend
+junit-ubuntu-latest-g++
+junit-ubuntu-latest-clang++
+gtsam-backend
+ceres-backend
+radiance-field
+
+For more information about a job, try: gh run view --job=<job-id>
+View this run on GitHub: https://github.com/walkzzz/spatial-ai/actions/runs/51559362735
