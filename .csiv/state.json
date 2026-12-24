@@ -22,7 +22,7 @@
     "summary": ".csiv/harden-gss/evidence/verify-summary.txt",
     "report": ".csiv/harden-gss/执行报告.md"
   },
-  "remote_ci": "run 51627940146 @ 2bdb009 10/10 success (first green)",
+  "remote_ci": "2 consecutive greens: run 51627940146 @ 2bdb009, run 51628222886 @ 90b852f (10/10 success each)",
   "retro": {
     "issues_total": 35,
     "counts": { "blocker": 0, "major": 14, "minor": 14, "nit": 7 },
