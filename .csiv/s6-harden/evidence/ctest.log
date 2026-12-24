@@ -1,0 +1,8 @@
+Internal ctest changing into directory: /mnt/d/forWorkbuddy/spatial-ai/build/ci
+Test project /mnt/d/forWorkbuddy/spatial-ai/build/ci
+    Start 1: spatialai_unit_tests
+1/1 Test #1: spatialai_unit_tests .............   Passed    0.02 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   1.35 sec

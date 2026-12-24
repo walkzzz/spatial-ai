@@ -1,30 +1,32 @@
 {
-  "task_id": "S6-VLA-NAVIGATION",
+  "task_id": "S6-HARDEN-20261224",
   "tier": "M",
-  "stage": "RETRO",
-  "goal": "以 CSIV 1.4.4 完成 NavigationObservation VLA 观测契约、可注入策略桥接、确定性 VLN 仿真与仿真任务成功率价值判据",
-  "spec": ".csiv/s6/规格卡.md",
-  "verification_matrix": ".csiv/s6/验证矩阵.md",
-  "base_commit": "abc4269",
-  "head": "working-tree",
+  "stage": "DONE",
+  "goal": "收口工作树中未完成的 S6 加固半成品，并对 embodied 模块（grid_map/planner/vla）做输入校验、溢出与 UB 加固，不改既有签名",
+  "spec": ".csiv/s6-harden/规格卡.md",
+  "verification_matrix": ".csiv/s6-harden/验证矩阵.md",
+  "base_commit": "725c8c4",
+  "head": "ef80bf0",
   "status": "done_with_known_limitations",
-  "result": "verification_matrix_6_of_6_pass; tests_65_of_65; /WX; H=1.0; vln_success_rate_1.00_vs_0.50_value_gap_0.5; repo_format_violations=0; five_seams_comment_migration_complete",
-  "report": ".csiv/s6/执行报告.md",
-  "skill_version": "1.4.4",
-  "started_at": "2026-12-23",
+  "result": "verification_matrix_8_of_8_pass; tests_78_of_78_ci_and_asan; H=1.0_verdict_pass; repo_format_violations=0; vln_success_rate_1.00_vs_0.50_value_gap_0.5_unchanged; red_a_4_named_failures; red_b_4_ubsan_abort_reports",
+  "report": ".csiv/s6-harden/执行报告.md",
+  "skill_version": "1.4.5",
+  "started_at": "2026-12-24",
   "retrospective": {
-    "status": "blocked",
-    "issues_path": ".csiv/s6/retro/issues.json",
-    "counts": {
-      "blocker": 0,
-      "major": 4,
-      "minor": 5,
-      "nit": 2
-    },
+    "status": "closed_with_known_limitations",
+    "issues_path": ".csiv/s6-harden/retro/issues.json",
+    "counts_this_round": { "blocker": 0, "major": 3, "minor": 3, "nit": 1 },
+    "counts_cumulative": { "blocker": 0, "major": 7, "minor": 10, "nit": 3 },
     "disposition": ".csiv/问题处置台账.md",
-    "known_limitation": "CSIV 1.4.0 自我迭代.py --apply 假回滚缺陷未修复（技能分发包侧，S6 产品验证不受影响）；合成 2D VLN 仿真与启发式视觉策略，真实 RT-2/OpenVLA 权重与公开数据集对照仍挂 Phase 2/3 慢环。"
+    "known_limitation": "CSIV 自我迭代 --apply 未启用（历史假回滚风险，技能侧已知限制），本轮仅生成 3 条提案；H=1.0 为 completeness=0.15 暂定口径；embodied 之外模块未在本轮审计范围。"
   },
   "history": [
+    {
+      "task_id": "S6-VLA-NAVIGATION",
+      "commit": "725c8c4",
+      "report": ".csiv/s6/执行报告.md",
+      "counts": { "blocker": 0, "major": 4, "minor": 5, "nit": 2 }
+    },
     {
       "task_id": "CI-FIX-20261223",
       "commit": "8b4cc53",
@@ -34,12 +36,7 @@
       "task_id": "S5-GENERATION",
       "commit": "a7e6e30",
       "report": ".csiv/s5/执行报告.md",
-      "counts": {
-        "blocker": 0,
-        "major": 2,
-        "minor": 4,
-        "nit": 2
-      }
+      "counts": { "blocker": 0, "major": 2, "minor": 4, "nit": 2 }
     }
   ]
 }

@@ -1,19 +1,19 @@
 {
-  "task_id": "S6-VLA-NAVIGATION",
+  "task_id": "S6-HARDEN-20261224",
   "level": "M",
   "project": "D:\\forWorkbuddy\\spatial-ai",
-  "finished_at": "2026-12-23T14:38:51Z",
+  "finished_at": "2026-12-24T09:47:34Z",
   "counts": {
     "blocker": 0,
-    "major": 4,
-    "minor": 5,
-    "nit": 2
+    "major": 7,
+    "minor": 10,
+    "nit": 3
   },
-  "total": 11,
+  "total": 20,
   "blocking": true,
   "issues": [
     {
-      "id": "ISS-issuesjsonl-6111",
+      "id": "ISS-issuesjsonl-8229",
       "severity": "major",
       "stage": "RETRO",
       "summary": "CSIV 1.4.0 自我迭代.py --apply 假回滚并污染运行全套测试.py，回归 56/56→54/56 未收敛",
@@ -24,7 +24,7 @@
       "at": "2026-12-23T09:55:29Z"
     },
     {
-      "id": "ISS-issuesjsonl-1414",
+      "id": "ISS-issuesjsonl-6898",
       "severity": "major",
       "stage": "VERIFY",
       "summary": "全仓 clang-format 18.1.8 存量 403 处违规，CI format 作业失败（S5 前已存在）",
@@ -35,7 +35,7 @@
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-245",
+      "id": "ISS-issuesjsonl-1495",
       "severity": "major",
       "stage": "VERIFY",
       "summary": "首版 BeaconVLAPolicy 仅按红色信标扇区评分，绕障失败（价值判据 2/4，未超基线）",
@@ -46,7 +46,7 @@
       "at": "2026-12-23T14:38:47Z"
     },
     {
-      "id": "ISS-issuesjsonl-8605",
+      "id": "ISS-issuesjsonl-5474",
       "severity": "major",
       "stage": "VERIFY",
       "summary": "CI 复发：continue-on-error 不抑制 macOS 平台级 cancelled，run 51338338236 判 failure",
@@ -57,7 +57,40 @@
       "at": "2026-12-23T14:38:47Z"
     },
     {
-      "id": "ISS-issuesjsonl-5943",
+      "id": "ISS-issuesjsonl-6984",
+      "severity": "major",
+      "stage": "DISCOVER",
+      "summary": "OccupancyGrid2D 构造器不校验 resolution/origin，非法值成为后续除零与 float→int UB 源头；格数无上限",
+      "detail": "modules/embodied/src/grid_map.cpp:7-14 原样存储 resolution<=0/NaN/Inf 与非有限 origin；world_to_cell/mark_occupied 以其为除数并把浮点结果直接 cast 到 int（UB）；50000x50000 直接分配 2.5GB。处置：非法几何参数归一化为空栅格，格数上限 INT_MAX（与 A* int 索引一致）。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "几何容器构造期归一化非法参数为不可用态，禁止静默改尺度",
+      "at": "2026-12-24T09:16:29Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-6443",
+      "severity": "major",
+      "stage": "DISCOVER",
+      "summary": "mark_occupied 负半径仍标记中心格；NaN/Inf 半径 cast UB；巨半径 (2r+1)^2 循环挂死且 r*r int 溢出",
+      "detail": "modules/embodied/src/grid_map.cpp:28-40：radius=-0.5 时 ceil(-0.5)=0 仍标记中心格，违背文档语义；radius=NaN → (int)NaN UB；radius=1e9 → 约 4e18 次循环（挂死）且 r*r=1e18 int 溢出 UB。处置：负/非有限半径忽略、非有限点跳过、盖章盒钳制到栅格（合法输入结果不变）、int64 圆判定。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "半径类参数 finite+range 校验；循环工作量必须以数据规模为界；平方判定用 int64",
+      "at": "2026-12-24T09:16:29Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-1586",
+      "severity": "major",
+      "stage": "DISCOVER",
+      "summary": "AStarPlanner::plan 的 w*h 为 int 乘法，w*h>INT_MAX 时符号溢出 UB（负 n 或回绕越界）",
+      "detail": "modules/embodied/src/planner.cpp:34 `const int n = w * h`；50000x50000=2.5e9>INT_MAX → n 为负 → vector 长度异常或回绕后越界写。处置：int64 计算并上限拒绝（grid too large）；构造器格数上限使其经公开路径不可达（防御层）。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "容器尺寸乘法一律 int64/uint64 溢出前检查",
+      "at": "2026-12-24T09:16:29Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-5158",
       "severity": "minor",
       "stage": "RETRO",
       "summary": "v1.4.0 自我迭代.py 回归门禁未校验套件退出码且 TOOL 问题含'参数'字样会误追加 SKILL.md（1.3.1 修复回退）",
@@ -68,7 +101,7 @@
       "at": "2026-12-23T09:53:08Z"
     },
     {
-      "id": "ISS-issuesjsonl-4930",
+      "id": "ISS-issuesjsonl-6674",
       "severity": "minor",
       "stage": "TASK",
       "summary": "Git Bash->WSL 内联 bash -lc 单引号命令中 $? 被外层展开为空，后续条件分支未执行",
@@ -79,7 +112,7 @@
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-8493",
+      "id": "ISS-issuesjsonl-9437",
       "severity": "minor",
       "stage": "TASK",
       "summary": "MSYS 路径转换把 /mnt/d/... 误拼到 PortableGit 前缀，verify.sh 找不到",
@@ -90,7 +123,7 @@
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-4362",
+      "id": "ISS-issuesjsonl-3017",
       "severity": "minor",
       "stage": "VERIFY",
       "summary": "SLAT 二进制解码器首版在长度校验时提前推进游标到末尾，导致特征读取越界",
@@ -101,7 +134,7 @@
       "at": "2026-12-23T10:41:37Z"
     },
     {
-      "id": "ISS-issuesjsonl-3181",
+      "id": "ISS-issuesjsonl-5765",
       "severity": "minor",
       "stage": "GREEN",
       "summary": "新增双重载派生类漏写 using 导致 -Woverloaded-virtual；测试误把 Status 当 StatusOr 访问 .status()",
@@ -112,7 +145,62 @@
       "at": "2026-12-23T14:38:47Z"
     },
     {
-      "id": "ISS-issuesjsonl-6020",
+      "id": "ISS-issuesjsonl-4616",
+      "severity": "minor",
+      "stage": "GREEN",
+      "summary": "render_grid_observation 在 width*height*channels 上先用 size_t 相乘后检查溢出，存在包裹后错误分配风险",
+      "detail": "modules/embodied/src/vla.cpp: render_grid_observation 先计算 size_t count 再与 size_t max 比较；超大尺寸可 wrap。修复：改为 uint64 逐步溢出检查并拒绝非法尺寸；新增 render_grid_observation_rejects_invalid_and_overflow_dimensions 测试。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "所有尺寸乘法使用 uint64 溢出前检查，与 validate_navigation_observation 保持一致",
+      "at": "2026-12-24T09:47:34Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-2805",
+      "severity": "minor",
+      "stage": "GREEN",
+      "summary": "BeaconVLAPolicy/PositionOnlyBaseline/run_vln_episode 对非正/非有限步长或方向缺少校验",
+      "detail": "modules/embodied/src/vla.cpp: BeaconVLAPolicy 未拒绝 step_length<=0/NaN/Inf；PositionOnlyBaseline 仅拒绝零向量未拒绝 NaN/Inf；run_vln_episode 未拒绝非有限 step_size。修复：新增有限性/正值校验并返回 InvalidArgument/invalid_config；新增 vla_policies_reject_invalid_parameters 测试。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "对外部可配数值参数统一做 finite+range 校验",
+      "at": "2026-12-24T09:47:34Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-6941",
+      "severity": "minor",
+      "stage": "DISCOVER",
+      "summary": "AStarPlanner 持 const 引用成员，绑定临时对象即悬垂，无编译期防护",
+      "detail": "modules/embodied/include/spatialai/embodied/planner.hpp:25 引用成员 grid_；AStarPlanner(OccupancyGrid2D(...)) 构造后引用悬垂。现有调用方（apps/examples/tests）全部左值，已核查。处置：删除右值构造重载（编译期拒绝）+ 头文件生命周期 @pre。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "持引用成员的类一律 =delete 右值构造重载",
+      "at": "2026-12-24T09:16:29Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-4467",
+      "severity": "minor",
+      "stage": "DISCOVER",
+      "summary": "render_grid_observation 不拒绝非有限 agent/goal 坐标，渲染全墙图像而非空缓冲",
+      "detail": "modules/embodied/src/vla.cpp:172-246：NaN/Inf 坐标经 world_to_cell 后全部判墙，返回非空全墙图，语义含糊。处置：非有限坐标提前返回空，与既有非法参数返回空契约一致。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "渲染/采样入口对世界坐标做 finite 校验",
+      "at": "2026-12-24T09:16:29Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-2663",
+      "severity": "minor",
+      "stage": "RED",
+      "summary": "GCC 13 的 -fsanitize=undefined 不含 float-cast-overflow，项目 asan preset 对 NaN→int cast 类 UB 存在盲区",
+      "detail": "RED-B 首轮 g++ 13.3.0 -fsanitize=undefined 下 world_to_cell(NaN) 驱动 rc=1 无报告（x86 cvttsd2si 哨兵 INT_MIN），mark_nan 驱动只在后续 INT_MIN 取负处报 signed overflow；显式追加 -fsanitize=float-cast-overflow 后复验。cmake/SpatialAISanitizers.cmake 的 GNU 分支仅 address,undefined，同样漏检。处置：RED-B 驱动显式加 flag；asan preset GNU 分支补 float-cast-overflow（本轮 Θ 修订）。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "GCC 侧 sanitizer 门禁必须显式包含 float-cast-overflow；Clang 的 undefined 已含",
+      "at": "2026-12-24T09:25:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-5976",
       "severity": "nit",
       "stage": "VERIFY",
       "summary": "复跑脚本 CRLF 导致 WSL bash set -euo pipefail 报 invalid option name",
@@ -123,7 +211,7 @@
       "at": "2026-12-23T09:46:31Z"
     },
     {
-      "id": "ISS-issuesjsonl-6141",
+      "id": "ISS-issuesjsonl-6692",
       "severity": "nit",
       "stage": "RETRO",
       "summary": "运行全套测试.py 第14行断言消息在 q() 定义前引用 q，SKILL 根解析失败时报 NameError 而非清晰错误",
@@ -132,6 +220,17 @@
       "target": "skill",
       "fix_hint": "",
       "at": "2026-12-23T09:57:08Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-3025",
+      "severity": "nit",
+      "stage": "RED",
+      "summary": "WSL g++ 偶发汇编器临时文件丢失（can't open /tmp/cc*.s），重试即恢复",
+      "detail": "red-b-fco.sh 首次编译 driver_world_to_cell 报 Assembler messages: Error: can't open /tmp/cc7mUg8H.s for reading: No such file or directory（compile rc=1）；同源文件首轮编译成功，属 WSL /tmp 瞬态故障。处置：原命令重试。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "WSL 下偶发编译失败先原样重试一次再判代码问题",
+      "at": "2026-12-24T09:30:00Z"
     }
   ]
 }
