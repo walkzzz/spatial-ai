@@ -1,0 +1,10 @@
+run=51775192186 head=201dbc06efd0aa64797bb47fb92530ccc7fbc37f status=completed conclusion=success url=https://github.com/walkzzz/spatial-ai/actions/runs/51775192186
+jobs=11 success=11 failure=0
+GTSAM backend (optional, warn mode): conclusion=success
+dataset=benchmarks/data/parking-garage.g2o vertices=1661 explicit_vertices=1661 implicit_vertices=0 edges=6275 fixed=1 chunk_nodes=25 chunks=67 iterations=10 available=1
+oneshot_batch_error=1.268388183 oneshot_batch_ms=113.318463 oneshot_isam2_error=1.26838818 oneshot_isam2_ms=70.691208 oneshot_rel_diff=2.818679626e-09 oneshot_fixed_drift=0
+stream_final_error=1.268388179 stream_batch_final_error=1.268388183 stream_rel_diff=3.035574096e-09 stream_vs_oneshot_rel_diff=3.035574096e-09 stream_fixed_drift=0
+stream_incremental_ms_p50=3.761427 p85=14.0448551 p95=17.6662882 total_ms=404.326274 refine_ms=37.35766
+stream_batch_cold_ms_p50=41.575134 p85=80.1763609 p95=89.5301417 total_ms=2700.793805
+speedup_p50=11.05302163 speedup_cumulative=6.679738564
+parity=ok criterion=ok
