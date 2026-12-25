@@ -1,0 +1,575 @@
+﻿H3 spherical index (optional, warn mode)	Set up job	﻿2026-12-25T12:47:31.2389022Z Current runner version: '2.338.2'
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2405984Z ##[group]Runner Image Provisioner
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2406582Z Hosted Compute Agent
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2406930Z Version: 20261207.648
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2407290Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2407769Z Build Date: 2026-12-07T12:11:09Z
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2408159Z Worker ID: {9d0dda1e-cfe5-4f4c-bb30-afbb445eee3c}
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2408553Z Region: centralus
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2408911Z Cloud: Azure
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2409223Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2409961Z ##[group]Operating System
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2410411Z Ubuntu
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2410703Z 26.04.1
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2411046Z LTS
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2411341Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2411680Z ##[group]Runner Image
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2412066Z Image: ubuntu-26.04
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2412391Z Version: 20261214.36.1
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2412993Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2414400Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2414936Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2415633Z ##[group]GITHUB_TOKEN Permissions
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2416908Z Contents: read
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2417244Z Metadata: read
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2417652Z Packages: read
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2417973Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2419249Z Secret source: Actions
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2419777Z Cache mode: write
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2420180Z Prepare workflow directory
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2623794Z Prepare all required actions
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.2666281Z Getting action download info
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.6709327Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.7498545Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.8260067Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+H3 spherical index (optional, warn mode)	Set up job	2026-12-25T12:47:31.9830491Z Complete job name: H3 spherical index (optional, warn mode)
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	﻿2026-12-25T12:47:32.0344466Z ##[group]Run actions/checkout@v4
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0344924Z with:
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0345179Z   repository: walkzzz/spatial-ai
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0347252Z   token: ***
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0347494Z   ssh-strict: true
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0347745Z   ssh-user: git
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0348003Z   persist-credentials: true
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0348285Z   clean: true
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0348623Z   sparse-checkout-cone-mode: true
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0348929Z   fetch-depth: 1
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0349174Z   fetch-tags: false
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0349445Z   show-progress: true
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0349703Z   lfs: false
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0349938Z   submodules: false
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0350198Z   set-safe-directory: true
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0350492Z   allow-unsafe-pr-checkout: false
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0350857Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0996679Z Syncing repository: walkzzz/spatial-ai
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0998345Z ##[group]Getting Git version info
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.0999028Z Working directory is '/home/runner/work/spatial-ai/spatial-ai'
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1000097Z [command]/usr/bin/git version
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1013343Z git version 2.56.1
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1025674Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1035042Z Temporarily overriding HOME='/home/runner/work/_temp/7cb6e440-d6bd-43f4-a9ad-f5ace227d55c' before making global git config changes
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1036470Z Adding repository directory to the temporary git global config as a safe directory
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1038676Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1095089Z Deleting the contents of '/home/runner/work/spatial-ai/spatial-ai'
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1098238Z ##[group]Initializing the repository
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1101448Z [command]/usr/bin/git init /home/runner/work/spatial-ai/spatial-ai
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1206933Z hint: Using 'master' as the name for the initial branch. This default branch name
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1208475Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1209398Z hint: to use in all of your new repositories, which will suppress this warning,
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1209952Z hint: call:
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1210186Z hint:
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1210540Z hint: 	git config --global init.defaultBranch <name>
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1210895Z hint:
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1211227Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1211777Z hint: 'development'. The just-created branch can be renamed via this command:
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1212193Z hint:
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1212505Z hint: 	git branch -m <name>
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1213038Z hint:
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1213938Z hint: Disable this message with "git config set advice.defaultBranchName false"
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1216596Z Initialized empty Git repository in /home/runner/work/spatial-ai/spatial-ai/.git/
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1227239Z [command]/usr/bin/git remote add origin https://github.com/walkzzz/spatial-ai
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1278065Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1278563Z ##[group]Disabling automatic garbage collection
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1281577Z [command]/usr/bin/git config --local gc.auto 0
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1311961Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1312414Z ##[group]Setting up auth
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1317596Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1347342Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1739942Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1767757Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.1981621Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.2009224Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.2225116Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.2256404Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.2256979Z ##[group]Fetching the repository
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.2262288Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +695164575688800ed06ceb206738f2ab0ab8af74:refs/remotes/origin/main
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8500558Z From https://github.com/walkzzz/spatial-ai
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8502660Z  * [new ref]         695164575688800ed06ceb206738f2ab0ab8af74 -> origin/main
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8507034Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8508053Z ##[group]Determining the checkout info
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8509142Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8511267Z [command]/usr/bin/git sparse-checkout disable
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8557716Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8582533Z ##[group]Checking out the ref
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8585030Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8968333Z Switched to a new branch 'main'
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8972700Z branch 'main' set up to track 'origin/main'.
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.8978516Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.9015133Z [command]/usr/bin/git log -1 --format=%H
+H3 spherical index (optional, warn mode)	Run actions/checkout@v4	2026-12-25T12:47:32.9035425Z 695164575688800ed06ceb206738f2ab0ab8af74
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	﻿2026-12-25T12:47:32.9350844Z ##[group]Run actions/setup-python@v5
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:32.9351595Z with:
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:32.9352119Z   python-version: 3.12
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:32.9352729Z   check-latest: false
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:32.9358655Z   token: ***
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:32.9359218Z   update-environment: true
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:32.9359875Z   allow-prereleases: false
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:32.9360522Z   freethreaded: false
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:32.9361102Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:33.0203403Z ##[group]Installed versions
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:33.0289726Z (node:2123) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:33.0291564Z (Use `node --trace-deprecation ...` to show where the warning was created)
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:33.0292826Z Successfully set up CPython (3.12.16)
+H3 spherical index (optional, warn mode)	Run actions/setup-python@v5	2026-12-25T12:47:33.0294253Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	﻿2026-12-25T12:47:33.0474060Z ##[group]Run sudo apt-get update && sudo apt-get install -y ninja-build libh3-dev
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.0475566Z ^[[36;1msudo apt-get update && sudo apt-get install -y ninja-build libh3-dev^[[0m
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.0537601Z shell: /usr/bin/bash -e {0}
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.0539016Z env:
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.0540083Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.0541727Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.0543853Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.0545795Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.0546931Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.0548877Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.0550616Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.1277227Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.1687802Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.1694997Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.1745875Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.1784856Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.1811613Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.1979242Z Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [247 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.1996621Z Get:7 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1091 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2133783Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [238 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2148660Z Get:16 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [233 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2214846Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [818 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2217457Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2226857Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [790 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2269121Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2285104Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2295137Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2303524Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [873 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2344346Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [192 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2779199Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2800181Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2812263Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [692 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2838987Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [148 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2852695Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:33.2860187Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:35.3205051Z Fetched 6939 kB in 0s (17.5 MB/s)
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:35.7470596Z Reading package lists...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:35.7751635Z Reading package lists...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:35.9004939Z Building dependency tree...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:35.9009824Z Reading state information...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:35.9663822Z Solving dependencies...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.0302813Z The following additional packages will be installed:
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.0307348Z   libh3-1
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.0460752Z The following NEW packages will be installed:
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.0462763Z   libh3-1 libh3-dev ninja-build
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.0621947Z 0 upgraded, 3 newly installed, 0 to remove and 106 not upgraded.
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.0622414Z Need to get 256 kB of archives.
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.1575597Z After this operation, 733 kB of additional disk space will be used.
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.1576052Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.1576616Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libh3-1 amd64 4.4.1-1 [61.2 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.2229407Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libh3-dev amd64 4.4.1-1 [22.1 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.2575840Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 ninja-build amd64 1.13.2-1 [173 kB]
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.4860786Z Fetched 256 kB in 0s (1237 kB/s)
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5041495Z Selecting previously unselected package libh3-1:amd64.
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5261804Z (Reading database ... 
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5262078Z (Reading database ... 5%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5262314Z (Reading database ... 10%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5262681Z (Reading database ... 15%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5262979Z (Reading database ... 20%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5263354Z (Reading database ... 25%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5263586Z (Reading database ... 30%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5263895Z (Reading database ... 35%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5264155Z (Reading database ... 40%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5264413Z (Reading database ... 45%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5265019Z (Reading database ... 50%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.5925125Z (Reading database ... 55%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.6938009Z (Reading database ... 60%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.7271362Z (Reading database ... 65%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.7598310Z (Reading database ... 70%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.7922493Z (Reading database ... 75%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:36.8919670Z (Reading database ... 80%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.0374596Z (Reading database ... 85%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.2364219Z (Reading database ... 90%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4012734Z (Reading database ... 95%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4013054Z (Reading database ... 100%
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4013466Z (Reading database ... 214874 files and directories currently installed.)
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4049059Z Preparing to unpack .../libh3-1_4.4.1-1_amd64v3.deb ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4076034Z Unpacking libh3-1:amd64 (4.4.1-1) ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4289736Z Selecting previously unselected package libh3-dev:amd64.
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4394553Z Preparing to unpack .../libh3-dev_4.4.1-1_amd64v3.deb ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4402034Z Unpacking libh3-dev:amd64 (4.4.1-1) ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4611957Z Selecting previously unselected package ninja-build.
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4716087Z Preparing to unpack .../ninja-build_1.13.2-1_amd64v3.deb ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.4722899Z Unpacking ninja-build (1.13.2-1) ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.5202104Z Setting up ninja-build (1.13.2-1) ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.5221438Z Setting up libh3-1:amd64 (4.4.1-1) ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.5240748Z Setting up libh3-dev:amd64 (4.4.1-1) ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.5261408Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.7227938Z Processing triggers for man-db (2.13.1-1build1) ...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:37.7248585Z Not building database; man-db/auto-update is not 'true'.
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1679079Z 
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1679624Z Running kernel seems to be up-to-date.
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1679816Z 
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1679882Z Restarting services...
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1749360Z 
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1749788Z Service restarts being deferred:
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1752471Z  systemctl restart hosted-compute-agent.service
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1752851Z 
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1753319Z No containers need to be restarted.
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1753499Z 
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1753611Z No user sessions are running outdated binaries.
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1753799Z 
+H3 spherical index (optional, warn mode)	Install libh3 and Ninja	2026-12-25T12:47:38.1754303Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+H3 spherical index (optional, warn mode)	Configure H3 build	﻿2026-12-25T12:47:38.8065056Z ##[group]Run cmake -S . -B build-h3 -G Ninja -DCMAKE_BUILD_TYPE=Release -DSPATIALAI_WITH_H3=ON -DSPATIALAI_WITH_CERES=OFF -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_SPATIALINDEX=OFF -DSPATIALAI_WITH_OPENCV=OFF -DSPATIALAI_WITH_OPEN3D=OFF -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:38.8066199Z ^[[36;1mcmake -S . -B build-h3 -G Ninja -DCMAKE_BUILD_TYPE=Release -DSPATIALAI_WITH_H3=ON -DSPATIALAI_WITH_CERES=OFF -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_SPATIALINDEX=OFF -DSPATIALAI_WITH_OPENCV=OFF -DSPATIALAI_WITH_OPEN3D=OFF -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON^[[0m
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:38.8097936Z shell: /usr/bin/bash -e {0}
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:38.8098086Z env:
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:38.8098250Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:38.8098505Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:38.8098752Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:38.8099007Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:38.8099235Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:38.8099461Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:38.8099653Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.0115036Z -- The CXX compiler identification is GNU 15.2.0
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.0239989Z -- Detecting CXX compiler ABI info
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.0802459Z -- Detecting CXX compiler ABI info - done
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.0910081Z -- Check for working CXX compiler: /usr/bin/c++ - skipped
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.0915857Z -- Detecting CXX compile features
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.0937769Z -- Detecting CXX compile features - done
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2040671Z -- 
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2040932Z -- SpatialAI 0.1.0 configuration
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2041179Z --   Build type          : Release
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2041429Z --   Compiler            : GNU 15.2.0
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2041688Z --   Shared libs         : OFF
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2041953Z --   Apps / Examples     : ON / ON
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2042184Z --   Tests / Benchmarks  : ON / ON
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2042588Z --   Optional deps       : Eigen=OFF OpenCV= Ceres=OFF GTSAM=OFF SpatialIndex=OFF H3=ON Open3D=OFF
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2043049Z -- 
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2047320Z -- Configuring done (0.4s)
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2314535Z -- Generating done (0.0s)
+H3 spherical index (optional, warn mode)	Configure H3 build	2026-12-25T12:47:39.2317578Z -- Build files have been written to: /home/runner/work/spatial-ai/spatial-ai/build-h3
+H3 spherical index (optional, warn mode)	Build	﻿2026-12-25T12:47:39.2402500Z ##[group]Run cmake --build build-h3 -j
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2402832Z ^[[36;1mcmake --build build-h3 -j^[[0m
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2432939Z shell: /usr/bin/bash -e {0}
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2433091Z env:
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2433352Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2433600Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2433837Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2434054Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2434272Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2434489Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2434809Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.2520222Z [0/2] Re-checking globbed directories...
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.7554558Z [1/79] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/log.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.7849631Z [2/79] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/se3.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.7924357Z [3/79] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/depth.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:39.8462758Z [4/79] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/camera.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:40.0689299Z [5/79] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/spatial.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:40.1504027Z [6/79] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/config.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:40.3574435Z [7/79] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/pointcloud.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:40.5044262Z [8/79] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/scene_graph.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:40.9304604Z [9/79] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/generation.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:40.9354239Z [10/79] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/triangulation.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:40.9618129Z [11/79] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/representation.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:40.9665728Z [12/79] Linking CXX static library modules/core/libspatialai_core.a
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:41.0784077Z [13/79] Linking CXX static library modules/geometry/libspatialai_geometry.a
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:41.3784460Z [14/79] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/gaussian_splat_io.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:41.5315020Z [15/79] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/pose_graph_backends.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:41.6334224Z [16/79] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:41.6724374Z [17/79] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/structured_latent.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:41.8974575Z [18/79] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/grid_map.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:42.1874508Z [19/79] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/geo.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:42.2614241Z [20/79] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/slam.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:42.5854366Z [21/79] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:42.6274387Z [22/79] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/planner.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:42.6314191Z [23/79] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/g2o.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:42.7614202Z [24/79] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/index.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:42.9524427Z [25/79] Building CXX object tests/CMakeFiles/spatialai_test_main.dir/test_main.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:42.9554262Z [26/79] Linking CXX static library modules/perception/libspatialai_perception.a
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:43.0514976Z [27/79] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/geonames.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:43.0904223Z [28/79] Linking CXX static library modules/generation/libspatialai_generation.a
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:43.1114327Z [29/79] Linking CXX static library modules/reasoning/libspatialai_reasoning.a
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:43.2184637Z [30/79] Linking CXX static library modules/reconstruction/libspatialai_reconstruction.a
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:43.2484196Z [31/79] Linking CXX static library modules/slam/libspatialai_slam.a
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:43.5974352Z [32/79] Building CXX object examples/CMakeFiles/example_astar.dir/astar.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:43.8354447Z [33/79] Building CXX object examples/CMakeFiles/example_camera.dir/camera.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:43.9624363Z [34/79] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index_h3.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:44.0504455Z [35/79] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:44.0684863Z [36/79] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/vla.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:44.2324163Z [37/79] Linking CXX static library modules/embodied/libspatialai_embodied.a
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:44.2400499Z [38/79] Linking CXX static library modules/gis/libspatialai_gis.a
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:44.2494223Z [39/79] Building CXX object apps/spatialai_cli/CMakeFiles/spatialai_cli.dir/src/main.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:44.4078101Z [40/79] Building CXX object examples/CMakeFiles/example_pose_graph.dir/pose_graph.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:44.4934352Z [41/79] Building CXX object examples/CMakeFiles/example_structured_latent.dir/structured_latent.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:44.5414483Z [42/79] Building CXX object examples/CMakeFiles/example_vln_sim.dir/vln_sim.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:44.9854380Z [43/79] Building CXX object benchmarks/CMakeFiles/bench_pointcloud.dir/bench_pointcloud.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:44.9914144Z [44/79] Building CXX object benchmarks/CMakeFiles/bench_pose_graph.dir/bench_pose_graph.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:45.7074392Z [45/79] Building CXX object benchmarks/CMakeFiles/bench_imu_factor_graph.dir/bench_imu_factor_graph.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:45.7630616Z [46/79] Building CXX object benchmarks/CMakeFiles/bench_spatial_index.dir/bench_spatial_index.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:45.8709084Z [47/79] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_dataset.dir/bench_pose_graph_dataset.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:45.8794106Z [48/79] Linking CXX static library tests/libspatialai_test_main.a
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:46.1344391Z [49/79] Building CXX object benchmarks/CMakeFiles/bench_radiance_field.dir/bench_radiance_field.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:46.4094484Z [50/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_geometry.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:46.6358795Z [51/79] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_isam2.dir/bench_pose_graph_isam2.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:46.6664525Z [52/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_perception.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:46.8574627Z [53/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_core.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:46.9744368Z [54/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reasoning.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:47.1704454Z [55/79] Building CXX object benchmarks/CMakeFiles/bench_spherical_index_dataset.dir/bench_spherical_index_dataset.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:47.3554289Z [56/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reconstruction.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:47.7254531Z [57/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.3038176Z [58/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.3974394Z [59/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_imu.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.4757673Z [60/79] Linking CXX executable apps/spatialai_cli/spatialai_cli
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.5194146Z [61/79] Linking CXX executable examples/example_camera
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.6458925Z [62/79] Linking CXX executable examples/example_astar
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.6974198Z [63/79] Linking CXX executable examples/example_pose_graph
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.7684371Z [64/79] Linking CXX executable examples/example_vln_sim
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.7844646Z [65/79] Linking CXX executable examples/example_structured_latent
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.9107537Z [66/79] Linking CXX executable benchmarks/bench_pose_graph
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.9133921Z [67/79] Linking CXX executable benchmarks/bench_pointcloud
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.9213840Z [68/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_g2o.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.9734260Z [69/79] Linking CXX executable benchmarks/bench_imu_factor_graph
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:48.9935151Z [70/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_radiance.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:49.0274459Z [71/79] Linking CXX executable benchmarks/bench_spatial_index
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:49.0704399Z [72/79] Linking CXX executable benchmarks/bench_pose_graph_dataset
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:49.0704880Z [73/79] Linking CXX executable benchmarks/bench_pose_graph_isam2
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:49.0705187Z [74/79] Linking CXX executable benchmarks/bench_spherical_index_dataset
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:49.1006395Z [75/79] Linking CXX executable benchmarks/bench_radiance_field
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:49.5276160Z [76/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:49.8433900Z [77/79] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+H3 spherical index (optional, warn mode)	Build	2026-12-25T12:47:49.8911167Z [78/79] Linking CXX executable tests/spatialai_tests
+H3 spherical index (optional, warn mode)	Test with JUnit report	﻿2026-12-25T12:47:49.8956592Z ##[group]Run ctest --test-dir build-h3 --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-h3/ctest-junit.xml"
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:49.8957359Z ^[[36;1mctest --test-dir build-h3 --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-h3/ctest-junit.xml"^[[0m
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:49.8997275Z shell: /usr/bin/bash -e {0}
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:49.8997511Z env:
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:49.8997747Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:49.8998152Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:49.8998541Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:49.8998896Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:49.8999256Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:49.8999616Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:49.8999918Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:50.6914490Z Test project /home/runner/work/spatial-ai/spatial-ai/build-h3
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:50.7421529Z     Start 1: spatialai_unit_tests
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:50.8310957Z 1/1 Test #1: spatialai_unit_tests .............   Passed    0.09 sec
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:50.8318843Z 
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:50.8318946Z 100% tests passed out of 1
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:50.8319094Z 
+H3 spherical index (optional, warn mode)	Test with JUnit report	2026-12-25T12:47:50.8319193Z Total Test time (real) =   0.14 sec
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	﻿2026-12-25T12:47:50.8642162Z ##[group]Run python3 scripts/quality_metrics.py --junit "$GITHUB_WORKSPACE/build-h3/ctest-junit.xml" --gates scripts/quality_gates.json --output h3-quality-report.json
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.8643369Z ^[[36;1mpython3 scripts/quality_metrics.py --junit "$GITHUB_WORKSPACE/build-h3/ctest-junit.xml" --gates scripts/quality_gates.json --output h3-quality-report.json^[[0m
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.8683894Z shell: /usr/bin/bash -e {0}
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.8684143Z env:
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.8684402Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.8684819Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.8685215Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.8685576Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.8685955Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.8686315Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.8686642Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9679569Z {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9679826Z   "state_vector": {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9680063Z     "p": 1.0,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9680263Z     "c_delta": null,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9680462Z     "d": null,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9680637Z     "e": null,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9680814Z     "tau": null,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9680992Z     "t_fb": null,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9681169Z     "f": null,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9681352Z     "source": {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9681650Z       "p": "/home/runner/work/spatial-ai/spatial-ai/build-h3/ctest-junit.xml",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9681999Z       "c_delta": "unavailable"
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9682214Z     }
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9682377Z   },
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9682492Z   "normalised": {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9682612Z     "p": 1.0
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9682912Z   },
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9683022Z   "health": 1.0,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9683296Z   "classification": "healthy",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9683449Z   "completeness": 0.15,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9683581Z   "collection": {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9683713Z     "ctest": {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9683829Z       "passed": 1,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9683946Z       "failed": 0,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9684065Z       "skipped": 0,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9684187Z       "executed": 1
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9684302Z     },
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9684440Z     "exemptions_file": "scripts/gate_exemptions.json"
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9684608Z   },
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9684716Z   "warnings": [
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9684907Z     "component 'c_delta' unavailable; excluded from H (weight redistributed)",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9685178Z     "component 'd' unavailable; excluded from H (weight redistributed)",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9685426Z     "component 'e' unavailable; excluded from H (weight redistributed)",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9685673Z     "component 'tau' unavailable; excluded from H (weight redistributed)",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9685955Z     "component 't_fb' unavailable; excluded from H (weight redistributed)",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9686203Z     "component 'f' unavailable; excluded from H (weight redistributed)",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9686536Z     "health estimate based on only 15% of gate weight; treat H as provisional until missing components are instrumented"
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9686809Z   ],
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9686917Z   "gates": {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9687037Z     "mode": "enforce",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9687171Z     "verdict": "pass",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9687304Z     "policy": "listed",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9687433Z     "enforce_gates": [
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9687557Z       "min_health",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9687678Z       "min_pass_rate"
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9687798Z     ],
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9687905Z     "checks": [
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9688024Z       {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9688143Z         "gate": "min_pass_rate",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9688290Z         "actual": 1.0,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9688419Z         "threshold": 1.0,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9688632Z         "op": ">=",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9688791Z         "status": "pass",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9688928Z         "enforced": true
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9689192Z       },
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9689299Z       {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9689415Z         "gate": "min_diff_coverage",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9689568Z         "actual": null,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9689697Z         "threshold": 0.8,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9689824Z         "op": ">=",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9689949Z         "status": "unknown",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9690087Z         "enforced": false
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9690210Z       },
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9690314Z       {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9690430Z         "gate": "max_escape_rate",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9690581Z         "actual": null,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9690722Z         "threshold": 0.08,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9690856Z         "op": "<=",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9690978Z         "status": "unknown",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9691112Z         "enforced": false
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9691237Z       },
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9691340Z       {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9691454Z         "gate": "max_feedback_minutes",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9691606Z         "actual": null,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9691737Z         "threshold": 10,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9691861Z         "op": "<=",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9691984Z         "status": "unknown",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9692116Z         "enforced": false
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9692242Z       },
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9692348Z       {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9692464Z         "gate": "max_flaky_rate",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9692606Z         "actual": null,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9692732Z         "threshold": 0.02,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9692861Z         "op": "<=",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9692979Z         "status": "unknown",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9693113Z         "enforced": false
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9693422Z       },
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9693526Z       {
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9693638Z         "gate": "min_health",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9693775Z         "actual": 1.0,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9694003Z         "threshold": 0.18,
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9694131Z         "op": ">=",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9694252Z         "status": "pass",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9694381Z         "enforced": true
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9694510Z       }
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9694611Z     ],
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9694718Z     "failed": [],
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9694837Z     "blocking": [],
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9694953Z     "exempted": [],
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9695078Z     "expired_exemptions": [],
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9695214Z     "unknown": [
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9695341Z       "min_diff_coverage",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9695472Z       "max_escape_rate",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9695626Z       "max_feedback_minutes",
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9695762Z       "max_flaky_rate"
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9695878Z     ]
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9695985Z   }
+H3 spherical index (optional, warn mode)	Health gates (warn mode)	2026-12-25T12:47:50.9696087Z }
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	﻿2026-12-25T12:47:50.9753409Z ##[group]Run bash scripts/fetch_geonames_global.sh
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9753656Z ^[[36;1mbash scripts/fetch_geonames_global.sh^[[0m
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9781560Z shell: /usr/bin/bash -e {0}
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9781700Z env:
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9781854Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9782091Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9782323Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9782539Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9782750Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9782961Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9783288Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:50.9887678Z fetch         cities1000.txt <- https://raw.githubusercontent.com/nabilashraf/cities1000/f116e7280babe97675646beb4d24c8e4bc4565f7/cities1000.txt
+H3 spherical index (optional, warn mode)	Fetch public GeoNames cities1000 dataset	2026-12-25T12:47:51.6227318Z ok            cities1000.txt 2da58594ccb70088a3ecefa18acf50ee129b5e05c3db207e668bfffb27bdf6ae bytes=23121235
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	﻿2026-12-25T12:47:51.6252412Z ##[group]Run ./build-h3/benchmarks/bench_spherical_index_dataset | tee global-index-benchmark.txt
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6252835Z ^[[36;1m./build-h3/benchmarks/bench_spherical_index_dataset | tee global-index-benchmark.txt^[[0m
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6253101Z ^[[36;1m{^[[0m
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6253425Z ^[[36;1m  echo "### Global spherical-index benchmark (S14 / H3 fast path)"^[[0m
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6253640Z ^[[36;1m  cat global-index-benchmark.txt^[[0m
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6253809Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6283256Z shell: /usr/bin/bash -e {0}
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6283401Z env:
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6283557Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6283797Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6284032Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6284254Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6284467Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6284722Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:51.6284903Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2755544Z dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2756907Z backend=brute-force available=1 queries=100 build_ms=0.296006 radius_10km_hits_avg=6.54 radius_10km_ms_p50=4.295749 radius_10km_ms_p85=4.52578295 radius_10km_ms_p95=4.8413627 radius_100km_hits_avg=264.52 radius_100km_ms_p50=4.3696705 radius_100km_ms_p85=4.52871745 radius_100km_ms_p95=4.6128065 radius_1000km_hits_avg=11053.18 radius_1000km_ms_p50=4.474598 radius_1000km_ms_p85=4.62766305 radius_1000km_ms_p95=4.70922135 bbox2deg_hits_avg=305.47 bbox2deg_ms_p50=0.1209775 bbox2deg_ms_p85=0.1730203 bbox2deg_ms_p95=0.18251875 nearest_ms_p50=4.3318235 nearest_ms_p85=4.5933173 nearest_ms_p95=4.7630629
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2758737Z backend=geohash available=1 queries=100 build_ms=34.555325 radius_10km_hits_avg=6.54 radius_10km_ms_p50=0.010511 radius_10km_ms_p85=0.01533215 radius_10km_ms_p95=0.01884295 radius_100km_hits_avg=264.52 radius_100km_ms_p50=0.046019 radius_100km_ms_p85=0.1306416 radius_100km_ms_p95=0.1770279 radius_1000km_hits_avg=11053.18 radius_1000km_ms_p50=0.8040365 radius_1000km_ms_p85=3.6421737 radius_1000km_ms_p95=4.5106795 bbox2deg_hits_avg=305.47 bbox2deg_ms_p50=0.0434205 bbox2deg_ms_p85=0.0787306 bbox2deg_ms_p95=0.0996118 nearest_ms_p50=3.4055175 nearest_ms_p85=3.56369 nearest_ms_p95=3.6878998
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2760703Z backend=h3 available=1 queries=100 build_ms=119.916784 radius_10km_hits_avg=6.54 radius_10km_ms_p50=0.006815 radius_10km_ms_p85=0.008572 radius_10km_ms_p95=0.012171 radius_100km_hits_avg=264.52 radius_100km_ms_p50=0.1041565 radius_100km_ms_p85=0.1390378 radius_100km_ms_p95=0.16770015 radius_1000km_hits_avg=11053.18 radius_1000km_ms_p50=0.291239 radius_1000km_ms_p85=0.9369472 radius_1000km_ms_p95=1.20176355 bbox2deg_hits_avg=305.47 bbox2deg_ms_p50=0.015108 bbox2deg_ms_p85=0.0314648 bbox2deg_ms_p95=0.03709605 nearest_ms_p50=0.0292685 nearest_ms_p85=0.0538515 nearest_ms_p95=0.12226355
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2761649Z h3_available=1
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2761775Z parity=ok
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2761901Z h3_radius_10km_speedup=630.3373441
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2762058Z h3_radius_100km_speedup=41.95293141
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2762211Z h3_radius_1000km_speedup=15.36400688
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2762362Z h3_bbox2deg_speedup=8.007512576
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2762511Z h3_nearest_speedup=148.0029212
+H3 spherical index (optional, warn mode)	Global spherical-index benchmark (S14 / H3 fast path)	2026-12-25T12:47:54.2762649Z criterion=ok
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	﻿2026-12-25T12:47:54.2876566Z ##[group]Run actions/upload-artifact@v4
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2876740Z with:
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2876867Z   name: h3-backend
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2877074Z   path: build-h3/ctest-junit.xml
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	h3-quality-report.json
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	global-index-benchmark.txt
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2877322Z   if-no-files-found: ignore
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2877465Z   compression-level: 6
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2877594Z   overwrite: false
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2877734Z   include-hidden-files: false
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2877869Z env:
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2878022Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2878259Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2878499Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2878719Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2878934Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2879148Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.2879380Z ##[endgroup]
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.3878725Z (node:2760) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.3879255Z (Use `node --trace-deprecation ...` to show where the warning was created)
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.3922299Z Multiple search paths detected. Calculating the least common ancestor of all paths
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.3926924Z The least common ancestor is /home/runner/work/spatial-ai/spatial-ai. This will be the root directory of the artifact
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.3927601Z With the provided path, there will be 3 files uploaded
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.3928224Z Artifact name is valid!
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.3928488Z Root directory input is valid!
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.6639821Z Beginning upload of artifact content to blob storage
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.6762842Z (node:2760) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.8433667Z Uploaded bytes 2446
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.8907089Z Finished uploading artifact content to blob storage!
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.8911359Z SHA256 digest of uploaded artifact zip is 3b4e9b557c795e3e649dea7a021206ce07f810760201f95e674932d8398c1648
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:54.8911840Z Finalizing artifact upload
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:55.2334644Z Artifact h3-backend.zip successfully finalized. Artifact ID 17848439202
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:55.2335242Z Artifact h3-backend has been successfully uploaded! Final size is 2446 bytes. Artifact ID is 17848439202
+H3 spherical index (optional, warn mode)	Upload H3 artifacts	2026-12-25T12:47:55.2339156Z Artifact download URL: https://github.com/walkzzz/spatial-ai/actions/runs/51787410930/artifacts/17848439202
+H3 spherical index (optional, warn mode)	Post Run actions/setup-python@v5	﻿2026-12-25T12:47:55.2491922Z Post job cleanup.
+H3 spherical index (optional, warn mode)	Post Run actions/setup-python@v5	2026-12-25T12:47:55.3239491Z (node:2772) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+H3 spherical index (optional, warn mode)	Post Run actions/setup-python@v5	2026-12-25T12:47:55.3239974Z (Use `node --trace-deprecation ...` to show where the warning was created)
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	﻿2026-12-25T12:47:55.3334552Z Post job cleanup.
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.3910106Z [command]/usr/bin/git version
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.3942310Z git version 2.56.1
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.3966946Z Temporarily overriding HOME='/home/runner/work/_temp/6b0cad01-36e5-48e3-92f7-e6d9573d5994' before making global git config changes
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.3967673Z Adding repository directory to the temporary git global config as a safe directory
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.3970000Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.4015849Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.4048288Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.4399249Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.4425285Z http.https://github.com/.extraheader
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.4434492Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.4469992Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.4777450Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+H3 spherical index (optional, warn mode)	Post Run actions/checkout@v4	2026-12-25T12:47:55.4809635Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+H3 spherical index (optional, warn mode)	Complete job	﻿2026-12-25T12:47:55.5167806Z Cleaning up orphan processes
+H3 spherical index (optional, warn mode)	Complete job	2026-12-25T12:47:55.5418815Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
