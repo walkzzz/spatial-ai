@@ -137,5 +137,6 @@ bash scripts/fetch_geonames_global.sh --verify-only
 ## 7. CI 与收口证据
 
 - 本地证据目录：`.csiv/s15/evidence/`（red-build、五套构建/测试、公开基准、零依赖基准、legacy 基准、verify-summary、doc-audit、value-dashboard、format-check、ci-run 日志）；
-- CI 推送后连续两次 11/11 jobs success 的 run id 与关键日志回写见 `.csiv/s15/evidence/ci-run-*.log`；
+- CI 推送后运行：run `51796889332`（`7cf65ba`）11/11 jobs success；`R*-tree spatial index` 作业 `100% tests passed out of 1`，公开基准 `rstar_available=1 parity=ok criterion=ok`，半径/bbox/nearest P50 加速 `18.07×/17.90×/18.97×`，构建 45.00× 慢；
+- 连续第二绿 run id 与关键日志回写见 `.csiv/s15/evidence/ci-run-*.log`；
 - 复盘/度量/问题关闭记录：`.csiv/issues.json`、`.csiv/复盘报告.md`、`.csiv/s15/执行报告.md`。
