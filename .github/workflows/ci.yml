@@ -190,7 +190,7 @@ jobs:
           if-no-files-found: ignore
 
   spatialindex-backend:
-    name: R-tree spatial index (optional, warn mode)
+    name: R*-tree spatial index (optional, warn mode)
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
@@ -203,13 +203,16 @@ jobs:
       - name: Install libspatialindex and Ninja
         run: sudo apt-get update && sudo apt-get install -y ninja-build libspatialindex-dev
 
-      - name: Configure R-tree build
+      - name: Configure R*-tree build
         run: >
           cmake -S . -B build-spatialindex -G Ninja
           -DCMAKE_BUILD_TYPE=Release
           -DSPATIALAI_WITH_SPATIALINDEX=ON
           -DSPATIALAI_WITH_CERES=OFF
           -DSPATIALAI_WITH_GTSAM=OFF
+          -DSPATIALAI_WITH_H3=OFF
+          -DSPATIALAI_WITH_OPENCV=OFF
+          -DSPATIALAI_WITH_OPEN3D=OFF
           -DSPATIALAI_BUILD_BENCHMARKS=ON
           -DSPATIALAI_WARNINGS_AS_ERRORS=ON
 
@@ -226,12 +229,19 @@ jobs:
           --gates scripts/quality_gates.json
           --output spatialindex-quality-report.json
 
+      - name: Fetch public GeoNames cities1000 dataset
+        run: bash scripts/fetch_geonames_global.sh
+
       - name: Spatial-index comparison benchmark
         run: |
           ./build-spatialindex/benchmarks/bench_spatial_index | tee spatialindex-benchmark.txt
+          ./build-spatialindex/benchmarks/bench_spatial_index_dataset | tee spatial-index-dataset-benchmark.txt
           {
-            echo "### Spatial-index backend benchmark"
+            echo "### Spatial-index backend benchmarks"
+            echo '#### Synthetic 1e5 points'
             cat spatialindex-benchmark.txt
+            echo '#### Public GeoNames cities1000 planar index (S15 / R*-tree L2)'
+            cat spatial-index-dataset-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload spatial-index artifacts
@@ -243,6 +253,7 @@ jobs:
             build-spatialindex/ctest-junit.xml
             spatialindex-quality-report.json
             spatialindex-benchmark.txt
+            spatial-index-dataset-benchmark.txt
           if-no-files-found: ignore
 
   h3-backend:

@@ -212,6 +212,27 @@ All notable changes to this project are documented here. The format follows
   123 zero/Clang/ASan); ASan clean; `ISpatialIndex` remains **L1**; report
   `docs/s14-h3-fastpath-report.md`, ADR D16, environment-matrix section 18; evidence in `.csiv/s14/`.
 
+- S15: explicit R*-tree backend (`ISpatialIndex` L1 -> **L2**) — new
+  `SpatialIndexBackend::RStarTree` (`name() == "rstar"`) backed by an independent
+  `RStarTreeSpatialIndex` that uses a libspatialindex `RV_RSTAR` directory over 1-coordinate-unit
+  cells (`fillFactor=0.7`, index/leaf capacity 16, `Region` payload = bucket index), contiguous
+  per-cell point buckets with exact closed-interval filtering, and nearest-neighbour bucket
+  pre-scan plus radius-D region refinement; `Auto`/`RTree` keep the legacy point-level R*-tree
+  (`rtree`) and zero-dependency fallbacks (`Auto` -> `Flat`, explicit backends -> `nullptr`).
+  New `bench_spatial_index_dataset` loads the pinned GeoNames cities1000 dataset and, with a fixed
+  seed, runs 100 planar queries (80 sampled cities + 20 uniform points) measuring 1-degree radius,
+  2x2-degree bbox, nearest and build time against Flat; parity is checksum/distance based, and the
+  pre-registered criterion (`parity=ok`, radius P50 >=2x, bbox P50 >=5x; thresholds not lowered
+  after the first 2.49x bbox failure) is enforced with non-zero exit. Public benchmark
+  (`build/s15-rstar`, 135,233 cities): `parity=ok criterion=ok`, Flat build 1.58 ms vs RStarTree
+  70.99 ms (44.9x slower), P50 0.10387 -> 0.0077935 ms for 1-degree radius (13.33x), 0.118874 ->
+  0.006923 ms for 2-degree bbox (17.17x), 0.098233 -> 0.0090405 ms for nearest (10.87x);
+  zero-dependency build prints `rstar_available=0 parity=ok criterion=ok`; legacy synthetic
+  `bench_spatial_index` remains parity=ok. 2 new non-conditional tests (zero/Clang/ASan 125, dual
+  and GTSAM-only 136); CI `spatialindex-backend` job now fetches GeoNames and runs both benchmarks;
+  report `docs/s15-rstar-l2-report.md`, ADR D17, environment-matrix section 19; evidence in
+  `.csiv/s15/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

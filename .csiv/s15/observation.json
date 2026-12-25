@@ -1,0 +1,6 @@
+{
+  "sprint": "S15-RSTAR-L2-PUBLIC",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s15/evidence/s15-rstar-tests.log 136/136; s15-gtsam-tests.log 136/136; s15-zero-bench-tests.log 125/125; s15-clang-tests.log 125/125; s15-asan-tests.log 125/125; ci-tests.log 125/125",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

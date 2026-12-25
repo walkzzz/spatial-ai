@@ -1,0 +1,11 @@
+ledger: sprint=S15-RSTAR-L2-PUBLIC ISpatialIndex=L2 criterion_met=True PoseGraphSolver=L3
+.csiv/s15/evidence/s15-rstar-tests.log: 136 test(s), 0 failure(s)
+.csiv/s15/evidence/s15-gtsam-tests.log: 136 test(s), 0 failure(s)
+.csiv/s15/evidence/s15-zero-bench-tests.log: 125 test(s), 0 failure(s)
+.csiv/s15/evidence/s15-clang-tests.log: 125 test(s), 0 failure(s)
+.csiv/s15/evidence/s15-asan-tests.log: 125 test(s), 0 failure(s)
+.csiv/s15/evidence/rstar-public.log: parity=ok criterion=ok
+.csiv/s15/evidence/zero-rstar-public.log: parity=ok criterion=ok
+.csiv/s15/evidence/legacy-bench.log: parity=ok criterion=n/a
+report refs checked: 8 files
+DOC AUDIT OK

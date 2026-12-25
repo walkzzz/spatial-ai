@@ -1,20 +1,20 @@
 {
-  "task_id": "S14-H3-SPHERICAL-FASTPATH",
+  "task_id": "S15-RSTAR-L2-PUBLIC",
   "tier": "M",
   "stage": "DONE",
-  "goal": "优化 H3 球面索引大半径查询、bbox 与最近邻：{9,6,3,0} 四档多分辨率 + 0.25° 纬度带剪枝；公开 GeoNames cities1000 基准证明 10/100/1000 km P50 加速 ≥5×、2° bbox ≥3×、nearest ≥5×、构建 ≤3× S12 基线且 parity=ok；ISpatialIndex 维持 L1",
-  "spec": ".csiv/s14/规格卡.md",
-  "task_card": ".csiv/s14/任务卡.md",
-  "verification_matrix": ".csiv/s14/验证矩阵.md",
-  "base_commit": "4c448c4",
-  "head": "6951645",
+  "goal": "新增显式 SpatialIndexBackend::RStarTree 分桶 R*-tree 后端与公开 GeoNames cities1000 平面索引基准，公开基准 parity=ok 且 1° 半径 P50 加速 >=2x、2° bbox >=5x，ISpatialIndex 由 L1 升 L2；旧 Auto/RTree 与零依赖回退保持不变",
+  "spec": ".csiv/s15/规格卡.md",
+  "task_card": ".csiv/s15/任务卡.md",
+  "verification_matrix": ".csiv/s15/验证矩阵.md",
+  "base_commit": "8daf2e3",
+  "head": "pending",
   "status": "done",
-  "skill_version": "1.26.1 (private copy auto-synced via sync_publish --mode auto; doctor PASS; maturity M1 gate_fit effective; 度量 insufficient-data)",
+  "skill_version": "1.27.0 (private copy auto-synced via sync_publish --mode auto; doctor PASS; maturity M1 gate_fit effective; 度量 insufficient-data)",
   "started_at": "2026-12-25",
   "finished_at": "2026-12-25",
   "verify": {
-    "tests": "123/123 zero-dependency ci -j; 134/134 Ceres+GTSAM+H3 /WX; 134/134 GTSAM-only /WX; 123/123 zero-dependency+bench; 123/123 clang 18; 123/123 ASan",
-    "asan": "123/123 clean",
+    "tests": "125/125 zero-dependency ci -j; 136/136 Ceres+GTSAM+libspatialindex /WX; 136/136 GTSAM-only /WX; 125/125 zero-dependency+bench; 125/125 clang 18; 125/125 ASan/UBSan",
+    "asan": "125/125 clean",
     "quality_verdict": "pass",
     "gate_mode": "enforce",
     "enforce_gates": [
@@ -33,134 +33,100 @@
       "accepted": 135233,
       "skipped": 0,
       "queries": 100,
-      "h3_available": true,
+      "city_queries": 80,
+      "uniform_queries": 20,
+      "rstar_available": true,
       "parity": "ok",
       "criterion": "ok",
       "build_ms": {
-        "brute": 1.057441,
-        "geohash": 47.029486,
-        "h3": 238.110367
+        "flat": 1.580137,
+        "rstar": 70.988445,
+        "slowdown": 44.92550013
       },
-      "h3_build_ratio_vs_s12": 1.43,
-      "radius_10km_ms": {
-        "brute": {
-          "p50": 5.4791765,
-          "p85": 5.9863735,
-          "p95": 6.4760745
+      "radius1deg_ms": {
+        "flat": {
+          "p50": 0.1038695,
+          "p85": 0.12239375,
+          "p95": 0.1789229
         },
-        "geohash": {
-          "p50": 0.013619,
-          "p85": 0.0195561,
-          "p95": 0.0251425
+        "rstar": {
+          "p50": 0.0077935,
+          "p85": 0.0115389,
+          "p95": 0.0157692
         },
-        "h3": {
-          "p50": 0.009417,
-          "p85": 0.0123729,
-          "p95": 0.01635675
-        },
-        "speedup": 581.8388553
-      },
-      "radius_100km_ms": {
-        "brute": {
-          "p50": 5.4690575,
-          "p85": 5.97609005,
-          "p95": 6.2668258
-        },
-        "geohash": {
-          "p50": 0.0597445,
-          "p85": 0.15781495,
-          "p95": 0.1986231
-        },
-        "h3": {
-          "p50": 0.1949835,
-          "p85": 0.28095525,
-          "p95": 0.3665711
-        },
-        "speedup": 28.04882208
-      },
-      "radius_1000km_ms": {
-        "brute": {
-          "p50": 5.536811,
-          "p85": 6.05045435,
-          "p95": 6.37513275
-        },
-        "geohash": {
-          "p50": 0.922653,
-          "p85": 4.923875,
-          "p95": 6.3726149
-        },
-        "h3": {
-          "p50": 0.50127,
-          "p85": 1.7125264,
-          "p95": 2.05037895
-        },
-        "speedup": 11.04556626
+        "hits_avg": 252.56,
+        "speedup": 13.32770899
       },
       "bbox2deg_ms": {
-        "brute": {
-          "p50": 0.127533,
-          "p85": 0.1799266,
-          "p95": 0.19765885
+        "flat": {
+          "p50": 0.118874,
+          "p85": 0.15186035,
+          "p95": 0.16633735
         },
-        "geohash": {
-          "p50": 0.0530295,
-          "p85": 0.13931385,
-          "p95": 0.18244245
+        "rstar": {
+          "p50": 0.006923,
+          "p85": 0.0111137,
+          "p95": 0.01316925
         },
-        "h3": {
-          "p50": 0.0301825,
-          "p85": 0.0614026,
-          "p95": 0.081789
-        },
-        "speedup": 4.225395511
+        "hits_avg": 310.72,
+        "speedup": 17.17087968
       },
       "nearest_ms": {
-        "brute": {
-          "p50": 5.6393045,
-          "p85": 6.1707381,
-          "p95": 6.7486213
+        "flat": {
+          "p50": 0.098233,
+          "p85": 0.1106495,
+          "p95": 0.12745615
         },
-        "geohash": {
-          "p50": 4.583498,
-          "p85": 5.2053426,
-          "p95": 5.44823295
+        "rstar": {
+          "p50": 0.0090405,
+          "p85": 0.0133952,
+          "p95": 0.02121155
         },
-        "h3": {
-          "p50": 0.0411165,
-          "p85": 0.0935319,
-          "p95": 0.17456655
-        },
-        "speedup": 137.1542933
+        "speedup": 10.86588131
       },
       "repeat_speedup_range": {
-        "1000km": [
-          11.0,
-          13.1
+        "radius1deg": [
+          6.35,
+          13.33
         ],
         "bbox2deg": [
-          4.2,
-          6.0
+          7.01,
+          17.17
         ],
-        "h3_build_ms": [
-          215,
-          270
+        "nearest": [
+          6.59,
+          10.87
+        ],
+        "rstar_build_ms": [
+          70.99,
+          154.46
         ]
       },
+      "verify_rerun": {
+        "log": ".csiv/s15/evidence/verify-rstar-public.log",
+        "parity": "ok",
+        "criterion": "ok",
+        "radius1deg_speedup": 6.347486817,
+        "bbox2deg_speedup": 7.404007297,
+        "nearest_speedup": 6.588143999,
+        "build_slowdown": 81.58760394
+      },
       "zero_dep": {
-        "h3_available": false,
+        "rstar_available": false,
         "parity": "ok",
         "criterion": "ok",
         "exit_code": 0
       },
       "logs": [
-        ".csiv/s14/evidence/dual-global-index.log",
-        ".csiv/s14/evidence/zero-bench-global-index.log"
+        ".csiv/s15/evidence/rstar-public.log",
+        ".csiv/s15/evidence/zero-rstar-public.log",
+        ".csiv/s15/evidence/legacy-bench.log"
       ]
     },
     "value_dashboard": {
       "seams": 5,
       "l1_plus": 3,
-      "l2_plus": 1,
+      "l2_plus": 2,
       "seam_coverage": 0.6,
       "value_realization_rate": 0.6,
       "criterion_registration_rate": 1.0
@@ -177,35 +143,46 @@
         "tfb",
         "f"
       ],
-      "loop_value_rate": 0.2727,
+      "loop_value_rate": 0.3,
       "note": "只采集到通过率 p=1.0；diff coverage / defect density / escape rate / MTTR / feedback / flaky 未采集，不填 0 不估造"
     },
-    "summary": ".csiv/s14/evidence/verify-summary.txt",
-    "report": ".csiv/s14/执行报告.md",
-    "clang": "123/123 (Clang 18.1.3, /WX; local reproduction of CI clang++ gate)"
+    "summary": ".csiv/s15/evidence/verify-summary.txt",
+    "report": ".csiv/s15/执行报告.md",
+    "clang": "125/125 (Clang 18.1.3, /WX; local reproduction of CI clang++ gate)"
   },
-  "remote_ci": "two consecutive greens: 51786963264 @ b11ce31 (11/11, H3 criterion=ok), 51787410930 @ 6951645 (11/11, H3 criterion=ok)",
+  "remote_ci": "pending",
   "retro": {
-    "issues_total": 77,
+    "issues_total": 80,
     "issues_open": 0,
-    "issues_closed": 77,
+    "issues_closed": 80,
     "counts": {
       "blocker": 0,
-      "major": 22,
-      "minor": 41,
+      "major": 23,
+      "minor": 43,
       "nit": 14
     },
     "round_new": {
       "blocker": 0,
-      "major": 2,
-      "minor": 5,
+      "major": 1,
+      "minor": 2,
       "nit": 0
     },
     "blocking": false,
-    "iterations_proposals": 28,
+    "iterations_proposals": 29,
     "applied": 0
   },
   "history": [
+    {
+      "task_id": "S15-RSTAR-L2-PUBLIC",
+      "commit": "pending",
+      "report": ".csiv/s15/执行报告.md",
+      "counts": {
+        "blocker": 0,
+        "major": 1,
+        "minor": 2,
+        "nit": 0
+      }
+    },
     {
       "task_id": "S14-H3-SPHERICAL-FASTPATH",
       "commit": "6951645",

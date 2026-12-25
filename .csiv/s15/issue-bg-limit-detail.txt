@@ -1,0 +1,3 @@
+现象: WSL 调用超过 15s 被 Bash 自动转后台，多个旧后台任务未回收后频繁出现 "Native execution failed" / "background shell task limit reached"，后续 Bash 调用失败。
+处置: 对每个已转后台的 task_id 调用 TaskOutput 等待完成后调用 TaskStop 回收；复杂命令落盘为 .csiv/s15/*.sh，单次执行并及时回收。
+固定规则: 每次 Bash 转后台后完成即 TaskStop，不再累积未回收后台任务。

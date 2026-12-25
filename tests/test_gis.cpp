@@ -185,7 +185,7 @@ SPATIALAI_TEST(spatial_index_backend_selection) {
 
 SPATIALAI_TEST(spatial_index_contract_all_backends) {
   for (const SpatialIndexBackend backend :
-       {SpatialIndexBackend::Flat, SpatialIndexBackend::RTree}) {
+       {SpatialIndexBackend::Flat, SpatialIndexBackend::RTree, SpatialIndexBackend::RStarTree}) {
     auto index = make_spatial_index(backend);
     if (!index)
       continue;
@@ -273,6 +273,79 @@ SPATIALAI_TEST(spatial_index_backends_match_reference) {
     CHECK(rtree_nearest == flat_nearest);
     CHECK_NEAR(rtree_distance, flat_distance, 1e-9);
   }
+}
+
+SPATIALAI_TEST(spatial_index_rstar_backend_selection) {
+  auto flat = make_spatial_index(SpatialIndexBackend::Flat);
+  CHECK(flat != nullptr);
+  if (flat)
+    CHECK(std::string(flat->name()) == "flat");
+
+#if defined(SPATIALAI_TEST_HAS_SPATIALINDEX)
+  auto rstar = make_spatial_index(SpatialIndexBackend::RStarTree);
+  CHECK(rstar != nullptr);
+  if (rstar)
+    CHECK(std::string(rstar->name()) == "rstar");
+#else
+  // Explicit R*-tree is an optional libspatialindex backend: absent in the
+  // zero-dependency build, where callers fall back to Flat or Auto.
+  CHECK(make_spatial_index(SpatialIndexBackend::RStarTree) == nullptr);
+  auto automatic = make_spatial_index();
+  CHECK(automatic != nullptr);
+  if (automatic)
+    CHECK(std::string(automatic->name()) == "flat");
+#endif
+}
+
+SPATIALAI_TEST(rstar_tree_matches_reference) {
+  auto rstar = make_spatial_index(SpatialIndexBackend::RStarTree);
+  if (!rstar) {
+    auto automatic = make_spatial_index();
+    CHECK(automatic != nullptr);
+    if (automatic)
+      CHECK(std::string(automatic->name()) == "flat");
+    return;
+  }
+  CHECK(std::string(rstar->name()) == "rstar");
+
+  SpatialIndex flat;
+  for (const auto& point : index_sample_points()) {
+    flat.insert(point.first, point.second);
+    rstar->insert(point.first, point.second);
+  }
+  CHECK(rstar->size() == flat.size());
+
+  const std::vector<Vec2> queries{
+      {0.0, 0.0}, {2.0, 2.0}, {1.0, 0.0}, {12.3456789, -7.654321}, {-30.5, 25.25}};
+  for (const Vec2& query : queries) {
+    for (const Scalar radius : {0.0, 1.0, 2.0, 6.5, 25.0, 100.0}) {
+      CHECK(sorted_ids(rstar->within_radius(query, radius)) ==
+            sorted_ids(flat.within_radius(query, radius)));
+    }
+    const std::vector<std::pair<Vec2, Vec2>> boxes{
+        {{0.0, 0.0}, {2.0, 2.0}},
+        {{1.0, 0.0}, {1.0, 0.0}},
+        {{0.0, 0.0}, {0.0, 0.0}},
+        {{query.x - 5.0, query.y - 5.0}, {query.x + 5.0, query.y + 5.0}},
+        {{query.x - 25.0, query.y - 25.0}, {query.x + 25.0, query.y + 25.0}},
+    };
+    for (const auto& box : boxes) {
+      CHECK(sorted_ids(rstar->within_bbox(box.first, box.second)) ==
+            sorted_ids(flat.within_bbox(box.first, box.second)));
+    }
+    Scalar flat_distance = -1.0;
+    Scalar rstar_distance = -1.0;
+    const int flat_nearest = flat.nearest(query, &flat_distance);
+    const int rstar_nearest = rstar->nearest(query, &rstar_distance);
+    CHECK(rstar_nearest == flat_nearest);
+    CHECK_NEAR(rstar_distance, flat_distance, 1e-9);
+  }
+
+  rstar->clear();
+  CHECK(rstar->size() == 0);
+  CHECK(rstar->nearest({0.0, 0.0}) == -1);
+  CHECK(rstar->within_radius({0.0, 0.0}, 10.0).empty());
+  CHECK(rstar->within_bbox({-1.0, -1.0}, {1.0, 1.0}).empty());
 }
 
 // ---------------------------------------------------------------------------

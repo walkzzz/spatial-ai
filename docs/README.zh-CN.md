@@ -26,7 +26,7 @@ Open3D / PCL / GTSAM 等成熟 CMake 项目的工程约定组织构建系统。
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-ctest --test-dir build --output-on-failure   # 默认零依赖构建 123 个单元测试
+ctest --test-dir build --output-on-failure   # 默认零依赖构建 125 个单元测试
 ./build/apps/spatialai_cli/spatialai_cli demo # 端到端演示
 ```
 
@@ -64,7 +64,8 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 123 个单�
 [s11-language-token-vln-report.md](s11-language-token-vln-report.md)（S11：语言 token 解析、多色地标渲染与语言条件 VLN 策略，语言套件 1.00 对语言盲基线 0.50；`NavigationPolicy` 升 L1）、
 [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)（S12：零依赖 GeoNames cities1000 解析器、固定公开数据获取脚本与 135,233 城市 geohash/H3/暴力参考基准，parity=ok，构建/查询延迟 P50/P85/P95；`ISpatialIndex` 维持 L1）、
 [s13-isam2-incremental-report.md](s13-isam2-incremental-report.md)（S13：GTSAM ISAM2 增量平滑后端、流式公开 g2o 基准；parking-garage.g2o 上终值相对差 3.04×10⁻⁹、P50 加速 15.39×、累计加速 7.50×，`PoseGraphSolver` 升 L3）、
-[s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)（S14：H3 多分辨率 `{9,6,3,0}` 半径与 0.25° 纬度带剪枝；GeoNames 135,233 城市公开基准 parity=ok criterion=ok，10/100/1000 km P50 加速 582×/28×/11×、bbox 4.2×、nearest 137×，H3 构建 238 ms；`ISpatialIndex` 维持 L1）。
+[s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)（S14：H3 多分辨率 `{9,6,3,0}` 半径与 0.25° 纬度带剪枝；GeoNames 135,233 城市公开基准 parity=ok criterion=ok，10/100/1000 km P50 加速 582×/28×/11×、bbox 4.2×、nearest 137×，H3 构建 238 ms；`ISpatialIndex` 维持 L1）、
+[s15-rstar-l2-report.md](s15-rstar-l2-report.md)（S15：显式 `SpatialIndexBackend::RStarTree` 分桶 R*-tree 目录 + 桶内精确过滤； GeoNames 135,233 城市平面基准 parity=ok criterion=ok，1° 半径/2° bbox/nearest P50 加速 13.33×/17.17×/10.87×，构建 70.99 ms；零依赖回退不变；`ISpatialIndex` 升 L2）。
 
 ## 如何接入真实模型（扩展点）
 
@@ -74,7 +75,7 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 123 个单�
 | `Generator` | generation | DreamFusion / LRM / TRELLIS | 抽象类 + `GenerationResult`（latent/结构化输出） |
 | `NavigationPolicy` | embodied | RT-2 / OpenVLA / VLN | 抽象类 + `NavigationObservation`（图像/位姿/历史）+ `LanguageTokenVLAPolicy` 语言 token 规则策略与红/蓝双信标 VLN 套件（S11，L1，见 [s11-language-token-vln-report.md](s11-language-token-vln-report.md)） |
 | `PoseGraphSolver` | slam | Ceres / GTSAM | 抽象类 + 工厂；探测到依赖时自动链接并切换；零依赖 g2o 读取器（SE2 / SE3:QUAT、隐式顶点、FIX）+ 公开数据集基准（S9）+ 零依赖 IMU 预积分与 GTSAM IMU 因子图（S10，L2）+ GTSAM ISAM2 增量平滑后端与流式基准（S13，L3，见 [s13-isam2-incremental-report.md](s13-isam2-incremental-report.md)） |
-| `ISpatialIndex` | gis | R-tree / H3 / PostGIS | 抽象类 + 工厂；`libspatialindex` R-tree 后端（`spatial_index_backends.cpp`）、零依赖扁平参考实现与球面 geohash/H3 接缝；探测到依赖时 Auto 优先 R-tree（D5）；S12 公开 GeoNames 135,233 城市基准 parity=ok（见 [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)）；S14 H3 多分辨率半径 + 纬度带剪枝快速路径公开基准加速 4.2–582×、parity=ok（见 [s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)，`ISpatialIndex` 维持 L1） |
+| `ISpatialIndex` | gis | R-tree / H3 / PostGIS | 抽象类 + 工厂；`libspatialindex` R-tree 后端（`spatial_index_backends.cpp`）、零依赖扁平参考实现与球面 geohash/H3 接缝；探测到依赖时 Auto 优先 R-tree（D5）；S12 公开 GeoNames 135,233 城市基准 parity=ok（见 [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)）；S14 H3 多分辨率半径 + 纬度带剪枝快速路径公开基准加速 4.2–582×、parity=ok（见 [s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)，`ISpatialIndex` 当时维持 L1）；S15 显式 `RStarTree` 分桶 R*-tree 目录公开平面基准加速 10.87–17.17×、parity=ok criterion=ok，构建 70.99 ms（见 [s15-rstar-l2-report.md](s15-rstar-l2-report.md)，`ISpatialIndex` 升 **L2**） |
 
 > 建议按摸底报告 §6.8 的三阶段路线逐步把「参考算法」替换为「真实后端」：
 > 入门（点云/相机）→ 进阶（重建/SLAM/检测）→ 前沿（前馈重建 VGGT、3DGS、VLA/世界模型）。

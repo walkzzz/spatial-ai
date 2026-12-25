@@ -400,6 +400,31 @@
   `ISpatialIndex` 维持 L1 约束（[decisions.md](decisions.md) D16）；记录 7 项过程问题（2 major + 5 minor）
   并全部关闭。
 
+### S15（2026-12-25，S15-RSTAR-L2-PUBLIC）
+- **上游信号**：value-ledger `ISpatialIndex` L1 gap「平面接缝未达 L2（缺 R*-tree/PostGIS 真实后端）」；
+  next_action「评估 `ISpatialIndex` L2（R*-tree/PostGIS 平面索引后端）；扩展公开真实数据集对照」。
+- **Delivery**：`SpatialIndexBackend::RStarTree`（名称 `rstar`，独立 `RStarTreeSpatialIndex`：libspatialindex
+  `RV_RSTAR` 目录索引 1 坐标单位桶 + 桶内精确闭区间过滤 + nearest 桶概览/±D 精化）✅；`Auto`/`RTree`
+  点级兼容路径与零依赖回退不变 ✅；`bench_spatial_index_dataset`（固定 SHA-256 GeoNames cities1000
+  135,233 城市、100 查询、parity 与预登记判据）✅；CI `spatialindex-backend` 作业升级为 R*-tree 作业并
+  同时跑点级与公开数据集基准 ✅；报告 [s15-rstar-l2-report.md](s15-rstar-l2-report.md) + D17 ✅。
+- **首轮失败与纠偏**：点级显式后端首跑 bbox 仅 2.49×（`criterion=fail`，记 major 问题）；访问器内直接
+  过滤后仍约 2.09×，未下调预登记阈值；改为 1 坐标单位桶的 R*-tree 目录后公开基准半径 13.33×、
+  bbox 17.17×、nearest 10.87×、`criterion=ok`；同时修复 S14 遗留的价值台账 sprint 字段与看板标题
+  （minor 问题）。
+- **DoD**：零依赖 125/125 ✅、双后端 `/WX` + libspatialindex 136/136 ✅、GTSAM-only 136/136 ✅、
+  Clang 18 125/125 ✅、ASan/UBSan 125/125 ✅；公开基准 `cities=135233 accepted=135233 skipped=0
+  queries=100 parity=ok criterion=ok`：Flat 构建 1.58 ms / RStarTree 70.99 ms（44.9×），1° 半径
+  P50 0.10387→0.0077935 ms（13.33×），2° bbox 0.118874→0.006923 ms（17.17×），nearest
+  0.098233→0.0090405 ms（10.87×），命中均值半径 252.56 / bbox 310.72 ✅；零依赖
+  `rstar_available=0 parity=ok criterion=ok` ✅；旧合成 `bench_spatial_index` `parity=ok` ✅；
+  全仓格式 0、价值看板 `ISpatialIndex=L2`、`l1_plus=3 l2_plus=2 seam_coverage=0.60
+  value_realization_rate=0.60 criterion_registration_rate=1.00` ✅。
+- **结果摘要**：`ISpatialIndex` 由 L1 升 **L2**；公开真实城市数据上平面查询 P50 达到 10.9–17.2× 加速，
+  但构建耗时高于 Flat（70.99 ms vs 1.58 ms）且 PostGIS 客户端、第二公开数据集尚未覆盖，均登记为 gap。
+- **Θ 修订**：确立显式 R*-tree 分桶目录、预登记阈值不因首轮失败下调、零依赖回退与 `Auto` 兼容契约
+  （[decisions.md](decisions.md) D17）；记录 3 项过程问题（1 major + 2 minor）并全部关闭。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。

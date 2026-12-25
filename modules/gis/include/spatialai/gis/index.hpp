@@ -2,11 +2,15 @@
 /// @file index.hpp
 /// @brief 【中】2D 空间索引抽象与零依赖暴力实现；真实索引后端通过 ISpatialIndex 注入。
 /// @brief 【EN】2D spatial-index abstraction and zero-dependency flat reference implementation.
-/// @details 【中】默认构建只含暴力遍历；libspatialindex R-tree 后端在探测到时编译，
-///          自动工厂优先选择 R-tree，显式请求未编译后端时返回 nullptr。
-///          【EN】The default build ships only the flat scan; a libspatialindex R-tree backend is
-///          compiled when discovered. Auto prefers R-tree; explicit requests return nullptr when
-///          the backend was not compiled.
+/// @details 【中】默认构建只含暴力遍历；libspatialindex R*-tree 后端在探测到时编译，
+///          提供兼容请求 `RTree`（点级 R*-tree，名称 `rtree`）与显式 L2 请求 `RStarTree`
+///          （1 坐标单位分桶的 R*-tree 目录，名称 `rstar`）；自动工厂优先选择 `rtree`，
+///          显式请求未编译后端时返回 nullptr。
+///          【EN】The default build ships only the flat scan; a libspatialindex R*-tree backend
+///          is compiled when discovered. It exposes the compatibility request `RTree` (point
+///          R*-tree, name `rtree`) and the explicit L2 request `RStarTree` (R*-tree directory over
+///          1-coordinate-unit buckets, name `rstar`). Auto prefers `rtree`; explicit requests
+///          return nullptr when the backend was not compiled.
 
 #include "spatialai/core/types.hpp"
 
@@ -16,16 +20,27 @@
 
 namespace spatialai {
 
-/// @brief 【中】空间索引后端请求：自动选择、暴力遍历或 R-tree。
-/// @brief 【EN】Requested spatial-index backend: automatic, flat scan or R-tree.
-/// @details 【中】Auto 保持历史行为并优先 R-tree，未编译 R-tree 时回退暴力遍历；
-///          Flat 始终可用，RTree 未编译时返回 nullptr，便于测试与可选依赖回滚。
-///          【EN】Auto prefers R-tree and falls back to the flat scan when it was not compiled;
-///          Flat is always available, while RTree returns nullptr when absent.
+/// @brief 【中】空间索引后端请求：自动选择、暴力遍历、兼容 R-tree 或显式 R*-tree。
+/// @brief 【EN】Requested spatial-index backend: automatic, flat scan, compatibility R-tree or
+/// explicit R*-tree.
+/// @details 【中】Auto 保持历史行为并优先 R*-tree（名称 `rtree`），未编译时回退暴力遍历；
+///          Flat 始终可用且名称 `flat`；RTree 为 S3 兼容请求（点级 R*-tree，名称 `rtree`），
+///          未编译时返回 nullptr；RStarTree 为 S15 显式 L2 生产后端请求（1 坐标单位分桶的
+///          `RV_RSTAR` 目录，名称 `rstar`），面向平面经纬度等大跨度坐标，未编译时同样返回
+///          nullptr。
+///          【EN】Auto preserves historical behavior and prefers `rtree`, falling back to flat
+///          when it was not compiled. Flat is always available (name `flat`). RTree is the S3
+///          compatibility request (point R*-tree, name `rtree`). RStarTree is the explicit S15
+///          L2 production request (`RV_RSTAR` directory over 1-coordinate-unit buckets, name
+///          `rstar`) aimed at planar lon/lat-style coordinates; both return nullptr when the
+///          optional backend was not compiled.
 enum class SpatialIndexBackend {
   Auto,  ///< 【中】按编译期能力自动选择；【EN】pick by compile-time availability.
   Flat,  ///< 【中】零依赖暴力遍历参考实现；【EN】zero-dependency brute-force reference.
-  RTree,  ///< 【中】libspatialindex R-tree 后端；【EN】libspatialindex R-tree backend.
+  RTree,      ///< 【中】S3 兼容点级 R-tree 请求（RV_RSTAR，名称 "rtree"）；
+              ///< 【EN】S3 compatibility point R-tree request (RV_RSTAR, name "rtree").
+  RStarTree,  ///< 【中】显式 L2 分桶 R*-tree 后端（RV_RSTAR 目录，名称 "rstar"）；
+              ///< 【EN】explicit L2 bucketed R*-tree backend (RV_RSTAR directory, name "rstar").
 };
 
 /// @brief 【中】空间索引抽象：按 id 维护 2D 点，支持半径、包围盒与最近邻查询。
@@ -42,7 +57,7 @@ class ISpatialIndex {
   virtual ~ISpatialIndex() = default;
 
   /// @brief 【中】后端名称，用于测试与诊断；【EN】Backend name for tests and diagnostics.
-  /// @return 【中】"flat" / "rtree"，自定义实现默认 "custom"。
+  /// @return 【中】"flat" / "rtree" / "rstar"，自定义实现默认 "custom"。
   virtual const char* name() const { return "custom"; }
 
   /// @brief 【中】插入一个点条目；【EN】Insert one point entry.
@@ -104,10 +119,11 @@ class SpatialIndex : public ISpatialIndex {
 
 /// @brief 【中】空间索引工厂：按请求返回可用后端。
 /// @brief 【EN】Spatial-index factory returning an available backend for the request.
-/// @param backend 【中】Auto（默认）优先 R-tree 否则 flat；Flat 始终可用；RTree 未编译返回
-/// nullptr。
-/// @return 【中】新索引实例；仅显式 RTree 且未编译时为 nullptr。
-/// @note 【中】调用方若传 RTree 应检查 nullptr 并回退 `SpatialIndex`（或直接用 Auto）。
+/// @param backend 【中】Auto（默认）优先 `rtree` 否则 `flat`；Flat 始终可用；RTree 与
+///                RStarTree 未编译时返回 nullptr。
+/// @return 【中】新索引实例；仅显式 RTree/RStarTree 且未编译时为 nullptr。
+/// @note 【中】调用方若传 RTree/RStarTree 应检查 nullptr 并回退 `SpatialIndex`（或直接用
+///       Auto）。
 std::unique_ptr<ISpatialIndex> make_spatial_index(
     SpatialIndexBackend backend = SpatialIndexBackend::Auto);
 

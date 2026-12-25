@@ -525,3 +525,26 @@ Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.m
 **结论与边界**：S14 将 H3 后端从固定 res 9（>40 环回退全表）升级为 `{9,6,3,0}` 多分辨率半径 + 0.25° 纬度带剪枝（D16），公开全球基准 `parity=ok criterion=ok`，五档查询均显著快于暴力参考且 H3 构建满足 ≤3× 基线；`ISpatialIndex` 维持 **L1**（L2 仍要求 R*-tree/PostGIS），限制为四档格网/1.3× pitch 经验安全系数与单一公开数据集（见 [s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)）。
 
 > 注：S14 结束后双后端测试总数为 134 项、默认零依赖构建为 123 项（S12 的 127/122、S13 的 133/122 及更早计数为当时历史记录）。
+
+## 19. S15 实测结果：显式 R*-tree 分桶后端与公开全球城市平面基准（2026-12-25）
+- 环境：WSL2 Ubuntu 24.04（g++ 13.3.0、CMake 3.28.3、Ninja）；Ceres 2.2.0、GTSAM 4.2.0、Eigen 3.4.0、libspatialindex 1.9.3-3build1；Clang 18.1.3；H3/OpenCV/Open3D 均 OFF（`spatialindex-backend` 兼容面）。
+- 构建配置：`build/s15-rstar`（Ceres+GTSAM+libspatialindex，`/WX`，BENCHMARKS=ON）；`build/s15-gtsam`（GTSAM-only，`/WX`，BENCHMARKS=ON）；`build/s15-zero-bench`（零依赖+BENCHMARKS=ON）；`build/s15-clang`（Clang 18，零依赖+BENCHMARKS=ON）；`asan` preset；探针二进制 `$HOME/tmp/probe_capacity` 不入库。
+- 公开数据：`scripts/fetch_geonames_global.sh --verify-only`（cities1000.txt 135,233 城市，23,121,235 bytes，固定 SHA-256 `2da58594…`，GeoNames commit `f116e72`，不入库）。
+- 基准口径：`bench_spatial_index_dataset benchmarks/data/cities1000.txt 100`；以 `(lon,lat)` 为平面点，固定种子 100 查询（80 真实城市 + 20 全球均匀）；预登记判据 `parity=ok` 且 1° 平面半径 P50 加速 ≥2×、2°×2° bbox P50 加速 ≥5×，nearest 仅报告，构建耗时如实报告；零依赖 `rstar_available=0 parity=ok criterion=ok`。
+
+| 检查 | 实测 |
+|---|---|
+| 零依赖构建（`build/s15-zero-bench`） | `/WX` 通过；**125/125**（123 既有 + 2 项 S15 RStarTree 用例）；全仓格式 0；`--check` 0 |
+| 零依赖 ASan（`asan` preset） | 通过；**125/125**，无 ASan/泄漏报错 |
+| 双后端 + SpatialIndex 构建（`build/s15-rstar`） | 通过；**136/136**（125 零依赖 + 5 S10 IMU + 6 S13 ISAM2）；`SPATIALAI_HAS_SPATIALINDEX=ON`、`/WX` |
+| GTSAM-only（`build/s15-gtsam`） | 通过；**136/136**，`/WX` |
+| Clang 18 零依赖（`build/s15-clang`） | 通过；**125/125** |
+| 零依赖基准（`build/s15-zero-bench`） | `cities=135233 accepted=135233 skipped=0 queries=100 rstar_available=0 parity=ok criterion=ok`，退出 0；Flat build 1.817301 ms |
+| 公开基准（`build/s15-rstar`，SpatialIndex=ON） | `cities=135233 accepted=135233 skipped=0 queries=100`；`rstar_available=1 parity=ok criterion=ok`；构建 Flat 1.580137 ms / RStarTree **70.988445 ms**（44.93×）；1° 半径 P50 0.1038695→0.0077935 ms（**13.3277×**；P85 0.12239375→0.0115389；P95 0.1789229→0.0157692；命中均值 252.56）；2° bbox P50 0.118874→0.006923 ms（**17.1709×**；P85 0.15186035→0.0111137；P95 0.16633735→0.01316925；命中均值 310.72）；nearest P50 0.098233→0.0090405 ms（**10.8659×**；P85 0.1106495→0.0133952；P95 0.12745615→0.02121155） |
+| 旧合成基准（`bench_spatial_index`） | `points=100000 queries=200 parity=ok`，退出 0；rtree build 4125.68 ms（flat 2.34243 ms）；radius_tight 4.6431×、bbox_tight 17.2484×、medium radius 1.05713× / bbox 4.50655×、nearest 1.42667× |
+| 价值看板 | `ISpatialIndex=L2`；`seams=5 l1_plus=3 l2_plus=2 seam_coverage=0.60 value_realization_rate=0.60 criterion_registration_rate=1.00`，`--check` rc=0 |
+| 复现命令 | `bash scripts/fetch_geonames_global.sh --verify-only && ./build/s15-rstar/benchmarks/bench_spatial_index_dataset benchmarks/data/cities1000.txt 100`；零依赖把二进制换为 `build/s15-zero-bench/benchmarks/bench_spatial_index_dataset` |
+
+**结论与边界**：S15 新增显式 `SpatialIndexBackend::RStarTree`（`rstar`，libspatialindex `RV_RSTAR` 目录索引 1 坐标单位桶 + 桶内精确过滤 + nearest 桶概览/±D 精化），公开全球城市平面基准 `parity=ok criterion=ok`，1° 半径/2° bbox/nearest P50 加速 13.33×/17.17×/10.87×，构建 70.99 ms 高于 Flat 1.58 ms；`ISpatialIndex` 升 **L2**。限制：未接 PostGIS、固定 1 坐标单位分桶在米制坐标下收益有限、未做 bulk-load、仅 GeoNames 一个公开平面数据集、`Auto`/`RTree` 保持点级兼容语义（见 [s15-rstar-l2-report.md](s15-rstar-l2-report.md)、D17）。
+
+> 注：S15 结束后双后端测试总数为 136 项、默认零依赖构建为 125 项（S12 的 127/122、S13 的 133/122、S14 的 134/123 及更早计数为当时历史记录）。

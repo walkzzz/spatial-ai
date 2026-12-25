@@ -22,6 +22,12 @@ target_link_libraries(bench_pose_graph_isam2 PRIVATE SpatialAI::slam SpatialAI::
 add_executable(bench_spatial_index bench_spatial_index.cpp)
 target_link_libraries(bench_spatial_index PRIVATE SpatialAI::gis SpatialAI::compile_options)
 
+# Public GeoNames global-cities planar-index benchmark (S15 / ISpatialIndex L2).
+add_executable(bench_spatial_index_dataset bench_spatial_index_dataset.cpp)
+target_link_libraries(bench_spatial_index_dataset PRIVATE SpatialAI::gis SpatialAI::compile_options)
+target_compile_definitions(bench_spatial_index_dataset PRIVATE
+  SPATIALAI_BENCH_DATA_DIR="${PROJECT_SOURCE_DIR}/benchmarks/data")
+
 # Public GeoNames global-cities spherical-index benchmark (S12 / G5).
 add_executable(bench_spherical_index_dataset bench_spherical_index_dataset.cpp)
 target_link_libraries(bench_spherical_index_dataset PRIVATE SpatialAI::gis SpatialAI::compile_options)

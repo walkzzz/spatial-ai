@@ -1,0 +1,12 @@
+=== 0.7 100 100 ===
+points=135233 fill=0.7 indexCap=100 leafCap=100 build_ms=6079.58
+bbox_p50_ms=0.061669 bbox_p85_ms=0.142076 candidates_avg=310.72
+=== 0.7 32 32 ===
+points=135233 fill=0.7 indexCap=32 leafCap=32 build_ms=2275.44
+bbox_p50_ms=0.06427 bbox_p85_ms=0.153415 candidates_avg=310.72
+=== 0.7 16 16 ===
+points=135233 fill=0.7 indexCap=16 leafCap=16 build_ms=1497.13
+bbox_p50_ms=0.059201 bbox_p85_ms=0.168368 candidates_avg=310.72
+=== 0.7 8 8 ===
+points=135233 fill=0.7 indexCap=8 leafCap=8 build_ms=1082.17
+bbox_p50_ms=0.063074 bbox_p85_ms=0.175024 candidates_avg=310.72

@@ -601,6 +601,52 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D17 — 显式 R*-tree 分桶后端与 `ISpatialIndex` L2 判据（S15，2026-12-25）
+
+- **背景**: D5 的 `RTree` 采用点级 libspatialindex R*-tree，只覆盖固定种子 10⁵ 合成点；
+  `docs/value-ledger.json` 中 `ISpatialIndex` 在 S14 后仍为 L1，gap 写明「缺 R*-tree/PostGIS
+  真实后端」。S15 预登记公开 GeoNames cities1000 平面基准判据：`parity=ok`，1° 半径 P50
+  加速 ≥2×、2° bbox P50 加速 ≥5×，nearest 仅报告，构建耗时如实披露。首轮点级显式后端实测
+  bbox 仅 2.49×（`criterion=fail`）；点级访问器每次命中约 190 ns，310 命中即约 58 µs，直接
+  过滤后仍约 2.09×，无法在不降阈值的前提下达标。
+- **Decision**:
+  1. **显式后端**：`SpatialIndexBackend` 新增 `RStarTree`，libspatialindex 可用时返回
+     `RStarTreeSpatialIndex`（`name()=="rstar"`），零依赖返回 nullptr；`Auto`/`RTree` 保持
+     D5 的点级 R*-tree（`name()=="rtree"`）与零依赖回退，不改旧调用语义。
+  2. **分桶 R*-tree 目录**：显式后端用 `RV_RSTAR`（`fillFactor=0.7`、`indexCapacity=16`、
+     `leafCapacity=16`）索引 1×1 坐标单元 `Region`，payload 为桶下标；点按 `floor(x)`/`floor(y)`
+     归桶并以连续向量存放。范围查询按 1 ULP 扩张范围取相交桶，再在桶内做精确闭区间过滤；
+     nearest 先取最近桶并扫描得到上界 D，再以 ±D 查询 R*-tree 取出可能相交的桶并精确比较，
+     保证全局最近；重复/负 id、空索引、clear、闭区间与异常 `noexcept` 语义与 Flat 一致，
+     非有限坐标插入忽略。
+  3. **公开平面基准**：`bench_spatial_index_dataset` 在固定 SHA-256 的 GeoNames cities1000
+     （135,233 城市）上以 `(lon,lat)` 为平面点，固定种子 100 查询（80 真实城市 + 20 全球均匀），
+     对照 Flat 与 RStarTree 的 1° 半径、2°×2° bbox、nearest 与构建耗时；半径/bbox 用排序 ID
+     校验和、nearest 用最小距离（容差 1e-9，允许并列）做 parity；预登记 criterion 不满足时
+     非零退出；零依赖输出 `rstar_available=0 parity=ok criterion=ok` 且退出 0。
+  4. **L2 晋级与边界**：显式后端 `/WX` 通过全部测试、公开真实数据集上 criterion 通过、零依赖
+     构建不受影响、三级中英注释齐备，按 roadmap §3 将 `ISpatialIndex` 升 **L2**；PostGIS 客户端
+     未接、固定 1 坐标单位分桶（米制坐标收益有限）、构建 70.99 ms 高于 Flat 1.58 ms（44.9×）、
+     公开平面基准仅 GeoNames 一个数据集、`Auto` 不自动切换 RStarTree，均如实登记 gap。
+- **Alternatives**: (a) 首轮失败后把 bbox 阈值从 5× 下调到 2×——违反预登记、否决；(b) 继续优化
+  点级访问器——每命中访问开销刚性，实测仍约 2.1×，否决；(c) 用哈希网格直接替代 R*-tree——
+  查询虽快但不再是 R*-tree 后端，否决；(d) 接 PostGIS 作为 L2 后端——新增服务依赖且本机/CI
+  无 PostGIS 环境，超出本 Sprint，否决；(e) 改 `Auto` 自动选 RStarTree——会改变既有调用行为
+  且 S3 合成米制点集收益有限，否决。
+- **Consequences**: `Auto`/`RTree` 合成 10⁵ 点基准保持 `parity=ok`（tight 半径 4.64×、
+  tight bbox 17.25×、medium bbox 4.51×、nearest 1.43×，构建 4125.68 ms）；公开平面基准
+  `cities=135233 queries=100 parity=ok criterion=ok`：Flat 构建 1.58 ms / RStarTree 70.99 ms
+  （44.9×），1° 半径 P50 0.10387→0.0077935 ms（13.33×），2° bbox 0.118874→0.006923 ms
+  （17.17×），nearest 0.098233→0.0090405 ms（10.87×）；零依赖 `rstar_available=0 parity=ok
+  criterion=ok`；测试零依赖 123→125、双后端/GTSAM-only 134→136；价值看板
+  `l2_plus=2`、`seam_coverage=value_realization_rate=0.60`；报告
+  [s15-rstar-l2-report.md](s15-rstar-l2-report.md)。
+- **Revisit trigger**: 调整分桶粒度/容量、改用 bulk-load 或新增第二公开真实数据集（如 OSM POI）
+  时必须复跑 `bench_spatial_index_dataset` 并保持 parity 与预登记判据不变；接入 PostGIS 或
+  考虑把 `Auto` 切到 RStarTree 时另开 ADR。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。
