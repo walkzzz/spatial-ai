@@ -26,20 +26,21 @@
 用有判据、有期限、小步试验的低频闭环。两环周期差 2–3 个数量级，严禁用快环手法
 （两周冲刺）去验证需要数据集与基准的慢环价值假设。
 
-## 1. 现状基线（Baseline, 2026-12-23）
+## 1. 现状基线（Baseline，2026-12-25 S8 复核）
 
 | 维度 | 状态 | 证据 |
 |---|---|---|
-| 骨架 | C++17 + CMake，9 模块，零强制依赖 | `modules/`，`CMakeLists.txt` |
-| 接缝 | 五处抽象就位并可注入 mock | §6.8 五接缝 + 7 个 mock 测试 |
-| 测试 | 65 项用例全绿，`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（macOS 独立工作流隔离） | `tests/`，CI，`.csiv/ci-fix/` |
-| 质量度量 | S(t) + H + 门禁（warn 模式） | `scripts/quality_metrics.py` |
-| 依赖接线 | Ceres/GTSAM/libspatialindex 真库均在 WSL 跑通；S1 Ceres、S2 GTSAM、S3 R-tree 均显式可选并有对照基准；S4 辐射场接缝完成零依赖 3DGS PLY 加载与基准；S5 生成接缝完成零依赖 SLAT 兼容结构化 latent 无损编解码与双路径消费；S6 具身接缝完成零依赖 VLA 观测契约、策略注入与确定性 VLN 仿真 | `docs/environment-matrix.md` §8–§11、`docs/sprints.md` S1–S6 |
-| 文档注释 | 五处接缝（`PoseGraphSolver`、`ISpatialIndex`、`RadianceField`、`Generator`、`NavigationPolicy`）全部按三级中英规范迁移完成 | `modules/slam/.../slam.hpp`、`modules/gis/.../index.hpp`、`modules/reconstruction/.../representation.hpp`、`modules/generation/.../generation.hpp`、`modules/embodied/.../planner.hpp`、`vla.hpp` |
-| 慢环 | 价值判据已登记；S1/S2/S3/S4 均产出对照基准与边界结论（S4：缓存+6σ 截断约 5.45×，批量接口本身持平；渲染质量基线 PSNR 18.99 dB @ 12 vs 96 samples）；S5 产出二进制/JSON 逐位无损对照与下游消费样例；S6 确立「仿真任务成功率」并实测 1.00 vs 0.50 | `docs/sprints.md` S1–S6 Θ 修订、`docs/s4-radiance-field-report.md`、`docs/s5-structured-latent-report.md`、`docs/s6-vla-navigation-report.md` |
+| 骨架 | C++17 + CMake，9 模块，零强制依赖；8 个 `SPATIALAI_WITH_*` 可选开关 + Auto 工厂回退 | `modules/`，`CMakeLists.txt`，`cmake/SpatialAIOptions.cmake` |
+| 接缝 | 五处抽象 + 球面接缝 `ISphericalIndex` 就位，均可注入 mock 并契约测试 | `tests/` 契约/后端/parity 用例，`docs/decisions.md` D4–D9 |
+| 测试 | **96 项**用例全绿，`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（最近 15 次成功 run P50 75 s / P85 89 s / P95 93 s） | `tests/`，CI，`.csiv/s8/evidence/ci-runs.tsv` |
+| 质量度量 | S(t) + H + **分级阻断门禁**（`enforce=true` 仅 `min_pass_rate`/`min_health`，其余告警 + 豁免台账） | `scripts/quality_metrics.py`、`quality_gates.json`、`gate_exemptions.json`、[s8-dual-loop-audit.md](s8-dual-loop-audit.md) |
+| 依赖接线 | Ceres/GTSAM/libspatialindex/H3 真库均在 WSL 跑通；S1–S7 见 sprints 记录；H3 可选后端（`SPATIALAI_WITH_H3`）正确性锚定 | `docs/environment-matrix.md` §8–§12、`docs/sprints.md` S1–S7 |
+| 文档注释 | 五处接缝 + 球面接缝按三级中英规范迁移完成 | 各模块头文件 |
+| 慢环 | 价值判据 D4–D9 逐接缝登记（登记率 5/5）；**价值兑现率 40%（2/5）、接缝覆盖率 40%（2/5）、达 L2 为 0/5**（从严口径，见 [value-dashboard.md](value-dashboard.md)） | `docs/value-ledger.json`、`docs/s8-dual-loop-audit.md` |
 
-基线判级：快环 ≈ 测试系统 M3；双环成熟度 ≈ **L1**（快环闭合，慢环无设定点标定）。
-Roadmap 目标：12 个月内推进到 **L3（双环解耦）**，不贪 L4（自适应需要元观测，先不承诺）。
+基线判级（2026-12-25 S8 审计）：快环 ≈ 测试系统 **M3+**（阻断门禁已启用 p/H 两门，逃逸率数据未接入）；
+双环成熟度 **L3（双环解耦）**；接缝能力等级 **2/5 ≥L1、0/5 达 L2**，Phase 3 退出条件**未满足**（Phase 3 保留在册）。
+Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承诺）。
 
 ## 2. 愿景与终态（North Star）
 
@@ -112,6 +113,12 @@ Roadmap 目标：12 个月内推进到 **L3（双环解耦）**，不贪 L4（�
   （96/96 测试，全球夹具与暴力参考 0 差异，H3 真库 7 点格网锚定一致，`SPATIALAI_WITH_H3` 默认关闭零依赖构建不受影响，
   ADR D9）。`ISpatialIndex` 接缝现为 L0(flat)+L1(R-tree)+球面 L3 可选(H3)；**仍欠公开全球数据集（OSM 等）
   上的性能对照基准**，且 `SPATIALAI_HAS_H3` 的 CI 作业为 warn 模式，Phase 3 尚未退出。
+- **S8 审计结论（2026-12-25，[s8-dual-loop-audit.md](s8-dual-loop-audit.md)）**：双环成熟度按 §8 判据达
+  **L3（双环解耦）**（价值判据登记 5/5、`quality_gates.json` 分级阻断已启用、豁免台账落地、快慢环实测
+  滞后 ≥2 个数量级）；但按 §3 完成定义从严核对，接缝能力 **2/5 达 L1（`PoseGraphSolver`、`ISpatialIndex`）、
+  0/5 达 L2**，价值兑现率 40%（[value-dashboard.md](value-dashboard.md)）——**Phase 3 退出条件未满足，
+  Phase 3 保留在册**；缺口 G1–G5（NeRF 后端、生成后端、语言/VLA 策略、GTSAM IMU、公开数据集索引基准）
+  转入 Phase 4 backlog，见 §10 淘汰/归档记录。
 
 ## 5. 慢环门禁（防止设定点漂移）
 
@@ -151,24 +158,40 @@ P50/P85/P95，不报均值。
 
 ## 8. 成熟度自评与升级
 
-用理论第 10 节三问判级：
-1. 上一次回流具体改变了哪个策略参数？→ S1 为后端 DoD 增加「对照基准」条目；S2 将
-   「自动工厂 GTSAM > Ceres > 内置」登记为默认策略参数（[decisions.md](decisions.md) D4）；
-   S3 将「空间索引自动优先 R-tree、显式 Flat 保留回滚」登记为 D5，并把
-   「固定 10⁵ 数据集 + 两档选择率 + 构建耗时 + parity」纳入索引基准口径；
-   S4 将「渲染质量对照（PSNR/MAE/覆盖率/耗时，至少两档采样）」登记为辐射场价值判据（D6），
-   并把旧路径/标量/批量三条曲线与 parity 纳入基准口径；S5 将「结构化 latent 无损表达」
-   纳入生成接缝 L2 判据（D7），并把二进制/JSON 逐位对照纳入消费口径。
-   但慢环价值假设尚未在公开数据集上验证，双环成熟度仍判 L1。
-2. 最近一次门禁豁免记录在哪？→ 当前：`quality_gates.json` 的 enforce=false 是策略，非豁免；需补豁免台账。
-3. 慢环/快环滞后量级？→ 快环分钟~天（CI），慢环尚未量测 → 待 Phase 0 测绘。
+用理论第 10 节三问判级（**2026-12-25 S8 审计复核**，详见 [s8-dual-loop-audit.md](s8-dual-loop-audit.md) §2）：
+1. 上一次回流具体改变了哪个策略参数？→ S8 将 `scripts/quality_gates.json` 的 `enforce` 由 `false` 切为
+   `true` 并新增 `enforce_gates: ["min_pass_rate","min_health"]` 分级阻断与 `scripts/gate_exemptions.json`
+   豁免台账（[decisions.md](decisions.md) D10），以 `--self-test` 五组新断言与正/负/豁免/过期/兼容五条 CLI
+   场景验证生效。此前：S1 后端 DoD 增「对照基准」；S2 D4（GTSAM > Ceres > 内置）；S3 D5（R-tree > Flat
+   与索引基准口径）；S4 D6（渲染质量判据）；S5 D7（结构化 latent 判据）；S6 D8（仿真成功率判据）；S7 D9
+   （球面 parity 判据）。
+2. 最近一次门禁豁免记录在哪？→ `scripts/gate_exemptions.json`（四门告警豁免，含 `owner/expires/reason`，
+   到期 2027-03-31；过期豁免不保护并在报告 `expired_exemptions` 列出）。
+3. 慢环/快环滞后量级？→ 实测：快环 CI P50 75 s / P85 89 s / P95 93 s（最近 15 次成功 run）；慢环名义
+   sprint 2 周 ≈ 1.21×10⁶ s，滞后比 ≈ 1.6×10⁴（压缩节律下 ≈ 5.8×10²），跨 ≥2 个数量级。
 
 升级路径：L1 → L2 靠「补价值判据登记 + 下传/上传耦合格式」（Phase 1）；
 L2 → L3 靠「开关解耦 + 契约测试 + WIP 限制」（Phase 1–2）；L3 → L4 需元观测，不在本 roadmap 承诺。
+**当前判级（S8）：双环成熟度 L3；接缝能力 2/5 ≥L1、0/5 达 L2（Phase 3 未退出）。**
 
 ## 9. 边界声明
 
-- 本理论是结构类比，不是控制论数学建模；「增益/滞后」为机制解释，非实测数值。
+- 本理论是结构类比，不是控制论数学建模；「增益/滞后」为机制解释，非实测数值（S8 起快环滞后以 CI 时长代理量测，见 §8）。
 - 框架项目价值兑现依赖下游采用，滞后长；慢环判据须选可在本仓库内测得的代理指标（基准对照）。
 - CSDN 的版本号（Ubuntu 20.04 / Ceres 1.14 / GTSAM 4.0.3）是其 2021 年 LVI-SAM 场景的经验，
   本仓库按 C++17 与当前工具链重新定矩阵，但沿用「先锁版本、再写代码、装完即验证」的纪律。
+
+## 10. 淘汰/归档记录（F1 风险对策，2026-12-25 S8 评审）
+
+评审依据：`docs/s8-dual-loop-audit.md` §6。规则：新条目入库必须带可证伪判据；每阶段强制淘汰/归档，
+避免「需求库只增不删」（F1）。
+
+| 条目 | 处置 | 日期 | 理由 / 证据 |
+|---|---|---|---|
+| macOS 恢复进主 `ci.yml` | 归档 | 2026-12-24 | 托管 macOS runner 排队导致整条流水线 cancelled；已改独立 `.github/workflows/macos.yml`（手动 + 周调度） |
+| 「`query_batch` 批量即加速」假设 | 归档（被证伪） | 2026-12-23 | S4 实测批量/标量 0.999×（持平），收益来自缓存 + 6σ 求值核（5.45×）；写进 D6 基准口径 |
+| 注释一次性全量迁移 | 归档 | 2026-12-23 | D3 改为逐接缝增量迁移，S1–S7 已随各接缝完成三级注释 |
+| 全局 `enforce=true` 一次性全门阻断 | 归档 | 2026-12-25 | 不可测门（覆盖率/逃逸率/反馈时长/flaky）在 CI 恒为 unknown 会造假红；改为分级 `enforce_gates` + 豁免台账（D10） |
+| 动态 4DGS、可编辑 3D 生成 | 推迟（Phase 5+） | 2026-12-25 | 超出 12 个月 L3 目标（D2 不承诺 L4） |
+| H3 多分辨率 / `polygonToCells` | 推迟（Phase 4） | 2026-12-25 | S7 规格卡非目标；D9 revisit trigger |
+| 能力补齐缺口 G1–G5 | 保留活跃（Phase 4） | 2026-12-25 | Phase 3 未退出：G1 `RadianceField` 真实后端、G2 `Generator` 后端、G3 语言/VLA 策略、G4 GTSAM IMU + 公开数据集、G5 全球索引基准 |

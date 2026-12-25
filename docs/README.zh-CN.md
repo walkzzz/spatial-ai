@@ -56,7 +56,9 @@ ctest --test-dir build --output-on-failure   # 51 个单元测试
 [comment-style.md](comment-style.md)（源码注释规范：中英双语 · 三级）、
 [decisions.md](decisions.md)（决策记录：S0 优先 / 目标 L3 / 注释逐接缝迁移 / GTSAM 优先 / R-tree 优先 / 辐射场口径）、
 [environment-matrix.md](environment-matrix.md)（环境矩阵：WSL 实测版本锁定与坑表）、
-[s4-radiance-field-report.md](s4-radiance-field-report.md)（S4：3DGS PLY 加载、批量查询与渲染质量对照）。
+[s4-radiance-field-report.md](s4-radiance-field-report.md)（S4：3DGS PLY 加载、批量查询与渲染质量对照）、
+[value-dashboard.md](value-dashboard.md)（价值兑现率看板：五接缝等级 / 判据 / 实测 / 缺口，由 `docs/value-ledger.json` 生成）、
+[s8-dual-loop-audit.md](s8-dual-loop-audit.md)（S8 双环审计：成熟度三问 / Phase 3 退出核查 / 门禁豁免台账）。
 
 ## 如何接入真实模型（扩展点）
 

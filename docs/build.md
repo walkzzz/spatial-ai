@@ -100,7 +100,10 @@ zero-dependency build. In a Ceres build the tests assert a small pose graph
 converges, and `bench_pose_graph` prints P50/P85/P95 final error and latency for
 `relaxation` versus `ceres` (and `gtsam` too when it is also compiled). CI runs
 the same path as a non-blocking optional job; `quality_metrics.py --gates
-scripts/quality_gates.json` supplies the health report in warn mode.
+scripts/quality_gates.json` supplies the health report. Since S8 (2026-12-25) the gate
+policy is `enforce=true` with `enforce_gates: [min_pass_rate, min_health]` blocking
+(exit code 2); the remaining four gates stay advisory and are listed in
+`scripts/gate_exemptions.json` (see `docs/s8-dual-loop-audit.md` §5).
 
 ## GTSAM backend (S2)
 

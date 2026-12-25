@@ -235,13 +235,24 @@
   为 GIS 接缝 L3 判据（D9）；新增 Θ 条目：平面接缝不能表达球面语义时另立接缝而非塞入平面接口；
   非有限坐标不入库、越界钳制；`min.lon > max.lon` 解释为跨日界线环绕；可选后端必须可未编译回退且 Auto 优先真实后端。
 
-### S8 — 双环闭环审计与 L3 达标（2 周，Phase 3 收尾）
+### S8 — 双环闭环审计与 L3 达标（2 周，Phase 3 收尾）✅ 退出（审计）
 - **目标**：五接缝 ≥L1、≥2 个达 L2；成熟度三问可答；慢环回流机制可运行。
-- **DoR**：S1–S7 完成。
-- **任务**：成熟度三问自评文档；价值兑现率看板；门禁豁免台账；threshold 整定
-  （把稳定的 warn 门槛切到 enforce）；roadmap 淘汰/归档评审。
-- **DoD**：三问有具体答案；≥1 个 Θ 因复盘被真实修改并验证生效；L3 达标。
-- **Θ 修订**：quality_gates.json 的 enforce 由 false→true（若连续两周稳定达标）。
+- **DoR**：S1–S7 完成 ✅；基线 `54c5ebb`（96/96，CI 11/11 连续三绿）。
+- **任务**：成熟度三问自评文档 ✅（[s8-dual-loop-audit.md](s8-dual-loop-audit.md)）；
+  价值兑现率看板 ✅（`docs/value-ledger.json` + `scripts/value_dashboard.py` → [value-dashboard.md](value-dashboard.md)）；
+  门禁豁免台账 ✅（`scripts/gate_exemptions.json`，`owner/expires/reason`，到期 2027-03-31）；
+  threshold 整定 ✅（`quality_gates.json` `enforce: false→true`，新增 `enforce_gates` 仅 p/H 两门阻断，
+  `quality_metrics.py` 支持分级阻断 + 豁免解析 + `--exemptions/--today`，`--self-test` 增 5 组断言）；
+  roadmap 淘汰/归档评审 ✅（[roadmap.md](roadmap.md) §10，归档 4 项 / 推迟 2 项 / 保留 backlog 1 组）。
+- **DoD**：三问有具体答案 ✅（Q1 门禁分级 Θ；Q2 `gate_exemptions.json`；Q3 快环 P50 75 s/P85 89 s/P95 93 s
+  vs 慢环 2 周，滞后 ≥2 个数量级）；≥1 个 Θ 因复盘被真实修改并验证生效 ✅（D10，RED `TypeError` →
+  自检 rc=0 + 5 条 CLI 正负/豁免/过期/兼容场景退出码符合预期）；双环成熟度 **L3 达标** ✅。
+  **同时从严核对 Phase 3 退出条件**：接缝能力 2/5 ≥L1、0/5 达 L2，价值兑现率 40% → 未满足，
+  **Phase 3 不退出**；缺口 G1–G5 转 Phase 4 backlog（审计 §4/§6）。C++ 代码与 96 项测试零改动。
+- **Θ 修订**：`quality_gates.json` 的 `enforce` 由 `false→true` 并新增分级 `enforce_gates` 白名单
+  与豁免台账（[decisions.md](decisions.md) D10）；确立「门禁按可测性分档阻断，不可测门必须带负责人与
+  到期日进入豁免台账，过期不保护」；确立「接缝等级按 roadmap §3 完成定义从严判定，快环 H=1.0 不能
+  替代慢环价值兑现，Phase 退出条件未满足即不退出」。
 
 ## 5. 回溯案例对照（来自理论第 12 章）
 

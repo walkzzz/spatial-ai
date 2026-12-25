@@ -86,6 +86,22 @@ All notable changes to this project are documented here. The format follows
   locally via a user-prefix extraction of the Ubuntu packages (environment-matrix
   §12).
 
+- S8: dual-loop close-out audit — `quality_metrics.py` gains per-gate enforcement
+  (`enforce_gates` whitelist), a dated exemption ledger (`gate_exemptions.json`:
+  `gate/owner/expires/reason`; expired or malformed exemptions never protect and are
+  reported under `expired_exemptions`) plus `--exemptions` / `--today`; `quality_gates.json`
+  flips `enforce` to true for `min_pass_rate` and `min_health` only (legacy all-gates
+  semantics kept when `enforce_gates` is absent); five new self-test groups pin the policy.
+  New value-realisation dashboard: `docs/value-ledger.json` + `scripts/value_dashboard.py`
+  (validates evidence paths, computes seam coverage 40%, value realisation rate 40%,
+  criterion registration 100%) generating `docs/value-dashboard.md`. Audit record
+  `docs/s8-dual-loop-audit.md` answers the maturity three questions (CI feedback P50 75 s /
+  P85 89 s / P95 93 s vs 2-week slow loop), grades the five seams strictly (2/5 at L1,
+  0/5 at L2), keeps Phase 3 open with gaps G1-G5 in the Phase 4 backlog, and prunes the
+  roadmap (section 10 archive log). ADR D10; `docs/testing-system.md` corrected
+  (gate schema, test counts, maturity row, `--gcov-dir` usage). C++ code and 96 tests
+  unchanged; evidence in `.csiv/s8/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

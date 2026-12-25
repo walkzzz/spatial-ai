@@ -34,6 +34,7 @@ Examples
 from __future__ import annotations
 
 import argparse
+import datetime as _dt
 import json
 import math
 import os
@@ -340,10 +341,33 @@ def collect_coverage(
 # ---------------------------------------------------------------------------
 # Gate evaluation
 # ---------------------------------------------------------------------------
+def _parse_date(value: Any) -> Optional[_dt.date]:
+    try:
+        return _dt.date.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return None
+
+
 def evaluate_gates(
-    s: StateVector, h: Optional[float], gates: Dict[str, Any]
+    s: StateVector,
+    h: Optional[float],
+    gates: Dict[str, Any],
+    exemptions: Optional[List[Dict[str, Any]]] = None,
+    today: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    """Compare S(t) and H against thresholds. Returns a machine-readable verdict."""
+    """Compare S(t) and H against thresholds. Returns a machine-readable verdict.
+
+    Policy (S8):
+      * ``enforce=false`` -> warn mode: nothing blocks.
+      * ``enforce=true`` with an ``enforce_gates`` list -> only listed gates are
+        enforced (others stay advisory/warn).
+      * ``enforce=true`` without ``enforce_gates`` -> legacy behaviour: every
+        gate is enforced.
+      * An enforced gate that fails is downgraded to ``exempt`` when an
+        exemption for that gate is still valid (``today <= expires``). Expired
+        or malformed exemptions provide no protection; they are reported in
+        ``expired_exemptions`` and the gate blocks as usual.
+    """
     checks: List[Dict[str, Any]] = []
 
     def add(name: str, actual: Optional[float], op: str, limit: float, ok: bool) -> None:
@@ -369,14 +393,65 @@ def evaluate_gates(
         h is not None and h >= gates["min_health"])
 
     enforce = bool(gates.get("enforce", False))
+    listed = gates.get("enforce_gates")
+    enforce_all = listed is None
+    enforced_set = set(listed or [])
+    for check in checks:
+        check["enforced"] = bool(enforce and (enforce_all or check["gate"] in enforced_set))
+
+    if today is None:
+        today_date = _dt.date.today()
+    elif isinstance(today, _dt.date):
+        today_date = today
+    else:
+        parsed = _parse_date(today)
+        if parsed is None:
+            raise ValueError(f"invalid --today value: {today!r}")
+        today_date = parsed
+
+    by_gate: Dict[str, List[Dict[str, Any]]] = {}
+    for ex in exemptions or []:
+        if isinstance(ex, dict) and ex.get("gate"):
+            by_gate.setdefault(str(ex["gate"]), []).append(ex)
+
+    blocking: List[str] = []
+    exempted: List[str] = []
+    expired: List[str] = []
+    for check in checks:
+        if check["status"] != "fail" or not check["enforced"]:
+            continue
+        candidates = by_gate.get(check["gate"], [])
+        active: Optional[Dict[str, Any]] = None
+        for ex in candidates:
+            expires = _parse_date(ex.get("expires"))
+            if expires is not None and expires >= today_date:
+                active = ex
+                break
+        if active is not None:
+            check["status"] = "exempt"
+            check["exemption"] = {
+                "owner": active.get("owner"),
+                "expires": active.get("expires"),
+                "reason": active.get("reason"),
+            }
+            exempted.append(check["gate"])
+        else:
+            blocking.append(check["gate"])
+            if candidates:
+                expired.append(check["gate"])
+
     failures = [c for c in checks if c["status"] == "fail"]
     unknowns = [c for c in checks if c["status"] == "unknown"]
-    blocked = enforce and bool(failures)
     return {
         "mode": "enforce" if enforce else "warn",
-        "verdict": "block" if blocked else ("warn" if failures else "pass"),
+        "verdict": "block" if blocking else ("warn" if failures else "pass"),
+        "policy": "all" if enforce_all else "listed",
+        "enforce_gates": sorted(enforced_set) if not enforce_all else "all",
         "checks": checks,
         "failed": [c["gate"] for c in failures],
+        "blocking": blocking,
+        "exempted": exempted,
+        "expired_exemptions": expired,
         "unknown": [c["gate"] for c in unknowns],
     }
 
@@ -420,6 +495,40 @@ def self_test() -> int:
     verdict_enforce = evaluate_gates(w4, h4, gates)
     assert verdict_enforce["verdict"] == "block", verdict_enforce
 
+    # S8 per-gate enforcement: enforce=true but only listed gates block.
+    pg = dict(gates)
+    pg["enforce_gates"] = ["min_pass_rate", "min_health"]
+    v_pg = evaluate_gates(w4, h4, pg, today="2026-12-25")
+    assert v_pg["verdict"] == "block", v_pg
+    assert sorted(v_pg["blocking"]) == ["min_health", "min_pass_rate"], v_pg["blocking"]
+    # A failure confined to a non-enforced gate must warn, never block.
+    w5 = StateVector(p=1.0, c_delta=0.5)
+    h5, _, _ = health_score(w5)
+    v_warn = evaluate_gates(w5, h5, pg, today="2026-12-25")
+    assert v_warn["verdict"] == "warn", v_warn
+    assert v_warn["failed"] == ["min_diff_coverage"], v_warn
+    assert v_warn["blocking"] == [], v_warn["blocking"]
+    # Active exemptions downgrade enforced failures; expired ones do not.
+    ex_all = [
+        {"gate": "min_pass_rate", "owner": "repo-maintainer",
+         "expires": "2027-01-31", "reason": "self-test"},
+        {"gate": "min_health", "owner": "repo-maintainer",
+         "expires": "2027-01-31", "reason": "self-test"},
+    ]
+    v_ex = evaluate_gates(w4, h4, pg, exemptions=ex_all, today="2026-12-25")
+    assert v_ex["verdict"] == "warn", v_ex
+    assert v_ex["blocking"] == [], v_ex["blocking"]
+    assert sorted(v_ex["exempted"]) == ["min_health", "min_pass_rate"], v_ex
+    v_exp = evaluate_gates(w4, h4, pg, exemptions=ex_all, today="2027-02-01")
+    assert v_exp["verdict"] == "block", v_exp
+    assert sorted(v_exp["blocking"]) == ["min_health", "min_pass_rate"], v_exp
+    assert sorted(v_exp["expired_exemptions"]) == ["min_health", "min_pass_rate"], v_exp
+    # Legacy config (no enforce_gates key) keeps all-gates blocking semantics.
+    legacy = dict(gates)
+    v_legacy = evaluate_gates(w5, h5, legacy, today="2026-12-25")
+    assert v_legacy["verdict"] == "block", v_legacy
+    assert v_legacy["blocking"] == ["min_diff_coverage"], v_legacy
+
     # Pass-rate parsing excludes skipped tests from the denominator.
     import tempfile
     xml = """<?xml version="1.0"?><testsuites><testsuite name="spatialai">
@@ -434,7 +543,7 @@ def self_test() -> int:
         assert p == 2 / 3, (p, counts)
         assert counts["skipped"] == 1 and counts["failed"] == 1
 
-    print("SELF-TEST OK: health formula, classification, gate modes, JUnit parsing")
+    print("SELF-TEST OK: health formula, classification, gate modes/policy/exemptions, JUnit parsing")
     return 0
 
 
@@ -458,6 +567,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--feedback-min", type=float, help="t_fb: feedback minutes")
     p.add_argument("--flaky", type=float, help="f: flaky rate 0..1")
     p.add_argument("--gates", type=Path, help="gates JSON (default scripts/quality_gates.json)")
+    p.add_argument("--exemptions", type=Path,
+                   help="gate exemption ledger JSON (default: gate_exemptions.json next to gates)")
+    p.add_argument("--today", help="override today's date (YYYY-MM-DD) for exemption expiry checks")
     p.add_argument("--output", type=Path, help="write full JSON report here")
     p.add_argument("--self-test", action="store_true", help="verify calculation, then exit")
     return p
@@ -536,7 +648,22 @@ def main(argv: Optional[List[str]] = None) -> int:
             "enforce": False,
         }
 
-    verdict = evaluate_gates(s, h, gates)
+    exemptions: List[Dict[str, Any]] = []
+    exh_path = args.exemptions or (gates_path.parent / "gate_exemptions.json")
+    if exh_path.exists():
+        try:
+            exh_raw = json.loads(exh_path.read_text(encoding="utf-8"))
+            exemptions = exh_raw.get("exemptions", exh_raw) if isinstance(exh_raw, dict) else exh_raw
+            if not isinstance(exemptions, list):
+                raise ValueError("exemptions must be a list")
+            collection["exemptions_file"] = str(exh_path)
+        except (OSError, ValueError) as exc:
+            print(f"warning: cannot read exemptions ({exc}); ignoring", file=sys.stderr)
+            exemptions = []
+    elif args.exemptions:
+        print(f"warning: exemptions file not found: {exh_path}", file=sys.stderr)
+
+    verdict = evaluate_gates(s, h, gates, exemptions=exemptions, today=args.today)
     report = {
         "state_vector": asdict(s),
         "normalised": normalised,

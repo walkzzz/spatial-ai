@@ -32,7 +32,7 @@
 
 | 层 | 内容 | 位置 | 判据 |
 |---|---|---|---|
-| 单元层 | 每个模块的纯逻辑与错误分支 | `tests/test_*.cpp`（51 项） | 全部通过，新增公开 API 必须有对应用例 |
+| 单元层 | 每个模块的纯逻辑与错误分支 | `tests/test_*.cpp`（96 项） | 全部通过，新增公开 API 必须有对应用例 |
 | 接口层 | 模块间接缝与后端可替换性 | `test_slam.cpp` / `test_gis.cpp` 的 mock 后端用例 | 五处接缝的 mock 注入测试必须通过 |
 | 端到端 | CLI 全链路 | `apps/spatialai_cli` 的 `demo` 子命令 | `spatialai_cli demo` 退出码 0 |
 | 构建与静态 | 告警、格式、可选依赖接线 | `ci.yml` 的 `format` job + `ci` preset | `/WX`（`-Werror`）下零告警；clang-format 零差异 |
@@ -106,7 +106,7 @@ H = 0.15·p̂ + 0.25·ĉ − 0.15·d̂ − 0.25·ê − 0.10·τ̂ − 0.05·t̂
 | 定律 | 本仓库的机制 |
 |---|---|
 | 1 反馈延迟 | `ci.yml` 并行矩阵 + 分层执行；`check.sh` 本地秒级反馈，缩短内环 |
-| 2 分层经济 | 51 项单测构成塔基，`demo` 只做单一端到端主链路；避免倒金字塔 |
+| 2 分层经济 | 96 项单测构成塔基，`demo` 只做单一端到端主链路；避免倒金字塔 |
 | 3 覆盖必要不充分 | `cΔ` 是下界约束，与逃逸率 `e` 同时报告；`quality_metrics.py` 不做「覆盖率达标即放行」 |
 | 4 门禁适配 | §4 的「先告警后阻断」；阈值集中在 `quality_gates.json`，可版本化、可审计 |
 | 5 信噪比 | `-Werror` 消除告警噪声；Flaky 用例进隔离区（见 §5） |
@@ -119,9 +119,13 @@ H = 0.15·p̂ + 0.25·ĉ − 0.15·d̂ − 0.25·ê − 0.10·τ̂ − 0.05·t̂
 
 门禁强度超过团队成熟度时会被绕过而失效。因此本仓库的门禁分两级：
 
-- **告警态（当前默认）**：`quality_metrics.py --gate` 输出判定但退出码为 0，不阻断流水线；
-- **阻断态**：阈值连续两周稳定达标后，把 `quality_gates.json` 的 `enforce` 置为 `true`，
-  脚本对越界项返回非零退出码，`ci.yml` 随即拦截。
+- **告警态（`enforce=false`）**：全部门输出判定但退出码为 0，不阻断流水线；
+- **阻断态（2026-12-25 起默认，D10）**：`quality_gates.json` 的 `enforce=true`，但只有 `enforce_gates`
+  列出的门阻断——当前为 `min_pass_rate` 与 `min_health`（所有构建/CI 作业恒有实测值）；
+  被强制门失败且无有效豁免 → 退出码 2 拦截；旧配置缺 `enforce_gates` 键时保持「全门阻断」语义。
+- **豁免台账**：未强制的门（`min_diff_coverage`、`max_escape_rate`、`max_feedback_minutes`、
+  `max_flaky_rate`）在 `scripts/gate_exemptions.json` 逐条登记 `gate / owner / expires / reason`；
+  有效期内只保留告警，过期后不再保护（fail-safe：日期非法按过期处理），并在报告 `expired_exemptions` 列出。
 
 阈值配置（对齐理论附录 B.1 的 B2B SaaS / 中风险档）：
 
@@ -133,11 +137,13 @@ H = 0.15·p̂ + 0.25·ĉ − 0.15·d̂ − 0.25·ê − 0.10·τ̂ − 0.05·t̂
   "max_feedback_minutes": 10,
   "max_flaky_rate": 0.02,
   "min_health": 0.18,
-  "enforce": false
+  "enforce": true,
+  "enforce_gates": ["min_pass_rate", "min_health"]
 }
 ```
 
 豁免必须有负责人与到期日；无豁免审计的「临时放行」会让门禁在一次次破例中失效。
+当前豁免全表与到期复盘安排见 `docs/s8-dual-loop-audit.md` §5。
 
 ### 4.2 双环耦合
 
@@ -155,7 +161,7 @@ H = 0.15·p̂ + 0.25·ĉ − 0.15·d̂ − 0.25·ê − 0.10·τ̂ − 0.05·t̂
 | 失效模式 | 症状 | 本仓库的对策 |
 |---|---|---|
 | 反馈断裂 | 做完不知道有没有用 | `--gate` 输出带 H 前后对比，迭代复盘必须回应 |
-| 结构倒挂 | E2E 脆弱、单测稀少 | 维持 51 项单测塔基，`demo` 只保留主链路 |
+| 结构倒挂 | E2E 脆弱、单测稀少 | 维持 96 项单测塔基，`demo` 只保留主链路 |
 | 门禁虚设 | 集体绕过 CI、红灯无人管 | 告警态→阻断态渐进；豁免写进配置并留痕 |
 | 指标操纵 | 覆盖达标但缺陷频发 | `cΔ` 与 `e` 同时报告，反对单一 KPI |
 | 噪声淹没 | 告警疲劳 | `-Werror` 清零告警；Flaky 进隔离区，限期修复 |
@@ -176,11 +182,12 @@ H = 0.15·p̂ + 0.25·ĉ − 0.15·d̂ − 0.25·ê − 0.10·τ̂ − 0.05·t̂
 |---|---|---|
 | M1 随机型 | 无统一标准 | 已跨越 |
 | M2 规范型 | 有分层与流程，数据零散 | 已跨越 |
-| M3 度量型 | 覆盖率/通过率可见，CI 有基础门禁 | **当前位置**：51 项测试 + 覆盖率度量 + CI + 告警态门禁 |
-| M4 闭环型 | 双环运转，逃逸率驱动改进 | 目标：打通缺陷系统数据注入，启用阻断态门禁 |
+| M3 度量型 | 覆盖率/通过率可见，CI 有基础门禁 | 已跨越（S1–S7 期） |
+| M3+ | 阻断态门禁启用（p/H 两门），豁免台账可审计 | **当前位置（S8，2026-12-25）**：96 项测试、`enforce=true` 分级阻断、`gate_exemptions.json` |
+| M4 闭环型 | 双环运转，逃逸率驱动改进 | 目标：把逃逸率/覆盖率等缺陷系统数据接入门禁作业，晋升剩余四门 |
 | M5 自适应型 | 质量可预测，阈值自主优化 | 远期 |
 
-跃迁条件：先补齐 `d/e/τ` 的自动采集与 RCA 流程，把 `e` 接入阈值动态调整，再进入 M4。
+跃迁条件：先补齐 `d/e/τ` 的自动采集与 RCA 流程，把 `e` 接入阈值动态调整，再进入 M4（S8 审计已把逃逸率数据源列为门禁豁免与 Phase 4 候选）。
 **不要跨级上强度**——在 M2 上 M4 的自适应门禁只会得到被绕过的规则。
 
 ## 8. 落地清单与工具映射
@@ -202,9 +209,18 @@ H = 0.15·p̂ + 0.25·ĉ − 0.15·d̂ − 0.25·ê − 0.10·τ̂ − 0.05·t̂
 
 # 单独计算健康度（无覆盖率时也可运行，cΔ 记为未知）
 python3 scripts/quality_metrics.py \
-  --build-dir build-cov \
+  --gcov-dir build-cov \
   --output quality-report.json \
   --defects 3 --escaped 1 --mttr 9 --feedback-min 8 --flaky 0.012
+
+# 门禁判定：默认读取 gates 同目录 gate_exemptions.json；--today 可复现到期判定
+# （仅 enforce_gates 列出的门失败时退出码 2，其余告警退出码 0）
+python3 scripts/quality_metrics.py --junit build/ctest-junit.xml \
+  --gates scripts/quality_gates.json --today 2026-12-25
+
+# 价值兑现率看板（校验 evidence 存在性并重生成 docs/value-dashboard.md）
+python3 scripts/value_dashboard.py --check
+python3 scripts/value_dashboard.py
 
 # 输出示例：状态向量、H、分级、门禁逐项判定
 # 以文档 §11.3 算例自检计算口径

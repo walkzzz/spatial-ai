@@ -16,6 +16,9 @@
 | D5 | 空间索引自动选择策略 | **R-tree > Flat**（未编译时回退 Flat），显式 Flat 始终可用；基准须成对报告构建开销与两档选择率 | Accepted |
 | D6 | 辐射场求值与渲染质量口径 | **6σ 支撑截断 + 缓存精度矩阵**；基准三曲线并报 parity，渲染质量对照作为慢环判据 | Accepted |
 | D7 | 结构化 latent 无损表达口径 | **SLAT 兼容子集**：小端二进制 payload + 确定性十六进制 JSON 双形态；`latent` 与 payload 特征逐位一致；把「结构化 latent 无损表达」纳入 `Generator` L2 判据 | Accepted |
+| D8 | VLA 观测契约与具身价值判据 | **仿真任务成功率 + 相对仅位置基线 value_gap** 为具身接缝 L2 判据；观测契约校验与可注入适配器 | Accepted |
+| D9 | 球面索引与全球尺度判据 | 独立 `ISphericalIndex` 接缝、Geohash 参考实现 + 可选 H3 后端；**全球夹具与暴力参考逐项 parity** 为 GIS L3 判据 | Accepted |
+| D10 | 门禁分级阻断与豁免台账 | `enforce=true` 后仅 `enforce_gates` 列出门（`min_pass_rate`、`min_health`）阻断，其余告警并登记 `gate_exemptions.json`（负责人 + 到期日）；过期豁免不保护 | Accepted |
 
 ---
 
@@ -314,6 +317,39 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
   本地前缀验证（见 environment-matrix §12）。
 - **Revisit trigger**: 接入真实全球数据集（OSM/GeoNames，10⁵+ 点）时若需要性能判据（吞吐/延迟对照），
   另补基准并沿用同一正确性 oracle；若需要多分辨率父/子/压缩或 `polygonToCells` 多边形枚举，再扩展 H3 适配层。
+
+---
+
+## D10 — 门禁分级阻断与豁免台账（`quality_gates.json` enforce 切真）
+
+- **Status**: Accepted（2026-12-25，S8，CSIV 1.4.18）
+- **Context**: `scripts/quality_gates.json` 注释规定「warn 模式下连续两周稳定达标后 enforce=true」。
+  S1–S7 期间质量门在全部 CI 作业持续给出 `p=1.0`、`H=1.0`、`verdict=pass`，远端 run
+  `51627940146`/`51628222886`/`51628532926`/`51705468714`/`51705772918`/`51706061872` 连续成功，
+  复盘台账 38 条问题全部关闭（`blocking=false`），切换前提已满足。但直接把 `enforce` 置 true 会让
+  「无实测（unknown）」的四个门（`min_diff_coverage` 需 gcov 构建、`max_escape_rate`/`max_feedback_minutes`/
+  `max_flaky_rate` 属组织级未注入数据）在 local 与 CI 的 11 个质量作业里恒不满足——全门阻断等于把
+  「未接入」误判为「失败」，门禁会失真或被整体绕过（门禁适配律）。
+- **Decision**:
+  1. `quality_gates.json`：`enforce` 由 `false` → `true`，新增 `enforce_gates: ["min_pass_rate","min_health"]`；
+     缺省（无 `enforce_gates` 键）保持旧语义「enforce=true 即全门阻断」，向后兼容。
+  2. `quality_metrics.py` `evaluate_gates`：按门判定 `enforced`；被强制门失败且无有效豁免 → `verdict=block`
+     （退出码 2）；仅非强制门失败 → `warn`（退出码 0）；有效豁免（`today <= expires`）→ 状态降级 `exempt`
+     并记入 `exempted`；过期/非法日期豁免不保护并记入 `expired_exemptions`。CLI 增加 `--exemptions`（默认读
+     gates 同目录 `gate_exemptions.json`）与 `--today`（可复现的到期判定）。
+  3. 新增 `scripts/gate_exemptions.json` 作为门禁豁免台账：每个未强制门记录
+     `gate / owner / expires / reason`（原因含升级条件），到期 2027-03-31。
+  4. `--self-test` 增补五组断言（分级阻断、非强制仅告警、有效豁免降级、过期豁免失效、旧配置全门兼容），
+     并在 `.csiv/s8/` 留 RED（`TypeError` 未实现时）与 GREEN 证据及正/负/豁免/过期/兼容 CLI 场景。
+- **Alternatives**: (a) 维持 `enforce=false`——门禁永不阻断，违背 threshold 整定任务；(b) 全门 enforce——
+  四门恒 unknown 造成假红，且需要在 CI 临时注入伪造指标（不可接受）；(c) 在 CI 只跑覆盖构建以启用
+  `min_diff_coverage`——11 个作业的构建时长与可选依赖作业不适合全部套 gcov，留作后续升级条件。
+- **Consequences**: 阻断门仅两门但覆盖最核心信号（测试全过、健康度达标），任何 CI 质量作业一旦 `p<1.0`
+  或 `H<0.18` 都会红；四门告警继续在报告中可见（`failed` 列表）但不阻断；豁免到期需复盘续期或晋升强制门。
+  文档同步：`docs/testing-system.md` §4.1 schema 样例、§7 成熟度当前状态、§9 参数名修正；审计见
+  `docs/s8-dual-loop-audit.md` §2/§5。
+- **Revisit trigger**: 任一豁免到期（2027-03-31）；CI 质量作业接入覆盖率构建或逃逸率/flaky 数据源；
+  出现「被强制门 unknown」的作业形态（需重新评估 enforced+unknown 语义）。
 
 ---
 
