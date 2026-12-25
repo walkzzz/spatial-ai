@@ -1,0 +1,5 @@
+[0/2] Re-checking globbed directories...
+[1/4] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/pose_graph_backends.cpp.o
+[2/4] Linking CXX static library modules/slam/libspatialai_slam.a
+[3/4] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_isam2.dir/bench_pose_graph_isam2.cpp.o
+[4/4] Linking CXX executable benchmarks/bench_pose_graph_isam2

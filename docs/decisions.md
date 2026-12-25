@@ -514,6 +514,46 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D15 — GTSAM ISAM2 增量平滑契约与 L3 判据（S13，2026-12-25）
+
+- **背景**: S10 把 `PoseGraphSolver` 推到 L2（GTSAM 因子图含 IMU），但每次 `optimize` 仍从头重建
+  因子图并做批量 LM，在线 SLAM 每来一帧都全图重优化，延迟随图规模增长。roadmap §3 把 L3 定义为
+  「增量平滑 ISAM2」，需要显式后端、明确的 `const optimize` 增量语义与公开数据上的成对证据，
+  避免以「快但结果不对」或静默替换 `Auto` 的方式宣称达成。
+- **Decision**:
+  1. **显式后端，不改 Auto**：`PoseGraphBackend` 新增 `GtsamIsam2`；GTSAM 构建返回
+     `GtsamIsam2PoseGraphSolver`（`name() == "gtsam_isam2"`），零依赖构建返回 `nullptr`；
+     `Auto` 维持历史优先级 GTSAM 批量 > Ceres > nullptr。
+  2. **增量/重建规则**：`optimize` 为 `const`，用 mutable 保存 ISAM2 状态与上次基线。仅当当前图
+     是上次状态的严格追加扩展（旧节点固定标志/位姿、旧边测量前缀一致，旧非固定节点位姿等于上次
+     写回估计）时提交新增因子/变量；图缩短、旧边或固定标志改变、旧非固定节点被外部扰动时丢弃状态
+     从零重建。固定节点仍用 `Constrained::All(6)` 先验并逐位恢复；越界/非有限边跳过；孤立自由节点
+     不插入；异常清空状态并转 `Status::Internal`。
+  3. **轮数与参数**：大图（有效边数 > 64）追加扩展 1 轮 `ISAM2::update`；小图（≤64 边）与重建最多
+     `min(iterations, 10)` 轮；同图重复调用且 `iterations > 1` 时最多 `min(iterations, 3)` 轮继续
+     重线性化（已收敛图幂等）。ISAM2 参数固定 `relinearizeThreshold=0.01`、`relinearizeSkip=2`。
+  4. **L3 预登记判据（未下调）**：公开 `parking-garage.g2o`（1661 节点/6275 边/1 固定，固定 SHA-256）
+     上，同一 ISAM2 流式分块（25 节点/块，10 轮/块，末尾同图 refine）相对每块冷启动批量 GTSAM
+     全图重优化：最终总误差相对差 ≤10⁻³、固定漂移 0、`parity=ok`，且 P50 加速 ≥5×、累计加速 ≥5×；
+     不满足返回非零。未编译 GTSAM 时基准输出 `available=0` 并返回 0，不造数。
+  5. **CI**：`gtsam-backend` 作业拉取固定公开 g2o 数据、运行 `bench_pose_graph_isam2` 并上传
+     `isam2-benchmark.txt`；零依赖 `ci` preset 不下载数据、测试数保持 122。
+- **Alternatives**: (a) 把 `Auto` 改为 ISAM2——会改变既有调用行为且对当前环境无强制收益，否决；
+  (b) 用合成图或重复调用模拟增量——不能回答公开数据收益，否决；(c) 降低 `relinearizeSkip` 或阈值
+  以换取速度但终值偏差 >1e-3——违背 parity 判据，否决；(d) 升 L3 但不登记 L3 判据——只登记
+  L1/L2 判据无法证伪增量收益，否决。
+- **Consequences**: 双后端与 GTSAM-only 测试 127 → **133**（+6 项 ISAM2 条件用例）；零依赖保持
+  **122**（6 项由 `SPATIALAI_TEST_HAS_GTSAM` 条件编译）；公开基准 `parity=ok criterion=ok`，
+  一次性对照相对差 `2.82×10⁻⁹`、流式最终相对差 `3.04×10⁻⁹`、固定漂移 0；流式 P50 加速 **15.39×**、
+  累计加速 **7.50×**（开发期重复 7.06–7.50×）；`PoseGraphSolver` 在价值账本升 **L3**（保留 D4 的
+  L1/L2 判据与证据），看板 `l1_plus=3 l2_plus=1 seam_coverage=0.60 value_realization_rate=0.60`；
+  报告 [s13-isam2-incremental-report.md](s13-isam2-incremental-report.md)。
+- **Revisit trigger**: 接入图编辑/边缘化（`removeVariables`/`marginalizeLeaves`）、增量 IMU 因子图或
+  更多公开 g2o 数据集时重报 L3 对照；若大图增量路径在小图/大图阈值、ISAM2 参数或轮数策略上变更，
+  必须复跑基准并保持 parity 与 ≥5× 判据不变。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

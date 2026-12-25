@@ -26,17 +26,17 @@
 用有判据、有期限、小步试验的低频闭环。两环周期差 2–3 个数量级，严禁用快环手法
 （两周冲刺）去验证需要数据集与基准的慢环价值假设。
 
-## 1. 现状基线（Baseline，2026-12-25 S12 复核）
+## 1. 现状基线（Baseline，2026-12-25 S13 复核）
 
 | 维度 | 状态 | 证据 |
 |---|---|---|
 | 骨架 | C++17 + CMake，9 模块，零强制依赖；8 个 `SPATIALAI_WITH_*` 可选开关 + Auto 工厂回退 | `modules/`，`CMakeLists.txt`，`cmake/SpatialAIOptions.cmake` |
-| 接缝 | 五处抽象 + 球面接缝 `ISphericalIndex` 就位，均可注入 mock 并契约测试 | `tests/` 契约/后端/parity 用例，`docs/decisions.md` D4–D14 |
-| 测试 | **127 项**用例全绿（双后端 127 = 零依赖 122 + 5 项 GTSAM IMU 守卫；零依赖构建 122 项 = 118 既有 + 4 项 S12 GeoNames 解析/加载用例），`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（S8 审计时最近 15 次成功 run P50 75 s / P85 89 s / P95 93 s；S12 收口见 `.csiv/s12/evidence/`） | `tests/`，CI，`.csiv/s12/evidence/dual-tests.log` |
+| 接缝 | 五处抽象 + 球面接缝 `ISphericalIndex` 就位，均可注入 mock 并契约测试 | `tests/` 契约/后端/parity 用例，`docs/decisions.md` D4–D15 |
+| 测试 | **133 项**用例全绿（双后端 133 = 零依赖 122 + 5 项 GTSAM IMU 守卫 + 6 项 S13 ISAM2 条件用例；零依赖构建 122 项 = 118 既有 + 4 项 S12 GeoNames 解析/加载用例），`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（S8 审计时最近 15 次成功 run P50 75 s / P85 89 s / P95 93 s；S13 收口见 `.csiv/s13/evidence/`） | `tests/`，CI，`.csiv/s13/evidence/dual-tests.log` |
 | 质量度量 | S(t) + H + **分级阻断门禁**（`enforce=true` 仅 `min_pass_rate`/`min_health`，其余告警 + 豁免台账） | `scripts/quality_metrics.py`、`quality_gates.json`、`gate_exemptions.json`、[s8-dual-loop-audit.md](s8-dual-loop-audit.md) |
-| 依赖接线 | Ceres/GTSAM/libspatialindex/H3 真库均在 WSL 跑通；S1–S12 见 sprints 记录；GTSAM IMU 因子图后端（`SPATIALAI_USE_GTSAM`）已接入；S12 公开 GeoNames 全球基准默认零依赖、H3 可选 | `docs/environment-matrix.md` §8–§16、`docs/sprints.md` S1–S12 |
-| 文档注释 | 五处接缝 + 球面接缝 + IMU 因子图 + 语言策略 + GeoNames 解析器按三级中英规范迁移完成 | 各模块头文件 |
-| 慢环 | 价值判据 D4–D9 逐接缝登记（登记率 5/5）；**价值兑现率 60%（3/5）、接缝覆盖率 60%（3/5）、达 L2 为 1/5**（`NavigationPolicy` 于 S11 升 L1，`PoseGraphSolver` 于 S10 升 L2；S12 补 G5 公开全球基准证据，`ISpatialIndex` 维持 L1，见 [value-dashboard.md](value-dashboard.md)） | `docs/value-ledger.json`、`docs/s12-global-index-benchmark-report.md` |
+| 依赖接线 | Ceres/GTSAM/libspatialindex/H3 真库均在 WSL 跑通；S1–S13 见 sprints 记录；GTSAM IMU 因子图后端与 ISAM2 增量后端（`SPATIALAI_USE_GTSAM`）已接入；S12 公开 GeoNames 全球基准与 S13 ISAM2 流式基准默认零依赖、H3 可选 | `docs/environment-matrix.md` §8–§17、`docs/sprints.md` S1–S13 |
+| 文档注释 | 五处接缝 + 球面接缝 + IMU 因子图 + 语言策略 + GeoNames 解析器 + ISAM2 后端按三级中英规范迁移完成 | 各模块头文件 |
+| 慢环 | 价值判据 D4–D9 逐接缝登记（登记率 5/5）；**价值兑现率 60%（3/5）、接缝覆盖率 60%（3/5）、达 L2+ 为 1/5**（`NavigationPolicy` 于 S11 升 L1，`PoseGraphSolver` 于 S10 升 L2、S13 升 **L3**；S12 补 G5 公开全球基准证据，`ISpatialIndex` 维持 L1，见 [value-dashboard.md](value-dashboard.md)） | `docs/value-ledger.json`、`docs/s13-isam2-incremental-report.md` |
 
 基线判级（2026-12-25 S8 审计）：快环 ≈ 测试系统 **M3+**（阻断门禁已启用 p/H 两门，逃逸率数据未接入）；
 双环成熟度 **L3（双环解耦）**；Phase 3 退出条件**未满足**（Phase 3 保留在册）。
@@ -44,6 +44,7 @@ S9（2026-12-25）：`PoseGraphSolver` 完成公开 g2o 数据集对照（G4 前
 S10（2026-12-25）：接入 GTSAM IMU 预积分因子（`ImuFactor` + 常值偏置 + 速度先验 + LM），合成螺旋轨迹 ATE 0.1219 m → 0.0075 m（相对初值 16.2×、相对纯位姿图 0.077×），`PoseGraphSolver` 升 **L2**，G4 闭环（见 [s10-imu-factor-graph-report.md](s10-imu-factor-graph-report.md)）。
 S11（2026-12-25）：语言 token 解析 + 多色地标渲染 + `LanguageTokenVLAPolicy` + 红/蓝双信标语言套件，语言策略 1.00（4/4）对语言盲 Beacon 0.50 / 仅位置基线 0.50，`NavigationPolicy` 升 **L1**（接缝等级 **3/5 ≥L1、1/5 达 L2**，价值兑现率 60%；见 [s11-language-token-vln-report.md](s11-language-token-vln-report.md)）。
 S12（2026-12-25）：G5 公开全球基准闭环——固定 commit+SHA-256 的 GeoNames cities1000（135,233 城市）+ 零依赖解析器 + `bench_spherical_index_dataset`；geohash/H3/暴力参考逐项 parity=ok，geohash 10 km 半径 P50 15 µs（暴力 5.50 ms），H3 半径 >6.8 km 回退全表 P50 ≈16.9 ms 的限制被量化；`ISpatialIndex` 维持 **L1**（接缝等级不变，见 [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)）。
+S13（2026-12-25）：`PoseGraphSolver` 升 **L3**——显式 `GtsamIsam2` 增量后端（追加/重建规则、固定零漂移、孤立节点、非有限边、异常转 Status）+ `bench_pose_graph_isam2`；公开 `parking-garage.g2o` 上流式增量相对每块冷启动批量 GTSAM 全图重优化终值相对差 `3.04×10⁻⁹`、固定漂移 `0`、P50 加速 `15.39×`、累计加速 `7.50×`（判据 ≥5×），`parity=ok criterion=ok`；接缝等级 **3/5 ≥L1、1/5 ≥L2/L3**，价值兑现率 60%（见 [s13-isam2-incremental-report.md](s13-isam2-incremental-report.md)）。
 Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承诺）。
 
 ## 2. 愿景与终态（North Star）
@@ -66,7 +67,7 @@ Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承�
 | `RadianceField` | GaussianSplatModel/体素 | NeRF 小型 MLP | Instant-NGP / 3DGS 完整管线 | 动态 4DGS |
 | `Generator` | ProceduralBoxGenerator | 点扩散/简单 LRM | TRELLIS 结构化 latent | 可编辑 3D 生成 |
 | `NavigationPolicy` | 启发式 A* 策略接口 | 规则+语言 token ✅ S11 | OpenVLA / RT-2 风格策略 | 多模态端到端 |
-| `PoseGraphSolver` | 内置松弛优化 | Ceres 后端 | GTSAM 因子图（含 IMU）✅ S10 | 增量平滑 ISAM2 |
+| `PoseGraphSolver` | 内置松弛优化 | Ceres 后端 | GTSAM 因子图（含 IMU）✅ S10 | 增量平滑 ISAM2 ✅ S13 |
 | `ISpatialIndex` | 暴力遍历 | R-tree | R*-tree / PostGIS 客户端 | H3 球面索引 |
 
 **完成定义**：某接缝达到 L1 需满足（a）真实后端通过 `/WX` 构建与全部测试；（b）至少一个
@@ -127,6 +128,7 @@ Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承�
 - **S10 进度（2026-12-25，[s10-imu-factor-graph-report.md](s10-imu-factor-graph-report.md)）**：G4 余项完成——零依赖 IMU 预积分（`imu.hpp`/`imu.cpp`）+ GTSAM `ImuFactor`/`ConstantBias`/速度先验/LM 后端（`make_imu_factor_graph_solver()`，零依赖构建返回 `nullptr`）；合成螺旋轨迹上 ATE 0.1219 m → 0.0075 m（相对初值 16.2×、纯位姿图 0.077×），`PoseGraphSolver` 升 **L2**，接缝等级 **2/5 ≥L1、1/5 达 L2**；Phase 3 仍因 G1/G2/G3/G5 未满足而保留。
 - **S11 进度（2026-12-25，[s11-language-token-vln-report.md](s11-language-token-vln-report.md)）**：G3 前半完成——语言 token 解析（red/green/blue/yellow，冲突色拒绝、默认红兼容）+ 多色地标渲染 + `LanguageTokenVLAPolicy` + 红/蓝双信标语言 VLN 套件；语言策略 1.00（4/4，66 步）对语言盲 Beacon 0.50（2/4，114 步）/仅位置基线 0.50（2/4，31 步），既有 S6 套件不回退；`NavigationPolicy` 升 **L1**，接缝等级 **3/5 ≥L1、1/5 达 L2**；Phase 3 仍因 G1/G2/G5 与 G3 后半（真实 VLA 后端）未满足而保留。
 - **S12 进度（2026-12-25，[s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)）**：G5 完成——公开 GeoNames cities1000（固定 commit `f116e72`、SHA-256 `2da5859…`、135,233 城市）+ 零依赖解析器（`geonames.hpp/.cpp`，4 项测试）+ `bench_spherical_index_dataset`（100 查询：80 真实城市 + 20 全球均匀）；geohash/H3/暴力参考逐项 parity=ok，报告构建（geohash 47.90 ms、H3 151.28 ms）、半径 10/100/1000 km 与 2° 包围盒及 nearest P50/P85/P95；geohash 10 km P50 15 µs（暴力 5.50 ms），H3 半径 >6.8 km 全表回退 P50 ≈16.9 ms 的限制被公开数据量化；`ISpatialIndex` 维持 **L1**，Phase 3 仍因 G1/G2/G3 后半未满足而保留。
+- **S13 进度（2026-12-25，[s13-isam2-incremental-report.md](s13-isam2-incremental-report.md)）**：`PoseGraphSolver` L3「增量平滑 ISAM2」完成——新增 `PoseGraphBackend::GtsamIsam2` / `GtsamIsam2PoseGraphSolver`（const optimize 复用 Bayes 树、追加/重建规则、固定零漂移、孤立节点、非有限边、异常转 Status；6 项 GTSAM 条件测试）+ `bench_pose_graph_isam2`；公开 parking-garage.g2o（1661 节点/6275 边/1 固定）上一次性对照相对差 2.82×10⁻⁹、流式最终相对差 3.04×10⁻⁹、固定漂移 0，流式 P50 加速 15.39×、累计加速 7.50×（预登记判据 ≥5×），`parity=ok criterion=ok`；`PoseGraphSolver` 升 **L3**（保留 D4 L1/L2 判据），接缝等级 **3/5 ≥L1、1/5 ≥L2/L3**；Phase 3 仍因 G1/G2/G3 后半未满足而保留。
 
 ## 5. 慢环门禁（防止设定点漂移）
 
@@ -180,7 +182,7 @@ P50/P85/P95，不报均值。
 
 升级路径：L1 → L2 靠「补价值判据登记 + 下传/上传耦合格式」（Phase 1）；
 L2 → L3 靠「开关解耦 + 契约测试 + WIP 限制」（Phase 1–2）；L3 → L4 需元观测，不在本 roadmap 承诺。
-**当前判级（S12）：双环成熟度 L3；接缝能力 3/5 ≥L1、1/5 达 L2（`NavigationPolicy` L1、`PoseGraphSolver` L2；Phase 3 未退出；G5 公开全球基准已闭环，`ISpatialIndex` 维持 L1）。**
+**当前判级（S13）：双环成熟度 L3；接缝能力 3/5 ≥L1、1/5 ≥L2/L3（`NavigationPolicy` L1、`PoseGraphSolver` L3、`ISpatialIndex` L1；Phase 3 未退出；G5 公开全球基准已闭环，ISAM2 增量平滑已由 S13 闭环）。**
 
 ## 9. 边界声明
 
@@ -202,4 +204,4 @@ L2 → L3 靠「开关解耦 + 契约测试 + WIP 限制」（Phase 1–2）；L
 | 全局 `enforce=true` 一次性全门阻断 | 归档 | 2026-12-25 | 不可测门（覆盖率/逃逸率/反馈时长/flaky）在 CI 恒为 unknown 会造假红；改为分级 `enforce_gates` + 豁免台账（D10） |
 | 动态 4DGS、可编辑 3D 生成 | 推迟（Phase 5+） | 2026-12-25 | 超出 12 个月 L3 目标（D2 不承诺 L4） |
 | H3 多分辨率 / `polygonToCells` | 推迟（Phase 4） | 2026-12-25 | S7 规格卡非目标；D9 revisit trigger |
-| 能力补齐缺口 G1–G5 | 保留活跃（Phase 4） | 2026-12-25 | Phase 3 未退出：G1 `RadianceField` 真实后端、G2 `Generator` 后端、G3 后半真实 VLA 策略（S11 已闭环语言 token 规则策略 L1）；**G5 全球索引基准已由 S12 闭环**（GeoNames cities1000 135,233 城市公开基准，parity=ok，2026-12-25）；G4 GTSAM IMU 已由 S10 闭环（公开数据集对照 S9 + IMU 因子图 S10，2026-12-25） |
+| 能力补齐缺口 G1–G5 | 保留活跃（Phase 4） | 2026-12-25 | Phase 3 未退出：G1 `RadianceField` 真实后端、G2 `Generator` 后端、G3 后半真实 VLA 策略（S11 已闭环语言 token 规则策略 L1）；**G5 全球索引基准已由 S12 闭环**（GeoNames cities1000 135,233 城市公开基准，parity=ok，2026-12-25）；G4 GTSAM IMU 已由 S10 闭环（公开数据集对照 S9 + IMU 因子图 S10，2026-12-25）；**PoseGraphSolver L3 增量平滑 ISAM2 已由 S13 闭环**（parking-garage.g2o 流式基准累计加速 7.50×，parity=ok，2026-12-25） |

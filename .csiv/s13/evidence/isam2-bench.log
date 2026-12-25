@@ -1,0 +1,7 @@
+dataset=benchmarks/data/parking-garage.g2o vertices=1661 explicit_vertices=1661 implicit_vertices=0 edges=6275 fixed=1 chunk_nodes=25 chunks=67 iterations=10 available=1
+oneshot_batch_error=1.268388183 oneshot_batch_ms=134.579372 oneshot_isam2_error=1.26838818 oneshot_isam2_ms=92.162865 oneshot_rel_diff=2.818587369e-09 oneshot_fixed_drift=0
+stream_final_error=1.268388179 stream_batch_final_error=1.268388183 stream_rel_diff=3.035467134e-09 stream_vs_oneshot_rel_diff=3.035467134e-09 stream_fixed_drift=0
+stream_incremental_ms_p50=4.5857655 p85=16.714428 p95=21.94143855 total_ms=520.648337 refine_ms=46.468946
+stream_batch_cold_ms_p50=70.588846 p85=116.0613499 p95=133.3979567 total_ms=3904.65078
+speedup_p50=15.39303438 speedup_cumulative=7.4995933
+parity=ok criterion=ok

@@ -85,6 +85,7 @@ odom.update(measured, t);
 PoseGraph pg; pg.add_node(Pose::identity(), true); pg.add_edge(0, 1, rel);
 pg.optimize(10); pg.total_error();
 pg.set_solver(make_pose_graph_solver());  // nullptr -> bundled relaxation solver
+auto isam2 = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);  // S13: incremental smoother (GTSAM only)
 // 6x6 information matrices are supported: pg.add_edge(0, 1, rel, Mat6::scaled(2.0));
 ```
 

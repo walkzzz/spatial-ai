@@ -1,8 +1,8 @@
 {
-  "task_id": "S12-G5-GLOBAL-INDEX-BENCH",
-  "level": null,
+  "task_id": "S13-POSE-ISAM2-L3",
+  "level": "M",
   "project": "/mnt/d/forWorkbuddy/spatial-ai",
-  "finished_at": "2026-12-25T08:00:09Z",
+  "finished_at": "2026-12-25T10:48:12Z",
   "counts": {
     "blocker": 0,
     "major": 0,
@@ -10,14 +10,14 @@
     "nit": 0
   },
   "total": 0,
-  "closed": 65,
+  "closed": 69,
   "closed_counts": {
     "blocker": 0,
-    "major": 17,
-    "minor": 34,
+    "major": 19,
+    "minor": 36,
     "nit": 14
   },
-  "total_all": 65,
+  "total_all": 69,
   "blocking": false,
   "issues": [
     {
@@ -242,6 +242,32 @@
       "at": "2026-12-25T09:45:00Z"
     },
     {
+      "id": "ISS-issuesjsonl-8896f964",
+      "severity": "major",
+      "stage": "VERIFY",
+      "summary": "ISAM2 单轮追加更新导致小图测试未收敛（133 tests / 4 CHECK 失败）",
+      "detail": "复现：build/s12/tests/spatialai_tests 133 test(s), 4 failure(s)：gtsam_isam2_matches_batch_on_incremental_chain（tests/test_slam.cpp:509 误差相对差 >1e-4；tests/test_slam.cpp:155 poses_close 两处超 1e-3）、gtsam_isam2_enforces_fixed_node_zero_drift（tests/test_slam.cpp:709 final_error <= stage0_error + 1e-6 失败）。根因：append-only 仅 1 轮 ISAM2::update 且 skip=1 时，小图新增回环边残差未收敛；修复：小图（有效边≤64）与重建最多 min(iterations,10) 轮，大图追加 1 轮，同图重复 optimize 最多 min(iterations,3) 轮重线性化，relinearizeSkip=2；最终 build/s13 133/133 全绿（evidence/dual-tests.log、gtsam-only-tests.log）。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已沉淀回归用例：tests/test_slam.cpp 新增 6 项 GTSAM 条件测试并纳入 133/133 门禁（VM-1301~VM-1320 验证矩阵回归）；规则写入 S13 规格卡与 D15：小图（≤64 边）与重建最多 min(iterations,10) 轮、大图追加 1 轮、同图重复 optimize 最多 3 轮，relinearizeSkip=2；build/s13 双后端 133/133、GTSAM-only 133/133、零依赖/Clang/ASan 122/122 全绿。",
+      "at": "2026-12-25T10:16:17Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-e92726bb",
+      "severity": "major",
+      "stage": "VERIFY",
+      "summary": "ISAM2 流式基准累计加速首轮仅 2.75×，未达预登记 L3 判据 ≥5×",
+      "detail": "复现：初版 bench_pose_graph_isam2 parking-garage.g2o 25 10：stream_incremental total 1249.4ms vs stream_batch_cold 3442.0ms，P50 加速 6.09×、累计 2.75× criterion=fail；两轮全量 update 版本 1205.7ms / 3.20× 仍 fail。修复：relinearizeSkip=2 + 基准末尾同图 refine（solver 最多 3 轮）；最终 evidence/isam2-bench.log：p50 4.586ms p85 16.714ms p95 21.941ms total 520.648ms（refine 46.469ms） vs batch p50 70.589ms p85 116.061ms p95 133.398ms total 3904.651ms；speedup_p50=15.393、speedup_cumulative=7.500；parity=ok criterion=ok；终值相对差 3.04e-9、固定漂移 0。未下调预登记判据。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已沉淀基准检查器：bench_pose_graph_isam2 把预登记 L3 门禁阈值（终值相对差≤1e-3、固定零漂移、P50 与累计加速≥5×）落为 criterion 判定并纳入 S13 回归；采用 relinearizeSkip=2 + 末尾同图 refine；evidence/isam2-bench.log parity=ok criterion=ok，speedup_p50=15.39、speedup_cumulative=7.50，判据未下调。",
+      "at": "2026-12-25T10:16:17Z"
+    },
+    {
       "id": "ISS-issuesjsonl-82392973",
       "severity": "minor",
       "stage": "RETRO",
@@ -317,7 +343,7 @@
       "fix_hint": "所有尺寸乘法使用 uint64 溢出前检查，与 validate_navigation_observation 保持一致",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：render 以 uint64 溢出前比较后再分配；render 相关测试锁定",
-      "at": "2026-12-25T08:00:09Z"
+      "at": "2026-12-25T10:48:12Z"
     },
     {
       "id": "ISS-issuesjsonl-df12ed11",
@@ -330,7 +356,7 @@
       "fix_hint": "对外部可配数值参数统一做 finite+range 校验",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：VLA 策略与 episode 配置校验有限正步长/方向参数；embodied 测试锁定",
-      "at": "2026-12-25T08:00:09Z"
+      "at": "2026-12-25T10:48:12Z"
     },
     {
       "id": "ISS-issuesjsonl-24bd8919",
@@ -682,6 +708,32 @@
       "status": "closed",
       "resolution": "run_radius/run_bbox 模板化为 template<typename IndexT>，暴力参考与索引共用同一查询路径；双后端 /WX 构建 127/127 回归通过。",
       "at": "2026-12-25T07:57:15Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-a6a86b86",
+      "severity": "minor",
+      "stage": "VERIFY",
+      "summary": "enablePartialRelinearizationCheck 与调试环境变量无收益且放大耗时波动",
+      "detail": "复现：enablePartialRelinearizationCheck=true 时累计加速仍 5.70×、refine 46.6ms 无显著收益；临时 SPATIALAI_ISAM2_SKIP/SPATIALAI_ISAM2_DEBUG 环境变量用于扫描 skip 1/2/3/5/10，其中 skip=5 终值相对差 >1e-3，skip 扫描完成后环境变量与 iostream 调试代码全部删除；最终固定 relinearizeThreshold=0.01、relinearizeSkip=2，relinearizeSkip 不可由外部环境覆盖。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已删除临时环境变量与 iostream 调试代码并把固定参数阈值（relinearizeThreshold=0.01、relinearizeSkip=2）写入 D15 规则与 S13 规格卡；仓内 clang-format 检查器 0 违规、验证矩阵回归全绿。",
+      "at": "2026-12-25T10:16:17Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-e8c40e6c",
+      "severity": "minor",
+      "stage": "VERIFY",
+      "summary": "基准 batch_cold 计时随 CPU 状态波动大，5× 判据余量不足",
+      "detail": "复现：build/s12 基准及调优阶段同二进制 batch_cold total 在 3442–8427ms 波动、stream 在 483–1250ms 波动，使旧 5× 判据在 4.93–5.70× 摆动，存在因 CPU 状态假红风险；处置：用真实算法参数（skip=2 + 同图 refine）把最终 speedup_cumulative 提升到 7.50×（开发期 7.06–7.50×）、P50 15.39×，保留预登记 ≥5× 判据并在报告中记录批处理耗时波动与开发期重复区间。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已沉淀报告与验证矩阵回归：记录 batch_cold 波动区间及开发期重复范围，保留预登记 ≥5× 门禁阈值；用真实算法参数（skip=2 + 同图 refine）把最终累计加速提升到 7.50×（开发期 7.06–7.50×）、P50 15.39×，后续回归以同阈值检查器复跑。",
+      "at": "2026-12-25T10:16:17Z"
     },
     {
       "id": "ISS-issuesjsonl-c71be85b",

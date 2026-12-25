@@ -1,0 +1,27 @@
+-- stale test count 127 项 in testing-system/roadmap (expect 0):
+-- 133 test count documented:
+docs/testing-system.md:4
+docs/roadmap.md:1
+-- 122 zero-dep count documented:
+docs/testing-system.md:4
+docs/roadmap.md:1
+-- D15 / S13 / §17 / s13 report cross-links:
+1
+1
+1
+README.md:1
+docs/README.zh-CN.md:2
+docs/roadmap.md:3
+docs/sprints.md:1
+docs/decisions.md:1
+docs/environment-matrix.md:1
+docs/value-ledger.json:1
+docs/value-dashboard.md:1
+-- ISAM2 API documented in header:
+4
+-- value ledger PoseGraph level L3:
+level=L3 criterion_met=True evidence_has_s13=True
+-- benchmark evidence:
+dataset=benchmarks/data/parking-garage.g2o vertices=1661 explicit_vertices=1661 implicit_vertices=0 edges=6275 fixed=1 chunk_nodes=25 chunks=67 iterations=10 available=1
+parity=ok criterion=ok
+dataset=benchmarks/data/parking-garage.g2o backend=isam2 available=0

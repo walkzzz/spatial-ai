@@ -14,6 +14,10 @@ target_link_libraries(bench_pose_graph_dataset PRIVATE SpatialAI::slam SpatialAI
 add_executable(bench_imu_factor_graph bench_imu_factor_graph.cpp)
 target_link_libraries(bench_imu_factor_graph PRIVATE SpatialAI::slam SpatialAI::compile_options)
 
+# GTSAM ISAM2 incremental smoothing vs cold-start batch on public g2o graphs (S13 / L3).
+add_executable(bench_pose_graph_isam2 bench_pose_graph_isam2.cpp)
+target_link_libraries(bench_pose_graph_isam2 PRIVATE SpatialAI::slam SpatialAI::compile_options)
+
 # Backend comparison: flat scan vs R-tree when libspatialindex was discovered.
 add_executable(bench_spatial_index bench_spatial_index.cpp)
 target_link_libraries(bench_spatial_index PRIVATE SpatialAI::gis SpatialAI::compile_options)

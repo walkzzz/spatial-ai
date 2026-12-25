@@ -1,0 +1,112 @@
+=== zero-dependency build (expected RED: GtsamIsam2 missing) ===
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
+FAILED: tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o 
+/usr/bin/c++ -DSPATIALAI_TEST_DATA_DIR=\"/mnt/d/forWorkbuddy/spatial-ai/tests/data\" -I/mnt/d/forWorkbuddy/spatial-ai/modules/core/include -I/mnt/d/forWorkbuddy/spatial-ai/build/ci/generated -I/mnt/d/forWorkbuddy/spatial-ai/modules/geometry/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/perception/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reasoning/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/generation/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reconstruction/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/slam/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/embodied/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/gis/include -I/mnt/d/forWorkbuddy/spatial-ai/tests -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -Werror -MD -MT tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o -MF tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o.d -o tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o -c /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘std::vector<std::unique_ptr<spatialai::PoseGraphSolver> > {anonymous}::available_backends()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:194:55: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  194 |   optional = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                       ^~~~~~~~~~
+In file included from /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:10:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void pose_graph_backend_requests()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:345:50: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  345 |   CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+      |                                                  ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_matches_batch_on_incremental_chain()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:483:50: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  483 |   CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+      |                                                  ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_rebuilds_on_graph_change()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:517:50: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  517 |   CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+      |                                                  ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_repeat_optimize_is_idempotent()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:581:50: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  581 |   CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+      |                                                  ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_skips_non_finite_edge()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:612:50: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  612 |   CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+      |                                                  ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_leaves_isolated_nodes_untouched()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:647:50: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  647 |   CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+      |                                                  ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_enforces_fixed_node_zero_drift()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:680:50: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  680 |   CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+      |                                                  ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+ninja: build stopped: subcommand failed.
+zero_build_rc=1
+=== dual-backend build (expected RED: GtsamIsam2 missing) ===
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
+FAILED: tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o 
+/usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_REGEX_DYN_LINK -DBOOST_REGEX_NO_LIB -DBOOST_SERIALIZATION_DYN_LINK -DBOOST_SERIALIZATION_NO_LIB -DBOOST_SYSTEM_DYN_LINK -DBOOST_SYSTEM_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DBOOST_TIMER_DYN_LINK -DBOOST_TIMER_NO_LIB -DSPATIALAI_TEST_DATA_DIR=\"/mnt/d/forWorkbuddy/spatial-ai/tests/data\" -DSPATIALAI_TEST_HAS_CERES=1 -DSPATIALAI_TEST_HAS_GTSAM=1 -DSPATIALAI_TEST_HAS_H3=1 -DSPATIALAI_USE_GTSAM=1 -I/mnt/d/forWorkbuddy/spatial-ai/modules/core/include -I/mnt/d/forWorkbuddy/spatial-ai/build/s12/generated -I/mnt/d/forWorkbuddy/spatial-ai/modules/geometry/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/perception/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reasoning/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/generation/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reconstruction/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/slam/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/embodied/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/gis/include -I/mnt/d/forWorkbuddy/spatial-ai/tests -isystem /usr/include/eigen3 -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -Werror -MD -MT tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o -MF tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o.d -o tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o -c /mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘std::vector<std::unique_ptr<spatialai::PoseGraphSolver> > {anonymous}::available_backends()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:194:55: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  194 |   optional = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                       ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void pose_graph_backend_requests()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:339:57: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  339 |   auto isam2 = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_matches_batch_on_incremental_chain()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:486:58: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  486 |   auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                          ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_rebuilds_on_graph_change()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:520:58: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  520 |   auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                          ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:538:57: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  538 |   auto fresh = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:558:64: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  558 |   auto fresh_shrunk = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                                ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:570:67: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  570 |   auto fresh_perturbed = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                                   ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_repeat_optimize_is_idempotent()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:584:58: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  584 |   auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                          ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:600:57: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  600 |   auto fresh = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_skips_non_finite_edge()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:615:58: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  615 |   auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                          ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_leaves_isolated_nodes_untouched()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:650:58: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  650 |   auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                          ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp: In function ‘void gtsam_isam2_enforces_fixed_node_zero_drift()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_slam.cpp:683:58: error: ‘GtsamIsam2’ is not a member of ‘spatialai::PoseGraphBackend’
+  683 |   auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+      |                                                          ^~~~~~~~~~
+ninja: build stopped: subcommand failed.
+dual_build_rc=1

@@ -478,3 +478,28 @@ Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.m
 **结论与边界**：G5 公开全球基准证据闭环，geohash/H3/暴力参考结果逐项 parity=ok；geohash 在 10/100 km 半径与 bbox 上体现显著索引收益；H3 半径 >40 环（约 6.8 km）回退全表扫描（P50 ≈16.9 ms，慢于暴力参考）、bbox/nearest 全表扫描的限制被公开数据量化。`ISpatialIndex` 维持 **L1**（L2 仍要求 R*-tree/PostGIS），不将 H3 宣称为性能组件（见 [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)）。
 
 > 注：S12 结束后双后端测试总数为 127 项、默认零依赖构建为 122 项（S7/S8 的 96 项、S9 的 106 项、S10 的 118/113 项、S11 的 123/118 项为当时历史记录）。
+
+## 17. S13 实测结果：GTSAM ISAM2 增量平滑公开 g2o 流式基准（2026-12-25）
+
+- 环境：WSL2 Ubuntu 24.04（g++ 13.3.0、CMake 3.28.3、Ninja）；Ceres 2.2.0、GTSAM 4.2.0、Eigen 3.4.0；Clang 18.1.3；H3 `/home/dev/h3-local/usr`。
+- 构建配置：零依赖 `ci` preset；`build/s13`（Ceres+GTSAM+H3+bench，`/WX`）；`build/s13-gtsam`（GTSAM-only，BENCHMARKS=ON）；`build/s13-clang`（Clang 18，零依赖 + BENCHMARKS=ON）；`asan` preset；`build/s13-zero-bench`（零依赖 + BENCHMARKS=ON）。
+- 公开数据：`benchmarks/data/parking-garage.g2o`（1661 显式顶点、6275 边、1 固定；`scripts/fetch_g2o_datasets.sh --verify-only` 校验固定 SHA-256，不 vendor）。
+- 基准口径：`bench_pose_graph_isam2`，`chunk_nodes=25`、`iterations=10`、67 块；同一 `GtsamIsam2` 实例流式追加（末尾同图 refine）vs 每块从原始初值新建 `Gtsam` 全图重优化（`batch_cold`）。
+
+| 检查 | 实测 |
+|---|---|
+| 零依赖构建（`ci` preset） | `/WX` 通过；**122/122**（6 项 ISAM2 用例由 `SPATIALAI_TEST_HAS_GTSAM` 条件编译）；`H=1.0`、`mode=enforce`、`verdict=pass`；全仓格式 0 |
+| 零依赖 ASan（`asan` preset） | 通过；**122/122**，无 ASan/泄漏报错 |
+| 双后端 + H3 构建（Ceres+GTSAM+H3 ON，`/WX`） | 通过；**133/133**（122 + 5 S10 IMU + 6 S13 ISAM2）；`SPATIALAI_HAS_H3=ON` |
+| GTSAM-only 本地复现（BENCHMARKS=ON） | 通过；**133/133** |
+| Clang 18 本地复现（零依赖 + BENCHMARKS=ON） | 通过；**122/122** |
+| 零依赖基准 | `dataset=benchmarks/data/parking-garage.g2o backend=isam2 available=0`，退出 0 |
+| ISAM2 流式基准（`build/s13`） | 一次性：批量 1.268388183（134.58 ms）vs 全新 ISAM2 1.268388180（92.16 ms），相对差 2.82×10⁻⁹；流式最终 1.268388179 vs 批量冷启动终值 1.268388183（相对差 3.04×10⁻⁹），固定漂移 0；流式增量 P50 4.59 ms / P85 16.71 ms / P95 21.94 ms、累计 520.65 ms（含 refine 46.47 ms）；批量冷启动 P50 70.59 ms / P85 116.06 ms / P95 133.40 ms、累计 3904.65 ms；P50 加速 15.39×、累计加速 7.50×；`parity=ok criterion=ok` |
+| 价值看板 | `PoseGraphSolver=L3`；`seams=5 l1_plus=3 l2_plus=1 seam_coverage=0.60 value_realization_rate=0.60 criterion_registration_rate=1.00`，`--check` rc=0 |
+| 复现命令 | `bash scripts/fetch_g2o_datasets.sh --verify-only && ./build/s13/benchmarks/bench_pose_graph_isam2 benchmarks/data/parking-garage.g2o 25 10` |
+
+**结论与边界**：公开 g2o 流式基准 `parity=ok criterion=ok`，`PoseGraphSolver` 升 **L3**「增量平滑 ISAM2」；
+限制为仅追加扩展（图编辑/边缘化未接）、信息矩阵仅对角白化、增量 IMU 因子图未接，且仅
+`parking-garage.g2o` 一个含回环 3D 图纳入本次 L3 判据（见 [s13-isam2-incremental-report.md](s13-isam2-incremental-report.md)）。
+
+> 注：S13 结束后双后端测试总数为 133 项、默认零依赖构建为 122 项（S12 的 127/122 及更早计数为当时历史记录）。

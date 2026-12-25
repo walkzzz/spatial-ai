@@ -1,19 +1,19 @@
 {
-  "task_id": "S12-G5-GLOBAL-INDEX-BENCH",
+  "task_id": "S13-POSE-ISAM2-L3",
   "tier": "M",
   "stage": "DONE",
-  "goal": "Phase 4 backlog G5：公开 GeoNames cities1000（135,233 城市）球面索引基准——零依赖解析器 + 固定 commit/SHA-256 数据脚本 + geohash/H3/暴力参考构建/查询延迟与 parity 对照",
-  "spec": ".csiv/s12/规格卡.md",
-  "task_card": ".csiv/s12/任务卡.md",
-  "verification_matrix": ".csiv/s12/验证矩阵.md",
-  "base_commit": "a81a294",
-  "head": "f72be0b",
+  "goal": "Phase 4 PoseGraphSolver L3：GTSAM ISAM2 增量平滑后端（显式 GtsamIsam2 / const optimize 增量状态 / 追加扩展与重建规则）+ 公开 parking-garage.g2o 流式基准（终值相对差、固定零漂移、P50 与累计加速 ≥5×）",
+  "spec": ".csiv/s13/规格卡.md",
+  "task_card": ".csiv/s13/任务卡.md",
+  "verification_matrix": ".csiv/s13/验证矩阵.md",
+  "base_commit": "69e82d8",
+  "head": "pending",
   "status": "done",
-  "skill_version": "1.8.0 (private copy auto-synced via sync_publish --mode auto; doctor PASS; maturity M1 gate_fit effective; 度量 insufficient-data)",
+  "skill_version": "1.15.0 (private copy auto-synced via sync_publish --mode auto; doctor PASS; maturity M1 gate_fit effective; 度量 insufficient-data)",
   "started_at": "2026-12-25",
   "finished_at": "2026-12-25",
   "verify": {
-    "tests": "122/122 zero-dependency ci; 127/127 dual-backend Ceres+GTSAM+H3 /WX (122 + 5 GTSAM IMU guards); 127/127 GTSAM-only /WX; 122/122 clang 18 (Clang 18.1.3)",
+    "tests": "122/122 zero-dependency ci; 133/133 dual-backend Ceres+GTSAM+H3 /WX (122 + 5 GTSAM IMU guards + 6 GTSAM ISAM2 conditional tests); 133/133 GTSAM-only /WX; 122/122 clang 18 (Clang 18.1.3)",
     "asan": "122/122 clean",
     "quality_verdict": "pass",
     "gate_mode": "enforce",
@@ -26,62 +26,54 @@
     "format_violations": 0,
     "self_test": "ok",
     "benchmark": {
-      "dataset": "GeoNames cities1000 (commit f116e7280babe97675646beb4d24c8e4bc4565f7)",
-      "sha256": "2da58594ccb70088a3ecefa18acf50ee129b5e05c3db207e668bfffb27bdf6ae",
-      "bytes": 23121235,
-      "cities": 135233,
-      "accepted": 135233,
-      "skipped": 0,
-      "queries": 100,
-      "city_queries": 80,
-      "uniform_queries": 20,
-      "h3_available": true,
+      "dataset": "benchmarks/data/parking-garage.g2o (MOLAorg/mola_test_datasets commit 514c3cc59944225b24ebf883e29851a7a752eb58)",
+      "sha256": "3ac0a31bfb601d7455d451e2546655cb5dececf51a7823f57c8a7e0fe1ca6527",
+      "vertices": 1661,
+      "explicit_vertices": 1661,
+      "edges": 6275,
+      "fixed": 1,
+      "chunk_nodes": 25,
+      "chunks": 67,
+      "iterations": 10,
+      "available": true,
       "parity": "ok",
       "criterion": "ok",
-      "build_ms": {
-        "brute_force": 0.785655,
-        "geohash": 47.898913,
-        "h3": 151.282705
+      "oneshot_batch_error": 1.268388183,
+      "oneshot_batch_ms": 134.579372,
+      "oneshot_isam2_error": 1.26838818,
+      "oneshot_isam2_ms": 92.162865,
+      "oneshot_rel_diff": 2.818587369e-09,
+      "oneshot_fixed_drift": 0,
+      "stream_final_error": 1.268388179,
+      "stream_batch_final_error": 1.268388183,
+      "stream_rel_diff": 3.035467134e-09,
+      "stream_fixed_drift": 0,
+      "incremental_ms": {
+        "p50": 4.5857655,
+        "p85": 16.714428,
+        "p95": 21.94143855,
+        "total": 520.648337,
+        "refine": 46.468946
       },
-      "radius_10km_ms_p50": {
-        "brute_force": 5.500655,
-        "geohash": 0.015011,
-        "h3": 16.90588
+      "batch_cold_ms": {
+        "p50": 70.588846,
+        "p85": 116.0613499,
+        "p95": 133.3979567,
+        "total": 3904.65078
       },
-      "radius_100km_ms_p50": {
-        "brute_force": 5.5125695,
-        "geohash": 0.067848,
-        "h3": 16.8688275
-      },
-      "radius_1000km_ms_p50": {
-        "brute_force": 5.8971925,
-        "geohash": 0.94024,
-        "h3": 16.936902
-      },
-      "bbox2deg_ms_p50": {
-        "brute_force": 0.1342715,
-        "geohash": 0.055488,
-        "h3": 0.135348
-      },
-      "nearest_ms_p50": {
-        "brute_force": 5.608083,
-        "geohash": 4.56905,
-        "h3": 5.9054455
-      },
-      "hits_avg": {
-        "radius_10km": 6.54,
-        "radius_100km": 264.52,
-        "radius_1000km": 11053.18,
-        "bbox2deg": 305.47
-      },
+      "speedup_p50": 15.39303438,
+      "speedup_cumulative": 7.4995933,
+      "repeat_cumulative_range": [
+        7.06,
+        7.5
+      ],
       "zero_dep": {
-        "h3_available": false,
-        "parity": "ok",
-        "criterion": "ok"
+        "available": false,
+        "exit_code": 0
       },
       "logs": [
-        ".csiv/s12/evidence/global-index-bench-h3.log",
-        ".csiv/s12/evidence/global-index-bench.log"
+        ".csiv/s13/evidence/isam2-bench.log",
+        ".csiv/s13/evidence/zero-bench.log"
       ]
     },
     "value_dashboard": {
@@ -106,32 +98,43 @@
       ],
       "note": "只采集到通过率 p=1.0；diff coverage / defect density / escape rate / MTTR / feedback / flaky 未采集，不填 0 不估造"
     },
-    "summary": ".csiv/s12/evidence/verify-summary.txt",
-    "report": ".csiv/s12/执行报告.md",
+    "summary": ".csiv/s13/evidence/verify-summary.txt",
+    "report": ".csiv/s13/执行报告.md",
     "clang": "122/122 (Clang 18.1.3, /WX; local reproduction of CI clang++ gate)"
   },
-  "remote_ci": "two consecutive greens: 51752221801 @ 9ca1946 (11/11), 51752628241 @ f72be0b (11/11)",
+  "remote_ci": "pending",
   "retro": {
-    "issues_total": 65,
+    "issues_total": 69,
     "issues_open": 0,
-    "issues_closed": 65,
+    "issues_closed": 69,
     "counts": {
       "blocker": 0,
-      "major": 17,
-      "minor": 34,
+      "major": 19,
+      "minor": 36,
       "nit": 14
     },
     "round_new": {
       "blocker": 0,
-      "major": 0,
+      "major": 2,
       "minor": 2,
-      "nit": 1
+      "nit": 0
     },
     "blocking": false,
-    "iterations_proposals": 23,
+    "iterations_proposals": 25,
     "applied": 0
   },
   "history": [
+    {
+      "task_id": "S13-POSE-ISAM2-L3",
+      "commit": "pending",
+      "report": ".csiv/s13/执行报告.md",
+      "counts": {
+        "blocker": 0,
+        "major": 2,
+        "minor": 2,
+        "nit": 0
+      }
+    },
     {
       "task_id": "S12-G5-GLOBAL-INDEX-BENCH",
       "commit": "f72be0b",
@@ -238,8 +241,8 @@
     "counts": {
       "blocker": 0,
       "major": 0,
-      "minor": 2,
-      "nit": 1
+      "minor": 0,
+      "nit": 0
     }
   }
 }

@@ -1,5 +1,6 @@
 #include "spatialai/slam/slam.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <memory>
@@ -44,6 +45,117 @@ std::vector<Pose> small_chain_truth() {
   return truth;
 }
 
+#if defined(SPATIALAI_TEST_HAS_GTSAM)
+// Deterministic 10-node trajectory with odometry edges and loop closures,
+// split into three append-only prefix stages for incremental ISAM2 tests.
+struct IncrementalGraphData {
+  std::vector<Pose> truth;
+  std::vector<PoseGraphNode> initial_nodes;
+  std::vector<std::vector<PoseGraphEdge>> stage_edges;
+  std::vector<std::size_t> stage_prefix;
+  std::vector<PoseGraphEdge> all_edges() const {
+    std::vector<PoseGraphEdge> out;
+    for (const auto& stage : stage_edges) {
+      out.insert(out.end(), stage.begin(), stage.end());
+    }
+    return out;
+  }
+};
+
+IncrementalGraphData make_incremental_graph_data() {
+  IncrementalGraphData data;
+  constexpr std::size_t kNodes = 10;
+  data.truth.reserve(kNodes);
+  data.initial_nodes.reserve(kNodes);
+  for (std::size_t i = 0; i < kNodes; ++i) {
+    Pose truth;
+    truth.R = Quat::from_axis_angle(Vec3{0.0, 0.0, 1.0}, deg2rad(5.0 * static_cast<Scalar>(i)))
+                  .to_rotation_matrix();
+    truth.t = {static_cast<Scalar>(i), 0.2 * std::sin(0.5 * static_cast<Scalar>(i)),
+               0.05 * std::cos(0.5 * static_cast<Scalar>(i))};
+    data.truth.push_back(truth);
+
+    PoseGraphNode node;
+    node.id = static_cast<int>(i);
+    node.pose = truth;
+    node.fixed = (i == 0);
+    if (i > 0) {
+      node.pose.t.x += (i % 2 == 0) ? 0.12 : -0.12;
+      node.pose.t.y -= 0.08;
+      node.pose.R = node.pose.R *
+                    Quat::from_axis_angle(Vec3{0.0, 0.0, 1.0}, deg2rad((i % 2 == 0) ? 3.0 : -3.0))
+                        .to_rotation_matrix();
+    }
+    data.initial_nodes.push_back(node);
+  }
+
+  auto make_edge = [&](std::size_t from, std::size_t to, Scalar info) {
+    PoseGraphEdge edge;
+    edge.from = static_cast<int>(from);
+    edge.to = static_cast<int>(to);
+    edge.relative = data.truth[from].inverse().compose(data.truth[to]);
+    edge.information = Mat6::scaled(info);
+    return edge;
+  };
+
+  data.stage_edges.resize(3);
+  data.stage_prefix = {4, 7, 10};
+  for (std::size_t i = 0; i + 1 < kNodes; ++i) {
+    const PoseGraphEdge edge = make_edge(i, i + 1, 20.0);
+    const std::size_t bucket = i + 1 < 4 ? 0 : (i + 1 < 7 ? 1 : 2);
+    data.stage_edges[bucket].push_back(edge);
+  }
+  data.stage_edges[1].push_back(make_edge(5, 1, 15.0));
+  data.stage_edges[2].push_back(make_edge(9, 3, 15.0));
+  data.stage_edges[2].push_back(make_edge(7, 0, 15.0));
+  return data;
+}
+
+void append_stage(const IncrementalGraphData& data, std::size_t stage,
+                  std::vector<PoseGraphNode>& nodes, std::vector<PoseGraphEdge>& edges) {
+  const std::size_t begin = stage == 0 ? 0 : data.stage_prefix[stage - 1];
+  for (std::size_t i = begin; i < data.stage_prefix[stage]; ++i) {
+    nodes.push_back(data.initial_nodes[i]);
+  }
+  for (const PoseGraphEdge& edge : data.stage_edges[stage]) {
+    edges.push_back(edge);
+  }
+}
+
+Scalar graph_total_error(const std::vector<PoseGraphNode>& nodes,
+                         const std::vector<PoseGraphEdge>& edges) {
+  PoseGraph graph(std::make_unique<RelaxationPoseGraphSolver>());
+  for (const PoseGraphNode& node : nodes) {
+    graph.add_node(node.pose, node.fixed);
+  }
+  for (const PoseGraphEdge& edge : edges) {
+    if (!graph.add_edge(edge.from, edge.to, edge.relative, edge.information)) {
+      return std::numeric_limits<Scalar>::quiet_NaN();
+    }
+  }
+  return graph.total_error();
+}
+
+bool poses_close(const Pose& a, const Pose& b, Scalar tolerance) {
+  for (int r = 0; r < 3; ++r) {
+    for (int c = 0; c < 3; ++c) {
+      if (std::abs(a.R(r, c) - b.R(r, c)) > tolerance)
+        return false;
+    }
+  }
+  return std::abs(a.t.x - b.t.x) <= tolerance && std::abs(a.t.y - b.t.y) <= tolerance &&
+         std::abs(a.t.z - b.t.z) <= tolerance;
+}
+
+void check_nodes_close(const std::vector<PoseGraphNode>& a, const std::vector<PoseGraphNode>& b,
+                       Scalar tolerance) {
+  CHECK(a.size() == b.size());
+  for (std::size_t i = 0; i < a.size(); ++i) {
+    CHECK(poses_close(a[i].pose, b[i].pose, tolerance));
+  }
+}
+#endif  // SPATIALAI_TEST_HAS_GTSAM
+
 PoseGraph make_small_chain(std::unique_ptr<PoseGraphSolver> solver,
                            const std::vector<Pose>& truth) {
   PoseGraph graph(std::move(solver));
@@ -76,6 +188,9 @@ std::vector<std::unique_ptr<PoseGraphSolver>> available_backends() {
   if (optional != nullptr)
     solvers.push_back(std::move(optional));
   optional = make_pose_graph_solver(PoseGraphBackend::Gtsam);
+  if (optional != nullptr)
+    solvers.push_back(std::move(optional));
+  optional = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
   if (optional != nullptr)
     solvers.push_back(std::move(optional));
   return solvers;
@@ -220,8 +335,13 @@ SPATIALAI_TEST(pose_graph_backend_requests) {
   auto gtsam = make_pose_graph_solver(PoseGraphBackend::Gtsam);
   CHECK(gtsam != nullptr);
   CHECK(std::string(gtsam->name()) == "gtsam");
+  auto isam2 = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(isam2 != nullptr);
+  if (isam2)
+    CHECK(std::string(isam2->name()) == "gtsam_isam2");
 #else
   CHECK(make_pose_graph_solver(PoseGraphBackend::Gtsam) == nullptr);
+  CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
 #endif
 }
 
@@ -356,3 +476,237 @@ SPATIALAI_TEST(gtsam_pose_graph_converges_on_small_chain) {
   CHECK_NEAR(graph.nodes()[0].pose.t.y, truth[0].t.y, 1e-12);
 #endif
 }
+
+#if defined(SPATIALAI_TEST_HAS_GTSAM)
+SPATIALAI_TEST(gtsam_isam2_matches_batch_on_incremental_chain) {
+#if !defined(SPATIALAI_TEST_HAS_GTSAM)
+  CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+  return;
+#else
+  auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(solver != nullptr);
+  if (!solver)
+    return;
+  const IncrementalGraphData data = make_incremental_graph_data();
+  std::vector<PoseGraphNode> nodes;
+  std::vector<PoseGraphEdge> edges;
+  for (std::size_t stage = 0; stage < data.stage_edges.size(); ++stage) {
+    append_stage(data, stage, nodes, edges);
+    CHECK(solver->optimize(nodes, edges, 30).ok());
+  }
+  const std::vector<PoseGraphEdge> all_edges = data.all_edges();
+  std::vector<PoseGraphNode> batch_nodes = data.initial_nodes;
+  auto batch_solver = make_pose_graph_solver(PoseGraphBackend::Gtsam);
+  CHECK(batch_solver != nullptr);
+  if (batch_solver)
+    CHECK(batch_solver->optimize(batch_nodes, all_edges, 50).ok());
+
+  const Scalar inc_error = graph_total_error(nodes, edges);
+  const Scalar batch_error = graph_total_error(batch_nodes, all_edges);
+  CHECK(std::isfinite(inc_error));
+  CHECK(std::isfinite(batch_error));
+  CHECK(batch_error > 0.0);
+  CHECK(std::abs(inc_error - batch_error) <= 1e-4 * std::max(batch_error, 1.0));
+  check_nodes_close(nodes, batch_nodes, 1e-3);
+  CHECK(poses_close(nodes[0].pose, data.initial_nodes[0].pose, 1e-12));
+#endif
+}
+
+SPATIALAI_TEST(gtsam_isam2_rebuilds_on_graph_change) {
+#if !defined(SPATIALAI_TEST_HAS_GTSAM)
+  CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+  return;
+#else
+  auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(solver != nullptr);
+  if (!solver)
+    return;
+  const IncrementalGraphData data = make_incremental_graph_data();
+  std::vector<PoseGraphNode> nodes;
+  std::vector<PoseGraphEdge> edges;
+  for (std::size_t stage = 0; stage < 2; ++stage) {
+    append_stage(data, stage, nodes, edges);
+    CHECK(solver->optimize(nodes, edges, 20).ok());
+  }
+
+  // 1) Mutate an already-added edge measurement: must rebuild from current estimates.
+  std::vector<PoseGraphEdge> modified_edges = edges;
+  modified_edges[0].relative.t.x += 0.25;
+  std::vector<PoseGraphNode> inc_nodes = nodes;
+  std::vector<PoseGraphNode> fresh_nodes = nodes;
+  CHECK(solver->optimize(inc_nodes, modified_edges, 20).ok());
+  auto fresh = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(fresh != nullptr);
+  if (fresh)
+    CHECK(fresh->optimize(fresh_nodes, modified_edges, 20).ok());
+  check_nodes_close(inc_nodes, fresh_nodes, 1e-8);
+  CHECK(poses_close(inc_nodes[0].pose, data.initial_nodes[0].pose, 1e-12));
+
+  // 2) Shrink the graph: must discard stale keys and rebuild.
+  std::vector<PoseGraphNode> shrunk = inc_nodes;
+  shrunk.pop_back();
+  std::vector<PoseGraphEdge> shrunk_edges;
+  for (const PoseGraphEdge& edge : modified_edges) {
+    if (edge.from >= 0 && edge.to >= 0 && static_cast<std::size_t>(edge.from) < shrunk.size() &&
+        static_cast<std::size_t>(edge.to) < shrunk.size()) {
+      shrunk_edges.push_back(edge);
+    }
+  }
+  std::vector<PoseGraphNode> shrunk_inc = shrunk;
+  std::vector<PoseGraphNode> shrunk_fresh = shrunk;
+  CHECK(solver->optimize(shrunk_inc, shrunk_edges, 20).ok());
+  auto fresh_shrunk = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(fresh_shrunk != nullptr);
+  if (fresh_shrunk)
+    CHECK(fresh_shrunk->optimize(shrunk_fresh, shrunk_edges, 20).ok());
+  check_nodes_close(shrunk_inc, shrunk_fresh, 1e-8);
+
+  // 3) Externally perturb an old mutable node: must rebuild from the new estimate.
+  std::vector<PoseGraphNode> perturbed = shrunk_inc;
+  perturbed[2].pose.t.x += 0.4;
+  std::vector<PoseGraphNode> perturbed_inc = perturbed;
+  std::vector<PoseGraphNode> perturbed_fresh = perturbed;
+  CHECK(solver->optimize(perturbed_inc, shrunk_edges, 20).ok());
+  auto fresh_perturbed = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(fresh_perturbed != nullptr);
+  if (fresh_perturbed)
+    CHECK(fresh_perturbed->optimize(perturbed_fresh, shrunk_edges, 20).ok());
+  check_nodes_close(perturbed_inc, perturbed_fresh, 1e-8);
+  CHECK(poses_close(perturbed_inc[0].pose, data.initial_nodes[0].pose, 1e-12));
+#endif
+}
+
+SPATIALAI_TEST(gtsam_isam2_repeat_optimize_is_idempotent) {
+#if !defined(SPATIALAI_TEST_HAS_GTSAM)
+  CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+  return;
+#else
+  auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(solver != nullptr);
+  if (!solver)
+    return;
+  const IncrementalGraphData data = make_incremental_graph_data();
+  const std::vector<PoseGraphEdge> edges = data.all_edges();
+  std::vector<PoseGraphNode> nodes = data.initial_nodes;
+  CHECK(solver->optimize(nodes, edges, 30).ok());
+  const std::vector<PoseGraphNode> first = nodes;
+  const Scalar first_error = graph_total_error(nodes, edges);
+  CHECK(solver->optimize(nodes, edges, 30).ok());
+  check_nodes_close(first, nodes, 1e-9);
+  const Scalar second_error = graph_total_error(nodes, edges);
+  CHECK(std::abs(second_error - first_error) <= 1e-10);
+
+  // iterations == 0 is a side-effect-free no-op on a fresh solver.
+  auto fresh = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(fresh != nullptr);
+  if (fresh) {
+    std::vector<PoseGraphNode> untouched = data.initial_nodes;
+    CHECK(fresh->optimize(untouched, edges, 0).ok());
+    check_nodes_close(untouched, data.initial_nodes, 1e-12);
+  }
+#endif
+}
+
+SPATIALAI_TEST(gtsam_isam2_skips_non_finite_edge) {
+#if !defined(SPATIALAI_TEST_HAS_GTSAM)
+  CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+  return;
+#else
+  auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(solver != nullptr);
+  if (!solver)
+    return;
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  PoseGraphNode fixed_node;
+  fixed_node.pose = Pose::identity();
+  fixed_node.fixed = true;
+  PoseGraphNode free_node;
+  std::vector<PoseGraphNode> nodes{fixed_node, free_node};
+
+  PoseGraphEdge valid;
+  valid.from = 0;
+  valid.to = 1;
+  valid.relative.t = {1.0, 0.0, 0.0};
+  valid.information = Mat6::scaled(10.0);
+  PoseGraphEdge bad_info = valid;
+  bad_info.information = Mat6::scaled(nan);
+  PoseGraphEdge bad_relative = valid;
+  bad_relative.relative.t.z = nan;
+  CHECK(solver->optimize(nodes, {valid, bad_info, bad_relative}, 20).ok());
+  CHECK(std::isfinite(nodes[1].pose.t.x));
+  CHECK(std::isfinite(nodes[1].pose.t.y));
+  CHECK(std::isfinite(nodes[1].pose.t.z));
+  CHECK_NEAR(nodes[1].pose.t.x, 1.0, 1e-4);
+  CHECK_NEAR(nodes[1].pose.t.y, 0.0, 1e-4);
+  CHECK_NEAR(nodes[0].pose.t.x, 0.0, 1e-12);
+#endif
+}
+
+SPATIALAI_TEST(gtsam_isam2_leaves_isolated_nodes_untouched) {
+#if !defined(SPATIALAI_TEST_HAS_GTSAM)
+  CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+  return;
+#else
+  auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(solver != nullptr);
+  if (!solver)
+    return;
+  PoseGraphNode fixed_node;
+  fixed_node.pose = Pose::identity();
+  fixed_node.fixed = true;
+  PoseGraphNode isolated;
+  isolated.pose.t = {5.0, 5.0, 0.0};
+  std::vector<PoseGraphNode> nodes{fixed_node, isolated};
+  CHECK(solver->optimize(nodes, {}, 20).ok());
+  CHECK_NEAR(nodes[1].pose.t.x, 5.0, 1e-12);
+  CHECK_NEAR(nodes[1].pose.t.y, 5.0, 1e-12);
+  CHECK_NEAR(nodes[1].pose.t.z, 0.0, 1e-12);
+
+  PoseGraphEdge edge;
+  edge.from = 0;
+  edge.to = 1;
+  edge.relative.t = {1.0, 0.0, 0.0};
+  edge.information = Mat6::scaled(10.0);
+  CHECK(solver->optimize(nodes, {edge}, 20).ok());
+  CHECK(std::isfinite(nodes[1].pose.t.x));
+  CHECK_NEAR(nodes[1].pose.t.x, 1.0, 1e-4);
+  CHECK_NEAR(nodes[1].pose.t.y, 0.0, 1e-4);
+  CHECK_NEAR(nodes[0].pose.t.x, 0.0, 1e-12);
+#endif
+}
+
+SPATIALAI_TEST(gtsam_isam2_enforces_fixed_node_zero_drift) {
+#if !defined(SPATIALAI_TEST_HAS_GTSAM)
+  CHECK(make_pose_graph_solver(PoseGraphBackend::GtsamIsam2) == nullptr);
+  return;
+#else
+  auto solver = make_pose_graph_solver(PoseGraphBackend::GtsamIsam2);
+  CHECK(solver != nullptr);
+  if (!solver)
+    return;
+  const IncrementalGraphData data = make_incremental_graph_data();
+  std::vector<PoseGraphNode> nodes;
+  std::vector<PoseGraphEdge> edges;
+  append_stage(data, 0, nodes, edges);
+  // Anchor a second node in the first stage: fixed nodes must never drift.
+  nodes[2].pose = data.truth[2];
+  nodes[2].fixed = true;
+  const Scalar initial_error = graph_total_error(nodes, edges);
+  CHECK(solver->optimize(nodes, edges, 20).ok());
+  const Scalar stage0_error = graph_total_error(nodes, edges);
+  CHECK(initial_error > stage0_error);
+  CHECK(poses_close(nodes[0].pose, data.truth[0], 1e-12));
+  CHECK(poses_close(nodes[2].pose, data.truth[2], 1e-12));
+
+  for (std::size_t stage = 1; stage < data.stage_edges.size(); ++stage) {
+    append_stage(data, stage, nodes, edges);
+    CHECK(solver->optimize(nodes, edges, 20).ok());
+    CHECK(poses_close(nodes[0].pose, data.truth[0], 1e-12));
+    CHECK(poses_close(nodes[2].pose, data.truth[2], 1e-12));
+  }
+  const Scalar final_error = graph_total_error(nodes, edges);
+  CHECK(std::isfinite(final_error));
+  CHECK(final_error <= stage0_error + 1e-6);
+#endif
+}
+#endif  // SPATIALAI_TEST_HAS_GTSAM

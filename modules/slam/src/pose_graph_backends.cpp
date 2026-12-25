@@ -12,6 +12,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
+#include <stdexcept>
+#include <string>
 #include <utility>
 
 #if defined(SPATIALAI_USE_CERES)
@@ -22,6 +25,10 @@
 #if defined(SPATIALAI_USE_GTSAM)
 #include <gtsam/geometry/Pose3.h>
 #include <gtsam/geometry/Rot3.h>
+#include <gtsam/nonlinear/ISAM2.h>
+#include <gtsam/nonlinear/ISAM2Params.h>
+#include <gtsam/nonlinear/ISAM2Result.h>
+#include <gtsam/nonlinear/ISAM2UpdateParams.h>
 #include <gtsam/nonlinear/LevenbergMarquardtOptimizer.h>
 #include <gtsam/nonlinear/NonlinearFactorGraph.h>
 #include <gtsam/nonlinear/Values.h>
@@ -347,6 +354,324 @@ class GtsamPoseGraphSolver : public PoseGraphSolver {
   }
 };
 
+gtsam::Pose3 gtsam_pose_from_pose(const Pose& pose) {
+  const Quat q = quat_from_matrix(pose.R);
+  return gtsam::Pose3(gtsam::Rot3(q.w, q.x, q.y, q.z), gtsam::Point3(pose.t.x, pose.t.y, pose.t.z));
+}
+
+Pose pose_from_gtsam_pose(const gtsam::Pose3& pose) {
+  const gtsam::Rot3 rotation = pose.rotation();
+  const gtsam::Point3 translation = pose.translation();
+  const auto eigen_q = rotation.toQuaternion();
+  Quat q;
+  q.w = eigen_q.w();
+  q.x = eigen_q.x();
+  q.y = eigen_q.y();
+  q.z = eigen_q.z();
+  return pose_from_arrays(q, {translation.x(), translation.y(), translation.z()});
+}
+
+bool pose_is_finite(const Pose& pose) {
+  for (int r = 0; r < 3; ++r) {
+    for (int c = 0; c < 3; ++c) {
+      if (!std::isfinite(pose.R(r, c)))
+        return false;
+    }
+  }
+  return std::isfinite(pose.t.x) && std::isfinite(pose.t.y) && std::isfinite(pose.t.z);
+}
+
+bool information_is_finite(const Mat6& information) {
+  for (std::size_t r = 0; r < 6; ++r) {
+    for (std::size_t c = 0; c < 6; ++c) {
+      if (!std::isfinite(information(r, c)))
+        return false;
+    }
+  }
+  return true;
+}
+
+bool edge_is_usable(const PoseGraphEdge& edge, std::size_t node_count) {
+  if (edge.from < 0 || edge.to < 0 || static_cast<std::size_t>(edge.from) >= node_count ||
+      static_cast<std::size_t>(edge.to) >= node_count) {
+    return false;
+  }
+  return pose_is_finite(edge.relative) && information_is_finite(edge.information);
+}
+
+bool scalar_nearly_equal(Scalar a, Scalar b) {
+  return std::abs(a - b) <= 1e-15 * std::max(1.0, std::max(std::abs(a), std::abs(b)));
+}
+
+bool pose_nearly_equal(const Pose& a, const Pose& b, Scalar tolerance) {
+  for (int r = 0; r < 3; ++r) {
+    for (int c = 0; c < 3; ++c) {
+      if (std::abs(a.R(r, c) - b.R(r, c)) > tolerance)
+        return false;
+    }
+  }
+  return std::abs(a.t.x - b.t.x) <= tolerance && std::abs(a.t.y - b.t.y) <= tolerance &&
+         std::abs(a.t.z - b.t.z) <= tolerance;
+}
+
+bool edge_measurement_equal(const PoseGraphEdge& a, const PoseGraphEdge& b) {
+  if (a.from != b.from || a.to != b.to)
+    return false;
+  for (int r = 0; r < 3; ++r) {
+    for (int c = 0; c < 3; ++c) {
+      if (!scalar_nearly_equal(a.relative.R(r, c), b.relative.R(r, c)))
+        return false;
+    }
+  }
+  if (!scalar_nearly_equal(a.relative.t.x, b.relative.t.x) ||
+      !scalar_nearly_equal(a.relative.t.y, b.relative.t.y) ||
+      !scalar_nearly_equal(a.relative.t.z, b.relative.t.z)) {
+    return false;
+  }
+  for (std::size_t r = 0; r < 6; ++r) {
+    for (std::size_t c = 0; c < 6; ++c) {
+      if (!scalar_nearly_equal(a.information(r, c), b.information(r, c)))
+        return false;
+    }
+  }
+  return true;
+}
+
+/// @brief 【中】GTSAM ISAM2 增量平滑后端：同求解器实例的连续 optimize 复用 Bayes 树状态。
+/// @brief 【EN】GTSAM ISAM2 incremental smoother backend: consecutive optimize calls on the same
+///        solver reuse the Bayes-tree state.
+/// @details 【中】仅 `SPATIALAI_USE_GTSAM` 下编译，`name()` 为 `"gtsam_isam2"`。契约与批量 GTSAM
+///          一致：空图 `FailedPrecondition`、负迭代 `InvalidArgument`、越界/非有限边跳过、固定节点
+///          用 `Constrained::All(6)` 先验并逐位恢复、`PoseGraphNode::id` 仅元数据。
+///          `optimize` 是 const 方法，内部增量状态用 mutable
+///          保存：若当前图为上一次状态的严格追加扩展
+///          （旧节点固定标志/位姿、旧边测量前缀一致，旧非固定节点位姿未被外部改动），只向
+///          `ISAM2::update`
+///          提交新增因子与新增变量；否则（缩短、改旧边、改固定标志、外部扰动旧节点）
+///          丢弃旧状态从零重建。已收敛图上的重复调用幂等；未收敛图重复调用在 `iterations > 1` 时
+///          最多执行 `min(iterations, 3)` 轮重线性化以继续收敛；`iterations == 0`
+///          无副作用；孤立自由节点不插入 ISAM2 且位姿保持原值；GTSAM 异常转为 `Status::Internal`
+///          并清空状态以便下次重建。 【EN】Compiled only with `SPATIALAI_USE_GTSAM`, `name()` is
+///          `"gtsam_isam2"`. The contract matches batch GTSAM: empty graph `FailedPrecondition`,
+///          negative iterations `InvalidArgument`, out-of-range/non-finite edges skipped, fixed
+///          nodes anchored with `Constrained::All(6)` and restored verbatim, `PoseGraphNode::id`
+///          metadata only. `optimize` is const and keeps mutable incremental state: when the
+///          current graph is a strict append-only extension of the previous state (old fixed
+///          flags/poses and old edge measurements stay a prefix, old mutable poses were not changed
+///          externally), only new factors/variables are submitted to `ISAM2::update`; otherwise
+///          (shrink, mutated old edge, changed fixed flag, external pose perturbation) the old
+///          state is discarded and rebuilt from scratch. Repeating on a converged graph is
+///          idempotent; repeating on a non-converged graph with `iterations > 1` performs up to
+///          `min(iterations, 3)` relinearisation passes (a converged estimate stays fixed within
+///          numerical noise); `iterations == 0` has no side effects; isolated free nodes are not
+///          inserted into ISAM2 and keep their input pose; GTSAM exceptions become
+///          `Status::Internal` after clearing state so the next call rebuilds.
+/// @note 【中】`iterations` 约束重建时的重线性化轮数：最多 `min(iterations, 10)`
+/// 轮；追加扩展已从上次
+///       最优估计热启动，大图（有效边数 > 64）只执行 1 轮 `ISAM2::update`（`iterations > 0`），
+///       小图（有效边数 ≤ 64）和多轮重建以极低成本保证完全收敛。ISAM2 参数为
+///       `relinearizeThreshold=0.01`、`relinearizeSkip=2`。
+///       【EN】`iterations` bounds relinearisation passes on rebuild: at most
+///       `min(iterations, 10)`; a large-graph append-only extension (more than 64 valid edges) is
+///       warm-started from the previous optimum and performs a single `ISAM2::update` when
+///       `iterations > 0`, while small graphs (64 valid edges or fewer) and rebuilds run more
+///       passes because their cost is negligible and full convergence is desired. ISAM2 uses
+///       `relinearizeThreshold=0.01` and `relinearizeSkip=2`.
+// Above this many valid edges a warm-started append-only update takes the fast single-pass
+// incremental path; small graphs run additional passes at negligible cost.
+constexpr std::size_t kSmallGraphEdgeLimit = 64;
+
+class GtsamIsam2PoseGraphSolver : public PoseGraphSolver {
+ public:
+  const char* name() const override { return "gtsam_isam2"; }
+
+  Status optimize(std::vector<PoseGraphNode>& nodes, const std::vector<PoseGraphEdge>& edges,
+                  int iterations) const override {
+    if (nodes.empty())
+      return Status::FailedPrecondition("pose graph has no nodes");
+    if (iterations < 0)
+      return Status::InvalidArgument("iterations must be >= 0");
+    if (iterations == 0)
+      return Status::Ok();
+
+    std::vector<PoseGraphEdge> valid_edges;
+    valid_edges.reserve(edges.size());
+    for (const PoseGraphEdge& edge : edges) {
+      if (edge_is_usable(edge, nodes.size()))
+        valid_edges.push_back(edge);
+    }
+
+    std::vector<std::pair<std::size_t, Pose>> fixed_poses;
+    fixed_poses.reserve(nodes.size());
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
+      if (nodes[i].fixed)
+        fixed_poses.emplace_back(i, nodes[i].pose);
+    }
+
+    try {
+      const bool append_only = has_state_ && can_extend(nodes, valid_edges);
+      const std::size_t old_node_count = append_only ? previous_node_count_ : 0;
+      const std::size_t old_edge_count = append_only ? previous_edges_.size() : 0;
+      if (!append_only) {
+        reset_isam(nodes.size());
+      } else {
+        active_.resize(nodes.size(), false);
+      }
+
+      gtsam::NonlinearFactorGraph new_factors;
+      gtsam::Values new_values;
+      collect_new_factors(nodes, valid_edges, old_node_count, old_edge_count, new_factors,
+                          new_values);
+      if (!new_factors.empty() || !new_values.empty()) {
+        // Large append-only updates start from the previous optimum: one ISAM2 update is enough.
+        // Small append-only updates and rebuilds run more relinearisation passes because their cost
+        // is negligible and it keeps full convergence semantics for small pose graphs.
+        const bool small_graph = valid_edges.size() <= kSmallGraphEdgeLimit;
+        const int max_passes = (append_only && !small_graph) ? 1 : std::min(iterations, 10);
+        run_update(new_factors, new_values, max_passes);
+      } else if (iterations > 1) {
+        // Repeating optimize on an unchanged graph refines an unconverged estimate; a converged
+        // estimate stays fixed within numerical noise.
+        run_update(gtsam::NonlinearFactorGraph(), gtsam::Values(), std::min(iterations, 3));
+      }
+      write_estimates(nodes, fixed_poses);
+      save_state(nodes, valid_edges);
+    } catch (const std::exception& error) {
+      reset_state();
+      return Status::Internal(std::string("GTSAM ISAM2 optimisation failed: ") + error.what());
+    } catch (...) {
+      reset_state();
+      return Status::Internal("GTSAM ISAM2 optimisation failed");
+    }
+    return Status::Ok();
+  }
+
+ private:
+  bool can_extend(const std::vector<PoseGraphNode>& nodes,
+                  const std::vector<PoseGraphEdge>& valid_edges) const {
+    if (nodes.size() < previous_node_count_ || valid_edges.size() < previous_edges_.size())
+      return false;
+    for (std::size_t i = 0; i < previous_node_count_; ++i) {
+      if (nodes[i].fixed != previous_fixed_[i])
+        return false;
+      if (!pose_nearly_equal(nodes[i].pose, last_estimates_[i], 1e-12))
+        return false;
+      if (previous_fixed_[i] && !pose_nearly_equal(nodes[i].pose, previous_fixed_poses_[i], 1e-12))
+        return false;
+    }
+    for (std::size_t i = 0; i < previous_edges_.size(); ++i) {
+      if (!edge_measurement_equal(valid_edges[i], previous_edges_[i]))
+        return false;
+    }
+    return true;
+  }
+
+  void reset_isam(std::size_t node_count) const {
+    gtsam::ISAM2Params params;
+    params.relinearizeThreshold = 0.01;
+    params.relinearizeSkip = 2;
+    isam_ = std::make_unique<gtsam::ISAM2>(params);
+    active_.assign(node_count, false);
+  }
+
+  void ensure_active(std::size_t index, const Pose& pose, gtsam::Values& new_values) const {
+    if (index < active_.size() && !active_[index]) {
+      active_[index] = true;
+      new_values.insert(static_cast<gtsam::Key>(index), gtsam_pose_from_pose(pose));
+    }
+  }
+
+  void collect_new_factors(const std::vector<PoseGraphNode>& nodes,
+                           const std::vector<PoseGraphEdge>& valid_edges,
+                           std::size_t old_node_count, std::size_t old_edge_count,
+                           gtsam::NonlinearFactorGraph& new_factors,
+                           gtsam::Values& new_values) const {
+    for (std::size_t i = old_node_count; i < nodes.size(); ++i) {
+      if (!nodes[i].fixed)
+        continue;
+      ensure_active(i, nodes[i].pose, new_values);
+      new_factors.add(gtsam::PriorFactor<gtsam::Pose3>(static_cast<gtsam::Key>(i),
+                                                       gtsam_pose_from_pose(nodes[i].pose),
+                                                       gtsam::noiseModel::Constrained::All(6)));
+    }
+    for (std::size_t j = old_edge_count; j < valid_edges.size(); ++j) {
+      const PoseGraphEdge& edge = valid_edges[j];
+      ensure_active(static_cast<std::size_t>(edge.from),
+                    nodes[static_cast<std::size_t>(edge.from)].pose, new_values);
+      ensure_active(static_cast<std::size_t>(edge.to),
+                    nodes[static_cast<std::size_t>(edge.to)].pose, new_values);
+      gtsam::Vector precisions(6);
+      for (std::size_t i = 0; i < 6; ++i) {
+        precisions(static_cast<gtsam::DenseIndex>(i)) = edge.information(i, i);
+      }
+      new_factors.add(gtsam::BetweenFactor<gtsam::Pose3>(
+          static_cast<gtsam::Key>(edge.from), static_cast<gtsam::Key>(edge.to),
+          gtsam_pose_from_pose(edge.relative),
+          gtsam::noiseModel::Diagonal::Precisions(precisions)));
+    }
+  }
+
+  void run_update(const gtsam::NonlinearFactorGraph& new_factors, const gtsam::Values& new_values,
+                  int max_passes) const {
+    isam_->update(new_factors, new_values);
+    for (int pass = 1; pass < max_passes; ++pass) {
+      isam_->update(gtsam::NonlinearFactorGraph(), gtsam::Values());
+    }
+  }
+
+  void write_estimates(std::vector<PoseGraphNode>& nodes,
+                       const std::vector<std::pair<std::size_t, Pose>>& fixed_poses) const {
+    const gtsam::Values estimate = isam_->calculateEstimate();
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
+      if (i >= active_.size() || !active_[i])
+        continue;
+      const gtsam::Key key = static_cast<gtsam::Key>(i);
+      if (!estimate.exists(key))
+        throw std::runtime_error("ISAM2 estimate missing active key");
+      nodes[i].pose = pose_from_gtsam_pose(estimate.at<gtsam::Pose3>(key));
+    }
+    for (const auto& [index, pose] : fixed_poses) {
+      nodes[index].pose = pose;
+    }
+  }
+
+  void save_state(const std::vector<PoseGraphNode>& nodes,
+                  const std::vector<PoseGraphEdge>& valid_edges) const {
+    previous_node_count_ = nodes.size();
+    previous_fixed_.resize(nodes.size());
+    previous_fixed_poses_.assign(nodes.size(), Pose{});
+    last_estimates_.resize(nodes.size());
+    for (std::size_t i = 0; i < nodes.size(); ++i) {
+      previous_fixed_[i] = nodes[i].fixed;
+      if (nodes[i].fixed)
+        previous_fixed_poses_[i] = nodes[i].pose;
+      last_estimates_[i] = nodes[i].pose;
+    }
+    previous_edges_ = valid_edges;
+    has_state_ = true;
+  }
+
+  void reset_state() const {
+    has_state_ = false;
+    previous_node_count_ = 0;
+    isam_.reset();
+    active_.clear();
+    previous_fixed_.clear();
+    previous_fixed_poses_.clear();
+    previous_edges_.clear();
+    last_estimates_.clear();
+  }
+
+  mutable std::unique_ptr<gtsam::ISAM2> isam_;
+  mutable bool has_state_{false};
+  mutable std::size_t previous_node_count_{0};
+  mutable std::vector<bool> active_;
+  mutable std::vector<bool> previous_fixed_;
+  mutable std::vector<Pose> previous_fixed_poses_;
+  mutable std::vector<PoseGraphEdge> previous_edges_;
+  mutable std::vector<Pose> last_estimates_;
+};
+
 #endif  // SPATIALAI_USE_GTSAM
 
 }  // namespace
@@ -366,6 +691,12 @@ std::unique_ptr<PoseGraphSolver> make_pose_graph_solver(PoseGraphBackend backend
     case PoseGraphBackend::Gtsam:
 #if defined(SPATIALAI_USE_GTSAM)
       return std::unique_ptr<PoseGraphSolver>(new GtsamPoseGraphSolver());
+#else
+      return nullptr;
+#endif
+    case PoseGraphBackend::GtsamIsam2:
+#if defined(SPATIALAI_USE_GTSAM)
+      return std::unique_ptr<PoseGraphSolver>(new GtsamIsam2PoseGraphSolver());
 #else
       return nullptr;
 #endif

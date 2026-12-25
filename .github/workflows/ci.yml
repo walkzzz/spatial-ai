@@ -165,6 +165,18 @@ jobs:
             cat gtsam-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Fetch public g2o pose-graph dataset
+        run: bash scripts/fetch_g2o_datasets.sh
+
+      - name: ISAM2 incremental streaming benchmark (S13 / L3)
+        run: |
+          set -o pipefail
+          ./build-gtsam/benchmarks/bench_pose_graph_isam2 benchmarks/data/parking-garage.g2o 25 10 | tee isam2-benchmark.txt
+          {
+            echo "### ISAM2 incremental streaming benchmark (S13 / L3)"
+            cat isam2-benchmark.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload GTSAM artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -174,6 +186,7 @@ jobs:
             build-gtsam/ctest-junit.xml
             gtsam-quality-report.json
             gtsam-benchmark.txt
+            isam2-benchmark.txt
           if-no-files-found: ignore
 
   spatialindex-backend:

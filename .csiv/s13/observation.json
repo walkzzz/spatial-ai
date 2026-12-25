@@ -1,0 +1,6 @@
+{
+  "sprint": "S13-POSE-ISAM2-L3",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s13/evidence/tests.log 122/122; dual-tests.log 133/133; gtsam-only-tests.log 133/133; clang-tests.log 122/122; asan-tests.log 122/122",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

@@ -175,6 +175,27 @@ All notable changes to this project are documented here. The format follows
   `docs/s12-global-index-benchmark-report.md`, ADR D14, environment-matrix section 16; evidence in
   `.csiv/s12/`.
 
+- S13: GTSAM ISAM2 incremental smoothing backend (`PoseGraphSolver` L3) — new explicit
+  `PoseGraphBackend::GtsamIsam2` and `GtsamIsam2PoseGraphSolver` (`name() == "gtsam_isam2"`,
+  GTSAM-only; returns `nullptr` in zero-dependency builds; `Auto` keeps GTSAM batch priority).
+  The `const optimize` keeps mutable ISAM2 state: strict append-only graph extensions submit only
+  new factors/variables (large graph >64 valid edges: one `ISAM2::update`; small graph and rebuilds:
+  up to `min(iterations, 10)`; repeated same-graph optimize with `iterations > 1`: up to
+  `min(iterations, 3)` relinearisation passes); shrink, mutated old edge/fixed flag or external old
+  node perturbation rebuilds from scratch; fixed nodes use `Constrained::All(6)` and are restored
+  verbatim; out-of-range/non-finite edges skipped; isolated free nodes untouched; GTSAM exceptions
+  become `Status::Internal`; ISAM2 uses `relinearizeThreshold=0.01`, `relinearizeSkip=2`.
+  New public streaming benchmark `bench_pose_graph_isam2` compares one ISAM2 instance over 67
+  chunks of 25 nodes against cold-start batch GTSAM on `parking-garage.g2o` (1661 nodes/6275 edges):
+  parity=ok (oneshot rel 2.82e-9, stream final rel 3.04e-9, fixed drift 0), P50 speedup 15.39x,
+  cumulative speedup 7.50x (>=5x pre-registered); zero-dependency benchmark prints `available=0`
+  and exits 0. 6 new GTSAM-conditional tests (133 total with GTSAM guards = 122 zero-dependency +
+  5 S10 IMU + 6 S13 ISAM2); `PoseGraphSolver` raised from L2 to **L3** in `docs/value-ledger.json`
+  while keeping D4 L1/L2 criteria and evidence (`l1_plus=3`, `l2_plus=1`, `seam_coverage=0.60`,
+  `value_realization_rate=0.60`); gtsam-backend CI job fetches the pinned g2o dataset and runs the
+  benchmark; report `docs/s13-isam2-incremental-report.md`, ADR D15, environment-matrix section 17;
+  evidence in `.csiv/s13/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

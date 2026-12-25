@@ -107,6 +107,7 @@ spatial-ai/
 - [S10 IMU factor-graph report](docs/s10-imu-factor-graph-report.md) — zero-dependency IMU preintegration and GTSAM IMU factor graph (ATE / bias / latency on a synthetic helix; `PoseGraphSolver` L2)
 - [S11 language-token VLN report](docs/s11-language-token-vln-report.md) — instruction token parser, multi-colour beacon rendering, `LanguageTokenVLAPolicy` and language-conditioned VLN suite (1.00 vs 0.50 language-blind baseline; `NavigationPolicy` L1)
 - [S12 global index benchmark report](docs/s12-global-index-benchmark-report.md) — dependency-free GeoNames cities1000 parser, pinned public dataset fetch script and 135,233-city geohash/H3/brute-force spherical-index benchmark (parity=ok, build/query latency P50/P85/P95; `ISpatialIndex` L1)
+- [S13 ISAM2 incremental report](docs/s13-isam2-incremental-report.md) — explicit GTSAM ISAM2 incremental smoothing backend and public g2o streaming benchmark (parking-garage: final relative error 3.04e-9, P50 speedup 15.39x, cumulative 7.50x; `PoseGraphSolver` L3)
 - [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
 - [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
 - [Decisions](docs/decisions.md) — ADRs: S0-first / L3 / incremental comments / GTSAM-first / R-tree-first

@@ -1,0 +1,18 @@
+Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Release"
+  CMAKE_EXPORT_COMPILE_COMMANDS="ON"
+  SPATIALAI_WARNINGS_AS_ERRORS="ON"
+
+-- 
+-- SpatialAI 0.1.0 configuration
+--   Build type          : Release
+--   Compiler            : GNU 13.3.0
+--   Shared libs         : OFF
+--   Apps / Examples     : ON / ON
+--   Tests / Benchmarks  : ON / OFF
+--   Optional deps       : Eigen=ON OpenCV=OFF Ceres=OFF GTSAM=OFF SpatialIndex=OFF H3=OFF Open3D=OFF
+-- 
+-- Configuring done (18.3s)
+-- Generating done (3.0s)
+-- Build files have been written to: /mnt/d/forWorkbuddy/spatial-ai/build/ci

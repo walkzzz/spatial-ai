@@ -63,7 +63,7 @@ fast, tests isolated and backends swappable.
 | `RadianceField` | reconstruction | NeRF / Instant-NGP / hash-grid MLPs; `GaussianSplatRadianceField` bridges 3DGS |
 | `Generator` | generation | DreamFusion/LRM/TRELLIS decoders via `GenerationResult` |
 | `NavigationPolicy` | embodied | RT-2 / OpenVLA / VLN policies via `NavigationObservation` |
-| `PoseGraphSolver` | slam | Ceres-Solver or GTSAM factor graphs |
+| `PoseGraphSolver` | slam | Ceres-Solver or GTSAM factor graphs (batch / ISAM2) |
 | `ISpatialIndex` | gis | R-tree / H3 / PostGIS client |
 
 All five are abstract classes. `PoseGraphSolver` is selected at runtime by

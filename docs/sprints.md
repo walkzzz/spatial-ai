@@ -349,6 +349,31 @@
 - **Θ 修订**：确定 G5 数据固定/校验/不 vendor 口径、零依赖解析器公开 API 契约与基准 parity/
   限制披露要求；`ISpatialIndex` 维持 L1，不因正确性验证或公开基准而虚升（[decisions.md](decisions.md) D14）。
 
+### S13 — GTSAM ISAM2 增量平滑后端（`PoseGraphSolver` L3）✅ 收口
+- **目标**：把 `PoseGraphSolver` 从 L2 推进到 L3「增量平滑 ISAM2」——新增显式 `GtsamIsam2`
+  后端与 `const optimize` 增量/重建语义，在公开 `parking-garage.g2o` 上量化流式增量相对批量
+  冷启动全图重优化的误差 parity 与延迟/累计加速，并保持零依赖构建不受影响。
+- **DoR**：S12 收口（基线 `69e82d8`，零依赖 122/122、双后端 127/127，CI 连续三绿）；CSIV 1.15.0
+  私有副本重读 + doctor PASS + 成熟度检查（M1，gate_fit 有效）；GTSAM 4.2.0 ISAM2 可行性探针确认。
+- **任务**：RED（追加 6 项 ISAM2 条件测试，零依赖/双后端因缺 `GtsamIsam2` 编译失败，日志
+  `evidence/red-compile.log`）✅；`slam.hpp` 新增 `GtsamIsam2` 枚举 + `pose_graph_backends.cpp`
+  新增 `GtsamIsam2PoseGraphSolver`（固定 `Constrained::All(6)` + 逐位恢复、越界/非有限边跳过、
+  孤立节点保持、异常转 `Status::Internal`；大图追加 1 轮/小图与重建最多 10 轮/同图 refine 最多 3 轮，
+  `relinearizeThreshold=0.01`、`relinearizeSkip=2`）✅；`bench_pose_graph_isam2`（公开 g2o 流式对照，
+  L3 预登记判据）✅；CI `gtsam-backend` 拉取固定 g2o 数据并运行基准 ✅；报告
+  [s13-isam2-incremental-report.md](s13-isam2-incremental-report.md) + D15 ✅。
+- **DoD**：零依赖 122/122 ✅、双后端 133/133（+6）✅、GTSAM-only 133/133 ✅、ASan 122/122 ✅、
+  Clang 18 122/122 ✅、`/WX` 零告警 ✅；基准 `parity=ok criterion=ok`（最终相对差 `3.04×10⁻⁹`、
+  固定漂移 0、P50 加速 15.39×、累计加速 7.50×）✅；零依赖基准 `available=0` ✅；
+  `H=1.0 verdict=pass`、格式 0、价值看板 `PoseGraphSolver=L3`、`l1_plus=3`、`l2_plus=1`、
+  `value_realization_rate=0.60` ✅。
+- **结果摘要**：`parking-garage.g2o`（1661 节点/6275 边/1 固定，25 节点/块 ×67 块，10 轮/块）：
+  一次性批量 GTSAM 1.268388183 / 全新 ISAM2 1.268388180（相对差 2.82×10⁻⁹，134.58 / 92.16 ms）；
+  流式 ISAM2 终值 1.268388179 对批量冷启动终值 1.268388183（相对差 3.04×10⁻⁹），流式 P50 4.59 ms、
+  累计 520.65 ms（含末尾 refine 46.47 ms） vs 批量 P50 70.59 ms、累计 3904.65 ms。
+- **Θ 修订**：确立 ISAM2 增量/重建边界、轮数与 ISAM2 参数口径、L3 预登记判据（终值相对差 ≤10⁻³、
+  固定零漂移、P50 与累计加速均 ≥5×）及 `Auto` 不静默切换约束（[decisions.md](decisions.md) D15）。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。

@@ -1,0 +1,188 @@
+{
+  "at": "2026-12-25T10:48:13Z",
+  "task": "S13-POSE-ISAM2-L3",
+  "proposals": [
+    {
+      "kind": "test",
+      "file": "scripts/运行全套测试.py",
+      "action": "补充用例：退出码契约（成功=0/门禁失败=非0/用法错误=2）",
+      "id": "PROP-001",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] 全仓 clang-format 18.1.8 存量 403 处违规，CI format 作业失败（S5 前已存在）",
+      "id": "PROP-002",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] 首版 BeaconVLAPolicy 仅按红色信标扇区评分，绕障失败（价值判据 2/4，未超基线）",
+      "id": "PROP-003",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] CI 复发：continue-on-error 不抑制 macOS 平台级 cancelled，run 51338338236 判 failure",
+      "id": "PROP-004",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] OccupancyGrid2D 构造器不校验 resolution/origin，非法值成为后续除零与 float→int UB 源头；格数无上限",
+      "id": "PROP-005",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] mark_occupied 负半径仍标记中心格；NaN/Inf 半径 cast UB；巨半径 (2r+1)^2 循环挂死且 r*r int 溢出",
+      "id": "PROP-006",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] AStarPlanner::plan 的 w*h 为 int 乘法，w*h>INT_MAX 时符号溢出 UB（负 n 或回绕越界）",
+      "id": "PROP-007",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] PinholeCamera::unproject 漏检 NaN/Inf depth 与非有限 pixel，返回 OK 携带 NaN 载荷",
+      "id": "PROP-008",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] depth_to_pointcloud 的 width*height 无 valid()/溢出前检查，32 位 size_t 回绕后可越界读",
+      "id": "PROP-009",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] voxel_grid_downsample 对 NaN voxel_size / NaN 点 / 超大点做 floor→long long UB cast",
+      "id": "PROP-010",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] triangulate_point 对 NaN 内参/像素/位姿放行守卫并返回 OK+NaN 点",
+      "id": "PROP-011",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] ecef_to_latlon 对 Z 轴上的点（极点/地心）迭代 0/0 产出 NaN 纬度",
+      "id": "PROP-012",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] ConstantVelocityOdometry 被单次 NaN 时间戳或 NaN 位姿永久毒化",
+      "id": "PROP-013",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] PoseGraph::add_edge 接受非有限 relative/information，松弛求解产出 NaN 节点",
+      "id": "PROP-014",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "guard",
+      "file": "scripts/doctor.sh",
+      "action": "增加禁止跳过加载自检的断言",
+      "id": "PROP-015",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] GeohashSphericalIndex 前缀枚举用 lopitch+0.5*pitch 采样漏格，半径/包围盒 parity 21 项失败",
+      "id": "PROP-016",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] IMU 初始速度公式漏掉预积分比力项 R*delta_p/dt，z 向初速偏差约 1.23 m/s 致 LM 早停、ATE 0.125~0.129",
+      "id": "PROP-017",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] ISAM2 单轮追加更新导致小图测试未收敛（133 tests / 4 CHECK 失败）",
+      "id": "PROP-018",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "[项目:major] ISAM2 流式基准累计加速首轮仅 2.75×，未达预登记 L3 判据 ≥5×",
+      "id": "PROP-019",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "test",
+      "file": "scripts/运行全套测试.py",
+      "action": "补充用例：退出码契约（成功=0/门禁失败=非0/用法错误=2）",
+      "id": "PROP-020",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "guard",
+      "file": "scripts/doctor.sh",
+      "action": "增加禁止跳过加载自检的断言",
+      "id": "PROP-021",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "guard",
+      "file": "scripts/doctor.sh",
+      "action": "增加禁止跳过加载自检的断言",
+      "id": "PROP-022",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "guard",
+      "file": "scripts/doctor.sh",
+      "action": "增加禁止跳过加载自检的断言",
+      "id": "PROP-023",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-1aa67fb0: 运行全套测试.py 第14行断言消息在 q() 定义前引用 q，SKILL 根解析失败时报 NameError 而非清晰错误",
+      "id": "PROP-024",
+      "at": "2026-12-25T10:48:13Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-d16e0a02: Edit 工具对 docs/testing-system.md 的多行中文替换连续报 Native execution failed，单行替换正常",
+      "id": "PROP-025",
+      "at": "2026-12-25T10:48:13Z"
+    }
+  ],
+  "skipped": {
+    "project-minor": 44,
+    "other": 0
+  },
+  "applied": [],
+  "regression": null,
+  "converged": null
+}

@@ -19,14 +19,18 @@ namespace spatialai {
 /// @brief 【中】位姿图求解器请求：自动选择、内置松弛、Ceres 或 GTSAM。
 /// @brief 【EN】Requested pose-graph solver: automatic, relaxation, Ceres or GTSAM.
 /// @details 【中】Auto 保持历史行为（GTSAM > Ceres > 内置，若无可选后端返回 nullptr）；
-///          显式后端未编译时返回 nullptr，便于测试与可选依赖回滚。
+///          显式后端未编译时返回 nullptr，便于测试与可选依赖回滚。`GtsamIsam2` 为 L3 增量平滑
+///          后端的显式请求，不参与 Auto 优先级，避免静默改变既有自动选择。
 ///          【EN】Auto keeps the historical priority (GTSAM > Ceres > relaxation, nullptr when
 ///          no optional backend exists); explicit backends return nullptr if not compiled.
+///          `GtsamIsam2` is the explicit request for the L3 incremental smoother and is not part
+///          of Auto priority, so the historical automatic choice never changes silently.
 enum class PoseGraphBackend {
   Auto,  ///< 【中】按编译期优先级自动选择；【EN】pick by compile-time priority.
   Relaxation,  ///< 【中】零依赖内置松弛求解器；【EN】built-in relaxation solver.
   Ceres,       ///< 【中】Ceres Solver 非线性优化；【EN】Ceres Solver backend.
   Gtsam,       ///< 【中】GTSAM 因子图优化；【EN】GTSAM factor-graph backend.
+  GtsamIsam2,  ///< 【中】GTSAM ISAM2 增量平滑；【EN】GTSAM ISAM2 incremental smoother.
 };
 
 /// @brief 【中】恒速运动模型，用于里程计更新间的短期位姿预测。
@@ -111,7 +115,7 @@ class RelaxationPoseGraphSolver : public PoseGraphSolver {
 
 /// @brief 【中】按请求创建位姿图后端；未编译的可选后端返回 nullptr。
 /// @brief 【EN】Create a requested pose-graph backend; absent optional backends return nullptr.
-/// @param backend 【中】Auto/Relaxation/Ceres/Gtsam 之一。
+/// @param backend 【中】Auto/Relaxation/Ceres/Gtsam/GtsamIsam2 之一。
 /// @return 【中】后端实例；请求不可用返回 nullptr，Relaxation 始终可用。
 std::unique_ptr<PoseGraphSolver> make_pose_graph_solver(PoseGraphBackend backend);
 
