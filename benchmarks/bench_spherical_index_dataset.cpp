@@ -373,6 +373,38 @@ int main(int argc, char** argv) {
     parity = parity && same_ranges(brute, h3);
   std::cout << "h3_available=" << (h3.available ? 1 : 0) << "\n";
   std::cout << "parity=" << (parity ? "ok" : "MISMATCH") << "\n";
-  std::cout << "criterion=" << (parity ? "ok" : "fail") << "\n";
-  return parity ? 0 : 1;
+
+  // S14 pre-registered H3 fast-path criterion: H3 must beat the brute-force
+  // oracle by >=5x P50 on the three radius scales and nearest, and >=3x on the
+  // 2-degree bbox. Ratios are reference P50 / H3 P50 (larger is better).
+  bool h3_speed_ok = true;
+  if (h3.available) {
+    const double brute_p50[3] = {summarize(brute.radii[0].latencies_ms).p50,
+                                 summarize(brute.radii[1].latencies_ms).p50,
+                                 summarize(brute.radii[2].latencies_ms).p50};
+    const double brute_bbox_p50 = summarize(brute.bbox.latencies_ms).p50;
+    const double brute_nearest_p50 = summarize(brute.nearest_ms).p50;
+    const double h3_p50[3] = {summarize(h3.radii[0].latencies_ms).p50,
+                              summarize(h3.radii[1].latencies_ms).p50,
+                              summarize(h3.radii[2].latencies_ms).p50};
+    const double h3_bbox_p50 = summarize(h3.bbox.latencies_ms).p50;
+    const double h3_nearest_p50 = summarize(h3.nearest_ms).p50;
+    const double radius_min_speedup = 5.0;
+    const double bbox_min_speedup = 3.0;
+    const double nearest_min_speedup = 5.0;
+    for (int i = 0; i < 3; ++i) {
+      const double ratio = h3_p50[i] > 0.0 ? brute_p50[i] / h3_p50[i] : 0.0;
+      std::cout << "h3_" << kRadiusLabels[i] << "_speedup=" << ratio << "\n";
+      h3_speed_ok = h3_speed_ok && ratio >= radius_min_speedup;
+    }
+    const double bbox_ratio = h3_bbox_p50 > 0.0 ? brute_bbox_p50 / h3_bbox_p50 : 0.0;
+    const double nearest_ratio = h3_nearest_p50 > 0.0 ? brute_nearest_p50 / h3_nearest_p50 : 0.0;
+    std::cout << "h3_bbox2deg_speedup=" << bbox_ratio << "\n";
+    std::cout << "h3_nearest_speedup=" << nearest_ratio << "\n";
+    h3_speed_ok =
+        h3_speed_ok && bbox_ratio >= bbox_min_speedup && nearest_ratio >= nearest_min_speedup;
+  }
+  const bool criterion = parity && (!h3.available || h3_speed_ok);
+  std::cout << "criterion=" << (criterion ? "ok" : "fail") << "\n";
+  return criterion ? 0 : 1;
 }

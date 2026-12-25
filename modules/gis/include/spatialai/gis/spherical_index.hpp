@@ -13,8 +13,10 @@
 ///          decides membership by great-circle distance (haversine, mean radius 6371008.8 m) and
 ///          mirrors the planar contract. The default build ships only the geohash-grid backend; an
 ///          H3 backend is compiled when libh3 is discovered, Auto prefers H3 and explicit requests
-///          return nullptr when the backend was not compiled.
-/// @see docs/roadmap.md §3, docs/decisions.md D9
+///          return nullptr when the backend was not compiled. The H3 backend keeps parent buckets
+///          at resolutions {9,6,3,0} for adaptive radius queries (within 40 rings) plus 0.25-degree
+///          latitude bands for bbox/nearest pruning; both still filter with exact predicates.
+/// @see docs/roadmap.md §3, docs/decisions.md D9, docs/decisions.md D16
 
 #include "spatialai/core/types.hpp"
 #include "spatialai/gis/geo.hpp"
@@ -51,7 +53,8 @@ Scalar great_circle_distance(const LatLon& a, const LatLon& b);
 enum class SphericalIndexBackend {
   Auto,  ///< 【中】按编译期能力自动选择；【EN】pick by compile-time availability.
   Geohash,  ///< 【中】零依赖 geohash 格网参考实现；【EN】zero-dependency geohash-grid reference.
-  H3,  ///< 【中】libh3 六边形格网后端；【EN】libh3 hexagonal-grid backend.
+  H3,  ///< 【中】libh3 六边形格网后端：{9,6,3,0} 多分辨率半径 + 0.25° 纬度带 bbox/nearest 剪枝。
+  ///< 【EN】libh3 hexagonal-grid backend: {9,6,3,0} adaptive radius + 0.25-degree latitude bands.
 };
 
 /// @brief 【中】球面空间索引契约：按 id 维护经纬度点，支持半径、包围盒与最近邻查询。
@@ -153,6 +156,15 @@ std::string h3_cell_id(const LatLon& coordinate, int resolution = 9);
 
 /// @brief 【中】H3 球面索引构造器：未编译 H3 时返回 nullptr。
 /// @brief 【EN】H3 spherical-index constructor; returns nullptr when H3 was not compiled.
+/// @details 【中】半径查询按半径在 `{9,6,3,0}` 四档父格网中选择最细且 `gridDisk` 环数 ≤40 的
+///          档位（k = ceil(radius / (1.3·edge)) + 2；1.3 倍安全系数与额外 2 环由环形几何探测及
+///          公开数据 parity 验证）；bbox/nearest 用 0.25° 纬度带剪枝；所有结果仍以精确大圆距离/
+///          经纬度谓词过滤，合同语义与 geohash 后端一致（不含近似）。
+///          【EN】Radius queries choose the finest `{9,6,3,0}` parent level whose `gridDisk` stays
+///          within 40 rings (k = ceil(radius / (1.3*edge)) + 2; the 1.3x safety factor and two
+///          extra rings are validated by the ring-geometry probe and public parity); bbox/nearest
+///          prune with 0.25-degree latitude bands; every result is still filtered by exact
+///          great-circle/lat-lon predicates (no approximation).
 std::unique_ptr<ISphericalIndex> make_h3_spherical_index();
 
 /// @brief 【中】球面索引工厂：按请求返回可用后端。

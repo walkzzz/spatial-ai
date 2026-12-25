@@ -288,11 +288,11 @@ jobs:
       - name: Fetch public GeoNames cities1000 dataset
         run: bash scripts/fetch_geonames_global.sh
 
-      - name: Global spherical-index benchmark (S12 / G5)
+      - name: Global spherical-index benchmark (S14 / H3 fast path)
         run: |
           ./build-h3/benchmarks/bench_spherical_index_dataset | tee global-index-benchmark.txt
           {
-            echo "### Global spherical-index benchmark (S12 / G5)"
+            echo "### Global spherical-index benchmark (S14 / H3 fast path)"
             cat global-index-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 

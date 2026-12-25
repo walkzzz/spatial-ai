@@ -51,11 +51,11 @@
       "target": "L2（R*-tree / PostGIS 客户端）",
       "level_rationale": "libspatialindex 1.9.3 R-tree 真库通过 /WX 与全部测试；平面接缝与球面接缝均与参考实现 parity；默认零依赖构建不受影响。",
       "criterion_id": "D5",
-      "criterion": "固定 10⁵ 点固定种子索引基准：至少两档选择率 + 最近邻 + 插入构建耗时成对报告，且先校验与 flat 后端 parity; S12/G5 附加：公开 GeoNames cities1000（135,233 城市、固定 commit+SHA-256）上 geohash/H3/暴力参考逐项 parity=ok，并成对报告构建与查询延迟 P50/P85/P95",
+      "criterion": "固定 10⁵ 点固定种子索引基准：至少两档选择率 + 最近邻 + 插入构建耗时成对报告，且先校验与 flat 后端 parity; S12/G5 附加：公开 GeoNames cities1000（135,233 城市、固定 commit+SHA-256）上 geohash/H3/暴力参考逐项 parity=ok，并成对报告构建与查询延迟 P50/P85/P95; S14 附加（预登记未下调）：H3 可用时同一公开数据上 parity=ok，且 10/100/1000 km 半径 P50 加速各 ≥5×、2° bbox P50 加速 ≥3×、nearest P50 加速 ≥5×，H3 构建耗时 ≤3× S12 基线（≤500.6 ms），任一不满足 criterion=fail 非零退出；H3 未编译时只要求 geohash parity=ok",
       "criterion_met": true,
-      "measured": "紧半径 4.08×、紧包围盒 13.75×、中包围盒 4.18×、中半径 0.99×（持平）、最近邻 1.45×；构建 5925 ms vs 2.99 ms（约 2000×，必须成对报告）; S12 公开全球：cities=135233 queries=100(80 城市+20 全球均匀) parity=ok；geohash 构建 47.90 ms/10km P50 15 µs/100km 67.8 µs/1000km P50 0.94 ms；H3 构建 151.28 ms，半径 >6.8 km 全表回退 P50 16.9 ms（慢于暴力 5.50 ms）；bbox geohash 55.5 µs vs 暴力 134 µs；nearest 均线性扫描（geohash 4.57 ms、H3 5.91 ms）",
-      "gap": "G5 公开全球基准已由 S12 闭环（GeoNames cities1000 135,233 城市 parity=ok）；H3 半径 >40 环（约 6.8 km）/bbox/nearest 仍全表扫描为已知限制；平面接缝未达 L2（缺 R*-tree/PostGIS）",
-      "next_action": "Phase 4：评估 ISpatialIndex L2（R*-tree/PostGIS）；H3 多分辨率大半径自适应或 nearest 空间剪枝后重跑公开基准（D9/D14 revisit trigger）",
+      "measured": "紧半径 4.08×、紧包围盒 13.75×、中包围盒 4.18×、中半径 0.99×（持平）、最近邻 1.45×；构建 5925 ms vs 2.99 ms（约 2000×，必须成对报告）; S12 公开全球：cities=135233 queries=100(80 城市+20 全球均匀) parity=ok；geohash 构建 47.90 ms/10km P50 15 µs/100km 67.8 µs/1000km P50 0.94 ms；H3 构建 151.28 ms，半径 >6.8 km 全表回退 P50 16.9 ms（慢于暴力 5.50 ms）；bbox geohash 55.5 µs vs 暴力 134 µs；nearest 均线性扫描（geohash 4.57 ms、H3 5.91 ms）；S14 H3 多分辨率 + 0.25° 纬度带快速路径公开全球基准（build/s14，cities=135233 queries=100，parity=ok criterion=ok）：H3 构建 238.11 ms（S12 166.86 ms 的 1.43×，≤3× 判据）；10 km P50 9.42 µs（P85 12.37 / P95 16.36，暴力 5.4792 ms，581.8×）；100 km P50 194.98 µs（P85 280.96 / P95 366.57，暴力 5.4691 ms，28.0×）；1000 km P50 501.27 µs（P85 1712.53 / P95 2050.38，暴力 5.5368 ms，11.0×）；2° bbox P50 30.18 µs（暴力 0.12753 ms，4.2×）；nearest P50 41.12 µs （暴力 5.6393 ms，137.2×）；geohash 路径不改（10 km 13.6 µs、100 km 59.7 µs、1000 km 922.7 µs、bbox 53.0 µs、nearest 4.58 ms）且与暴力参考逐项 parity；零依赖 H3=OFF h3_available=0 parity=ok criterion=ok",
+      "gap": "平面接缝未达 L2（缺 R*-tree/PostGIS 真实后端）；H3 加速依赖 libh3 与 {9,6,3,0} 四档多分辨率（1.3× 平均边长 +2 环，k≤40），构建 238.11 ms 高于 geohash 47.03 ms（约 5.1×）；H3 未编译时退回 geohash/flat 参考；公开基准仍仅 GeoNames cities1000 一个数据集",
+      "next_action": "Phase 4：评估 ISpatialIndex L2（R*-tree/PostGIS 平面索引后端）；扩展公开真实数据集（如 OSM POI）对照；若 H3 版本/档位或 pitch 系数变更，复跑环形几何探针与公开基准（D16 revisit trigger）",
       "evidence": [
         "docs/sprints.md",
         "docs/decisions.md",
@@ -64,7 +64,10 @@
         "docs/s12-global-index-benchmark-report.md",
         "scripts/fetch_geonames_global.sh",
         "benchmarks/bench_spherical_index_dataset.cpp",
-        "modules/gis/include/spatialai/gis/geonames.hpp"
+        "modules/gis/include/spatialai/gis/geonames.hpp",
+        "docs/s14-h3-fastpath-report.md",
+        "modules/gis/src/spherical_index_h3.cpp",
+        "tests/test_gis.cpp"
       ]
     },
     {

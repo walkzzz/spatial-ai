@@ -623,6 +623,62 @@ SPATIALAI_TEST(h3_cell_id_reference_anchors) {
 #endif
 }
 
+SPATIALAI_TEST(h3_multilevel_large_radius_and_nearest_parity) {
+#if defined(SPATIALAI_TEST_HAS_H3)
+  auto h3 = make_spherical_index(SphericalIndexBackend::H3);
+  CHECK(h3 != nullptr);
+  if (!h3)
+    return;
+  auto points = spherical_sample_points();
+  // Dense deterministic global layer so 10/100/1000 km adaptive H3 levels have
+  // plenty of entries and boundary cases (poles/antimeridian) are exercised.
+  const int dense = 1200;
+  const Scalar golden = kTestPi * (3.0 - std::sqrt(5.0));
+  for (int i = 0; i < dense; ++i) {
+    const Scalar z = 1.0 - (2.0 * i + 1.0) / dense;
+    const Scalar lat = std::asin(z) * 180.0 / kTestPi;
+    Scalar lon = std::fmod(static_cast<Scalar>(i + 17) * golden * 180.0 / kTestPi, 360.0);
+    if (lon > 180.0)
+      lon -= 360.0;
+    points.push_back({2000 + i, LatLon{lat, lon}});
+  }
+  for (const auto& p : points) h3->insert(p.first, p.second);
+  CHECK(h3->size() == points.size());
+
+  const std::vector<LatLon> centers{{30.5728, 104.0668}, {51.5074, -0.1278},  {-33.8688, 151.2093},
+                                    {0.0, 179.999},      {0.0, -179.999},     {89.999, 120.0},
+                                    {-89.999, -60.0},    {37.7759, -122.4180}};
+  const std::vector<Scalar> radii{10e3, 100e3, 1000e3, 3000e3};
+  for (const LatLon& center : centers) {
+    for (const Scalar radius : radii) {
+      CHECK(sorted_ids(h3->within_radius(center, radius)) ==
+            sorted_ids(reference_spherical_within_radius(points, center, radius)));
+    }
+  }
+
+  const std::vector<std::pair<LatLon, LatLon>> boxes{{{29.0, 103.0}, {32.0, 105.0}},
+                                                     {{-10.0, 170.0}, {10.0, -170.0}},
+                                                     {{60.0, -180.0}, {90.0, 180.0}},
+                                                     {{-90.0, -180.0}, {-60.0, -100.0}},
+                                                     {{0.0, 179.999}, {0.0, 179.999}}};
+  for (const auto& box : boxes) {
+    CHECK(sorted_ids(h3->within_bbox(box.first, box.second)) ==
+          sorted_ids(reference_spherical_within_bbox(points, box.first, box.second)));
+  }
+
+  const std::vector<LatLon> queries{{30.58, 104.07}, {0.0, 179.999}, {0.0, -179.999},
+                                    {89.999, 0.0},   {-89.999, 0.0}, {51.5, -0.1}};
+  for (const LatLon& query : queries) {
+    Scalar got = -1.0;
+    Scalar expected = -1.0;
+    const int id = h3->nearest(query, &got);
+    const int want = reference_spherical_nearest(points, query, &expected);
+    CHECK(id == want);
+    CHECK_NEAR(got, expected, 1e-4);
+  }
+#endif
+}
+
 SPATIALAI_TEST(geonames_parser_reads_valid_rows) {
   const std::string text =
       "1816670\tBeijing\tBeijing\tBeijing\t39.9075\t116."

@@ -374,6 +374,32 @@
 - **Θ 修订**：确立 ISAM2 增量/重建边界、轮数与 ISAM2 参数口径、L3 预登记判据（终值相对差 ≤10⁻³、
   固定零漂移、P50 与累计加速均 ≥5×）及 `Auto` 不静默切换约束（[decisions.md](decisions.md) D15）。
 
+### S14 — H3 球面索引多分辨率快速路径与公开全球基准升级（`ISpatialIndex` 维持 L1）✅ 收口
+- **目标**：兑现 D9/D14 revisit trigger——优化 H3 后端大半径查询/bbox/最近邻，并在公开 GeoNames
+  cities1000 上以预登记加速判据证明收益；不改公开 API、不新增依赖、不虚升 `ISpatialIndex` L2。
+- **DoR**：S13 收口（基线 `4c448c4`，零依赖 122/122、双后端 133/133、CI 连续全绿）；CSIV 1.26.1
+  私有副本同步（`status=upgraded`）+ doctor PASS + 成熟度 M1/gate_fit=有效；H3 4.1.0 本地前缀
+  `/home/dev/h3-local/usr` 与公开数据 SHA-256 校验通过。
+- **任务**：T1 RED（扩展基准判据，`.csiv/s14/red.sh` 恢复 HEAD 旧 H3 源码重跑：旧加速比 0.337/0.335/0.335、
+  bbox 0.944、nearest 1.022，`criterion=fail` 退出 1）✅；H3 实现多分辨率 `{9,6,3,0}` 半径 +
+  `gridDisk` 候选排序去重 + 向量点积预筛 + 大圆精确过滤，k=`ceil(radius/(1.3·edge))+2`（环形几何探针
+  验证安全余量）✅；bbox/nearest 0.25°（720 带）纬度带剪枝 + 精确谓词/大圆下界与最小 id tie-break ✅；
+  新增 `h3_multilevel_large_radius_and_nearest_parity`（1200 Fibonacci 全球点 + 12 边界点，10/100/1000/3000 km
+  与跨日界线/极区/并列）✅；`bench_spherical_index_dataset` 输出五个 H3 加速比与预登记 criterion ✅；
+  报告 [s14-h3-fastpath-report.md](s14-h3-fastpath-report.md) + D16 ✅。
+- **DoD**：零依赖 123/123 ✅、双后端 + H3 134/134 ✅、GTSAM-only 134/134 ✅、ASan 123/123 ✅、
+  Clang 18 123/123 ✅、`/WX` 零告警 ✅；公开基准 `cities=135233 queries=100 parity=ok criterion=ok`：
+  H3 构建 238.11 ms（≤500.6 ms）、10/100/1000 km P50 9.42/194.98/501.27 µs（加速 581.8×/28.0×/11.0×）、
+  2° bbox 30.18 µs（4.2×）、nearest 41.12 µs（137.2×）✅；零依赖 H3=OFF `h3_available=0 parity=ok criterion=ok` ✅；
+  全仓格式 0、`H=1.0 verdict=pass`、价值看板 `ISpatialIndex=L1`、`l1_plus=3 l2_plus=1`、
+  `value_realization_rate=0.60` ✅。
+- **结果摘要**：公开 GeoNames cities1000 100 查询下 H3 半径 10/100/1000 km P50 从 S12 的约 16.6–18.1 ms
+  降至 9.42 µs / 194.98 µs / 501.27 µs；bbox 从 163 µs 降至 30.18 µs；nearest 从 5.85 ms 降至 41.12 µs；
+  geohash 路径不改且逐项 parity；H3 构建 238.11 ms（S12 基线 166.86 ms 的 1.43×）。
+- **Θ 修订**：确立 H3 四档多分辨率 + 0.25° 纬度带剪枝、1.3× pitch +2 环安全口径、预登记加速判据与
+  `ISpatialIndex` 维持 L1 约束（[decisions.md](decisions.md) D16）；记录 7 项过程问题（2 major + 5 minor）
+  并全部关闭。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。

@@ -1,0 +1,7 @@
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20
+backend=brute-force available=1 queries=100 build_ms=0.634003 radius_10km_hits_avg=6.54 radius_10km_ms_p50=5.588518 radius_10km_ms_p85=6.13377075 radius_10km_ms_p95=6.95053335 radius_100km_hits_avg=264.52 radius_100km_ms_p50=5.571848 radius_100km_ms_p85=6.1951567 radius_100km_ms_p95=6.56208875 radius_1000km_hits_avg=11053.18 radius_1000km_ms_p50=5.6067575 radius_1000km_ms_p85=6.3315499 radius_1000km_ms_p95=6.6492343 bbox2deg_hits_avg=305.47 bbox2deg_ms_p50=0.148831 bbox2deg_ms_p85=0.19759875 bbox2deg_ms_p95=0.23150965 nearest_ms_p50=5.6264525 nearest_ms_p85=6.10847005 nearest_ms_p95=6.6067087
+backend=geohash available=1 queries=100 build_ms=50.004426 radius_10km_hits_avg=6.54 radius_10km_ms_p50=0.014916 radius_10km_ms_p85=0.024882 radius_10km_ms_p95=0.03085425 radius_100km_hits_avg=264.52 radius_100km_ms_p50=0.0548735 radius_100km_ms_p85=0.15050025 radius_100km_ms_p95=0.18316525 radius_1000km_hits_avg=11053.18 radius_1000km_ms_p50=0.9023875 radius_1000km_ms_p85=4.7106463 radius_1000km_ms_p95=5.70988625 bbox2deg_hits_avg=305.47 bbox2deg_ms_p50=0.043219 bbox2deg_ms_p85=0.10216855 bbox2deg_ms_p95=0.1319047 nearest_ms_p50=4.5519645 nearest_ms_p85=5.33324235 nearest_ms_p95=5.8520416
+backend=h3 available=0
+h3_available=0
+parity=ok
+criterion=ok

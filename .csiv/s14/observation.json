@@ -1,0 +1,6 @@
+{
+  "sprint": "S14-H3-SPHERICAL-FASTPATH",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s14/evidence/s14-tests.log 134/134; s14-gtsam-tests.log 134/134; s14-zero-bench-tests.log 123/123; s14-clang-tests.log 123/123; s14-asan-tests.log 123/123; ci-tests.log 123/123",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

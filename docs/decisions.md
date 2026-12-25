@@ -554,6 +554,53 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D16 — H3 多分辨率半径与纬度带剪枝快速路径（S14，`ISpatialIndex` 维持 L1）
+
+- **背景**: S12（D14）在公开 GeoNames cities1000（135,233 城市）上量化了 H3 后端的限制：固定 res 9 分桶，
+  半径 >40 环（约 6.8 km）退化为全表扫描 + 排序，10/100/1000 km 半径 P50 约 16.6–18.1 ms，慢于暴力参考
+  （约 5.6 ms）；bbox/nearest 也是全表扫描。D14 已登记 revisit trigger「实现 H3 多分辨率大半径自适应或
+  nearest 空间剪枝后重跑公开基准并更新台账」。S14 需要在不改公开 API、不新增依赖、且不把 H3 冒充
+  R*-tree/PostGIS 的前提下兑现该触发器。
+- **Decision**:
+  1. **多分辨率半径**：H3 后端插入时在 res 9 写入主格网，并用 `cellToParent` 额外挂入 `{9, 6, 3, 0}` 四档
+     父格桶；半径查询按平均边长 `edge = getHexagonEdgeLengthAvgM(res)` 选最细且 `k <= 40` 的档位，
+     `k = ceil(radius / (1.3·edge)) + 2`。`1.3` 安全系数与额外 2 环以 S14 环形几何探针
+     （`.csiv/s14/evidence/h3-ring-probe.log`，覆盖/环数约 1.20–1.55 倍平均边长）和公开数据 parity
+     交叉验证；`gridDisk` 返回的 cell 排序去重后遍历桶内条目，先做单位向量点积（1e-12 余量）预筛，
+     再用大圆距离做精确闭区间过滤。覆盖半径 `>= πR` 直接返回全部条目；`gridDisk` 失败退回全表。
+  2. **纬度带辅助剪枝**：插入时按 0.25° 写入 720 条纬度带桶。bbox 只扫描 `[lat_lo, lat_hi]` 覆盖的带，
+     再以经纬度闭区间精确过滤，保留跨日界线、极区、倒置盒与整球语义；nearest 先扫查询带，再按南北
+     两侧纬度带的大圆下界择优扩带，两侧下界均大于当前最优距离即停止，并列距离按最小插入序号打破
+     （与暴力参考一致）。
+  3. **接口与等级不变**：`ISphericalIndex` 公开 API、`h3_cell_id`、`make_h3_spherical_index` 与零依赖
+     不可用态保持兼容；仅更新 `spherical_index.hpp` 三级注释；不新增第三方依赖；`ISpatialIndex`
+     维持 **L1**（L2 仍要求 R*-tree/PostGIS 平面索引后端）。
+  4. **预登记基准判据（未下调）**：`bench_spherical_index_dataset` 在公开 GeoNames cities1000 上
+     要求 H3 可用时 `parity=ok`，且半径 10/100/1000 km P50 加速各 ≥5×、2° bbox P50 加速 ≥3×、
+     nearest P50 加速 ≥5×；H3 构建耗时 ≤ S12 基线 166.86 ms 的 3×（≤500.6 ms）；任一不满足输出
+     `criterion=fail` 并非零退出。H3 未编译时只要求 geohash/暴力参考 `parity=ok`，不产速度数字。
+     CI `h3-backend` 作业继续运行该基准并上传产物（作业保持可选 `continue-on-error`）。
+  5. **测试口径**：新增 `h3_multilevel_large_radius_and_nearest_parity`，条件体由
+     `SPATIALAI_TEST_HAS_H3` 门控但用例本身在任何构建都注册；零依赖测试 122 → **123**，
+     双后端/GTSAM-only 133 → **134**，ASan/Clang 123。
+- **Alternatives**: (a) 只扩大 res 9 的 `gridDisk` 上限——1000 km 需要约 170 环，候选 cell 爆炸，否决；
+  (b) 用 H3 多边形覆盖/精确多边形裁剪——实现与边界复杂度高且对点集索引无必要，精确几何谓词已够，
+  否决；(c) bbox 保守球冠 + nearest 半径倍增——开发期实测 bbox 仅约 0.74× 且 nearest P95 有离群值，
+  否决；(d) 借 H3 加速把 `ISpatialIndex` 升 L2——无 R*-tree/PostGIS 真后端，虚升否决。
+- **Consequences**: 公开基准 `cities=135233 queries=100 parity=ok criterion=ok`：H3 构建 **238.11 ms**
+  （1.43× S12 基线，满足 ≤3×）；10 km P50 **9.4 µs**（581.8× 暴力）、100 km **195.0 µs**（28.0×）、
+  1000 km **501.3 µs**（11.0×）、2° bbox **30.2 µs**（4.2×）、nearest **41.1 µs**（137.2×）；
+  geohash 路径不改且逐项 parity；零依赖 H3=OFF `h3_available=0 parity=ok criterion=ok`。
+  测试零依赖 122 → **123**、双后端/GTSAM-only 133 → **134**、ASan/Clang 123；全仓格式 0；
+  价值看板维持 `seams=5 l1_plus=3 l2_plus=1 seam_coverage=0.60 value_realization_rate=0.60`，
+  `ISpatialIndex` 维持 **L1**；报告 [s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)。
+  D14 的 revisit trigger 本轮已兑现，D14 正文保留为历史记录。
+- **Revisit trigger**: H3 版本升级、增加/调整分辨率档位或修改 1.3 倍 pitch 系数/2 环安全余量时，
+  必须复跑 `h3_ring_probe` 与公开基准并保持 parity 与加速判据不变；若后续接入 R*-tree/PostGIS 或
+  公开 OSM POI 等外部真实数据集，重新评估 `ISpatialIndex` L2。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

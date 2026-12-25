@@ -503,3 +503,25 @@ Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.m
 `parking-garage.g2o` 一个含回环 3D 图纳入本次 L3 判据（见 [s13-isam2-incremental-report.md](s13-isam2-incremental-report.md)）。
 
 > 注：S13 结束后双后端测试总数为 133 项、默认零依赖构建为 122 项（S12 的 127/122 及更早计数为当时历史记录）。
+
+## 18. S14 实测结果：H3 多分辨率与纬度带剪枝公开全球基准（2026-12-25）
+- 环境：WSL2 Ubuntu 24.04（g++ 13.3.0、CMake 3.28.3、Ninja）；Ceres 2.2.0、GTSAM 4.2.0、Eigen 3.4.0；Clang 18.1.3；H3 `/home/dev/h3-local/usr`。
+- 构建配置：`build/s14`（Ceres+GTSAM+H3+bench，`/WX`）；`build/s14-gtsam`（GTSAM-only，BENCHMARKS=ON）；`build/s14-zero-bench`（零依赖+BENCHMARKS=ON）；`build/s14-clang`（Clang 18，零依赖+BENCHMARKS=ON）；`asan` preset；`build/s14-h3`（H3-only 开发迭代）。
+- 公开数据：`scripts/fetch_geonames_global.sh --verify-only`（cities1000.txt 135,233 城市，固定 SHA-256 `2da58594…`，不入库）。
+- 基准口径：`bench_spherical_index_dataset benchmarks/data/cities1000.txt 100`；H3 可用时预登记判据为 `parity=ok` 且 10/100/1000 km 半径 P50 加速各 ≥5×、2° bbox ≥3×、nearest ≥5×，H3 构建 ≤500.6 ms（3× S12 基线）。
+
+| 检查 | 实测 |
+|---|---|
+| 零依赖构建（`ci` preset） | `/WX` 通过；**123/123**（122 既有 + 1 项 S14 H3 条件用例计数）；`H=1.0`、`mode=enforce`、`verdict=pass`；全仓格式 0 |
+| 零依赖 ASan（`asan` preset） | 通过；**123/123**，无 ASan/泄漏报错 |
+| 双后端 + H3 构建（`build/s14`） | 通过；**134/134**（123 零依赖 + 5 S10 IMU + 6 S13 ISAM2）；`SPATIALAI_HAS_H3=ON` |
+| GTSAM-only（`build/s14-gtsam`） | 通过；**134/134** |
+| Clang 18 零依赖（`build/s14-clang`） | 通过；**123/123** |
+| 零依赖基准（`build/s14-zero-bench`） | `cities=135233 queries=100 h3_available=0 parity=ok criterion=ok`，退出 0 |
+| 公开基准（`build/s14`，H3=ON） | `cities=135233 accepted=135233 skipped=0 queries=100`；`h3_available=1 parity=ok criterion=ok`；H3 构建 **238.11 ms**（geohash 47.03 ms）；10 km H3 P50 **9.42 µs**（P85 12.37 / P95 16.36；暴力 5.4792 ms，**581.8×**）；100 km **194.98 µs**（P85 280.96 / P95 366.57；暴力 5.4691 ms，**28.0×**）；1000 km **501.27 µs**（P85 1712.53 / P95 2050.38；暴力 5.5368 ms，**11.0×**）；2° bbox **30.18 µs**（暴力 0.12753 ms，**4.2×**）；nearest **41.12 µs**（暴力 5.6393 ms，**137.2×**）；geohash 10 km 13.62 µs / 100 km 59.74 µs / 1000 km 922.65 µs / bbox 53.03 µs / nearest 4.58 ms |
+| 价值看板 | `ISpatialIndex=L1`；`seams=5 l1_plus=3 l2_plus=1 seam_coverage=0.60 value_realization_rate=0.60 criterion_registration_rate=1.00`，`--check` rc=0 |
+| 复现命令 | `bash scripts/fetch_geonames_global.sh --verify-only && ./build/s14/benchmarks/bench_spherical_index_dataset benchmarks/data/cities1000.txt 100` |
+
+**结论与边界**：S14 将 H3 后端从固定 res 9（>40 环回退全表）升级为 `{9,6,3,0}` 多分辨率半径 + 0.25° 纬度带剪枝（D16），公开全球基准 `parity=ok criterion=ok`，五档查询均显著快于暴力参考且 H3 构建满足 ≤3× 基线；`ISpatialIndex` 维持 **L1**（L2 仍要求 R*-tree/PostGIS），限制为四档格网/1.3× pitch 经验安全系数与单一公开数据集（见 [s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)）。
+
+> 注：S14 结束后双后端测试总数为 134 项、默认零依赖构建为 123 项（S12 的 127/122、S13 的 133/122 及更早计数为当时历史记录）。

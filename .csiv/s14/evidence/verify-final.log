@@ -1,0 +1,90 @@
+=== quality self-test ===
+self_test_rc=0
+SELF-TEST OK: health formula, classification, gate modes/policy/exemptions, JUnit parsing
+=== ci configure ===
+configure_rc=0
+--   Optional deps       : Eigen=ON OpenCV=OFF Ceres=OFF GTSAM=OFF SpatialIndex=OFF H3=OFF Open3D=OFF
+=== ci build ===
+build_rc=0
+[0/2] Re-checking globbed directories...
+ninja: no work to do.
+=== ctest + tests ===
+ctest_rc=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.36 sec
+tests_rc=0
+123 test(s), 0 failure(s)
+=== enforced gate report (real junit) ===
+health=1.0 completeness=0.15 classification=healthy
+mode=enforce policy=listed verdict=pass enforce_gates=['min_health', 'min_pass_rate']
+failed=[] blocking=[] exempted=[] unknown=['min_diff_coverage', 'max_escape_rate', 'max_feedback_minutes', 'max_flaky_rate']
+  min_pass_rate          actual=1.0    op=>= th=1.0   status=pass    enforced=True
+  min_diff_coverage      actual=None   op=>= th=0.8   status=unknown enforced=False
+  max_escape_rate        actual=None   op=<= th=0.08  status=unknown enforced=False
+  max_feedback_minutes   actual=None   op=<= th=10    status=unknown enforced=False
+  max_flaky_rate         actual=None   op=<= th=0.02  status=unknown enforced=False
+  min_health             actual=1.0    op=>= th=0.18  status=pass    enforced=True
+=== value dashboard ===
+value_dashboard_check_rc=0
+value-dashboard: seams=5 l1_plus=3 l2_plus=1 seam_coverage=0.60 value_realization_rate=0.60 criterion_registration_rate=1.00
+VALUE-DASHBOARD CHECK OK
+=== doc audit ===
+-- current test counts:
+docs/roadmap.md:35:| 测试 | **134 项**用例全绿（双后端 134 = 零依赖 123 + 5 项 GTSAM IMU 守卫 + 6 项 S13 ISAM2 条件用例；零依赖构建 123 项 = 118 既有 + 4 项 S12 GeoNames 解析/加载用例 + 1 项 S14 H3 条件用例），`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（S8 审计时最近 15 次成功 run P50 75 s / P85 89 s / P95 93 s；S14 收口见 `.csiv/s14/evidence/`） | `tests/`，CI，`.csiv/s14/evidence/dual-tests.log` |
+docs/testing-system.md:35:| 单元层 | 每个模块的纯逻辑与错误分支 | `tests/test_*.cpp`（134 项；零依赖构建 123 项，12 项为条件用例 = 5 GTSAM IMU + 6 GTSAM ISAM2 + 1 H3 多分辨率用例，H3 用例在零依赖构建条件体为空但计数保留） | 全部通过，新增公开 API 必须有对应用例 |
+docs/testing-system.md:109:| 2 分层经济 | 134 项单测（零依赖 123）构成塔基，`demo` 只做单一端到端主链路；避免倒金字塔 |
+docs/testing-system.md:164:| 结构倒挂 | E2E 脆弱、单测稀少 | 维持 134 项单测（零依赖 123）塔基，`demo` 只保留主链路 |
+docs/testing-system.md:186:| M3+ | 阻断态门禁启用（p/H 两门），豁免台账可审计 | **当前位置（S14，2026-12-25）**：134 项测试（双后端；零依赖 123 项 = 118 既有 + 4 项 S12 GeoNames 用例 + 1 项 S14 H3 条件用例，GTSAM 条件用例 +11 = 5 IMU + 6 ISAM2）、`enforce=true` 分级阻断、`gate_exemptions.json` |
+-- stale S14 current baseline:
+-- D16 / S14 / §18 / s14 report cross-links:
+1
+1
+1
+README.md:1
+docs/README.zh-CN.md:2
+docs/roadmap.md:2
+docs/sprints.md:1
+docs/decisions.md:1
+docs/environment-matrix.md:1
+docs/value-ledger.json:1
+docs/value-dashboard.md:1
+-- header H3 fast path notes:
+8
+-- value ledger:
+ISpatialIndex level=L1 criterion_met=True evidence_has_s14=True
+PoseGraphSolver level=L3 evidence_has_s13=True
+-- benchmark evidence:
+h3_available=1
+parity=ok
+h3_radius_10km_speedup=581.8388553
+h3_radius_100km_speedup=28.04882208
+h3_radius_1000km_speedup=11.04556626
+h3_bbox2deg_speedup=4.225395511
+h3_nearest_speedup=137.1542933
+criterion=ok
+h3_available=0
+parity=ok
+criterion=ok
+-- test counts:
+.csiv/s14/evidence/s14-tests.log: 134 test(s), 0 failure(s)
+.csiv/s14/evidence/s14-gtsam-tests.log: 134 test(s), 0 failure(s)
+.csiv/s14/evidence/s14-zero-bench-tests.log: 123 test(s), 0 failure(s)
+.csiv/s14/evidence/s14-clang-tests.log: 123 test(s), 0 failure(s)
+.csiv/s14/evidence/s14-asan-tests.log: 123 test(s), 0 failure(s)
+=== clang-format (repo-wide) ===
+format_lines=0
+=== fetch script verify-only ===
+fetch_verify_rc=0
+ok            cities1000.txt 2da58594ccb70088a3ecefa18acf50ee129b5e05c3db207e668bfffb27bdf6ae bytes=23121235
+self_test=0
+configure=0
+build=0
+ctest=0
+tests=0
+quality_report=0
+gate_summary=0
+value_dashboard_check=0
+doc_audit=0
+format=0
+fetch_verify=0

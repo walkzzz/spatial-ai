@@ -196,6 +196,22 @@ All notable changes to this project are documented here. The format follows
   benchmark; report `docs/s13-isam2-incremental-report.md`, ADR D15, environment-matrix section 17;
   evidence in `.csiv/s13/`.
 
+- S14: H3 spherical-index fast path (`ISpatialIndex` stays L1) — the H3 backend now indexes each
+  point at resolutions `{9, 6, 3, 0}` and selects the finest level with `k <= 40` for radius queries,
+  using `k = ceil(radius / (1.3 * edge)) + 2`, `gridDisk` candidate cells (sorted/deduplicated),
+  unit-vector dot pre-filter and exact great-circle closed-interval filtering; bbox and nearest
+  use 720 0.25-degree latitude bands (bbox scans covered bands; nearest expands north/south bands
+  by great-circle lower bounds and keeps the smallest-id tie-break); anti-meridian, polar, inverted
+  and full-sphere semantics are unchanged. `bench_spherical_index_dataset` now emits H3 speedups
+  and enforces pre-registered criteria (parity=ok; 10/100/1000 km P50 speedups >=5x, 2-degree bbox
+  >=3x, nearest >=5x; H3 build <=3x the 166.86 ms S12 baseline; non-zero exit on failure). Public
+  GeoNames cities1000 benchmark (`build/s14`, 135,233 cities, 100 queries): parity=ok criterion=ok,
+  H3 build 238.11 ms, P50 9.42/194.98/501.27 us for 10/100/1000 km (581.8x/28.0x/11.0x vs brute),
+  bbox 30.18 us (4.2x), nearest 41.12 us (137.2x); geohash unchanged and parity=ok; zero-dependency
+  H3=OFF prints `h3_available=0 parity=ok criterion=ok`. 1 new conditional test (134 dual/GTSAM,
+  123 zero/Clang/ASan); ASan clean; `ISpatialIndex` remains **L1**; report
+  `docs/s14-h3-fastpath-report.md`, ADR D16, environment-matrix section 18; evidence in `.csiv/s14/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

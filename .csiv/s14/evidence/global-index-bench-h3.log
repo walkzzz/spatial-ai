@@ -1,0 +1,12 @@
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20
+backend=brute-force available=1 queries=100 build_ms=0.609559 radius_10km_hits_avg=6.54 radius_10km_ms_p50=5.6757395 radius_10km_ms_p85=6.53148755 radius_10km_ms_p95=7.18225195 radius_100km_hits_avg=264.52 radius_100km_ms_p50=5.591904 radius_100km_ms_p85=6.16237465 radius_100km_ms_p95=6.7062401 radius_1000km_hits_avg=11053.18 radius_1000km_ms_p50=5.6729135 radius_1000km_ms_p85=6.33988865 radius_1000km_ms_p95=7.4275381 bbox2deg_hits_avg=305.47 bbox2deg_ms_p50=0.126609 bbox2deg_ms_p85=0.16929225 bbox2deg_ms_p95=0.19925125 nearest_ms_p50=5.8254645 nearest_ms_p85=6.4435295 nearest_ms_p95=7.038466
+backend=geohash available=1 queries=100 build_ms=49.493976 radius_10km_hits_avg=6.54 radius_10km_ms_p50=0.0148835 radius_10km_ms_p85=0.02342895 radius_10km_ms_p95=0.03198825 radius_100km_hits_avg=264.52 radius_100km_ms_p50=0.061398 radius_100km_ms_p85=0.1899231 radius_100km_ms_p95=0.29663295 radius_1000km_hits_avg=11053.18 radius_1000km_ms_p50=0.9001495 radius_1000km_ms_p85=4.85822675 radius_1000km_ms_p95=6.36979635 bbox2deg_hits_avg=305.47 bbox2deg_ms_p50=0.046693 bbox2deg_ms_p85=0.1365949 bbox2deg_ms_p95=0.1757041 nearest_ms_p50=4.872092 nearest_ms_p85=5.79910025 nearest_ms_p95=6.17654165
+backend=h3 available=1 queries=100 build_ms=269.646895 radius_10km_hits_avg=6.54 radius_10km_ms_p50=0.009476 radius_10km_ms_p85=0.01327565 radius_10km_ms_p95=0.02292515 radius_100km_hits_avg=264.52 radius_100km_ms_p50=0.213477 radius_100km_ms_p85=0.3021589 radius_100km_ms_p95=0.4109783 radius_1000km_hits_avg=11053.18 radius_1000km_ms_p50=0.4804405 radius_1000km_ms_p85=1.7304051 radius_1000km_ms_p95=2.17127865 bbox2deg_hits_avg=305.47 bbox2deg_ms_p50=0.0249705 bbox2deg_ms_p85=0.0497168 bbox2deg_ms_p95=0.0697804 nearest_ms_p50=0.0573115 nearest_ms_p85=0.1176586 nearest_ms_p95=0.20799385
+h3_available=1
+parity=ok
+h3_radius_10km_speedup=598.9594238
+h3_radius_100km_speedup=26.1944097
+h3_radius_1000km_speedup=11.80773374
+h3_bbox2deg_speedup=5.070343005
+h3_nearest_speedup=101.645647
+criterion=ok

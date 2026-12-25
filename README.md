@@ -108,6 +108,7 @@ spatial-ai/
 - [S11 language-token VLN report](docs/s11-language-token-vln-report.md) — instruction token parser, multi-colour beacon rendering, `LanguageTokenVLAPolicy` and language-conditioned VLN suite (1.00 vs 0.50 language-blind baseline; `NavigationPolicy` L1)
 - [S12 global index benchmark report](docs/s12-global-index-benchmark-report.md) — dependency-free GeoNames cities1000 parser, pinned public dataset fetch script and 135,233-city geohash/H3/brute-force spherical-index benchmark (parity=ok, build/query latency P50/P85/P95; `ISpatialIndex` L1)
 - [S13 ISAM2 incremental report](docs/s13-isam2-incremental-report.md) — explicit GTSAM ISAM2 incremental smoothing backend and public g2o streaming benchmark (parking-garage: final relative error 3.04e-9, P50 speedup 15.39x, cumulative 7.50x; `PoseGraphSolver` L3)
+- [S14 H3 fast-path report](docs/s14-h3-fastpath-report.md) — H3 multi-resolution radius (`{9,6,3,0}`) and 0.25-degree latitude-band pruning for radius/bbox/nearest on the 135,233-city GeoNames benchmark (parity=ok criterion=ok; P50 speedups 582x/28x/11x for 10/100/1000 km, bbox 4.2x, nearest 137x; H3 build 238 ms; `ISpatialIndex` L1)
 - [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
 - [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
 - [Decisions](docs/decisions.md) — ADRs: S0-first / L3 / incremental comments / GTSAM-first / R-tree-first

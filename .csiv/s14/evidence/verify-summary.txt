@@ -1,0 +1,11 @@
+self_test=0
+configure=0
+build=0
+ctest=0
+tests=0
+quality_report=0
+gate_summary=0
+value_dashboard_check=0
+doc_audit=0
+format=0
+fetch_verify=0
