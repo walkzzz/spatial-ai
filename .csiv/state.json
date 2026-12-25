@@ -51,7 +51,7 @@
     "summary": ".csiv/s8/evidence/verify-summary.txt",
     "report": ".csiv/s8/执行报告.md"
   },
-  "remote_ci": "run 51712705957 @ 9f82bfe (11/11 success, coverage+health job passed under enforced gates)",
+  "remote_ci": "2 consecutive greens (1 round): run 51712705957 @ 9f82bfe (11/11), run 51712937356 @ fb1808c (11/11); prior green run 51706061872 @ 54c5ebb (11/11)",
   "retro": {
     "issues_total": 43,
     "issues_open": 0,
