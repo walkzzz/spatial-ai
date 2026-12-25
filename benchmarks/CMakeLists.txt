@@ -6,6 +6,10 @@ target_link_libraries(bench_pointcloud PRIVATE SpatialAI::perception SpatialAI::
 add_executable(bench_pose_graph bench_pose_graph.cpp)
 target_link_libraries(bench_pose_graph PRIVATE SpatialAI::slam SpatialAI::compile_options)
 
+# Public g2o dataset comparison: relaxation vs Ceres / GTSAM on fetched datasets (S9).
+add_executable(bench_pose_graph_dataset bench_pose_graph_dataset.cpp)
+target_link_libraries(bench_pose_graph_dataset PRIVATE SpatialAI::slam SpatialAI::compile_options)
+
 # Backend comparison: flat scan vs R-tree when libspatialindex was discovered.
 add_executable(bench_spatial_index bench_spatial_index.cpp)
 target_link_libraries(bench_spatial_index PRIVATE SpatialAI::gis SpatialAI::compile_options)

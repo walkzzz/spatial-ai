@@ -26,20 +26,21 @@
 用有判据、有期限、小步试验的低频闭环。两环周期差 2–3 个数量级，严禁用快环手法
 （两周冲刺）去验证需要数据集与基准的慢环价值假设。
 
-## 1. 现状基线（Baseline，2026-12-25 S8 复核）
+## 1. 现状基线（Baseline，2026-12-25 S9 复核）
 
 | 维度 | 状态 | 证据 |
 |---|---|---|
 | 骨架 | C++17 + CMake，9 模块，零强制依赖；8 个 `SPATIALAI_WITH_*` 可选开关 + Auto 工厂回退 | `modules/`，`CMakeLists.txt`，`cmake/SpatialAIOptions.cmake` |
 | 接缝 | 五处抽象 + 球面接缝 `ISphericalIndex` 就位，均可注入 mock 并契约测试 | `tests/` 契约/后端/parity 用例，`docs/decisions.md` D4–D9 |
-| 测试 | **96 项**用例全绿，`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（最近 15 次成功 run P50 75 s / P85 89 s / P95 93 s） | `tests/`，CI，`.csiv/s8/evidence/ci-runs.tsv` |
+| 测试 | **106 项**用例全绿（96 既有 + 10 项 g2o 读取器用例），`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（S8 审计时最近 15 次成功 run P50 75 s / P85 89 s / P95 93 s；S9 收口见 `.csiv/s9/evidence/`） | `tests/`，CI，`.csiv/s9/evidence/dual-tests.log` |
 | 质量度量 | S(t) + H + **分级阻断门禁**（`enforce=true` 仅 `min_pass_rate`/`min_health`，其余告警 + 豁免台账） | `scripts/quality_metrics.py`、`quality_gates.json`、`gate_exemptions.json`、[s8-dual-loop-audit.md](s8-dual-loop-audit.md) |
-| 依赖接线 | Ceres/GTSAM/libspatialindex/H3 真库均在 WSL 跑通；S1–S7 见 sprints 记录；H3 可选后端（`SPATIALAI_WITH_H3`）正确性锚定 | `docs/environment-matrix.md` §8–§12、`docs/sprints.md` S1–S7 |
+| 依赖接线 | Ceres/GTSAM/libspatialindex/H3 真库均在 WSL 跑通；S1–S9 见 sprints 记录；H3 可选后端（`SPATIALAI_WITH_H3`）正确性锚定 | `docs/environment-matrix.md` §8–§13、`docs/sprints.md` S1–S9 |
 | 文档注释 | 五处接缝 + 球面接缝按三级中英规范迁移完成 | 各模块头文件 |
 | 慢环 | 价值判据 D4–D9 逐接缝登记（登记率 5/5）；**价值兑现率 40%（2/5）、接缝覆盖率 40%（2/5）、达 L2 为 0/5**（从严口径，见 [value-dashboard.md](value-dashboard.md)） | `docs/value-ledger.json`、`docs/s8-dual-loop-audit.md` |
 
 基线判级（2026-12-25 S8 审计）：快环 ≈ 测试系统 **M3+**（阻断门禁已启用 p/H 两门，逃逸率数据未接入）；
 双环成熟度 **L3（双环解耦）**；接缝能力等级 **2/5 ≥L1、0/5 达 L2**，Phase 3 退出条件**未满足**（Phase 3 保留在册）。
+S9（2026-12-25）：`PoseGraphSolver` 完成公开 g2o 数据集对照（G4 前半，4 个数据集，含回环 1661 节点 3D 图上 Ceres/GTSAM 终值相对差 3.0×10⁻⁷），仍欠 GTSAM IMU 预积分因子；接缝等级与价值兑现率不变（见 [s9-pose-g2o-report.md](s9-pose-g2o-report.md)）。
 Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承诺）。
 
 ## 2. 愿景与终态（North Star）
@@ -88,7 +89,7 @@ Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承�
 - **进度（2026-12-22）**：S1（Ceres）、S2（GTSAM 选择策略）与 S3（R-tree 索引）均已完成；
   S3 在 10⁵ 点上紧半径/紧包围盒 P50 加速 4.08×/13.75×，但构建 5925 ms vs 2.99 ms，
   且中半径与最近邻仅持平或小幅占优（见 [environment-matrix.md](environment-matrix.md) §10）。
-  Phase 1 的「公开 g2o/KITTI 数据集对照」与外部真实索引数据集尚未完成，Phase 1 尚未退出。
+  **S9 补记（2026-12-25）**：「公开 g2o 数据集对照」已由 S9 在 4 个公开 g2o 数据集上完成（`pose2example.txt`、`victoriaPark_reduced_1k.g2o`、`cityTrees_reduced_1k.g2o`、`parking-garage.g2o`；见 [s9-pose-g2o-report.md](s9-pose-g2o-report.md)）：含回环的 `parking-garage`（1661 节点/6275 边）上 Ceres 1.2683886 / GTSAM 1.2683882（相对差 3.0×10⁻⁷）vs 松弛 17.69 vs 初值 16725.44，GTSAM P50 延迟 140 ms 优于 Ceres 485 ms；KITTI 原始子集与外部真实索引数据集仍未完成，Phase 1 尚未退出。
 
 ### Phase 2 — 进阶：辐射场 + 生成真实化（约 8–10 周）
 - **价值假设**：NeRF/3DGS 能桥接到统一 `RadianceField`，TRELLIS 风格 latent 能被
@@ -119,6 +120,7 @@ Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承�
   0/5 达 L2**，价值兑现率 40%（[value-dashboard.md](value-dashboard.md)）——**Phase 3 退出条件未满足，
   Phase 3 保留在册**；缺口 G1–G5（NeRF 后端、生成后端、语言/VLA 策略、GTSAM IMU、公开数据集索引基准）
   转入 Phase 4 backlog，见 §10 淘汰/归档记录。
+- **S9 进度（2026-12-25，[s9-pose-g2o-report.md](s9-pose-g2o-report.md)）**：G4 前半个（公开 g2o 数据集对照）完成——新增零依赖 g2o 读取器（SE2 / SE3:QUAT、显式与隐式顶点、FIX、信息矩阵重排）与 `bench_pose_graph_dataset`，Ceres 大图（>64 节点）切换稀疏 Cholesky；`PoseGraphSolver` 仍维持 **L1**（缺 IMU 因子），G4 余项为 GTSAM IMU 预积分因子。
 
 ## 5. 慢环门禁（防止设定点漂移）
 
@@ -194,4 +196,4 @@ L2 → L3 靠「开关解耦 + 契约测试 + WIP 限制」（Phase 1–2）；L
 | 全局 `enforce=true` 一次性全门阻断 | 归档 | 2026-12-25 | 不可测门（覆盖率/逃逸率/反馈时长/flaky）在 CI 恒为 unknown 会造假红；改为分级 `enforce_gates` + 豁免台账（D10） |
 | 动态 4DGS、可编辑 3D 生成 | 推迟（Phase 5+） | 2026-12-25 | 超出 12 个月 L3 目标（D2 不承诺 L4） |
 | H3 多分辨率 / `polygonToCells` | 推迟（Phase 4） | 2026-12-25 | S7 规格卡非目标；D9 revisit trigger |
-| 能力补齐缺口 G1–G5 | 保留活跃（Phase 4） | 2026-12-25 | Phase 3 未退出：G1 `RadianceField` 真实后端、G2 `Generator` 后端、G3 语言/VLA 策略、G4 GTSAM IMU + 公开数据集、G5 全球索引基准 |
+| 能力补齐缺口 G1–G5 | 保留活跃（Phase 4） | 2026-12-25 | Phase 3 未退出：G1 `RadianceField` 真实后端、G2 `Generator` 后端、G3 语言/VLA 策略、G4 GTSAM IMU（公开数据集对照已由 S9 完成，2026-12-25）、G5 全球索引基准 |

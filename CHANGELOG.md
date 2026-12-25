@@ -102,6 +102,23 @@ All notable changes to this project are documented here. The format follows
   (gate schema, test counts, maturity row, `--gcov-dir` usage). C++ code and 96 tests
   unchanged; evidence in `.csiv/s8/`.
 
+- S9: public g2o pose-graph benchmark — zero-dependency g2o reader (`modules/slam/include/spatialai/slam/g2o.hpp`,
+  `src/g2o.cpp`; `parse_g2o_pose_graph` / `load_g2o_pose_graph`) supporting `VERTEX_SE2`/`EDGE_SE2`,
+  `VERTEX_SE3:QUAT`/`EDGE_SE3:QUAT` and `FIX`, with dense ascending g2o-id mapping, default min-id anchor,
+  multi-source BFS spanning-tree initialisation for implicit vertices, g2o translation-first 6x6
+  information reordered into the rotated-first `Mat6` (SE2 roll/pitch regularised by yaw precision),
+  ignored-landmark / malformed / rejected-edge counters and typed error codes; `bench_pose_graph_dataset`
+  reporting initial/final error and latency P50/P85/P95 per backend across four public datasets
+  (GTSAM `examples/Data` @ `18159aaa` and MOLA `mola_test_datasets` @ `514c3cc5`, pinned SHA-256 via
+  `scripts/fetch_g2o_datasets.sh`, data gitignored); `CeresPoseGraphSolver` switches to
+  `SPARSE_NORMAL_CHOLESKY` above 64 nodes (dense `DENSE_QR` kept for small graphs, small benchmark ratios
+  unchanged at 0.752523 / 0.752524); 10 new tests (106 total); on loop-closed `parking-garage.g2o`
+  (1661 vertices, 6275 edges) error drops 16725.44 -> 1.2683886 (Ceres) / 1.2683882 (GTSAM, relative
+  difference 3.0e-7) vs 17.69 (relaxation) and GTSAM P50 latency 140 ms beats Ceres 485 ms; the two
+  1000-vertex reduced SE2 files are pure odometry chains (zero initial residual) and are reported honestly
+  as scale/parsing evidence only; `PoseGraphSolver` stays at L1 (no IMU factors yet). Report
+  `docs/s9-pose-g2o-report.md`, ADR D11, environment-matrix section 13; evidence in `.csiv/s9/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

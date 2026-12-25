@@ -34,7 +34,7 @@
 
 ## 4. Sprint 清单
 
-> 说明：S0 是快速通道（2 周），S1–S9 对应 roadmap Phase 1–3。每个 sprint 列出
+> 说明：S0 是快速通道（2 周），S1–S8 对应 roadmap Phase 1–3，S9 起进入 Phase 4 backlog 缺口补齐（G4）。每个 sprint 列出
 > 目标 / DoR / 任务 / DoD / 退出时的 Θ 修订。任务粒度以「可在一个迭代内完成」为准。
 
 ### S0 — 环境与复现地基（2 周，Phase 0）
@@ -253,6 +253,30 @@
   与豁免台账（[decisions.md](decisions.md) D10）；确立「门禁按可测性分档阻断，不可测门必须带负责人与
   到期日进入豁免台账，过期不保护」；确立「接缝等级按 roadmap §3 完成定义从严判定，快环 H=1.0 不能
   替代慢环价值兑现，Phase 退出条件未满足即不退出」。
+
+### S9 — 公开 g2o 数据集位姿图对照（2 周，Phase 4 backlog G4 前半）✅ 收口
+- **目标**：兑现 roadmap §3 `PoseGraphSolver` L1 完成定义 (b) 的「公开数据集/基准对照」；
+  在公开 g2o 位姿图上成对报告 Ceres / GTSAM / 内置松弛的终值残差与延迟，回答 D4 revisit trigger。
+- **DoR**：S8 收口（基线 `503cb0d`，96/96，CI 11/11 连续三绿）；WSL 双后端前缀可用
+  （Ceres 2.2.0 / GTSAM 4.2.0）；公开数据集可由固定提交 + SHA-256 复现拉取。
+- **任务**：零依赖 g2o 读取器（`VERTEX_SE2/EDGE_SE2`、`VERTEX_SE3:QUAT/EDGE_SE3:QUAT`、`FIX`、
+  隐式顶点多源 BFS 生成树初始化、平移优先信息矩阵→`Mat6` 旋转优先、SE2 平面正则化先验）✅；
+  `bench_pose_graph_dataset` 成对基准 ✅；Ceres 大图（>64 节点）`SPARSE_NORMAL_CHOLESKY` ✅；
+  `scripts/fetch_g2o_datasets.sh`（固定提交 + SHA-256，`--verify-only`）✅；
+  10 项新测试（96→106）✅；报告 [s9-pose-g2o-report.md](s9-pose-g2o-report.md) + D11 ✅。
+- **DoD**：零依赖 ci 构建 106/106 ✅、双后端构建 106/106 ✅、ASan 106/106 ✅、`/WX` 零告警 ✅；
+  4 个公开数据集基准落盘（`.csiv/s9/evidence/dataset-bench.log`）✅；`bench_pose_graph` 小图回归
+  Ceres/GTSAM 误差比 0.752523/0.752524 与 S1/S2 一致 ✅；`H=1.0 verdict=pass`、格式 0、价值看板复算 ✅；
+  `PoseGraphSolver` 如实维持 **L1**（IMU 未接）。G4 余项（GTSAM IMU 预积分因子）留给下一轮。
+- **结果摘要**：`pose2example.txt`（11 顶点/12 边）：初值 6.852 → Ceres 1.09893 / GTSAM 1.09903
+  （相对差 8.5×10⁻⁵）/ 松弛 1.5644；`parking-garage.g2o`（SE3:QUAT，1661 顶点/6275 边）：初值
+  16725.44 → Ceres 1.2683886 / GTSAM 1.2683882（相对差 3.0×10⁻⁷）/ 松弛 17.69（下降 1.32×10⁴ 倍），
+  P50 延迟 GTSAM 140 ms < Ceres 485 ms；`victoriaPark_reduced_1k` / `cityTrees_reduced_1k`
+  为隐式顶点纯链（生成树初值即零残差，仅证千节点解析与延迟，不作为优化收益证据）。
+- **Θ 修订**：确立公开 g2o 数据集对照为位姿图接缝慢环证据口径（初值/终值 P50/P85/P95、reduction、
+  延迟 P50/P85/P95、Ceres 与 GTSAM 终值相对差 ≤10⁻³ 视为一致）与 g2o 读取约定（[decisions.md](decisions.md) D11）；
+  新增「大图（>64 节点）换稀疏正规方程 Cholesky、小图维持 DENSE_QR」的求解器选择规则；
+  明确「生成树初值恰好零残差的纯链数据集不计入优化收益」的诚实口径。
 
 ## 5. 回溯案例对照（来自理论第 12 章）
 

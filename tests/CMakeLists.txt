@@ -13,6 +13,7 @@ add_executable(spatialai_tests
   test_reconstruction.cpp
   test_radiance.cpp
   test_slam.cpp
+  test_g2o.cpp
   test_embodied.cpp
   test_gis.cpp)
 

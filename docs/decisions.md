@@ -19,6 +19,7 @@
 | D8 | VLA 观测契约与具身价值判据 | **仿真任务成功率 + 相对仅位置基线 value_gap** 为具身接缝 L2 判据；观测契约校验与可注入适配器 | Accepted |
 | D9 | 球面索引与全球尺度判据 | 独立 `ISphericalIndex` 接缝、Geohash 参考实现 + 可选 H3 后端；**全球夹具与暴力参考逐项 parity** 为 GIS L3 判据 | Accepted |
 | D10 | 门禁分级阻断与豁免台账 | `enforce=true` 后仅 `enforce_gates` 列出门（`min_pass_rate`、`min_health`）阻断，其余告警并登记 `gate_exemptions.json`（负责人 + 到期日）；过期豁免不保护 | Accepted |
+| D11 | 公开 g2o 数据集对照与读取口径 | 零依赖 g2o 读取器（SE2/SE3:QUAT、显式/隐式顶点、FIX、信息矩阵重排）+ `bench_pose_graph_dataset` 公开基准；Ceres 大图（>64 节点）稀疏 Cholesky；公开数据集对照作为位姿图接缝慢环证据口径；IMU 未接 → 维持 L1 | Accepted |
 
 ---
 
@@ -350,6 +351,47 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
   `docs/s8-dual-loop-audit.md` §2/§5。
 - **Revisit trigger**: 任一豁免到期（2027-03-31）；CI 质量作业接入覆盖率构建或逃逸率/flaky 数据源；
   出现「被强制门 unknown」的作业形态（需重新评估 enforced+unknown 语义）。
+
+---
+
+## D11 — 公开 g2o 数据集对照与 g2o 读取口径（`PoseGraphSolver` L1 完成定义 (b)）
+
+- **Status**: Accepted（2026-12-25，S9，CSIV 1.4.18）
+- **Context**: Roadmap §3 对 L1 的完成定义 (b) 要求「至少一个公开数据集/基准的对照报告」，
+  S8 审计据此把只跑过 4 节点合成回环图的 `PoseGraphSolver` 判在 L1 但注明「公开数据集对照未做」。
+  g2o 格式存在多种方言（SE2、SE3:QUAT、SE3 欧拉/`EDGE3`、GTSAM `.graph` 的 `VERTEX2/EDGE2`、
+  隐式顶点、`FIX` 位置不固定、信息矩阵习惯为平移优先 `[x,y,θ]` / `[tx,ty,tz,rx,ry,rz]` 而本库
+  `Mat6` 为旋转优先 `[r,t]`），若口径不先钉死，后续基准数字不可比、不可复算。
+- **Decision**:
+  1. 新增零依赖读取器（`modules/slam/include/spatialai/slam/g2o.hpp`、`src/g2o.cpp`）：
+     支持 `VERTEX_SE2/EDGE_SE2`（6 个上三角信息项）与 `VERTEX_SE3:QUAT/EDGE_SE3:QUAT`
+     （21 个上三角信息项）与 `FIX`；`LANDMARK*` 计入 `ignored_landmarks`，未知标签计入
+     `ignored_records`，畸形/重复/非有限顶点计入 `malformed_records`，非有限边计入
+     `rejected_edges`（由 `PoseGraph::add_edge` 拒绝）；输出图非空 → `InvalidArgument`，
+     解析后无边 → `FailedPrecondition`，文件打不开 → `NotFound`；不支持 `VERTEX2/EDGE2` 与 `EDGE3`。
+  2. 语义约定：g2o id 按升序映射为稠密索引（`PoseGraphNode::id` 为稠密序号，不是 g2o id）；
+     无 `FIX` 时固定 id 最小顶点；`FIX` 可先于顶点/边出现（生成隐式锚点）；仅含边的文件按
+     多源 BFS 生成树从显式/固定顶点初始化隐式顶点位姿；信息矩阵从 g2o 平移优先重排到 `Mat6`
+     旋转优先，SE2 的 roll/pitch 以 yaw 精度（缺省 1.0）作平面正则化先验。
+  3. `CeresPoseGraphSolver`：`nodes.size() <= 64` 保持 `DENSE_QR`（S1/S2 小图基准不变），
+     > 64 节点切换 `SPARSE_NORMAL_CHOLESKY`（千节点级公开数据集必需）。
+  4. 公开数据集基准口径（`benchmarks/bench_pose_graph_dataset.cpp`）：每个数据集成对报告
+     初值 / 终值误差（P50、P85、P95）与其相对初值的 reduction，以及各后端优化延迟
+     （P50、P85、P95）；Ceres 与 GTSAM 终值相对差 ≤ 10⁻³ 视为一致。数据文件不入库，
+     由 `scripts/fetch_g2o_datasets.sh` 按固定提交 + SHA-256 拉取到 `benchmarks/data/`（被 `.gitignore` 忽略）。
+- **Alternatives**: (a) 直接调用 g2o 官方优化器当第三方 oracle——需引入 g2o 依赖且其线性求解器
+  与信息矩阵白化口径不同，不能验证本库接口；(b) 只用手写合成 g2o 文件——无法满足「公开数据集」；
+  (c) 把数据集提交进仓库——体积大且许可混杂，改为脚本固定提交 + 哈希校验。
+- **Consequences**: 公开 g2o 数据集（GTSAM `examples/Data` 的 SE2 文件与 MOLA 镜像的
+  `parking-garage.g2o` SE3:QUAT）上 Ceres 与 GTSAM 终值相对差 ≤ 8.5×10⁻⁵（含回环大图 3.0×10⁻⁷）；
+  `pose2example.txt` 由 6.852 → 1.099（松弛 1.564）；`parking-garage.g2o` 由 16725.44 → 1.2684
+  （松弛 17.69，下降 1.32×10⁴ 倍），GTSAM P50 140 ms 优于 Ceres 485 ms；D4 revisit trigger
+  未触发（GTSAM 无数量级劣势）。`victoriaPark_reduced_1k` / `cityTrees_reduced_1k` 为纯链，
+  生成树初值即零残差，仅证明千节点解析与延迟，**不计入优化收益**；两后端仍只做对角线白化，
+  完整 6×6 信息矩阵加权留待后续；IMU 预积分因子未接 → `PoseGraphSolver` 维持 **L1**，
+  G4 余项进入下一轮。测试 96→106，报告 [s9-pose-g2o-report.md](s9-pose-g2o-report.md)。
+- **Revisit trigger**: 接入 KITTI 原始位姿图或 GTSAM IMU 预积分因子时重报对照并评估 L2；
+  若需完整 6×6 信息白化（强交叉项数据集）或 `EDGE3`/`VERTEX2` 支持，另开 ADR 扩展读取器。
 
 ---
 

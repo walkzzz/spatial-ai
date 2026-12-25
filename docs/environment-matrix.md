@@ -378,3 +378,35 @@ Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.m
 更大半径退化为扫描已占用格网），未接多分辨率/多边形枚举。公开全球数据集吞吐基准不在 S7 判据内。
 
 > 注：S7 结束后默认构建测试总数为 96 项。
+
+## 13. S9 实测结果：公开 g2o 数据集位姿图对照（2026-12-25）
+
+- 环境：WSL2 Ubuntu 24.04（g++ 13.3.0、CMake 3.28.3、Ninja）；Ceres 2.2.0、GTSAM 4.2.0、Eigen 3.4.0（与 §8–§11 同版本）。
+- 构建配置：`-G Ninja -DCMAKE_BUILD_TYPE=Release -DSPATIALAI_WITH_CERES=ON -DSPATIALAI_WITH_GTSAM=ON
+  -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON`（configure 摘要
+  `Eigen=ON OpenCV=OFF Ceres=ON GTSAM=ON SpatialIndex=ON H3=OFF Open3D=OFF`）。
+- 数据获取：`bash scripts/fetch_g2o_datasets.sh`（数据集不入库，落 `benchmarks/data/`，`.gitignore` 忽略；
+  `--verify-only` 只校验 SHA-256）：
+
+| 数据集 | 来源（固定提交） | 格式 / 顶点 / 边 | SHA-256 |
+|---|---|---|---|
+| `pose2example.txt` | GTSAM `examples/Data` @ `18159aaa` | SE2；11 显式 / 12 边 | `578f33a41273d7e7be0bd542e9a6bc8963bbb86c33891f4851d07b633035ec8f` |
+| `victoriaPark_reduced_1k.g2o` | 同上 | SE2；1000 隐式 / 999 边（忽略 LANDMARK2 606） | `468cbee16c3d0168653af6e2e8b5d24344a6b17d74781d11e0c93e6deb6f6809` |
+| `cityTrees_reduced_1k.g2o` | 同上 | SE2；1000 隐式 / 999 边（忽略 LANDMARK2 406） | `d26aa4d25e4be023aa97b2c3fe121ddd43836888b54daa3d00bbc3c31c7336c5` |
+| `parking-garage.g2o` | MOLA `mola_test_datasets` @ `514c3cc5` | SE3:QUAT；1661 显式 / 6275 边 | `3ac0a31bfb601d7455d451e2546655cb5dececf51a7823f57c8a7e0fe1ca6527` |
+
+| 检查 | 实测 |
+|---|---|
+| 零依赖构建（`cmake --preset ci`，全 `WITH_*=OFF`） | `/WX` 通过；**106/106**（96 既有 + 10 项 g2o 读取器用例），`H=1.0`、`verdict=pass`；全仓格式 0 |
+| 双后端构建（Ceres+GTSAM ON，`/WX`） | 通过；**106/106**；`bench_pose_graph` 小图误差比不变（Ceres 0.752523 / GTSAM 0.752524） |
+| `pose2example.txt`（100 iter，7 rep） | 初值 6.852 → Ceres 1.09893 / GTSAM 1.09903（相对差 8.5×10⁻⁵）/ 松弛 1.5644；P50 延迟 0.73 / 1.45 / 0.26 ms |
+| `victoriaPark_reduced_1k.g2o`（50 iter，5 rep） | 隐式 1000 顶点纯链，生成树初值即零残差（reduction=n/a）；P50 延迟 Ceres 3.43 / GTSAM 64.21 / 松弛 9.27 ms |
+| `cityTrees_reduced_1k.g2o`（50 iter，5 rep） | 同上（忽略 LANDMARK2 406）；P50 延迟 Ceres 2.90 / GTSAM 49.37 / 松弛 10.87 ms |
+| `parking-garage.g2o`（30 iter，5 rep） | 初值 16725.44 → Ceres 1.2683886 / GTSAM 1.2683882（相对差 3.0×10⁻⁷）/ 松弛 17.69；P50 延迟 Ceres 485.24 / GTSAM 140.16 / 松弛 38.95 ms |
+
+**结论与边界**：在含真实回环的公开 3D 位姿图（1661 节点 / 6275 边）上 Ceres 与 GTSAM 终值残差一致到
+3.0×10⁻⁷、相对初值下降 1.32×10⁴ 倍，GTSAM P50 延迟优于 Ceres；两个 1000 节点 reduced 文件为纯链，
+只证隐式顶点解析与规模，不计入优化收益；两后端信息矩阵仍只用对角线白化、IMU 未接（`PoseGraphSolver` 维持 L1）；
+延迟分位数为 WSL2 单机测量，Ceres P85/P95 尾延迟受虚拟机调度抖动影响（见 [s9-pose-g2o-report.md](s9-pose-g2o-report.md)）。
+
+> 注：S9 结束后默认构建测试总数为 106 项（S7/S8 章节的 96 项为当时历史记录）。

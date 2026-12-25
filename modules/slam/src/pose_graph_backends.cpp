@@ -168,12 +168,14 @@ struct BetweenCost {
   }
 };
 
-/// @brief 【中】Ceres Solver 位姿图后端；DENSE_QR + 四元数流形（2.x Manifold / 1.x
-/// Parameterization）。
-/// @brief 【EN】Ceres Solver pose-graph backend with DENSE_QR and quaternion manifold support.
-/// @details 【中】只在 SPATIALAI_USE_CERES 下编译；信息矩阵仅取对角线开方作为权重，
-///          后续可升级为完整 Cholesky 白化。
-///          【EN】Compiled only with SPATIALAI_USE_CERES; the information matrix is currently
+/// @brief 【中】Ceres Solver 位姿图后端；小图 DENSE_QR、大图 SPARSE_NORMAL_CHOLESKY。
+/// @brief 【EN】Ceres Solver pose-graph backend with adaptive dense/sparse linear solver.
+/// @details 【中】只在 SPATIALAI_USE_CERES 下编译；≤64 个节点保持 DENSE_QR（S1/S2 基准行为不变），
+///          更大规模（公开 g2o 数据集，10³ 节点级）切换为 SPARSE_NORMAL_CHOLESKY 以避免稠密分解
+///          不可用；信息矩阵目前仅取对角线开方作为权重，后续可升级为完整 Cholesky 白化。
+///          【EN】Compiled only with SPATIALAI_USE_CERES; graphs with at most 64 nodes keep
+///          DENSE_QR (S1/S2 benchmark behaviour unchanged) while larger public g2o datasets
+///          switch to SPARSE_NORMAL_CHOLESKY. Information matrices are currently
 ///          diagonal-whitened and can later be upgraded to full Cholesky whitening.
 class CeresPoseGraphSolver : public PoseGraphSolver {
  public:
@@ -228,7 +230,9 @@ class CeresPoseGraphSolver : public PoseGraphSolver {
     }
 
     ceres::Solver::Options options;
-    options.linear_solver_type = ceres::DENSE_QR;
+    // Small graphs keep the historical dense solver; 10^3-node pose graphs need sparsity.
+    options.linear_solver_type =
+        nodes.size() <= 64 ? ceres::DENSE_QR : ceres::SPARSE_NORMAL_CHOLESKY;
     options.max_num_iterations = iterations;
     options.num_threads = 1;
     ceres::Solver::Summary summary;

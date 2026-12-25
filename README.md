@@ -103,6 +103,7 @@ spatial-ai/
 - [Roadmap](docs/roadmap.md) — dual-loop capability map, phases, value gates, risk ledger
 - [Value dashboard](docs/value-dashboard.md) — seam levels, value realisation rate (generated from `docs/value-ledger.json`)
 - [S8 dual-loop audit](docs/s8-dual-loop-audit.md) — maturity three questions, Phase 3 exit check, gate exemptions
+- [S9 pose-graph g2o benchmark](docs/s9-pose-g2o-report.md) — zero-dependency g2o reader (SE2 / SE3:QUAT) and public-dataset Ceres vs GTSAM vs relaxation comparison
 - [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
 - [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
 - [Decisions](docs/decisions.md) — ADRs: S0-first / L3 / incremental comments / GTSAM-first / R-tree-first

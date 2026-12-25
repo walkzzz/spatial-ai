@@ -58,7 +58,8 @@ ctest --test-dir build --output-on-failure   # 51 个单元测试
 [environment-matrix.md](environment-matrix.md)（环境矩阵：WSL 实测版本锁定与坑表）、
 [s4-radiance-field-report.md](s4-radiance-field-report.md)（S4：3DGS PLY 加载、批量查询与渲染质量对照）、
 [value-dashboard.md](value-dashboard.md)（价值兑现率看板：五接缝等级 / 判据 / 实测 / 缺口，由 `docs/value-ledger.json` 生成）、
-[s8-dual-loop-audit.md](s8-dual-loop-audit.md)（S8 双环审计：成熟度三问 / Phase 3 退出核查 / 门禁豁免台账）。
+[s8-dual-loop-audit.md](s8-dual-loop-audit.md)（S8 双环审计：成熟度三问 / Phase 3 退出核查 / 门禁豁免台账）、
+[s9-pose-g2o-report.md](s9-pose-g2o-report.md)（S9：零依赖 g2o 读取器与公开数据集位姿图 Ceres/GTSAM/松弛对照）。
 
 ## 如何接入真实模型（扩展点）
 
@@ -67,7 +68,7 @@ ctest --test-dir build --output-on-failure   # 51 个单元测试
 | `RadianceField` | reconstruction | NeRF / Instant-NGP / 3DGS / 4DGS | 抽象类 + 批量查询；`GaussianSplatRadianceField` 桥接显式表示，支持标准 3DGS PLY 加载与 6σ 截断（S4，见 [s4-radiance-field-report.md](s4-radiance-field-report.md)） |
 | `Generator` | generation | DreamFusion / LRM / TRELLIS | 抽象类 + `GenerationResult`（latent/结构化输出） |
 | `NavigationPolicy` | embodied | RT-2 / OpenVLA / VLN | 抽象类 + `NavigationObservation`（图像/位姿/历史） |
-| `PoseGraphSolver` | slam | Ceres / GTSAM | 抽象类 + 工厂；探测到依赖时自动链接并切换 |
+| `PoseGraphSolver` | slam | Ceres / GTSAM | 抽象类 + 工厂；探测到依赖时自动链接并切换；零依赖 g2o 读取器（SE2 / SE3:QUAT、隐式顶点、FIX）+ 公开数据集基准（S9，见 [s9-pose-g2o-report.md](s9-pose-g2o-report.md)） |
 | `ISpatialIndex` | gis | R-tree / H3 / PostGIS | 抽象类 + 工厂；`libspatialindex` R-tree 后端（`spatial_index_backends.cpp`）与零依赖扁平参考实现，探测到依赖时 Auto 优先 R-tree（D5） |
 
 > 建议按摸底报告 §6.8 的三阶段路线逐步把「参考算法」替换为「真实后端」：

@@ -1,0 +1,12 @@
+# Synthetic tiny g2o SE2 fixture for SpatialAI unit tests (hand-written, not a public dataset).
+# Contains: explicit vertices, FIX, odometry edges, a loop-closure edge and an ignored landmark.
+VERTEX_SE2 0 0 0 0
+VERTEX_SE2 1 1.02 0.05 0.02
+VERTEX_SE2 2 2.00 0.12 0.04
+VERTEX_SE2 3 3.05 -0.02 0.10
+FIX 0
+EDGE_SE2 0 1 1.0 0.0 0.01 100 0 0 100 0 100
+EDGE_SE2 1 2 1.0 0.0 0.02 100 0 0 100 0 100
+EDGE_SE2 2 3 1.0 0.0 -0.03 100 0 0 100 0 100
+EDGE_SE2 3 0 -3.05 0.02 -0.08 100 0 0 100 0 100
+LANDMARK2 1 10 1.0 2.0 0.1 0 0.1

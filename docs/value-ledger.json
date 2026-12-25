@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-25",
-  "sprint": "S8-DUAL-LOOP-AUDIT",
+  "sprint": "S9-POSE-G2O-BENCH",
   "level_definition": {
     "L0": "参考算法（内置零依赖实现）",
     "L1": "可用后端：真实后端 /WX 通过全部测试 + 至少一个公开数据集或基准对照报告 + 默认零依赖构建不受影响 + 双语三级注释齐备",
@@ -19,18 +19,22 @@
       "module": "slam",
       "level": "L1",
       "target": "L2（GTSAM 因子图含 IMU）",
-      "level_rationale": "Ceres 2.2.0 与 GTSAM 4.2.0 真库均通过 /WX 构建与全部测试，默认零依赖构建不受影响；Auto 工厂与显式回退有测试锁定；双语三级注释齐备。",
+      "level_rationale": "Ceres 2.2.0 与 GTSAM 4.2.0 真库均通过 /WX 构建与全部测试，默认零依赖构建不受影响；S9 补齐公开 g2o 数据集对照（4 个公开数据集，含回环 1661 节点 3D 图上 Ceres/GTSAM 终值相对差 3.0×10⁻⁷）；Auto 工厂与显式回退有测试锁定；双语三级注释齐备。",
       "criterion_id": "D4",
-      "criterion": "对照基准：同一 4 节点回环图上成对报告 P50 残差与 P50 延迟，且真后端与内置松弛 parity",
+      "criterion": "公开数据集对照 + 合成基准：成对报告初值/终值残差（P50/P85/P95）、reduction 与延迟 P50/P85/P95，且真后端与内置松弛 parity、Ceres 与 GTSAM 终值相对差 ≤10⁻³",
       "criterion_met": true,
-      "measured": "P50 残差 Ceres 0.00465 / GTSAM 0.00465 vs 松弛 0.00617（0.75×）；P50 延迟 Ceres 0.104 ms、GTSAM 0.364 ms vs 松弛 0.072 ms",
-      "gap": "GTSAM IMU 预积分因子未接；公开数据集（g2o/KITTI 子集）对照未做，故严格口径最高判 L1",
-      "next_action": "Phase 4：GTSAM IMU 因子 + 公开数据集对照后评估 L2",
+      "measured": "合成 4 节点回环图：Ceres/GTSAM 终值误差为松弛 0.7525 倍（不变）。公开 g2o 数据集（S9）：parking-garage.g2o（SE3:QUAT，1661 顶点/6275 边）初值 16725.44 → Ceres 1.2683886 / GTSAM 1.2683882（相对差 3.0×10⁻⁷）/ 松弛 17.69，P50 延迟 485/140/39 ms；pose2example.txt（SE2，11 顶点/12 边）初值 6.852 → Ceres 1.09893 / GTSAM 1.09903 / 松弛 1.5644；victoriaPark/cityTrees reduced 1k 为隐式纯链（初值残差 0，仅证规模与延迟）",
+      "gap": "GTSAM IMU 预积分因子未接（G4 余项，故严格口径维持 L1）；两后端信息矩阵仅对角白化；KITTI 原始子集、EDGE3/VERTEX2 方言未覆盖",
+      "next_action": "Phase 4（G4 余项）：接入 GTSAM IMU 预积分因子后在合成/公开 IMU 数据上验证并评估 L2",
       "evidence": [
         "docs/sprints.md",
         "docs/decisions.md",
         "benchmarks/bench_pose_graph.cpp",
-        "modules/slam/include/spatialai/slam/slam.hpp"
+        "modules/slam/include/spatialai/slam/slam.hpp",
+        "docs/s9-pose-g2o-report.md",
+        "benchmarks/bench_pose_graph_dataset.cpp",
+        "scripts/fetch_g2o_datasets.sh",
+        "modules/slam/include/spatialai/slam/g2o.hpp"
       ]
     },
     {
