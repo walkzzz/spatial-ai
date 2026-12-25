@@ -1,0 +1,4 @@
+h3_configure=0
+h3_build=0
+h3_ctest=0
+h3_tests=0

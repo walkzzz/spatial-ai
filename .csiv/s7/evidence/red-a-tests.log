@@ -1,0 +1,404 @@
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:425: great_circle_distance({0.0, 0.0}, {1.0, 0.0}) ~= one_degree (0 vs 111195, eps=1e-06)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:426: great_circle_distance({0.0, 0.0}, {0.0, 1.0}) ~= one_degree (0 vs 111195, eps=1e-06)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:427: great_circle_distance({90.0, 0.0}, {-90.0, 0.0}) ~= kTestPi * kEarthMeanRadiusM (0 vs 2.00151e+07, eps=0.001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:429: great_circle_distance({0.0, 0.0}, {0.0, 180.0}) ~= kTestPi * kEarthMeanRadiusM (0 vs 2.00151e+07, eps=0.001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:436: d1 > 8.0e6 && d1 < 8.3e6
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:440: std::isnan(great_circle_distance({nan, 0.0}, {0.0, 0.0}))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:441: std::isnan(great_circle_distance({0.0, 0.0}, {0.0, inf}))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:458: index.size() == 4
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:464: sorted_ids(index.within_radius(chengdu, d_nearby * 0.999)) == std::vector<int>({1, 1})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:465: sorted_ids(index.within_radius(chengdu, d_nearby)) == std::vector<int>({1, 1, 2})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:466: sorted_ids(index.within_radius(chengdu, d_nearby * 1.001)) == std::vector<int>({1, 1, 2})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:467: sorted_ids(index.within_radius(chengdu, d_farther)) == std::vector<int>({1, 1, 2, 3})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:468: sorted_ids(index.within_radius(chengdu, 0.0)) == std::vector<int>({1, 1})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:472: index.nearest({30.5729, 104.0669}, &d) == 1
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:473: d >= 0.0 && d < 200.0
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:474: index.nearest({30.5729, 104.0669}) == 1
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:477: sorted_ids(boxed) == std::vector<int>({1, 1, 2, 3})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:483: index.size() == 1
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:484: index.within_radius(chengdu, 1.0) == std::vector<int>({42})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:496: sorted_ids(index.within_bbox({-1.0, 179.0}, {1.0, -179.0})) == std::vector<int>({1, 2, 4, 5})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:499: sorted_ids(index.within_bbox({-1.0, 179.0}, {1.0, 180.0})) == std::vector<int>({1, 4})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:500: sorted_ids(index.within_bbox({-1.0, -180.0}, {1.0, -179.0})) == std::vector<int>({2, 5})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:504: sorted_ids(index.within_bbox({-90.0, -180.0}, {90.0, 180.0})) == std::vector<int>({1, 2, 3, 4, 5})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:507: sorted_ids(index.within_bbox({-100.0, -200.0}, {100.0, 200.0})) == std::vector<int>({1, 2, 3, 4, 5})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:376: index.size() == points.size()
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:528: index.size() == 1
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:529: index.within_radius({90.0, 180.0}, 1.0) == std::vector<int>({5})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:530: index.within_bbox({89.9, 179.9}, {90.0, 180.0}) == std::vector<int>({5})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:571: make_spherical_index(SphericalIndexBackend::H3) == nullptr
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:376: index.size() == points.size()
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:594: index->size() == 1
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:596: index->nearest({30.5728, 104.0668}, &d2) == 42
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:597: d2 ~= 0.0 (-1 vs 0, eps=1e-09)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:598: index->within_radius({30.5728, 104.0668}, 1.0) == std::vector<int>({42})
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:376: index.size() == points.size()
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:386: sorted_ids(index.within_radius(center, radius)) == sorted_ids(reference_spherical_within_radius(points, center, radius))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:392: sorted_ids(index.within_radius(center, boundary)) == sorted_ids(reference_spherical_within_radius(points, center, boundary))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:407: sorted_ids(index.within_bbox(box.first, box.second)) == sorted_ids(reference_spherical_within_bbox(points, box.first, box.second))
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:416: got == want
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:417: distance ~= expected (-1 vs 0, eps=0.0001)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:594: index->size() == 1
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:596: index->nearest({30.5728, 104.0668}, &d2) == 42
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:597: d2 ~= 0.0 (-1 vs 0, eps=1e-09)
+  FAIL /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:598: index->within_radius({30.5728, 104.0668}, 1.0) == std::vector<int>({42})
+[PASS] vec3_arithmetic
+[PASS] mat3_multiply_identity
+[PASS] pose_compose_inverse
+[PASS] bounding_box_iou
+[PASS] status_and_config
+[PASS] camera_project_unproject_roundtrip
+[PASS] camera_rejects_behind
+[PASS] so3_exp_log_roundtrip
+[PASS] look_at_origin
+[PASS] camera_project_rejects_invalid_intrinsics_and_non_finite
+[PASS] camera_unproject_rejects_non_finite_depth_and_pixel
+[PASS] depth_to_pointcloud_count
+[PASS] voxel_downsample_reduces
+[PASS] icp_identity
+[PASS] icp_recovers_small_translation
+[PASS] nms3d_keeps_best
+[PASS] depth_to_pointcloud_rejects_invalid_intrinsics
+[PASS] voxel_downsample_non_finite_voxel_returns_copy
+[PASS] voxel_downsample_skips_non_finite_and_huge_points
+[PASS] relation_left_right
+[PASS] relation_inside
+[PASS] scene_graph_relations
+[PASS] procedural_generator
+[PASS] generator_rejects_empty_prompt
+[PASS] sds_schedule_bounds
+[PASS] generator_scene_result_backend_swap
+[PASS] structured_latent_payload_roundtrip_bit_exact
+[PASS] structured_latent_json_roundtrip_deterministic
+[PASS] structured_latent_json_payload_parity
+[PASS] structured_latent_result_three_representations
+[PASS] structured_latent_generator_injection
+[PASS] structured_latent_rejects_corrupt_inputs
+[PASS] triangulate_two_views
+[PASS] gaussians_from_pointcloud
+[PASS] triangulate_point_rejects_non_finite
+[PASS] radiance_field_batch_query
+[PASS] gaussian_splat_field_bridge
+[PASS] gaussian_splat_ply_loads_fixture
+[PASS] gaussian_splat_ply_conversion_exact
+[PASS] gaussian_splat_field_batch_matches_scalar
+[PASS] gaussian_splat_field_boundary_contract
+[PASS] gaussian_splat_ply_rejects_invalid_inputs
+[PASS] radiance_field_batch_performance_path
+[PASS] constant_velocity_predict
+[PASS] constant_velocity_odometry_ignores_non_finite
+[PASS] pose_graph_rejects_non_finite_edge
+[PASS] pose_graph_reduces_error
+[PASS] pose_graph_backend_injection
+[PASS] pose_graph_information_matrix
+[PASS] pose_graph_backend_requests
+[PASS] pose_graph_auto_backend_priority
+[PASS] pose_graph_solver_contract_all_backends
+[PASS] ceres_pose_graph_converges_on_small_chain
+[PASS] gtsam_pose_graph_converges_on_small_chain
+[PASS] grid_map_occupancy
+[PASS] astar_finds_path_around_wall
+[PASS] astar_blocked
+[PASS] navigation_policy_accepts_observations
+[PASS] navigation_observation_contract_validation
+[PASS] simulated_vla_policy_injects_observation_backend
+[PASS] render_grid_observation_encodes_goal_beacon
+[PASS] vln_episode_propagates_image_pose_and_history
+[PASS] vln_episode_detects_collision_and_step_limit
+[PASS] vln_episode_rejects_invalid_step_and_policy_error
+[PASS] vln_value_criterion_visual_policy_beats_position_only
+[PASS] vln_episode_is_deterministic
+[PASS] render_grid_observation_rejects_invalid_and_overflow_dimensions
+[PASS] vla_policies_reject_invalid_parameters
+[PASS] grid_map_invalid_parameters_normalize_to_empty
+[PASS] grid_map_world_to_cell_rejects_non_finite_and_huge
+[PASS] grid_map_mark_occupied_circle_and_bounds
+[PASS] grid_map_mark_occupied_negative_radius_is_noop
+[PASS] astar_rejects_non_finite_start_goal
+[PASS] render_grid_observation_rejects_non_finite_agent_goal
+[PASS] grid_map_mark_occupied_non_finite_radius_is_noop
+[PASS] grid_map_mark_occupied_huge_radius_bounded
+[PASS] grid_map_oversized_dimensions_normalize_to_empty
+[PASS] astar_oversized_grid_fails_cleanly
+[PASS] astar_planner_rejects_temporary_grid_binding
+[PASS] geohash_roundtrip
+[PASS] ecef_roundtrip
+[PASS] geohash_encode_rejects_non_finite_and_clamps_range
+[PASS] ecef_to_latlon_polar_axis
+[PASS] spatial_index_queries
+[PASS] spatial_index_backend_swappable
+[PASS] spatial_index_backend_selection
+[PASS] spatial_index_contract_all_backends
+[PASS] spatial_index_backends_match_reference
+[FAIL] spherical_index_great_circle_distance
+[FAIL] spherical_index_queries
+[FAIL] spherical_index_bbox_and_antimeridian
+[FAIL] spherical_index_global_parity_with_reference
+[FAIL] spherical_index_rejects_non_finite
+[FAIL] spherical_index_backend_selection
+[FAIL] spherical_index_contract_all_backends
+[PASS] h3_cell_id_reference_anchors
+
+96 test(s), 306 failure(s)

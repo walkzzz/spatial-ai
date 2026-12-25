@@ -1,0 +1,7 @@
+[0/2] Re-checking globbed directories...
+[1/6] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index_h3.cpp.o
+[2/6] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index.cpp.o
+[3/6] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+[4/6] Linking CXX static library modules/gis/libspatialai_gis.a
+[5/6] Linking CXX executable apps/spatialai_cli/spatialai_cli
+[6/6] Linking CXX executable tests/spatialai_tests

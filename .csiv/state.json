@@ -1,59 +1,120 @@
 {
-  "task_id": "HARDEN-GSS-20261225",
+  "task_id": "S7-H3-SPHERICAL-INDEX",
   "tier": "M",
   "stage": "DONE",
-  "goal": "把输入加固 Θ 约定推广到 gis（geohash 非有限/越界、ECEF 极点退化）、reconstruction（triangulate_point 非有限载荷）、slam（恒速里程计状态中毒、PoseGraph 非有限边），补三份头文件双语契约",
-  "spec": ".csiv/harden-gss/规格卡.md",
-  "verification_matrix": ".csiv/harden-gss/验证矩阵.md",
-  "base_commit": "c98e08a",
-  "head": "6e6d6f7",
+  "goal": "GIS 接缝 L3：补齐球面/全球尺度索引接缝 ISphericalIndex，交付零依赖 GeohashSphericalIndex 与可选 libh3 后端 H3SphericalIndex，不改平面 ISpatialIndex",
+  "spec": ".csiv/s7/规格卡.md",
+  "task_card": ".csiv/s7/任务卡.md",
+  "verification_matrix": ".csiv/s7/验证矩阵.md",
+  "base_commit": "816b0ed",
+  "head": "8c526dd",
   "status": "done",
-  "skill_version": "1.4.14",
+  "skill_version": "1.4.18",
   "started_at": "2026-12-25",
   "finished_at": "2026-12-25",
   "verify": {
-    "tests": "88/88",
-    "asan": "88/88 clean",
+    "tests": "96/96",
+    "asan": "96/96 clean (asan+ubsan+fco)",
+    "h3_tests": "96/96 (SPATIALAI_WITH_H3=ON, libh3 4.1.0, SPATIALAI_TEST_HAS_H3=1)",
     "quality_verdict": "pass",
     "health": 1.0,
     "completeness": 0.15,
     "format_violations": 0,
     "vln_value_gap": 0.5,
-    "summary": ".csiv/harden-gss/evidence/verify-summary.txt",
-    "report": ".csiv/harden-gss/执行报告.md"
+    "summary": ".csiv/s7/evidence/verify-summary.txt",
+    "h3_summary": ".csiv/s7/evidence-h3/verify-h3-summary.txt",
+    "report": ".csiv/s7/执行报告.md"
   },
-  "remote_ci": "2 consecutive greens: run 51627940146 @ 2bdb009, run 51628222886 @ 90b852f (10/10 success each)",
+  "remote_ci": "pending",
   "retro": {
-    "issues_total": 35,
-    "counts": { "blocker": 0, "major": 14, "minor": 14, "nit": 7 },
-    "round_new": { "blocker": 0, "major": 4, "minor": 1, "nit": 1 },
-    "iterations_proposals": 17,
+    "issues_total": 38,
+    "issues_open": 0,
+    "issues_closed": 38,
+    "counts": {
+      "blocker": 0,
+      "major": 16,
+      "minor": 15,
+      "nit": 7
+    },
+    "round_new": {
+      "blocker": 0,
+      "major": 2,
+      "minor": 1,
+      "nit": 0
+    },
+    "blocking": false,
+    "iterations_proposals": 19,
     "applied": 0
   },
   "history": [
     {
+      "task_id": "S7-H3-SPHERICAL-INDEX",
+      "commit": "8c526dd",
+      "report": ".csiv/s7/执行报告.md",
+      "counts": {
+        "blocker": 0,
+        "major": 2,
+        "minor": 1,
+        "nit": 0
+      }
+    },
+    {
       "task_id": "HARDEN-GSS-20261225",
       "commit": "6e6d6f7",
       "report": ".csiv/harden-gss/执行报告.md",
-      "counts": { "blocker": 0, "major": 4, "minor": 1, "nit": 1 }
+      "counts": {
+        "blocker": 0,
+        "major": 4,
+        "minor": 1,
+        "nit": 1
+      }
     },
     {
       "task_id": "HARDEN-GP-20261224",
       "commit": "873cdb3",
       "report": ".csiv/harden-gp/执行报告.md",
-      "counts": { "blocker": 0, "major": 3, "minor": 3, "nit": 2 }
+      "counts": {
+        "blocker": 0,
+        "major": 3,
+        "minor": 3,
+        "nit": 2
+      }
     },
     {
       "task_id": "S6-HARDEN-20261224",
       "commit": "ef80bf0",
       "report": ".csiv/s6-harden/执行报告.md",
-      "counts": { "blocker": 0, "major": 3, "minor": 3, "nit": 1 }
+      "counts": {
+        "blocker": 0,
+        "major": 3,
+        "minor": 3,
+        "nit": 1
+      }
     },
     {
       "task_id": "S6-VLA-NAVIGATION",
       "commit": "725c8c4",
       "report": ".csiv/s6/执行报告.md",
-      "counts": { "blocker": 0, "major": 4, "minor": 5, "nit": 2 }
+      "counts": {
+        "blocker": 0,
+        "major": 4,
+        "minor": 5,
+        "nit": 2
+      }
     }
-  ]
+  ],
+  "retrospective": {
+    "status": "done",
+    "issues_path": ".csiv/issues.json",
+    "counts": {
+      "blocker": 0,
+      "major": 16,
+      "minor": 15,
+      "nit": 7
+    },
+    "closed": 38,
+    "open": 0,
+    "blocking": false,
+    "snapshot": ".csiv/s7/retro/"
+  }
 }

@@ -1,0 +1,13 @@
+37.775939 -122.417951 -> err=0 0x8928308280fffff
+39.904200 116.407400 -> err=0 0x8931aa4282fffff
+0.000000 0.000000 -> err=0 0x89754e64993ffff
+90.000000 0.000000 -> err=0 0x890326233abffff
+-90.000000 0.000000 -> err=0 0x89f29380e0fffff
+0.000000 180.000000 -> err=0 0x897eb57221bffff
+51.507400 -0.127800 -> err=0 0x89195da49b7ffff
+gridDisk k=0 size=1
+gridDisk k=1 size=7
+gridDisk k=2 size=19
+gridDisk k=3 size=37
+gridDisk(k=2) err=0 valid=19
+center deg=37.776702 -122.418459
