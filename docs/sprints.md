@@ -300,6 +300,30 @@
   因子图键布局与「孤立键不写入 `Values`」、初始速度由预积分校正估计、零依赖构建不提供 IMU 优化回退
   （[decisions.md](decisions.md) D12）。
 
+### S11 — 语言 token 导航策略与多色信标 VLN（Phase 4 backlog G3 前半）✅ 收口
+- **目标**：兑现 `NavigationPolicy` L1「规则+语言 token」——交付指令 token 化/颜色词解析、多色地标
+  渲染、`LanguageTokenVLAPolicy` 与红/蓝双信标语言 VLN 套件，用「语言盲策略失败而语言策略成功」的
+  对照证据升级 D8。
+- **DoR**：S10 收口（基线 `065209c`，零依赖 113/113、双后端 118/118，CI 连续三绿）；CSIV 私有 1.4.23
+  副本 doctor PASS。
+- **任务**：RED（追加 5 项测试，零依赖编译失败）✅；`parse_navigation_instruction`（ASCII 小写 token、
+  red/green/blue/yellow 颜色词、默认红、冲突色/空指令 `InvalidArgument`）✅；`VLNLandmark` + 多色
+  `render_grid_observation` 重载 + `VLNEpisodeConfig::landmarks` 兼容接线 ✅；`LanguageTokenVLAPolicy`
+  颜色掩码分析 + 共用 3×3 扇区打分 + 不可见 `NotFound` ✅；`make_language_vln_episode_suite()`
+  （4 任务红/蓝双信标）✅；`example_vln_sim` 追加语言对照与判据退出码 ✅；报告
+  [s11-language-token-vln-report.md](s11-language-token-vln-report.md) + D13 ✅。
+- **DoD**：零依赖 118/118 ✅、双后端 123/123 ✅、ASan 118/118 ✅、Clang 18 118/118 ✅、`/WX` 零告警 ✅；
+  既有 S6 套件 Beacon 1.00 vs PositionOnly 0.50 不回退 ✅；语言套件 Language 1.00 对 Beacon 0.50 /
+  PositionOnly 0.50 ✅；`H=1.0 verdict=pass`、格式 0、价值看板 `l1_plus=3`、`value_realization_rate=0.60` ✅；
+  `NavigationPolicy` 升 **L1**（保留原 D8 判据 + L1 语言条件判据）✅。
+- **结果摘要**：语言套件 4 任务：`LanguageTokenVLAPolicy` 4/4（66 步）、语言盲 `BeaconVLAPolicy` 2/4
+  （114 步，蓝色任务 `step_limit`）、`PositionOnlyBaseline` 2/4（31 步，带缺口墙/L 墙 `collision`）；
+  `language_value_gap=0.5`、`language_position_gap=0.5`、`language_criterion=ok`；旧套件 `value_gap=0.5`、
+  `criterion=ok` 不变。
+- **Θ 修订**：确立 NavigationPolicy L1 的语言 token 口径（颜色词词表 + 默认红兼容 + 冲突色拒绝）、
+  多色地标渲染的向后兼容约束（空 `landmarks` 走旧单目标路径逐点一致）与语言套件判据
+  （[decisions.md](decisions.md) D13）。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。

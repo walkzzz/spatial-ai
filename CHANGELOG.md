@@ -136,6 +136,25 @@ All notable changes to this project are documented here. The format follows
   `docs/value-ledger.json` (dashboard `l2_plus=1`), report `docs/s10-imu-factor-graph-report.md`,
   ADR D12, environment-matrix section 14; evidence in `.csiv/s10/`.
 
+- S11: language-token navigation policy and multi-colour beacon VLN — `parse_navigation_instruction`
+  tokenises ASCII instructions (lowercase, punctuation-separated) and extracts `red/green/blue/yellow`
+  colour words with default red compatibility, `InvalidArgument` for conflicting colours or empty
+  instructions; `VLNLandmark` and the `render_grid_observation(grid, agent, landmarks, ...)` overload
+  draw multiple coloured beacons (clamped to the view edge, over walls, RGBA/gray support), while
+  `VLNEpisodeConfig::landmarks` empty keeps the exact S6 single-red-goal rendering; `LanguageTokenVLAPolicy`
+  parses the target colour, tracks only that colour's beacon pixels, and reuses the 3x3 sector scoring
+  (occupancy gate, alignment, 2-step lookahead, history penalty), returning `NotFound` when the
+  requested colour is absent; `make_language_vln_episode_suite()` provides 4 deterministic red/blue
+  dual-beacon tasks (open red, open blue, gapped-wall blue, L-wall red). On the language suite
+  `LanguageTokenVLAPolicy` scores 1.00 (4/4, 66 steps) vs language-blind `BeaconVLAPolicy` 0.50 (2/4,
+  114 steps) and `PositionOnlyBaseline` 0.50 (2/4, 31 steps); `language_value_gap=0.5`,
+  `language_position_gap=0.5`, `language_criterion=ok`; the legacy S6 suite stays Beacon 1.00 vs
+  PositionOnly 0.50 (`value_gap=0.5`, `criterion=ok`). 5 new tests (118 total zero-dependency, 123 with
+  GTSAM guards); `NavigationPolicy` raised from L0 to L1 in `docs/value-ledger.json` (dashboard
+  `l1_plus=3`, `seam_coverage=value_realization_rate=0.60`, `l2_plus=1`), report
+  `docs/s11-language-token-vln-report.md`, ADR D13, environment-matrix section 15; evidence in
+  `.csiv/s11/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

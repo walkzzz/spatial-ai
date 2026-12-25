@@ -27,14 +27,46 @@ std::uint8_t clamp_u8(Scalar v) {
 constexpr int kLocalSpan = 5;
 constexpr int kLocalHalf = 2;
 
+enum class TargetColor { kRed, kGreen, kBlue, kYellow };
+
 struct LocalViewStats {
-  std::array<int, kLocalSpan * kLocalSpan> red{};
+  std::array<int, kLocalSpan * kLocalSpan> target{};
   std::array<int, kLocalSpan * kLocalSpan> wall{};
   std::array<int, kLocalSpan * kLocalSpan> total{};
   Scalar beacon_x{0.0};  // [-1, 1], +x = world +x
   Scalar beacon_y{0.0};  // [-1, 1], +y = world +y
   int beacon_pixels{0};
 };
+
+bool is_gray_channels(int channels) {
+  return channels == kChannelsGray;
+}
+
+bool matches_target_color(int r, int g, int b, int channels, TargetColor color) {
+  if (is_gray_channels(channels))
+    return r > 180;
+  switch (color) {
+    case TargetColor::kRed:
+      return r > 180 && g < 80 && b < 80;
+    case TargetColor::kGreen:
+      return g > 180 && r < 80 && b < 80;
+    case TargetColor::kBlue:
+      return b > 180 && r < 80 && g < 80;
+    case TargetColor::kYellow:
+      return r > 180 && g > 180 && b < 80;
+  }
+  return false;
+}
+
+TargetColor color_from_name(const std::string& name) {
+  if (name == "green")
+    return TargetColor::kGreen;
+  if (name == "blue")
+    return TargetColor::kBlue;
+  if (name == "yellow")
+    return TargetColor::kYellow;
+  return TargetColor::kRed;
+}
 
 int local_cell_index(int gx, int gy) {
   return (gy + kLocalHalf) * kLocalSpan + (gx + kLocalHalf);
@@ -47,7 +79,8 @@ bool local_cell_blocked(const LocalViewStats& stats, int gx, int gy) {
   return stats.total[idx] > 0 && stats.wall[idx] * 2 > stats.total[idx];
 }
 
-LocalViewStats analyse_image(const NavigationObservation& obs, Scalar cell_size) {
+LocalViewStats analyse_image(const NavigationObservation& obs, Scalar cell_size,
+                             TargetColor color) {
   LocalViewStats stats;
   const int w = obs.image_width;
   const int h = obs.image_height;
@@ -78,8 +111,8 @@ LocalViewStats analyse_image(const NavigationObservation& obs, Scalar cell_size)
         -kLocalHalf, std::min(kLocalHalf, static_cast<int>(std::floor(sy / cell_size + 0.5))));
     const int idx = local_cell_index(gx, gy);
     ++stats.total[idx];
-    if (r > 180 && g < 80 && b < 80) {
-      ++stats.red[idx];
+    if (matches_target_color(r, g, b, c, color)) {
+      ++stats.target[idx];
       sum_x += (static_cast<Scalar>(px) + 0.5) / static_cast<Scalar>(w) * 2.0 - 1.0;
       sum_y += (static_cast<Scalar>(py) + 0.5) / static_cast<Scalar>(h) * 2.0 - 1.0;
       ++stats.beacon_pixels;
@@ -106,6 +139,41 @@ int move_token_count(const std::vector<std::string>& history, int dx, int dy) {
 
 std::string move_token(int dx, int dy) {
   return "move:" + std::to_string(dx) + "," + std::to_string(dy);
+}
+
+StatusOr<Vec2> beacon_waypoint(const NavigationObservation& observation,
+                               const LocalViewStats& stats, Scalar step_length) {
+  const Scalar bn = std::hypot(stats.beacon_x, stats.beacon_y);
+  const Scalar bdir_x = bn > 1e-6 ? stats.beacon_x / bn : 1.0;
+  const Scalar bdir_y = bn > 1e-6 ? stats.beacon_y / bn : 0.0;
+
+  Scalar best_score = -std::numeric_limits<Scalar>::infinity();
+  int best_dx = 1;
+  int best_dy = 0;
+  for (int dy = -1; dy <= 1; ++dy) {
+    for (int dx = -1; dx <= 1; ++dx) {
+      if (dx == 0 && dy == 0)
+        continue;
+      const bool blocked = local_cell_blocked(stats, dx, dy);
+      const int idx = local_cell_index(dx, dy);
+      const Scalar dn = std::hypot(static_cast<Scalar>(dx), static_cast<Scalar>(dy));
+      const Scalar alignment =
+          (static_cast<Scalar>(dx) * bdir_x + static_cast<Scalar>(dy) * bdir_y) / dn;
+      const bool blocked_ahead = local_cell_blocked(stats, dx * 2, dy * 2);
+      const Scalar penalty = static_cast<Scalar>(move_token_count(observation.history, dx, dy));
+      // Occupancy gate + beacon alignment + 2-step lookahead + history de-duplication.
+      const Scalar score = (blocked ? -100.0 : 0.0) + 6.0 * alignment -
+                           (blocked_ahead ? 2.5 : 0.0) - 1.5 * penalty -
+                           0.2 * static_cast<Scalar>(stats.target[idx]);
+      if (score > best_score) {
+        best_score = score;
+        best_dx = dx;
+        best_dy = dy;
+      }
+    }
+  }
+  return Vec2{observation.position.x + static_cast<Scalar>(best_dx) * step_length,
+              observation.position.y + static_cast<Scalar>(best_dy) * step_length};
 }
 
 }  // namespace
@@ -172,11 +240,21 @@ StatusOr<Vec2> SimulatedVLAPolicy::next_waypoint(const NavigationObservation& ob
 std::vector<std::uint8_t> render_grid_observation(const OccupancyGrid2D& grid,
                                                   const Vec2& agent_world, const Vec2& goal_world,
                                                   int width, int height, int channels) {
+  if (!std::isfinite(goal_world.x) || !std::isfinite(goal_world.y)) {
+    return {};
+  }
+  const std::vector<VLNLandmark> landmarks{{"red beacon", goal_world, 255, 0, 0}};
+  return render_grid_observation(grid, agent_world, landmarks, width, height, channels);
+}
+
+std::vector<std::uint8_t> render_grid_observation(const OccupancyGrid2D& grid,
+                                                  const Vec2& agent_world,
+                                                  const std::vector<VLNLandmark>& landmarks,
+                                                  int width, int height, int channels) {
   if (width <= 0 || height <= 0 ||
       (channels != kChannelsGray && channels != kChannelsRgb && channels != kChannelsRgba) ||
       grid.width() <= 0 || grid.height() <= 0 || !(grid.resolution() > 0.0) ||
-      !std::isfinite(agent_world.x) || !std::isfinite(agent_world.y) ||
-      !std::isfinite(goal_world.x) || !std::isfinite(goal_world.y)) {
+      !std::isfinite(agent_world.x) || !std::isfinite(agent_world.y)) {
     return {};
   }
   const auto w = static_cast<std::uint64_t>(width);
@@ -193,17 +271,30 @@ std::vector<std::uint8_t> render_grid_observation(const OccupancyGrid2D& grid,
     return {};
   const std::size_t count = static_cast<std::size_t>(pixel_count);
 
-  // The beacon is visible above walls (VLN visual cue); clamp it inside the
-  // field of view along the goal direction when the goal itself is farther.
+  // Landmarks stay visible above walls (VLN visual cues); each is clamped inside
+  // the field of view along its direction when farther than 0.9 * half_span.
   const Scalar half_span = kHalfSpanCells * grid.resolution();
-  const Vec2 to_goal = goal_world - agent_world;
-  const Scalar goal_dist = std::hypot(to_goal.x, to_goal.y);
-  Vec2 beacon_world = goal_world;
-  if (goal_dist > half_span * 0.9) {
-    beacon_world = {agent_world.x + to_goal.x / goal_dist * half_span * 0.8,
-                    agent_world.y + to_goal.y / goal_dist * half_span * 0.8};
-  }
   const Scalar beacon_radius = 0.45 * grid.resolution();
+  struct ProjectedLandmark {
+    Vec2 world{};
+    std::uint8_t red{0};
+    std::uint8_t green{0};
+    std::uint8_t blue{0};
+  };
+  std::vector<ProjectedLandmark> projected;
+  projected.reserve(landmarks.size());
+  for (const auto& landmark : landmarks) {
+    if (!std::isfinite(landmark.position.x) || !std::isfinite(landmark.position.y))
+      continue;
+    Vec2 beacon_world = landmark.position;
+    const Vec2 to_beacon = landmark.position - agent_world;
+    const Scalar dist = std::hypot(to_beacon.x, to_beacon.y);
+    if (dist > half_span * 0.9) {
+      beacon_world = {agent_world.x + to_beacon.x / dist * half_span * 0.8,
+                      agent_world.y + to_beacon.y / dist * half_span * 0.8};
+    }
+    projected.push_back({beacon_world, landmark.red, landmark.green, landmark.blue});
+  }
 
   std::vector<std::uint8_t> image(count, 0);
   for (int py = 0; py < height; ++py) {
@@ -216,8 +307,6 @@ std::vector<std::uint8_t> render_grid_observation(const OccupancyGrid2D& grid,
       const auto cell = grid.world_to_cell(world);
       const bool wall =
           !grid.in_bounds(cell.first, cell.second) || grid.occupied(cell.first, cell.second);
-      const bool beacon =
-          std::hypot(world.x - beacon_world.x, world.y - beacon_world.y) <= beacon_radius;
 
       Scalar r = 30.0, g = 30.0, b = 60.0;  // free space
       if (wall) {
@@ -225,16 +314,26 @@ std::vector<std::uint8_t> render_grid_observation(const OccupancyGrid2D& grid,
         g = 120.0;
         b = 120.0;
       }
-      if (beacon) {
-        r = 255.0;
-        g = 0.0;
-        b = 0.0;
+      const ProjectedLandmark* hit = nullptr;
+      for (const auto& beacon : projected) {
+        if (std::hypot(world.x - beacon.world.x, world.y - beacon.world.y) <= beacon_radius) {
+          hit = &beacon;
+          r = static_cast<Scalar>(beacon.red);
+          g = static_cast<Scalar>(beacon.green);
+          b = static_cast<Scalar>(beacon.blue);
+        }
       }
       const std::size_t base = (static_cast<std::size_t>(py) * static_cast<std::size_t>(width) +
                                 static_cast<std::size_t>(px)) *
                                static_cast<std::size_t>(channels);
       if (channels == kChannelsGray) {
-        image[base] = clamp_u8(beacon ? 255.0 : (wall ? 120.0 : 30.0));
+        if (hit != nullptr) {
+          const Scalar intensity =
+              static_cast<Scalar>(std::max(hit->red, std::max(hit->green, hit->blue)));
+          image[base] = clamp_u8(intensity);
+        } else {
+          image[base] = clamp_u8(wall ? 120.0 : 30.0);
+        }
       } else {
         image[base] = clamp_u8(r);
         image[base + 1] = clamp_u8(g);
@@ -272,9 +371,13 @@ VLNEpisodeResult run_vln_episode(const VLNEpisodeConfig& config, const Navigatio
     observation.image_width = config.image_width;
     observation.image_height = config.image_height;
     observation.image_channels = config.image_channels;
-    observation.image =
-        render_grid_observation(config.grid, observation.position, config.goal, config.image_width,
-                                config.image_height, config.image_channels);
+    observation.image = config.landmarks.empty()
+                            ? render_grid_observation(config.grid, observation.position,
+                                                      config.goal, config.image_width,
+                                                      config.image_height, config.image_channels)
+                            : render_grid_observation(config.grid, observation.position,
+                                                      config.landmarks, config.image_width,
+                                                      config.image_height, config.image_channels);
     observation.history = result.history;
 
     const Status valid = validate_navigation_observation(observation, config.position_tolerance);
@@ -339,38 +442,84 @@ StatusOr<Vec2> BeaconVLAPolicy::next_waypoint(const NavigationObservation& obser
   if (!(step_length_ > 0.0) || !std::isfinite(step_length_))
     return Status::InvalidArgument("invalid step length");
 
-  const LocalViewStats stats = analyse_image(observation, step_length_);
-  const Scalar bn = std::hypot(stats.beacon_x, stats.beacon_y);
-  const Scalar bdir_x = bn > 1e-6 ? stats.beacon_x / bn : 1.0;
-  const Scalar bdir_y = bn > 1e-6 ? stats.beacon_y / bn : 0.0;
+  const LocalViewStats stats = analyse_image(observation, step_length_, TargetColor::kRed);
+  return beacon_waypoint(observation, stats, step_length_);
+}
 
-  Scalar best_score = -std::numeric_limits<Scalar>::infinity();
-  int best_dx = 1;
-  int best_dy = 0;
-  for (int dy = -1; dy <= 1; ++dy) {
-    for (int dx = -1; dx <= 1; ++dx) {
-      if (dx == 0 && dy == 0)
-        continue;
-      const bool blocked = local_cell_blocked(stats, dx, dy);
-      const int idx = local_cell_index(dx, dy);
-      const Scalar dn = std::hypot(static_cast<Scalar>(dx), static_cast<Scalar>(dy));
-      const Scalar alignment =
-          (static_cast<Scalar>(dx) * bdir_x + static_cast<Scalar>(dy) * bdir_y) / dn;
-      const bool blocked_ahead = local_cell_blocked(stats, dx * 2, dy * 2);
-      const Scalar penalty = static_cast<Scalar>(move_token_count(observation.history, dx, dy));
-      // Occupancy gate + beacon alignment + 2-step lookahead + history de-duplication.
-      const Scalar score = (blocked ? -100.0 : 0.0) + 6.0 * alignment -
-                           (blocked_ahead ? 2.5 : 0.0) - 1.5 * penalty -
-                           0.2 * static_cast<Scalar>(stats.red[idx]);
-      if (score > best_score) {
-        best_score = score;
-        best_dx = dx;
-        best_dy = dy;
-      }
+StatusOr<ParsedNavigationInstruction> parse_navigation_instruction(const std::string& instruction) {
+  ParsedNavigationInstruction parsed;
+  std::string current;
+  auto flush = [&parsed, &current]() {
+    if (!current.empty()) {
+      parsed.tokens.push_back(current);
+      current.clear();
+    }
+  };
+  for (const char ch : instruction) {
+    const unsigned char uch = static_cast<unsigned char>(ch);
+    const bool is_digit = uch >= '0' && uch <= '9';
+    const bool is_upper = uch >= 'A' && uch <= 'Z';
+    const bool is_lower = uch >= 'a' && uch <= 'z';
+    if (is_digit || is_upper || is_lower) {
+      current.push_back(is_upper ? static_cast<char>(uch - 'A' + 'a') : ch);
+    } else {
+      flush();
     }
   }
-  return Vec2{observation.position.x + static_cast<Scalar>(best_dx) * step_length_,
-              observation.position.y + static_cast<Scalar>(best_dy) * step_length_};
+  flush();
+  if (parsed.tokens.empty())
+    return Status::InvalidArgument("empty navigation instruction");
+
+  unsigned color_mask = 0;
+  const char* const colors[] = {"red", "green", "blue", "yellow"};
+  for (const auto& token : parsed.tokens) {
+    for (unsigned i = 0; i < 4; ++i) {
+      if (token == colors[i])
+        color_mask |= (1u << i);
+    }
+  }
+  const int distinct = ((color_mask & 1u) ? 1 : 0) + ((color_mask & 2u) ? 1 : 0) +
+                       ((color_mask & 4u) ? 1 : 0) + ((color_mask & 8u) ? 1 : 0);
+  if (distinct > 1)
+    return Status::InvalidArgument("conflicting colour tokens in navigation instruction");
+  if (color_mask != 0) {
+    if ((color_mask & 1u) != 0u) {
+      parsed.target_color = "red";
+    } else if ((color_mask & 2u) != 0u) {
+      parsed.target_color = "green";
+    } else if ((color_mask & 4u) != 0u) {
+      parsed.target_color = "blue";
+    } else {
+      parsed.target_color = "yellow";
+    }
+    parsed.color_specified = true;
+  }
+  return parsed;
+}
+
+LanguageTokenVLAPolicy::LanguageTokenVLAPolicy(std::string name, Scalar step_length)
+    : name_(std::move(name)), step_length_(step_length) {}
+
+std::string LanguageTokenVLAPolicy::name() const {
+  return name_;
+}
+
+StatusOr<Vec2> LanguageTokenVLAPolicy::next_waypoint(const NavigationObservation& observation,
+                                                     const std::string& instruction) const {
+  const Status valid = validate_navigation_observation(observation);
+  if (!valid.ok())
+    return valid;
+  if (!(step_length_ > 0.0) || !std::isfinite(step_length_))
+    return Status::InvalidArgument("invalid step length");
+  const StatusOr<ParsedNavigationInstruction> parsed = parse_navigation_instruction(instruction);
+  if (!parsed.ok())
+    return parsed.status();
+
+  const LocalViewStats stats =
+      analyse_image(observation, step_length_, color_from_name(parsed->target_color));
+  if (stats.beacon_pixels == 0)
+    return Status::NotFound("target colour beacon is not visible");
+  return beacon_waypoint(observation, stats, step_length_);
 }
 
 PositionOnlyBaseline::PositionOnlyBaseline(Vec2 direction) : direction_(direction) {}
@@ -454,6 +603,67 @@ std::vector<VLNEpisodeConfig> make_vln_episode_suite() {
     config.start = {0.5, 5.5};
     config.goal = {10.5, 5.5};
     config.max_steps = 30;
+    suite.push_back(config);
+  }
+  return suite;
+}
+
+std::vector<VLNEpisodeConfig> make_language_vln_episode_suite() {
+  std::vector<VLNEpisodeConfig> suite;
+  suite.reserve(4);
+
+  // Episode 0: open corridor, red target straight ahead, blue distractor up-right.
+  {
+    VLNEpisodeConfig config;
+    config.grid = OccupancyGrid2D(12, 12, 1.0, {0, 0});
+    config.start = {0.5, 0.5};
+    config.goal = {10.5, 0.5};
+    config.instruction = "go to the red beacon";
+    config.landmarks = {{"red beacon", {10.5, 0.5}, 255, 0, 0},
+                        {"blue beacon", {10.5, 10.5}, 0, 0, 255}};
+    config.max_steps = 30;
+    suite.push_back(config);
+  }
+  // Episode 1: open corridor, blue target straight ahead, red distractor up-right.
+  {
+    VLNEpisodeConfig config;
+    config.grid = OccupancyGrid2D(12, 12, 1.0, {0, 0});
+    config.start = {0.5, 0.5};
+    config.goal = {10.5, 0.5};
+    config.instruction = "go to the blue beacon";
+    config.landmarks = {{"blue beacon", {10.5, 0.5}, 0, 0, 255},
+                        {"red beacon", {10.5, 10.5}, 255, 0, 0}};
+    config.max_steps = 30;
+    suite.push_back(config);
+  }
+  // Episode 2: gapped vertical wall, blue target beyond the gap, red distractor beyond.
+  {
+    VLNEpisodeConfig config;
+    config.grid = OccupancyGrid2D(12, 12, 1.0, {0, 0});
+    for (int y = 0; y < 12; ++y) {
+      if (y != 2)
+        config.grid.set_occupied(6, y, true);
+    }
+    config.start = {0.5, 0.5};
+    config.goal = {10.5, 0.5};
+    config.instruction = "navigate to the blue beacon";
+    config.landmarks = {{"blue beacon", {10.5, 0.5}, 0, 0, 255},
+                        {"red beacon", {10.5, 10.5}, 255, 0, 0}};
+    config.max_steps = 45;
+    suite.push_back(config);
+  }
+  // Episode 3: L-shaped wall detour to the red target, blue distractor bottom-right.
+  {
+    VLNEpisodeConfig config;
+    config.grid = OccupancyGrid2D(12, 12, 1.0, {0, 0});
+    for (int y = 0; y <= 8; ++y) config.grid.set_occupied(5, y, true);
+    for (int x = 5; x <= 9; ++x) config.grid.set_occupied(x, 8, true);
+    config.start = {0.5, 0.5};
+    config.goal = {10.5, 10.5};
+    config.instruction = "head for the red beacon";
+    config.landmarks = {{"red beacon", {10.5, 10.5}, 255, 0, 0},
+                        {"blue beacon", {10.5, 0.5}, 0, 0, 255}};
+    config.max_steps = 60;
     suite.push_back(config);
   }
   return suite;

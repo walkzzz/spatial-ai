@@ -1,0 +1,24 @@
+-- stale test counts (expect 0 hits for 113 项 outside history):
+-- 123 test count documented:
+docs/testing-system.md:4
+docs/roadmap.md:1
+-- 118 zero-dep count documented:
+docs/testing-system.md:4
+docs/roadmap.md:1
+-- D13 / S11 / §15 / s11 report cross-links:
+1
+1
+1
+README.md:1
+docs/README.zh-CN.md:2
+docs/roadmap.md:3
+docs/sprints.md:1
+docs/decisions.md:0
+docs/environment-matrix.md:1
+docs/value-ledger.json:1
+-- language token API documented in header:
+3
+-- G3 language token half closed in roadmap:
+1
+-- value ledger L1:
+2

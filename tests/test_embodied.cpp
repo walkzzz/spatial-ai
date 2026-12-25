@@ -441,3 +441,193 @@ SPATIALAI_TEST(astar_planner_rejects_temporary_grid_binding) {
                 "AStarPlanner must accept an lvalue grid");
   CHECK(true);
 }
+
+SPATIALAI_TEST(language_instruction_tokenizes_and_parses_color) {
+  const auto blue = parse_navigation_instruction("Go to the BLUE beacon!");
+  CHECK(blue.ok());
+  if (blue.ok()) {
+    CHECK(blue->tokens.size() == 5);
+    CHECK(blue->target_color == "blue");
+    CHECK(blue->color_specified);
+    if (!blue->tokens.empty())
+      CHECK(blue->tokens[3] == "blue");
+  }
+  const auto red = parse_navigation_instruction("go to the red beacon");
+  CHECK(red.ok());
+  if (red.ok()) {
+    CHECK(red->target_color == "red");
+    CHECK(red->color_specified);
+  }
+  const auto fallback = parse_navigation_instruction("follow the path");
+  CHECK(fallback.ok());
+  if (fallback.ok()) {
+    CHECK(fallback->target_color == "red");
+    CHECK_FALSE(fallback->color_specified);
+  }
+  const auto repeat = parse_navigation_instruction("red, RED beacon");
+  CHECK(repeat.ok());
+  if (repeat.ok())
+    CHECK(repeat->target_color == "red");
+  const auto yellow = parse_navigation_instruction("Go to the yellow gate");
+  CHECK(yellow.ok());
+  if (yellow.ok())
+    CHECK(yellow->target_color == "yellow");
+
+  CHECK(parse_navigation_instruction("").status().code() == StatusCode::kInvalidArgument);
+  CHECK(parse_navigation_instruction("!!! ,,,").status().code() == StatusCode::kInvalidArgument);
+  const auto conflict = parse_navigation_instruction("red then blue");
+  CHECK_FALSE(conflict.ok());
+  CHECK(conflict.status().code() == StatusCode::kInvalidArgument);
+}
+
+SPATIALAI_TEST(render_multi_landmark_observation_encodes_colors) {
+  const OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  const Vec2 agent{2.5, 2.5};
+  const std::vector<VLNLandmark> landmarks{
+      {"red beacon", {4.5, 2.5}, 255, 0, 0},
+      {"blue beacon", {2.5, 4.5}, 0, 0, 255},
+      {"green beacon", {0.5, 2.5}, 0, 255, 0},
+      {"yellow beacon", {2.5, 0.5}, 255, 255, 0},
+  };
+  const auto rgba = render_grid_observation(grid, agent, landmarks, 32, 32, 4);
+  CHECK(rgba.size() == 32u * 32u * 4u);
+  int red = 0;
+  int green = 0;
+  int blue = 0;
+  int yellow = 0;
+  int bad_alpha = 0;
+  for (std::size_t p = 0; p < rgba.size(); p += 4) {
+    const int r = rgba[p];
+    const int g = rgba[p + 1];
+    const int b = rgba[p + 2];
+    if (rgba[p + 3] != 255)
+      ++bad_alpha;
+    if (r == 255 && g == 0 && b == 0)
+      ++red;
+    if (r == 0 && g == 255 && b == 0)
+      ++green;
+    if (r == 0 && g == 0 && b == 255)
+      ++blue;
+    if (r == 255 && g == 255 && b == 0)
+      ++yellow;
+  }
+  CHECK(red > 0);
+  CHECK(green > 0);
+  CHECK(blue > 0);
+  CHECK(yellow > 0);
+  CHECK(bad_alpha == 0);
+
+  const auto gray = render_grid_observation(grid, agent, landmarks, 16, 16, 1);
+  CHECK(gray.size() == 16u * 16u);
+  int bright = 0;
+  for (std::uint8_t v : gray) {
+    if (v == 255)
+      ++bright;
+  }
+  CHECK(bright > 0);
+
+  const auto empty = render_grid_observation(grid, agent, std::vector<VLNLandmark>{}, 16, 16, 3);
+  CHECK(empty.size() == 16u * 16u * 3u);
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  CHECK(render_grid_observation(grid, {nan, 2.5}, landmarks, 16, 16, 3).empty());
+  CHECK(render_grid_observation(grid, agent, landmarks, 0, 16, 3).empty());
+  CHECK(render_grid_observation(grid, agent, landmarks, 16, 16, 2).empty());
+  // Non-finite landmarks are skipped without poisoning the remaining beacons.
+  const std::vector<VLNLandmark> mixed{{"bad", {nan, 2.5}, 0, 0, 255}, landmarks[0]};
+  const auto partial = render_grid_observation(grid, agent, mixed, 16, 16, 3);
+  CHECK(partial.size() == 16u * 16u * 3u);
+  int partial_red = 0;
+  for (std::size_t p = 0; p < partial.size(); p += 3) {
+    if (partial[p] == 255 && partial[p + 1] == 0 && partial[p + 2] == 0)
+      ++partial_red;
+  }
+  CHECK(partial_red > 0);
+}
+
+SPATIALAI_TEST(language_token_policy_consumes_instruction_color) {
+  const OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  NavigationObservation observation;
+  observation.position = {2.5, 2.5};
+  observation.pose.t = {2.5, 2.5, 0.0};
+  observation.image_width = 24;
+  observation.image_height = 24;
+  observation.image_channels = 3;
+  const std::vector<VLNLandmark> landmarks{{"red beacon", {4.5, 2.5}, 255, 0, 0},
+                                           {"blue beacon", {2.5, 4.5}, 0, 0, 255}};
+  observation.image =
+      render_grid_observation(grid, observation.position, landmarks, observation.image_width,
+                              observation.image_height, observation.image_channels);
+  const LanguageTokenVLAPolicy policy;
+  const auto to_red = policy.next_waypoint(observation, "go to the red beacon");
+  CHECK(to_red.ok());
+  if (to_red.ok()) {
+    CHECK_NEAR(to_red->x, 3.5, 1e-9);
+    CHECK_NEAR(to_red->y, 2.5, 1e-9);
+  }
+  const auto to_blue = policy.next_waypoint(observation, "navigate to the blue beacon");
+  CHECK(to_blue.ok());
+  if (to_blue.ok()) {
+    CHECK_NEAR(to_blue->x, 2.5, 1e-9);
+    CHECK_NEAR(to_blue->y, 3.5, 1e-9);
+  }
+  const auto bad_color = policy.next_waypoint(observation, "red then blue");
+  CHECK_FALSE(bad_color.ok());
+  CHECK(bad_color.status().code() == StatusCode::kInvalidArgument);
+  const auto empty_instruction = policy.next_waypoint(observation, "");
+  CHECK_FALSE(empty_instruction.ok());
+  CHECK(empty_instruction.status().code() == StatusCode::kInvalidArgument);
+  const LanguageTokenVLAPolicy zero_step("language-token-vla", 0.0);
+  const auto bad_step = zero_step.next_waypoint(observation, "go to the red beacon");
+  CHECK_FALSE(bad_step.ok());
+  CHECK(bad_step.status().code() == StatusCode::kInvalidArgument);
+}
+
+SPATIALAI_TEST(language_token_policy_reports_missing_beacon) {
+  const OccupancyGrid2D grid(10, 10, 1.0, {0, 0});
+  NavigationObservation observation;
+  observation.position = {2.5, 2.5};
+  observation.pose.t = {2.5, 2.5, 0.0};
+  observation.image_width = 16;
+  observation.image_height = 16;
+  observation.image_channels = 3;
+  // Only a red beacon exists; asking for blue must fail with NotFound.
+  const std::vector<VLNLandmark> landmarks{{"red beacon", {4.5, 2.5}, 255, 0, 0}};
+  observation.image =
+      render_grid_observation(grid, observation.position, landmarks, observation.image_width,
+                              observation.image_height, observation.image_channels);
+  const LanguageTokenVLAPolicy policy;
+  const auto missing = policy.next_waypoint(observation, "go to the blue beacon");
+  CHECK_FALSE(missing.ok());
+  CHECK(missing.status().code() == StatusCode::kNotFound);
+}
+
+SPATIALAI_TEST(language_token_policy_navigates_language_suite) {
+  const auto suite = make_language_vln_episode_suite();
+  CHECK(suite.size() == 4u);
+  for (const auto& episode : suite) {
+    CHECK(episode.landmarks.size() >= 2u);
+    const auto parsed = parse_navigation_instruction(episode.instruction);
+    CHECK(parsed.ok());
+    if (parsed.ok())
+      CHECK(parsed->color_specified);
+  }
+  const LanguageTokenVLAPolicy language;
+  const BeaconVLAPolicy blind;
+  const PositionOnlyBaseline position_only({1.0, 0.0});
+  const auto language_summary = evaluate_vln_suite(suite, language);
+  const auto blind_summary = evaluate_vln_suite(suite, blind);
+  const auto position_summary = evaluate_vln_suite(suite, position_only);
+  CHECK(language_summary.episodes == 4);
+  CHECK(language_summary.successes >= 3);
+  CHECK(language_summary.success_rate >= 0.75);
+  CHECK(language_summary.successes > blind_summary.successes);
+  CHECK(language_summary.successes > position_summary.successes);
+
+  const auto first = run_vln_episode(suite[0], language);
+  const auto second = run_vln_episode(suite[0], language);
+  CHECK(first.success == second.success);
+  CHECK(first.steps == second.steps);
+  CHECK(first.history == second.history);
+  CHECK_NEAR(first.final_position.x, second.final_position.x, 0.0);
+  CHECK_NEAR(first.final_position.y, second.final_position.y, 0.0);
+}

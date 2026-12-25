@@ -1,0 +1,27 @@
+episode=0 policy=beacon-vla success=1 steps=15 reason=reached valid_observations=15
+episode=1 policy=beacon-vla success=1 steps=12 reason=reached valid_observations=12
+episode=2 policy=beacon-vla success=1 steps=27 reason=reached valid_observations=27
+episode=3 policy=beacon-vla success=1 steps=12 reason=reached valid_observations=12
+summary policy=beacon-vla episodes=4 successes=4 success_rate=1 total_steps=66
+episode=0 policy=position-only-baseline success=1 steps=10 reason=reached valid_observations=10
+episode=1 policy=position-only-baseline success=0 steps=6 reason=collision valid_observations=6
+episode=2 policy=position-only-baseline success=0 steps=5 reason=collision valid_observations=5
+episode=3 policy=position-only-baseline success=1 steps=10 reason=reached valid_observations=10
+summary policy=position-only-baseline episodes=4 successes=2 success_rate=0.5 total_steps=31
+value_gap=0.5 criterion=ok
+episode=0 policy=language-token-vla success=1 steps=15 reason=reached valid_observations=15
+episode=1 policy=language-token-vla success=1 steps=15 reason=reached valid_observations=15
+episode=2 policy=language-token-vla success=1 steps=12 reason=reached valid_observations=12
+episode=3 policy=language-token-vla success=1 steps=24 reason=reached valid_observations=24
+summary policy=language-token-vla episodes=4 successes=4 success_rate=1 total_steps=66
+episode=0 policy=beacon-vla success=1 steps=15 reason=reached valid_observations=15
+episode=1 policy=beacon-vla success=0 steps=30 reason=step_limit valid_observations=30
+episode=2 policy=beacon-vla success=0 steps=45 reason=step_limit valid_observations=45
+episode=3 policy=beacon-vla success=1 steps=24 reason=reached valid_observations=24
+summary policy=beacon-vla episodes=4 successes=2 success_rate=0.5 total_steps=114
+episode=0 policy=position-only-baseline success=1 steps=10 reason=reached valid_observations=10
+episode=1 policy=position-only-baseline success=1 steps=10 reason=reached valid_observations=10
+episode=2 policy=position-only-baseline success=0 steps=6 reason=collision valid_observations=6
+episode=3 policy=position-only-baseline success=0 steps=5 reason=collision valid_observations=5
+summary policy=position-only-baseline episodes=4 successes=2 success_rate=0.5 total_steps=31
+language_value_gap=0.5 language_position_gap=0.5 language_criterion=ok

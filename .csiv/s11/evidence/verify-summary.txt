@@ -1,0 +1,14 @@
+self_test=0
+configure=0
+build=0
+ctest=0
+tests=0
+example=0
+quality_report=0
+gate_summary=0
+value_dashboard_check=0
+doc_audit=0
+format=0
+asan_configure=0
+asan_build=0
+asan_tests=0

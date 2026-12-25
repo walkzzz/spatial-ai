@@ -1,13 +1,13 @@
 # 价值兑现率看板（自动生成）
 
-> 数据源：`docs/value-ledger.json`（schema 1，更新于 2026-12-25，冲刺 S10-IMU-FACTOR-GRAPH）。由 `scripts/value_dashboard.py` 生成，请勿手工编辑本文。
+> 数据源：`docs/value-ledger.json`（schema 1，更新于 2026-12-25，冲刺 S11-LANG-TOKEN-VLN）。由 `scripts/value_dashboard.py` 生成，请勿手工编辑本文。
 
 ## 1. 汇总指标
 
 | 指标 | 口径 | 值 |
 |---|---|---|
-| 接缝覆盖率 | ≥L1 的接缝 ÷ 5 | **40%**（2/5） |
-| 价值兑现率 | 判据在真实后端/公开数据上兑现 ÷ 5 | **40%**（2/5） |
+| 接缝覆盖率 | ≥L1 的接缝 ÷ 5 | **60%**（3/5） |
+| 价值兑现率 | 判据在真实后端/公开数据上兑现 ÷ 5 | **60%**（3/5） |
 | 判据登记率 | 已登记可证伪价值判据 ÷ 5 | **100%**（5/5） |
 | 达 L2 接缝数 | 生产后端 | 1/5 |
 
@@ -21,7 +21,7 @@
 | `ISpatialIndex` | gis | L1 | L2（R*-tree / PostGIS 客户端） | D5：固定 10⁵ 点固定种子索引基准：至少两档选择率 + 最近邻 + 插入构建耗时成对报告，且先校验与 flat 后端 parity | 是 | 紧半径 4.08×、紧包围盒 13.75×、中包围盒 4.18×、中半径 0.99×（持平）、最近邻 1.45×；构建 5925 ms vs 2.99 ms（约 2000×，必须成对报告） | H3 球面 L3 前沿组件仅验证正确性（7 点锚定 + 全球 parity），缺公开全球数据集性能对照；平面接缝未达 L2；下一步：Phase 4：OSM/GeoNames 10⁵+ 点吞吐与延迟对照（D9 revisit trigger） |
 | `RadianceField` | reconstruction | L0 | L1（NeRF 小型 MLP） | D6：渲染质量对照：固定场景/相机同时报告 PSNR、MAE、覆盖率、耗时（至少两档采样），基准三条曲线与 parity，且公开 3DGS 数据集对照 | 否 | 小场景 12 vs 96 samples/ray：覆盖率 0.747、PSNR 18.99 dB、MAE 0.0731、耗时 9.33 ms vs 80.76 ms；缓存+6σ 截断相对旧路径约 5.45×（query_batch 相对标量 0.999×持平） | 缺真实神经后端与公开 3DGS 数据集（Mip-NeRF 360 等）对照（D6 明确未满足前不宣称 L1）；下一步：Phase 4：接入小型 NeRF 后端 + 公开数据集场景对照 |
 | `Generator` | generation | L0 | L1（点扩散/简单 LRM） | D7：结构化 latent 无损表达：三类返回形态（点云/latent/payload）+ 二进制/JSON 逐位对照 + 下游消费样例 | 否 | 示例 3 体素 × 2 维：payload 112 B vs JSON 232 B，双路径逐位一致（含 NaN/±Inf/±0/int32 极值） | 价值判据已能执行，但没有真实生成后端（LRM/TRELLIS）消费该 latent，价值未在真实模型上兑现；下一步：Phase 4：接入点扩散或小型 LRM 后端并在同一判据下报告 |
-| `NavigationPolicy` | embodied | L0 | L1（规则 + 语言 token） | D8：仿真任务成功率及相对仅位置基线的 value_gap，且观测通过契约校验、位姿与位置一致、重复运行逐字段一致 | 否 | 4 episode：BeaconVLAPolicy 1.00（4/4，66 步）vs PositionOnlyBaseline 0.50（2/4，31 步），value_gap=0.5 | 判据可执行且不回退，但成功来自启发式信标策略；无语言指令条件化策略，无真实 VLA 后端，价值未在真实模型上兑现；下一步：Phase 4：语言 token 策略或 OpenVLA/RT-2 注入（SimulatedVLAPolicy 接口已就绪） |
+| `NavigationPolicy` | embodied | L1 | L2（OpenVLA/RT-2 真实 VLA 后端） | D8：仿真任务成功率及相对仅位置基线的 value_gap，且观测通过契约校验、位姿与位置一致、重复运行逐字段一致；L1 附加判据（S11）：语言 token 颜色条件策略在多色信标套件上成功率 ≥0.75 且严格高于语言盲 BeaconVLAPolicy 与仅位置基线，既有 S6 套件不回退 | 是 | 既有套件（S6）：BeaconVLAPolicy 1.00（4/4，66 步）vs PositionOnlyBaseline 0.50（2/4，31 步），value_gap=0.5；语言套件（S11，4 任务红/蓝双信标）：LanguageTokenVLAPolicy 1.00（4/4，66 步）vs BeaconVLAPolicy 0.50（2/4，114 步，蓝色目标任务 step_limit）vs PositionOnlyBaseline 0.50（2/4，31 步），language_value_gap=0.5、language_position_gap=0.5；重复运行历史/位置逐字段一致 | 语言策略是 L1 规则+单颜色词参考实现（仅 red/green/blue/yellow 目标选择，无组合/多跳语言推理）；无真实 VLA 后端（OpenVLA/RT-2）在真实观测与模型权重上兑现价值；下一步：Phase 4：经 SimulatedVLAPolicy 接 OpenVLA/RT-2 真实后端，或扩展组合语言指令推理并报告对照（L2） |
 
 ## 3. 等级依据与证据
 
@@ -57,10 +57,10 @@
 - **缺口**：价值判据已能执行，但没有真实生成后端（LRM/TRELLIS）消费该 latent，价值未在真实模型上兑现
 - **证据**：`docs/sprints.md`、`docs/decisions.md`、`examples/structured_latent.cpp`、`modules/generation/include/spatialai/generation/generation.hpp`
 
-### NavigationPolicy（L0）
+### NavigationPolicy（L1）
 
-- **等级依据**：S6 交付 VLA 观测契约校验、可注入策略适配器、确定性 VLN 仿真与成功率对照（Beacon 1.00 vs 仅位置 0.50）。BeaconVLAPolicy 是按占用格+信标设计的规则策略，尚未消费语言 token，也无真实 VLA 后端。
-- **判据**：D8 — 仿真任务成功率及相对仅位置基线的 value_gap，且观测通过契约校验、位姿与位置一致、重复运行逐字段一致
-- **实测**：4 episode：BeaconVLAPolicy 1.00（4/4，66 步）vs PositionOnlyBaseline 0.50（2/4，31 步），value_gap=0.5
-- **缺口**：判据可执行且不回退，但成功来自启发式信标策略；无语言指令条件化策略，无真实 VLA 后端，价值未在真实模型上兑现
-- **证据**：`docs/s6-vla-navigation-report.md`、`docs/decisions.md`、`examples/vln_sim.cpp`、`modules/embodied/include/spatialai/embodied/vla.hpp`
+- **等级依据**：按 roadmap §3 的 NavigationPolicy 阶梯，L1 定义为「规则 + 语言 token」（真实神经后端为 L2）。S11 交付 ASCII tokenizer + 颜色词解析（red/green/blue/yellow，冲突色与空指令报错）、多色地标渲染和 LanguageTokenVLAPolicy；在 4 个红/蓝双信标语言任务上语言策略 1.00（4/4，66 步），语言盲 BeaconVLAPolicy 与仅位置基线均 0.50（2/4），既有 4 任务 Beacon 1.00 vs 仅位置 0.50 不回退；默认零依赖 /WX 全绿、ASan 干净、双语三级注释齐备。仍无真实 VLA 后端，故不宣称 L2。
+- **判据**：D8 — 仿真任务成功率及相对仅位置基线的 value_gap，且观测通过契约校验、位姿与位置一致、重复运行逐字段一致；L1 附加判据（S11）：语言 token 颜色条件策略在多色信标套件上成功率 ≥0.75 且严格高于语言盲 BeaconVLAPolicy 与仅位置基线，既有 S6 套件不回退
+- **实测**：既有套件（S6）：BeaconVLAPolicy 1.00（4/4，66 步）vs PositionOnlyBaseline 0.50（2/4，31 步），value_gap=0.5；语言套件（S11，4 任务红/蓝双信标）：LanguageTokenVLAPolicy 1.00（4/4，66 步）vs BeaconVLAPolicy 0.50（2/4，114 步，蓝色目标任务 step_limit）vs PositionOnlyBaseline 0.50（2/4，31 步），language_value_gap=0.5、language_position_gap=0.5；重复运行历史/位置逐字段一致
+- **缺口**：语言策略是 L1 规则+单颜色词参考实现（仅 red/green/blue/yellow 目标选择，无组合/多跳语言推理）；无真实 VLA 后端（OpenVLA/RT-2）在真实观测与模型权重上兑现价值
+- **证据**：`docs/s6-vla-navigation-report.md`、`docs/decisions.md`、`docs/s11-language-token-vln-report.md`、`examples/vln_sim.cpp`、`modules/embodied/include/spatialai/embodied/vla.hpp`、`modules/embodied/src/vla.cpp`、`tests/test_embodied.cpp`

@@ -89,6 +89,50 @@ std::vector<std::uint8_t> render_grid_observation(const OccupancyGrid2D& grid,
                                                   const Vec2& agent_world, const Vec2& goal_world,
                                                   int width, int height, int channels);
 
+/// @brief 【中】可渲染的彩色地标（如红/蓝/绿/黄信标），用于语言条件 VLN 任务。
+/// @brief 【EN】Renderable coloured landmark (red/blue/green/yellow beacon) for language VLN.
+struct VLNLandmark {
+  std::string label{"red beacon"};  ///< 【中】地标语义标签（仅供诊断/日志）。
+  Vec2 position{0.0, 0.0};          ///< 【中】地标世界坐标。
+  std::uint8_t red{255};            ///< 【中】红色通道 0–255。
+  std::uint8_t green{0};            ///< 【中】绿色通道 0–255。
+  std::uint8_t blue{0};             ///< 【中】蓝色通道 0–255。
+};
+
+/// @brief 【中】渲染多个彩色地标与墙体的局部视野（语言条件 VLN 观测）。
+/// @brief 【EN】Render a local view with multiple coloured landmarks and walls.
+/// @param grid 【中】占用栅格，决定墙体像素。
+/// @param agent_world 【中】智能体世界坐标（视野中心）。
+/// @param landmarks 【中】地标列表；按列表顺序绘制（后者覆盖前者），非有限坐标地标跳过。
+/// @param width 【中】图像宽度（像素），须为正。
+/// @param height 【中】图像高度（像素），须为正。
+/// @param channels 【中】通道数，仅支持 1/3/4。
+/// @return 【中】长度严格等于 `width * height * channels` 的像素缓冲；非法参数/溢出返回空。
+/// @note 【中】每个地标方向夹到视野 `0.8 * half_span` 内并画为半径
+///         `0.45 * resolution` 的圆；地标优先于墙体；灰度通道取 `max(r,g,b)` 强度。
+///         【EN】Each landmark is clamped toward the view edge (0.8 * half_span) and drawn
+///         over walls with radius 0.45 * resolution; grayscale uses max(r,g,b) intensity.
+std::vector<std::uint8_t> render_grid_observation(const OccupancyGrid2D& grid,
+                                                  const Vec2& agent_world,
+                                                  const std::vector<VLNLandmark>& landmarks,
+                                                  int width, int height, int channels);
+
+/// @brief 【中】语言指令解析结果：小写 token 序列与目标颜色。
+/// @brief 【EN】Parsed navigation instruction: lowercase tokens and target colour.
+struct ParsedNavigationInstruction {
+  std::vector<std::string> tokens;  ///< 【中】小写字母数字 token 序列。
+  std::string target_color{"red"};  ///< 【中】目标颜色词：red/green/blue/yellow。
+  bool color_specified{false};      ///< 【中】指令中是否显式给出颜色词。
+};
+
+/// @brief 【中】把语言指令 token 化并解析目标颜色（L1 规则+语言 token 入口）。
+/// @brief 【EN】Tokenise a navigation instruction and parse its target colour.
+/// @param instruction 【中】自然语言指令（ASCII 大小写不敏感，非字母数字为分隔符）。
+/// @return 【中】解析结果；无 token、或出现多个不同颜色词（如 "red then blue"）返回
+///              INVALID_ARGUMENT。指令未含颜色词时默认 `target_color="red"` 且
+///              `color_specified=false`，兼容既有默认指令。
+StatusOr<ParsedNavigationInstruction> parse_navigation_instruction(const std::string& instruction);
+
 /// @brief 【中】单个 VLN 仿真任务的配置（完全确定，无随机源）。
 /// @brief 【EN】Configuration of a single deterministic VLN simulation episode.
 struct VLNEpisodeConfig {
@@ -102,6 +146,8 @@ struct VLNEpisodeConfig {
   int image_channels{3};                            ///< 【中】合成观测图像通道数。
   Scalar step_size{1.0};                            ///< 【中】单步最大位移（米）。
   Scalar position_tolerance{1e-6};                  ///< 【中】位姿/位置一致容差。
+  /// 【中】多色地标列表；为空时沿用「goal 处单红色信标」渲染（S6 行为不变）。
+  std::vector<VLNLandmark> landmarks;
 };
 
 /// @brief 【中】VLN 仿真任务结果，含终态原因与逐步观测合规计数。
@@ -146,6 +192,39 @@ class BeaconVLAPolicy : public NavigationPolicy {
   /// @param observation 【中】当前观测包。
   /// @param instruction 【中】语言指令（非空）。
   /// @return 【中】世界坐标路点，或 INVALID_ARGUMENT。
+  StatusOr<Vec2> next_waypoint(const NavigationObservation& observation,
+                               const std::string& instruction) const override;
+
+ private:
+  std::string name_;
+  Scalar step_length_;
+};
+
+/// @brief 【中】语言 token 条件化的规则 VLA 策略（L1：规则+语言 token）。
+/// @brief 【EN】Language-token-conditioned rule-based VLA policy (L1: rules + tokens).
+/// @details 【中】解析指令中的颜色词并只跟踪对应颜色的信标像素，复用 3×3 扇区打分
+///          （占用门控、颜色地标对齐、两步前瞻、历史去重）。不访问栅格或目标世界坐标。
+///          灰度观测无法区分颜色，按亮像素（`>180`）作为目标。
+///          @backend 【中】L1 参考实现；L2 真实后端仍通过 `SimulatedVLAPolicy` 注入。
+class LanguageTokenVLAPolicy : public NavigationPolicy {
+ public:
+  /// @brief 【中】构造语言条件策略，指定名称与单步位移（默认 1.0 米）。
+  /// @brief 【EN】Construct with a name and step length (default 1.0 m).
+  explicit LanguageTokenVLAPolicy(std::string name = "language-token-vla",
+                                  Scalar step_length = 1.0);
+
+  /// @brief 【中】返回策略名称。
+  /// @brief 【EN】Return the policy name.
+  std::string name() const override;
+
+  using NavigationPolicy::next_waypoint;
+
+  /// @brief 【中】解析语言指令目标颜色并从图像对应颜色信标决策下一步路点。
+  /// @brief 【EN】Parse the target colour from the instruction and follow that beacon.
+  /// @param observation 【中】当前观测包（彩色通道可区分红/绿/蓝/黄）。
+  /// @param instruction 【中】自然语言指令，如 "go to the blue beacon"。
+  /// @return 【中】世界坐标路点；非法指令/步长返回 INVALID_ARGUMENT，
+  ///              目标颜色信标不可见返回 NOT_FOUND。
   StatusOr<Vec2> next_waypoint(const NavigationObservation& observation,
                                const std::string& instruction) const override;
 
@@ -200,5 +279,12 @@ VLNBenchmarkSummary evaluate_vln_suite(const std::vector<VLNEpisodeConfig>& epis
 /// @brief 【中】返回 4 个确定性 VLN 任务（直通/带缺口竖墙/L 形障碍/窄门）。
 /// @brief 【EN】Return four deterministic VLN episodes (open, gapped wall, L wall, narrow gate).
 std::vector<VLNEpisodeConfig> make_vln_episode_suite();
+
+/// @brief 【中】返回 4 个语言条件 VLN 任务（红/蓝双信标，指令颜色决定目标）。
+/// @brief 【EN】Return four language-conditioned VLN episodes with red/blue landmark pairs.
+/// @details 【中】每任务布置红、蓝两枚信标且 `goal` 等于指令所指颜色信标位置；语言盲的
+///          `BeaconVLAPolicy` 只追踪红色信标，因此蓝色目标任务会失败，用于兑现
+///          NavigationPolicy L1 判据。
+std::vector<VLNEpisodeConfig> make_language_vln_episode_suite();
 
 }  // namespace spatialai

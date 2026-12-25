@@ -105,6 +105,7 @@ spatial-ai/
 - [S8 dual-loop audit](docs/s8-dual-loop-audit.md) — maturity three questions, Phase 3 exit check, gate exemptions
 - [S9 pose-graph g2o benchmark](docs/s9-pose-g2o-report.md) — zero-dependency g2o reader (SE2 / SE3:QUAT) and public-dataset Ceres vs GTSAM vs relaxation comparison
 - [S10 IMU factor-graph report](docs/s10-imu-factor-graph-report.md) — zero-dependency IMU preintegration and GTSAM IMU factor graph (ATE / bias / latency on a synthetic helix; `PoseGraphSolver` L2)
+- [S11 language-token VLN report](docs/s11-language-token-vln-report.md) — instruction token parser, multi-colour beacon rendering, `LanguageTokenVLAPolicy` and language-conditioned VLN suite (1.00 vs 0.50 language-blind baseline; `NavigationPolicy` L1)
 - [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
 - [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
 - [Decisions](docs/decisions.md) — ADRs: S0-first / L3 / incremental comments / GTSAM-first / R-tree-first

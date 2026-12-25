@@ -439,6 +439,44 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D13 — 语言 token 导航策略口径（`NavigationPolicy` 升 L1）
+
+- **Date**: 2026-12-25（S11，基线 `065209c`）
+- **Status**: Accepted
+- **Context**: S6 的 D8 判据由 `BeaconVLAPolicy`（4/4 对 `PositionOnlyBaseline` 2/4）兑现，但策略只追踪
+  红色信标、不解析语言内容；`docs/roadmap.md` §3 将 `NavigationPolicy` L1 定义为「规则+语言 token」，
+  S11 需交付语言条件策略并用可证伪对照证明它真正消费了指令。
+- **Decision**:
+  1. **指令 token 化与颜色词表**：`parse_navigation_instruction` 按非 ASCII 字母数字切分并折叠小写；
+     词表 `red / green / blue / yellow`。出现多个**不同**颜色词（如 `red then blue`）或无 token →
+     `InvalidArgument`；无颜色词 → `target_color="red"`、`color_specified=false`（兼容 S6 默认指令）。
+  2. **多色地标渲染**：`VLNLandmark{label, position, red, green, blue}` + 重载
+     `render_grid_observation(grid, agent, landmarks, w, h, channels)`；每个地标按方向夹到视野
+     `0.8*half_span`，半径 `0.45*resolution`，按列表顺序后者覆盖前者；非有限地标跳过；灰度通道取
+     `max(r,g,b)`，空地/墙灰度保持 30/120。原单目标重载等价于单元素红色地标，逐点语义不变。
+  3. **配置兼容**：`VLNEpisodeConfig::landmarks` 为空时 `run_vln_episode` 沿用单目标渲染；非空时
+     使用多色渲染；`goal` 仍为到达判定位置。
+  4. **语言策略**：`LanguageTokenVLAPolicy` 校验观测与步长 → 解析目标颜色 → 只提取该颜色的地标像素
+     （阈值 red `r>180,g<80,b<80`；green `g>180,r<80,b<80`；blue `b>180,r<80,g<80`；
+     yellow `r>180,g>180,b<80`；灰度按亮像素 `>180`）→ 与 `BeaconVLAPolicy` 共用 3×3 扇区打分
+     （占用门控、地标对齐、两步前瞻、历史去重）；目标色不可见返回 `NotFound`。
+  5. **语言套件与判据**：`make_language_vln_episode_suite()` 4 个红/蓝双信标确定性任务（直通红、直通蓝、
+     带缺口竖墙蓝、L 形绕障红），`goal` 等于指令颜色信标；D8 增补 L1 判据：语言策略成功率 ≥0.75 且
+     严格高于语言盲 `BeaconVLAPolicy` 与 `PositionOnlyBaseline`，既有 S6 套件不回退。
+- **Alternatives**: (a) 直接接 OpenVLA/RT-2 权重——需下载模型与 GPU 推理，超出零依赖与 M 档边界，
+  留 L2；(b) 修改 `VLNEpisodeConfig` 语义只保留多色地标——会破坏 S6 单目标套件与旧渲染测试，否决；
+  (c) 用整句正则替代 token 列表——难以单测 token 化与冲突检测，选用显式 token + 颜色词表。
+- **Consequences**: 语言套件 `LanguageTokenVLAPolicy` 1.00（4/4，66 步）对 `BeaconVLAPolicy` 0.50
+  （2/4，114 步）与 `PositionOnlyBaseline` 0.50（2/4，31 步），`language_criterion=ok`；既有套件
+  `criterion=ok` 不变；测试 113→118（零依赖）、118→123（双后端）；`NavigationPolicy` 升 **L1**，
+  看板 `l1_plus=3`、`seam_coverage=value_realization_rate=0.60`、`l2_plus=1`。
+  限制：仅单颜色词规则策略、合成 2D 栅格、灰度无法区分颜色；无真实 VLA 后端（L2 未达）。
+  报告 [s11-language-token-vln-report.md](s11-language-token-vln-report.md)。
+- **Revisit trigger**: 接入真实 VLA 后端（OpenVLA/RT-2）或扩展组合/多跳语言指令时重报 L2 对照；
+  若新增颜色词或观测通道语义变化，先同步词表/判据并补测试。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-25",
-  "sprint": "S10-IMU-FACTOR-GRAPH",
+  "sprint": "S11-LANG-TOKEN-VLN",
   "level_definition": {
     "L0": "参考算法（内置零依赖实现）",
     "L1": "可用后端：真实后端 /WX 通过全部测试 + 至少一个公开数据集或基准对照报告 + 默认零依赖构建不受影响 + 双语三级注释齐备",
@@ -101,20 +101,23 @@
     {
       "seam": "NavigationPolicy",
       "module": "embodied",
-      "level": "L0",
-      "target": "L1（规则 + 语言 token）",
-      "level_rationale": "S6 交付 VLA 观测契约校验、可注入策略适配器、确定性 VLN 仿真与成功率对照（Beacon 1.00 vs 仅位置 0.50）。BeaconVLAPolicy 是按占用格+信标设计的规则策略，尚未消费语言 token，也无真实 VLA 后端。",
+      "level": "L1",
+      "target": "L2（OpenVLA/RT-2 真实 VLA 后端）",
+      "level_rationale": "按 roadmap §3 的 NavigationPolicy 阶梯，L1 定义为「规则 + 语言 token」（真实神经后端为 L2）。S11 交付 ASCII tokenizer + 颜色词解析（red/green/blue/yellow，冲突色与空指令报错）、多色地标渲染和 LanguageTokenVLAPolicy；在 4 个红/蓝双信标语言任务上语言策略 1.00（4/4，66 步），语言盲 BeaconVLAPolicy 与仅位置基线均 0.50（2/4），既有 4 任务 Beacon 1.00 vs 仅位置 0.50 不回退；默认零依赖 /WX 全绿、ASan 干净、双语三级注释齐备。仍无真实 VLA 后端，故不宣称 L2。",
       "criterion_id": "D8",
-      "criterion": "仿真任务成功率及相对仅位置基线的 value_gap，且观测通过契约校验、位姿与位置一致、重复运行逐字段一致",
-      "criterion_met": false,
-      "measured": "4 episode：BeaconVLAPolicy 1.00（4/4，66 步）vs PositionOnlyBaseline 0.50（2/4，31 步），value_gap=0.5",
-      "gap": "判据可执行且不回退，但成功来自启发式信标策略；无语言指令条件化策略，无真实 VLA 后端，价值未在真实模型上兑现",
-      "next_action": "Phase 4：语言 token 策略或 OpenVLA/RT-2 注入（SimulatedVLAPolicy 接口已就绪）",
+      "criterion": "仿真任务成功率及相对仅位置基线的 value_gap，且观测通过契约校验、位姿与位置一致、重复运行逐字段一致；L1 附加判据（S11）：语言 token 颜色条件策略在多色信标套件上成功率 ≥0.75 且严格高于语言盲 BeaconVLAPolicy 与仅位置基线，既有 S6 套件不回退",
+      "criterion_met": true,
+      "measured": "既有套件（S6）：BeaconVLAPolicy 1.00（4/4，66 步）vs PositionOnlyBaseline 0.50（2/4，31 步），value_gap=0.5；语言套件（S11，4 任务红/蓝双信标）：LanguageTokenVLAPolicy 1.00（4/4，66 步）vs BeaconVLAPolicy 0.50（2/4，114 步，蓝色目标任务 step_limit）vs PositionOnlyBaseline 0.50（2/4，31 步），language_value_gap=0.5、language_position_gap=0.5；重复运行历史/位置逐字段一致",
+      "gap": "语言策略是 L1 规则+单颜色词参考实现（仅 red/green/blue/yellow 目标选择，无组合/多跳语言推理）；无真实 VLA 后端（OpenVLA/RT-2）在真实观测与模型权重上兑现价值",
+      "next_action": "Phase 4：经 SimulatedVLAPolicy 接 OpenVLA/RT-2 真实后端，或扩展组合语言指令推理并报告对照（L2）",
       "evidence": [
         "docs/s6-vla-navigation-report.md",
         "docs/decisions.md",
+        "docs/s11-language-token-vln-report.md",
         "examples/vln_sim.cpp",
-        "modules/embodied/include/spatialai/embodied/vla.hpp"
+        "modules/embodied/include/spatialai/embodied/vla.hpp",
+        "modules/embodied/src/vla.cpp",
+        "tests/test_embodied.cpp"
       ]
     }
   ]

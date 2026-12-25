@@ -432,3 +432,25 @@ Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.m
 （见 [s10-imu-factor-graph-report.md](s10-imu-factor-graph-report.md)）。
 
 > 注：S10 结束后双后端测试总数为 118 项、默认零依赖构建为 113 项（S7/S8 的 96 项与 S9 的 106 项为当时历史记录）。
+
+## 15. S11 实测结果：语言 token 导航策略与多色信标 VLN（2026-12-25）
+
+- 环境：WSL2 Ubuntu 24.04（g++ 13.3.0、CMake 3.28.3、Ninja）；Ceres 2.2.0、GTSAM 4.2.0、Eigen 3.4.0（与 §8–§14 同版本）；Clang 18.1.3。
+- 构建配置：`build/s11` 用 `-G Ninja -DCMAKE_BUILD_TYPE=Release -DSPATIALAI_WITH_CERES=ON -DSPATIALAI_WITH_GTSAM=ON -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON`；零依赖 `ci` 与 `asan` preset 全 `WITH_*=OFF`；`build/s11-clang` 零依赖 + `BENCHMARKS=ON`；`build/s11-gtsam` GTSAM-only + `BENCHMARKS=ON`。
+- 关键口径：指令 ASCII 小写 token + `red/green/blue/yellow` 颜色词（默认红、冲突色拒绝）；`VLNLandmark` 多色渲染（空 `landmarks` 走旧单目标路径逐点一致）；`LanguageTokenVLAPolicy` 颜色掩码 + 共用 3×3 扇区打分；语言套件红/蓝双信标（见 D13）。
+
+| 检查 | 实测 |
+|---|---|
+| 零依赖构建（`ci` preset） | `/WX` 通过；**118/118**（113 既有 + 5 项 S11 语言/渲染/套件用例）；`H=1.0`、`verdict=pass`；全仓格式 0 |
+| 零依赖 ASan（`asan` preset） | 通过；**118/118**，无 ASan/泄漏报错 |
+| 双后端构建（Ceres+GTSAM ON，`/WX`） | 通过；**123/123**（118 零依赖 + 5 项 GTSAM IMU 守卫） |
+| Clang 18 本地复现（零依赖 + BENCHMARKS=ON） | 通过；**118/118** |
+| `example_vln_sim`（旧 S6 套件） | Beacon 4/4（66 步）vs PositionOnly 2/4（31 步）；`value_gap=0.5 criterion=ok`（与 S6 一致） |
+| `example_vln_sim`（语言套件） | LanguageToken 4/4（66 步）vs Beacon 2/4（114 步，蓝色任务 step_limit）vs PositionOnly 2/4（31 步）；`language_value_gap=0.5 language_position_gap=0.5 language_criterion=ok` |
+| 价值看板 | `seams=5 l1_plus=3 l2_plus=1 seam_coverage=0.60 value_realization_rate=0.60 criterion_registration_rate=1.00`，`--check` rc=0 |
+
+**结论与边界**：语言 token 策略在红/蓝双信标任务上显著优于语言盲 Beacon 与仅位置基线，既有 S6 套件不回退，
+`NavigationPolicy` 在价值账本升 **L1**；限制为单颜色词规则策略、合成 2D 栅格、灰度无法区分颜色、
+无真实 VLA 后端（见 [s11-language-token-vln-report.md](s11-language-token-vln-report.md)）。
+
+> 注：S11 结束后双后端测试总数为 123 项、默认零依赖构建为 118 项（S7/S8 的 96 项、S9 的 106 项、S10 的 118/113 项为当时历史记录）。

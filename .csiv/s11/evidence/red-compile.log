@@ -1,0 +1,87 @@
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o
+FAILED: tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o 
+/usr/bin/c++ -DSPATIALAI_TEST_DATA_DIR=\"/mnt/d/forWorkbuddy/spatial-ai/tests/data\" -I/mnt/d/forWorkbuddy/spatial-ai/modules/core/include -I/mnt/d/forWorkbuddy/spatial-ai/build/ci/generated -I/mnt/d/forWorkbuddy/spatial-ai/modules/geometry/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/perception/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reasoning/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/generation/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reconstruction/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/slam/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/embodied/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/gis/include -I/mnt/d/forWorkbuddy/spatial-ai/tests -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -Werror -MD -MT tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o -MF tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o.d -o tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o -c /mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp: In function ‘void language_instruction_tokenizes_and_parses_color()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:446:21: error: ‘parse_navigation_instruction’ was not declared in this scope
+  446 |   const auto blue = parse_navigation_instruction("Go to the BLUE beacon!");
+      |                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp: In function ‘void render_multi_landmark_observation_encodes_colors()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:483:21: error: ‘VLNLandmark’ was not declared in this scope
+  483 |   const std::vector<VLNLandmark> landmarks{
+      |                     ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:483:32: error: template argument 1 is invalid
+  483 |   const std::vector<VLNLandmark> landmarks{
+      |                                ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:483:32: error: template argument 2 is invalid
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:483:34: error: scalar object ‘landmarks’ requires one element in initializer
+  483 |   const std::vector<VLNLandmark> landmarks{
+      |                                  ^~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:527:32: error: template argument 2 is invalid
+  527 |   const std::vector<VLNLandmark> mixed{{"bad", {nan, 2.5}, 0, 0, 255}, landmarks[0]};
+      |                                ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:527:34: error: scalar object ‘mixed’ requires one element in initializer
+  527 |   const std::vector<VLNLandmark> mixed{{"bad", {nan, 2.5}, 0, 0, 255}, landmarks[0]};
+      |                                  ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp: In function ‘void language_token_policy_consumes_instruction_color()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:545:21: error: ‘VLNLandmark’ was not declared in this scope
+  545 |   const std::vector<VLNLandmark> landmarks{{"red beacon", {4.5, 2.5}, 255, 0, 0},
+      |                     ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:545:32: error: template argument 1 is invalid
+  545 |   const std::vector<VLNLandmark> landmarks{{"red beacon", {4.5, 2.5}, 255, 0, 0},
+      |                                ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:545:32: error: template argument 2 is invalid
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:545:34: error: scalar object ‘landmarks’ requires one element in initializer
+  545 |   const std::vector<VLNLandmark> landmarks{{"red beacon", {4.5, 2.5}, 255, 0, 0},
+      |                                  ^~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:550:9: error: ‘LanguageTokenVLAPolicy’ does not name a type
+  550 |   const LanguageTokenVLAPolicy policy;
+      |         ^~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:551:23: error: ‘policy’ was not declared in this scope
+  551 |   const auto to_red = policy.next_waypoint(observation, "go to the red beacon");
+      |                       ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:569:9: error: ‘LanguageTokenVLAPolicy’ does not name a type
+  569 |   const LanguageTokenVLAPolicy zero_step("language-token-vla", 0.0);
+      |         ^~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:570:25: error: ‘zero_step’ was not declared in this scope
+  570 |   const auto bad_step = zero_step.next_waypoint(observation, "go to the red beacon");
+      |                         ^~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp: In function ‘void language_token_policy_reports_missing_beacon()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:584:21: error: ‘VLNLandmark’ was not declared in this scope
+  584 |   const std::vector<VLNLandmark> landmarks{{"red beacon", {4.5, 2.5}, 255, 0, 0}};
+      |                     ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:584:32: error: template argument 1 is invalid
+  584 |   const std::vector<VLNLandmark> landmarks{{"red beacon", {4.5, 2.5}, 255, 0, 0}};
+      |                                ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:584:32: error: template argument 2 is invalid
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:584:81: error: too many braces around scalar initializer for type ‘const int’
+  584 |   const std::vector<VLNLandmark> landmarks{{"red beacon", {4.5, 2.5}, 255, 0, 0}};
+      |                                                                                 ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:585:75: error: invalid initialization of reference of type ‘const spatialai::Vec2&’ from expression of type ‘const int’
+  585 |   observation.image = render_grid_observation(grid, observation.position, landmarks,
+      |                                                                           ^~~~~~~~~
+In file included from /mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:3:
+/mnt/d/forWorkbuddy/spatial-ai/modules/embodied/include/spatialai/embodied/vla.hpp:89:88: note: in passing argument 3 of ‘std::vector<unsigned char> spatialai::render_grid_observation(const OccupancyGrid2D&, const Vec2&, const Vec2&, int, int, int)’
+   89 |                                                   const Vec2& agent_world, const Vec2& goal_world,
+      |                                                                            ~~~~~~~~~~~~^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:588:9: error: ‘LanguageTokenVLAPolicy’ does not name a type
+  588 |   const LanguageTokenVLAPolicy policy;
+      |         ^~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:589:24: error: ‘policy’ was not declared in this scope
+  589 |   const auto missing = policy.next_waypoint(observation, "go to the blue beacon");
+      |                        ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp: In function ‘void language_token_policy_navigates_language_suite()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:595:22: error: ‘make_language_vln_episode_suite’ was not declared in this scope
+  595 |   const auto suite = make_language_vln_episode_suite();
+      |                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:599:25: error: ‘parse_navigation_instruction’ was not declared in this scope
+  599 |     const auto parsed = parse_navigation_instruction(episode.instruction);
+      |                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:603:9: error: ‘LanguageTokenVLAPolicy’ does not name a type
+  603 |   const LanguageTokenVLAPolicy language;
+      |         ^~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_embodied.cpp:606:59: error: ‘language’ was not declared in this scope
+  606 |   const auto language_summary = evaluate_vln_suite(suite, language);
+      |                                                           ^~~~~~~~
+ninja: build stopped: subcommand failed.
+red_build_rc=1

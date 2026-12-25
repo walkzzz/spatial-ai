@@ -34,7 +34,22 @@ int main() {
   report("position-only-baseline", suite, baseline);
   const auto v = spatialai::evaluate_vln_suite(suite, visual);
   const auto b = spatialai::evaluate_vln_suite(suite, baseline);
-  std::cout << "value_gap=" << (v.success_rate - b.success_rate) << " criterion="
-            << (v.successes > b.successes && v.success_rate >= 0.75 ? "ok" : "fail") << "\n";
-  return (v.successes > b.successes && v.success_rate >= 0.75) ? 0 : 1;
+  const bool legacy_ok = v.successes > b.successes && v.success_rate >= 0.75;
+  std::cout << "value_gap=" << (v.success_rate - b.success_rate)
+            << " criterion=" << (legacy_ok ? "ok" : "fail") << "\n";
+
+  const auto language_suite = spatialai::make_language_vln_episode_suite();
+  const spatialai::LanguageTokenVLAPolicy language;
+  report("language-token-vla", language_suite, language);
+  report("beacon-vla", language_suite, visual);
+  report("position-only-baseline", language_suite, baseline);
+  const auto l = spatialai::evaluate_vln_suite(language_suite, language);
+  const auto lb = spatialai::evaluate_vln_suite(language_suite, visual);
+  const auto lp = spatialai::evaluate_vln_suite(language_suite, baseline);
+  const bool language_ok = l.successes >= 3 && l.success_rate >= 0.75 &&
+                           l.successes > lb.successes && l.successes > lp.successes;
+  std::cout << "language_value_gap=" << (l.success_rate - lb.success_rate)
+            << " language_position_gap=" << (l.success_rate - lp.success_rate)
+            << " language_criterion=" << (language_ok ? "ok" : "fail") << "\n";
+  return (legacy_ok && language_ok) ? 0 : 1;
 }
