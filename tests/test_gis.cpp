@@ -1,9 +1,11 @@
 #include "spatialai/gis/geo.hpp"
+#include "spatialai/gis/geonames.hpp"
 #include "spatialai/gis/index.hpp"
 #include "spatialai/gis/spherical_index.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <limits>
 #include <memory>
 #include <string>
@@ -619,4 +621,142 @@ SPATIALAI_TEST(h3_cell_id_reference_anchors) {
   CHECK(h3_cell_id({37.775938728915946, -122.41795063018799}).empty());
   CHECK(h3_cell_id({39.9042, 116.4074}).empty());
 #endif
+}
+
+SPATIALAI_TEST(geonames_parser_reads_valid_rows) {
+  const std::string text =
+      "1816670\tBeijing\tBeijing\tBeijing\t39.9075\t116."
+      "39723\tP\tPPLC\tCN\t\t11\t\t\t\t21516000\t50\t\t"
+      "Asia/Shanghai\t2024-01-01\n"
+      "5128581\tNew York City\tNew York "
+      "City\t\t40.71427\t-74.00597\tP\tPPL\tUS\t\tNY\t\t\t\t8804190\t"
+      "10\t\tAmerica/New_York\t2024-01-01\r\n"
+      "2147714\tSydney\tSydney\t\t-33.86785\t151.20732\tP\tPPLA\tAU\t\t02\t\t\t\t4600000\n";
+  const std::vector<std::uint8_t> bytes(text.begin(), text.end());
+  GeonamesLoadStats stats;
+  stats.total_lines = 99;
+  stats.accepted = 99;
+  stats.skipped = 99;
+  const auto parsed = parse_geonames_cities(bytes.data(), bytes.size(), &stats);
+  CHECK(parsed.ok());
+  if (parsed.ok()) {
+    CHECK(parsed->size() == 3);
+    CHECK(stats.total_lines == 3);
+    CHECK(stats.accepted == 3);
+    CHECK(stats.skipped == 0);
+    const GeonamesCity& beijing = (*parsed)[0];
+    CHECK(beijing.geoname_id == 1816670);
+    CHECK(beijing.name == "Beijing");
+    CHECK(beijing.country_code == "CN");
+    CHECK_NEAR(beijing.position.lat, 39.9075, 1e-12);
+    CHECK_NEAR(beijing.position.lon, 116.39723, 1e-12);
+    CHECK(beijing.population == 21516000);
+    const GeonamesCity& ny = (*parsed)[1];
+    CHECK(ny.geoname_id == 5128581);
+    CHECK(ny.name == "New York City");
+    CHECK(ny.country_code == "US");
+    CHECK_NEAR(ny.position.lat, 40.71427, 1e-12);
+    CHECK_NEAR(ny.position.lon, -74.00597, 1e-12);
+    CHECK(ny.population == 8804190);
+    const GeonamesCity& sydney = (*parsed)[2];
+    CHECK(sydney.geoname_id == 2147714);
+    CHECK(sydney.name == "Sydney");
+    CHECK(sydney.country_code == "AU");
+    CHECK_NEAR(sydney.position.lat, -33.86785, 1e-12);
+    CHECK_NEAR(sydney.position.lon, 151.20732, 1e-12);
+    CHECK(sydney.population == 4600000);
+  }
+}
+
+SPATIALAI_TEST(geonames_parser_skips_malformed_rows) {
+  const std::string text =
+      "1816670\tBeijing\tBeijing\tBeijing\t39.9075\t116."
+      "39723\tP\tPPLC\tCN\t\t11\t\t\t\t21516000\t50\t\t"
+      "Asia/Shanghai\t2024-01-01\n"
+      "\n"
+      "9\ttoo\tfew\n"
+      "abc\tX\tX\t\t0\t0\tP\tPPL\tXX\t\t\t\t\t\t1\t0\t\tUTC\t2024\n"
+      "2\tA\tA\t\tNaN\t0\tP\tPPL\tXX\t\t\t\t\t\t1\t0\t\tUTC\t2024\n"
+      "3\tB\tB\t\t95\t0\tP\tPPL\tXX\t\t\t\t\t\t1\t0\t\tUTC\t2024\n"
+      "4\tC\tC\t\t0\t-181\tP\tPPL\tXX\t\t\t\t\t\t1\t0\t\tUTC\t2024\n"
+      "5\tD\tD\t\t0\t0\tP\tPPL\tXX\t\t\t\t\t\t-5\t0\t\tUTC\t2024\n"
+      "6\tE\tE\t\t0\t0\tP\tPPL\tXX\t\t\t\t\t\t12x\t0\t\tUTC\t2024\n"
+      "7\t\tE\t\t0\t0\tP\tPPL\tXX\t\t\t\t\t\t1\t0\t\tUTC\t2024\n";
+  const std::vector<std::uint8_t> bytes(text.begin(), text.end());
+  GeonamesLoadStats stats;
+  const auto parsed = parse_geonames_cities(bytes.data(), bytes.size(), &stats);
+  CHECK(parsed.ok());
+  if (parsed.ok()) {
+    CHECK(parsed->size() == 1);
+    CHECK((*parsed)[0].geoname_id == 1816670);
+    CHECK(stats.total_lines == 9);
+    CHECK(stats.accepted == 1);
+    CHECK(stats.skipped == 8);
+  }
+}
+
+SPATIALAI_TEST(geonames_loader_reads_fixture_and_reports_missing) {
+  const std::string fixture = std::string(SPATIALAI_TEST_DATA_DIR) + "/tiny_geonames.txt";
+  GeonamesLoadStats stats;
+  const auto loaded = load_geonames_cities(fixture, &stats);
+  CHECK(loaded.ok());
+  if (loaded.ok()) {
+    CHECK(loaded->size() == 2);
+    CHECK(stats.total_lines == 2);
+    CHECK(stats.accepted == 2);
+    CHECK(stats.skipped == 0);
+    CHECK((*loaded)[0].geoname_id == 1815286);
+    CHECK((*loaded)[0].name == "Chengdu");
+    CHECK((*loaded)[0].country_code == "CN");
+    CHECK_NEAR((*loaded)[0].position.lat, 30.66667, 1e-12);
+    CHECK_NEAR((*loaded)[0].position.lon, 104.06667, 1e-12);
+    CHECK((*loaded)[0].population == 7415594);
+    CHECK((*loaded)[1].geoname_id == 2643743);
+    CHECK((*loaded)[1].name == "London");
+    CHECK((*loaded)[1].country_code == "GB");
+    CHECK_NEAR((*loaded)[1].position.lat, 51.50853, 1e-12);
+    CHECK_NEAR((*loaded)[1].position.lon, -0.12574, 1e-12);
+    CHECK((*loaded)[1].population == 8961989);
+  }
+
+  const std::string missing = std::string(SPATIALAI_TEST_DATA_DIR) + "/geonames_does_not_exist.txt";
+  const auto absent = load_geonames_cities(missing);
+  CHECK(!absent.ok());
+  if (!absent.ok())
+    CHECK(absent.status().code() == StatusCode::kNotFound);
+}
+
+SPATIALAI_TEST(geonames_parser_handles_empty_and_null_buffers) {
+  GeonamesLoadStats stats;
+  const auto empty = parse_geonames_cities(nullptr, 0, &stats);
+  CHECK(empty.ok());
+  if (empty.ok())
+    CHECK(empty->empty());
+  CHECK(stats.total_lines == 0);
+  CHECK(stats.accepted == 0);
+  CHECK(stats.skipped == 0);
+
+  const std::uint8_t byte = static_cast<std::uint8_t>('x');
+  const auto invalid = parse_geonames_cities(nullptr, 1);
+  CHECK(!invalid.ok());
+  if (!invalid.ok())
+    CHECK(invalid.status().code() == StatusCode::kInvalidArgument);
+
+  GeonamesLoadStats junk_stats;
+  const auto junk = parse_geonames_cities(&byte, 1, &junk_stats);
+  CHECK(junk.ok());
+  if (junk.ok())
+    CHECK(junk->empty());
+  CHECK(junk_stats.total_lines == 1);
+  CHECK(junk_stats.accepted == 0);
+  CHECK(junk_stats.skipped == 1);
+
+  const std::string blanks = "\n\r\n\n";
+  const std::vector<std::uint8_t> bytes(blanks.begin(), blanks.end());
+  GeonamesLoadStats blank_stats;
+  const auto blank = parse_geonames_cities(bytes.data(), bytes.size(), &blank_stats);
+  CHECK(blank.ok());
+  if (blank.ok())
+    CHECK(blank->empty());
+  CHECK(blank_stats.total_lines == 0);
 }

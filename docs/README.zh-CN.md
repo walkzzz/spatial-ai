@@ -26,7 +26,7 @@ Open3D / PCL / GTSAM 等成熟 CMake 项目的工程约定组织构建系统。
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-ctest --test-dir build --output-on-failure   # 默认零依赖构建 118 个单元测试
+ctest --test-dir build --output-on-failure   # 默认零依赖构建 122 个单元测试
 ./build/apps/spatialai_cli/spatialai_cli demo # 端到端演示
 ```
 
@@ -61,7 +61,8 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 118 个单�
 [s8-dual-loop-audit.md](s8-dual-loop-audit.md)（S8 双环审计：成熟度三问 / Phase 3 退出核查 / 门禁豁免台账）、
 [s9-pose-g2o-report.md](s9-pose-g2o-report.md)（S9：零依赖 g2o 读取器与公开数据集位姿图 Ceres/GTSAM/松弛对照）、
 [s10-imu-factor-graph-report.md](s10-imu-factor-graph-report.md)（S10：零依赖 IMU 预积分与 GTSAM IMU 因子图，合成螺旋轨迹 ATE/偏置/延迟；`PoseGraphSolver` 升 L2）、
-[s11-language-token-vln-report.md](s11-language-token-vln-report.md)（S11：语言 token 解析、多色地标渲染与语言条件 VLN 策略，语言套件 1.00 对语言盲基线 0.50；`NavigationPolicy` 升 L1）。
+[s11-language-token-vln-report.md](s11-language-token-vln-report.md)（S11：语言 token 解析、多色地标渲染与语言条件 VLN 策略，语言套件 1.00 对语言盲基线 0.50；`NavigationPolicy` 升 L1）、
+[s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)（S12：零依赖 GeoNames cities1000 解析器、固定公开数据获取脚本与 135,233 城市 geohash/H3/暴力参考基准，parity=ok，构建/查询延迟 P50/P85/P95；`ISpatialIndex` 维持 L1）。
 
 ## 如何接入真实模型（扩展点）
 
@@ -71,7 +72,7 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 118 个单�
 | `Generator` | generation | DreamFusion / LRM / TRELLIS | 抽象类 + `GenerationResult`（latent/结构化输出） |
 | `NavigationPolicy` | embodied | RT-2 / OpenVLA / VLN | 抽象类 + `NavigationObservation`（图像/位姿/历史）+ `LanguageTokenVLAPolicy` 语言 token 规则策略与红/蓝双信标 VLN 套件（S11，L1，见 [s11-language-token-vln-report.md](s11-language-token-vln-report.md)） |
 | `PoseGraphSolver` | slam | Ceres / GTSAM | 抽象类 + 工厂；探测到依赖时自动链接并切换；零依赖 g2o 读取器（SE2 / SE3:QUAT、隐式顶点、FIX）+ 公开数据集基准（S9）+ 零依赖 IMU 预积分与 GTSAM IMU 因子图（S10，L2，见 [s10-imu-factor-graph-report.md](s10-imu-factor-graph-report.md)） |
-| `ISpatialIndex` | gis | R-tree / H3 / PostGIS | 抽象类 + 工厂；`libspatialindex` R-tree 后端（`spatial_index_backends.cpp`）与零依赖扁平参考实现，探测到依赖时 Auto 优先 R-tree（D5） |
+| `ISpatialIndex` | gis | R-tree / H3 / PostGIS | 抽象类 + 工厂；`libspatialindex` R-tree 后端（`spatial_index_backends.cpp`）、零依赖扁平参考实现与球面 geohash/H3 接缝；探测到依赖时 Auto 优先 R-tree（D5）；S12 公开 GeoNames 135,233 城市基准 parity=ok（见 [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)） |
 
 > 建议按摸底报告 §6.8 的三阶段路线逐步把「参考算法」替换为「真实后端」：
 > 入门（点云/相机）→ 进阶（重建/SLAM/检测）→ 前沿（前馈重建 VGGT、3DGS、VLA/世界模型）。

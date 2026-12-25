@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-25",
-  "sprint": "S11-LANG-TOKEN-VLN",
+  "sprint": "S12-G5-GLOBAL-INDEX-BENCH",
   "level_definition": {
     "L0": "参考算法（内置零依赖实现）",
     "L1": "可用后端：真实后端 /WX 通过全部测试 + 至少一个公开数据集或基准对照报告 + 默认零依赖构建不受影响 + 双语三级注释齐备",
@@ -48,16 +48,20 @@
       "target": "L2（R*-tree / PostGIS 客户端）",
       "level_rationale": "libspatialindex 1.9.3 R-tree 真库通过 /WX 与全部测试；平面接缝与球面接缝均与参考实现 parity；默认零依赖构建不受影响。",
       "criterion_id": "D5",
-      "criterion": "固定 10⁵ 点固定种子索引基准：至少两档选择率 + 最近邻 + 插入构建耗时成对报告，且先校验与 flat 后端 parity",
+      "criterion": "固定 10⁵ 点固定种子索引基准：至少两档选择率 + 最近邻 + 插入构建耗时成对报告，且先校验与 flat 后端 parity; S12/G5 附加：公开 GeoNames cities1000（135,233 城市、固定 commit+SHA-256）上 geohash/H3/暴力参考逐项 parity=ok，并成对报告构建与查询延迟 P50/P85/P95",
       "criterion_met": true,
-      "measured": "紧半径 4.08×、紧包围盒 13.75×、中包围盒 4.18×、中半径 0.99×（持平）、最近邻 1.45×；构建 5925 ms vs 2.99 ms（约 2000×，必须成对报告）",
-      "gap": "H3 球面 L3 前沿组件仅验证正确性（7 点锚定 + 全球 parity），缺公开全球数据集性能对照；平面接缝未达 L2",
-      "next_action": "Phase 4：OSM/GeoNames 10⁵+ 点吞吐与延迟对照（D9 revisit trigger）",
+      "measured": "紧半径 4.08×、紧包围盒 13.75×、中包围盒 4.18×、中半径 0.99×（持平）、最近邻 1.45×；构建 5925 ms vs 2.99 ms（约 2000×，必须成对报告）; S12 公开全球：cities=135233 queries=100(80 城市+20 全球均匀) parity=ok；geohash 构建 47.90 ms/10km P50 15 µs/100km 67.8 µs/1000km P50 0.94 ms；H3 构建 151.28 ms，半径 >6.8 km 全表回退 P50 16.9 ms（慢于暴力 5.50 ms）；bbox geohash 55.5 µs vs 暴力 134 µs；nearest 均线性扫描（geohash 4.57 ms、H3 5.91 ms）",
+      "gap": "G5 公开全球基准已由 S12 闭环（GeoNames cities1000 135,233 城市 parity=ok）；H3 半径 >40 环（约 6.8 km）/bbox/nearest 仍全表扫描为已知限制；平面接缝未达 L2（缺 R*-tree/PostGIS）",
+      "next_action": "Phase 4：评估 ISpatialIndex L2（R*-tree/PostGIS）；H3 多分辨率大半径自适应或 nearest 空间剪枝后重跑公开基准（D9/D14 revisit trigger）",
       "evidence": [
         "docs/sprints.md",
         "docs/decisions.md",
         "benchmarks/bench_spatial_index.cpp",
-        "modules/gis/include/spatialai/gis/spherical_index.hpp"
+        "modules/gis/include/spatialai/gis/spherical_index.hpp",
+        "docs/s12-global-index-benchmark-report.md",
+        "scripts/fetch_geonames_global.sh",
+        "benchmarks/bench_spherical_index_dataset.cpp",
+        "modules/gis/include/spatialai/gis/geonames.hpp"
       ]
     },
     {

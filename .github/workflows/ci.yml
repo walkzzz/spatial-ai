@@ -256,7 +256,7 @@ jobs:
           -DSPATIALAI_WITH_SPATIALINDEX=OFF
           -DSPATIALAI_WITH_OPENCV=OFF
           -DSPATIALAI_WITH_OPEN3D=OFF
-          -DSPATIALAI_BUILD_BENCHMARKS=OFF
+          -DSPATIALAI_BUILD_BENCHMARKS=ON
           -DSPATIALAI_WARNINGS_AS_ERRORS=ON
 
       - name: Build
@@ -272,6 +272,17 @@ jobs:
           --gates scripts/quality_gates.json
           --output h3-quality-report.json
 
+      - name: Fetch public GeoNames cities1000 dataset
+        run: bash scripts/fetch_geonames_global.sh
+
+      - name: Global spherical-index benchmark (S12 / G5)
+        run: |
+          ./build-h3/benchmarks/bench_spherical_index_dataset | tee global-index-benchmark.txt
+          {
+            echo "### Global spherical-index benchmark (S12 / G5)"
+            cat global-index-benchmark.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload H3 artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -280,6 +291,7 @@ jobs:
           path: |
             build-h3/ctest-junit.xml
             h3-quality-report.json
+            global-index-benchmark.txt
           if-no-files-found: ignore
 
   radiance-field:

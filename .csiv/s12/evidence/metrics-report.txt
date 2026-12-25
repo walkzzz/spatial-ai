@@ -1,0 +1,4 @@
+# 度量周报
+
+没有 .csiv/metrics.json 历史，先用 `--input` + `--write` 采一次数。
+

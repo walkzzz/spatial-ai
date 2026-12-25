@@ -1,0 +1,1 @@
+在 PowerShell 双引号字符串中向 wsl bash -lc 内联 rc=\$? 被转义/展开，出现 [ -eq: unary operator expected 且 rc 为空。处置：S12 全部构建/验证脚本落盘 .csiv/s12/*.sh 后经 wsl bash 执行，避免复杂内联转义。

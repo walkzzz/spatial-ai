@@ -1,0 +1,33 @@
+-- stale test count 118 项 (expect 0):
+-- 127 test count documented:
+docs/testing-system.md:4
+docs/roadmap.md:1
+-- 122 zero-dep count documented:
+docs/testing-system.md:4
+docs/roadmap.md:1
+-- D14 / S12 / §16 / s12 report cross-links:
+1
+1
+1
+README.md:1
+docs/README.zh-CN.md:2
+docs/roadmap.md:3
+docs/sprints.md:1
+docs/decisions.md:1
+docs/environment-matrix.md:1
+docs/value-ledger.json:1
+-- geonames API documented in header:
+4
+-- G5 closed in roadmap:
+1
+-- value ledger ISpatialIndex stays L1:
+2
+-- benchmark evidence:
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20
+h3_available=1
+parity=ok
+criterion=ok
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20
+h3_available=0
+parity=ok
+criterion=ok

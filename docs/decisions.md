@@ -477,6 +477,43 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D14 — 公开 GeoNames 全球城市数据集球面索引基准（S12 / G5，2026-12-25）
+
+- **背景**: S7 的 H3/geohash 正确性验证只有小型夹具与 7 点锚定；D9 revisit trigger 与 roadmap G5
+  要求公开全球数据（OSM/GeoNames，10⁵+ 点）上的构建/查询性能对照。S12 需要在零依赖前提下给出
+  可复算证据，同时避免把「正确性通过」误写成「性能达标」或把 `ISpatialIndex` 虚升 L2。
+- **Decision**:
+  1. **数据固定与不 vendor**：新增 `scripts/fetch_geonames_global.sh`，固定镜像 commit
+     `f116e7280babe97675646beb4d24c8e4bc4565f7` 的 GeoNames `cities1000.txt`（23,121,235 bytes，
+     135,233 行），SHA-256 `2da58594ccb70088a3ecefa18acf50ee129b5e05c3db207e668bfffb27bdf6ae`；
+     文件落 `benchmarks/data/`（gitignored），支持 `--verify-only`。
+  2. **零依赖解析器**：新增公开 API `parse_geonames_cities` / `load_geonames_cities`
+     （`geonames.hpp/.cpp`），读前 15 列（id/name/lat/lon/country/population），空行忽略、
+     畸形行跳过并统计；`data==nullptr && size>0` → `InvalidArgument`，缺失文件 → `NotFound`。
+  3. **基准口径**：`bench_spherical_index_dataset` 在全部 135,233 城市上以固定种子 `20261225`
+     构造 100 查询（80 真实城市 + 20 全球均匀），对照基准内置暴力 oracle、`GeohashSphericalIndex`
+     与可选 `H3SphericalIndex`；报告构建耗时、10/100/1000 km 半径与 2° 包围盒（跨日界线）
+     命中均值/延迟 P50/P85/P95、nearest 延迟；半径/包围盒按 id 排序校验和、最近邻按 id + 距离
+     ≤1e-6 m 做逐项 parity。H3 未编译时 `h3_available=0`，不造数。
+  4. **等级与宣称**：G5 公开基准证据闭环；`ISpatialIndex` 维持 **L1**（L2 仍要求 R*-tree/PostGIS）；
+     H3 的半径 >40 环（约 6.8 km）全表回退、bbox/nearest 全表扫描限制如实写入报告与台账
+     `next_action`，不把 H3 称作性能组件。
+  5. **CI**：`h3-backend` 作业启用 benchmarks、拉取固定公开数据并运行该基准，产物上传
+     `global-index-benchmark.txt`；零依赖 `ci` preset 不下载数据、不受影响。
+- **Alternatives**: (a) 使用每日更新的官方 dump 直接做基准——不可复现且哈希每日变化，否决；
+  (b) vendor 23 MB 文本入库——体积与许可/更新负担大，否决；(c) 只跑 geohash 不接 H3——无法回答
+  G5 对 H3 的公开性能对照，否决；(d) 顺手把 `ISpatialIndex` 标 L2——无 R*-tree/PostGIS 真实后端，
+  虚升否决。
+- **Consequences**: 零依赖测试 118→122、双后端 123→127；公开数据基准 parity=ok
+  （`criterion=ok`），geohash 10/100 km 半径 P50 15 µs / 67.8 µs（暴力 5.50 / 5.51 ms），
+  H3 半径 P50 ≈16.9 ms（>6.8 km 全表回退，慢于暴力参考）；看板维持
+  `l1_plus=3`、`l2_plus=1`、`seam_coverage=value_realization_rate=0.60`；报告
+  [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)。
+- **Revisit trigger**: 实现 H3 多分辨率/大半径自适应或 nearest 空间剪枝后重跑本基准并更新台账；
+  接入 R*-tree/PostGIS 并对公开全球数据做平面/球面统一对照时评估 `ISpatialIndex` L2。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

@@ -1,0 +1,1 @@
+首轮 build/s12 报 run_radius/run_bbox 形参为 const ISphericalIndex&，而基准内置暴力参考未继承该接口。根因：run_radius/run_bbox 未模板化。处置：两函数改为 template<typename IndexT>；重构建 rc=0，127/127 通过。

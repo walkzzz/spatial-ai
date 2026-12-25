@@ -18,6 +18,12 @@ target_link_libraries(bench_imu_factor_graph PRIVATE SpatialAI::slam SpatialAI::
 add_executable(bench_spatial_index bench_spatial_index.cpp)
 target_link_libraries(bench_spatial_index PRIVATE SpatialAI::gis SpatialAI::compile_options)
 
+# Public GeoNames global-cities spherical-index benchmark (S12 / G5).
+add_executable(bench_spherical_index_dataset bench_spherical_index_dataset.cpp)
+target_link_libraries(bench_spherical_index_dataset PRIVATE SpatialAI::gis SpatialAI::compile_options)
+target_compile_definitions(bench_spherical_index_dataset PRIVATE
+  SPATIALAI_BENCH_DATA_DIR="${PROJECT_SOURCE_DIR}/benchmarks/data")
+
 # Radiance-field benchmark: 3DGS PLY load, query_batch speedup and render quality (S4).
 add_executable(bench_radiance_field bench_radiance_field.cpp)
 target_link_libraries(bench_radiance_field PRIVATE SpatialAI::reconstruction SpatialAI::compile_options)

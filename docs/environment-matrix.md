@@ -454,3 +454,27 @@ Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.m
 无真实 VLA 后端（见 [s11-language-token-vln-report.md](s11-language-token-vln-report.md)）。
 
 > 注：S11 结束后双后端测试总数为 123 项、默认零依赖构建为 118 项（S7/S8 的 96 项、S9 的 106 项、S10 的 118/113 项为当时历史记录）。
+
+## 16. S12 实测结果：公开 GeoNames 全球城市数据集球面索引基准（2026-12-25）
+
+- 环境：WSL2 Ubuntu 24.04（g++ 13.3.0、CMake 3.28.3、Ninja）；Ceres 2.2.0、GTSAM 4.2.0、Eigen 3.4.0（与 §8–§14 同版本）；Clang 18.1.3；H3 本机 `/home/dev/h3-local/usr`（CI 用 Ubuntu `libh3-dev`）。
+- 构建配置：零依赖 `ci` preset（全 `WITH_*=OFF`，BENCHMARKS=OFF）和 `build/s12-zero-bench`（BENCHMARKS=ON，全 `WITH_*=OFF`）；双后端 + H3 `build/s12`（`-G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_PREFIX_PATH=/home/dev/h3-local/usr -DSPATIALAI_WITH_CERES=ON -DSPATIALAI_WITH_GTSAM=ON -DSPATIALAI_WITH_H3=ON -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON`）；`build/s12-gtsam`（GTSAM-only，BENCHMARKS=ON）；`build/s12-clang`（Clang 18，零依赖 + BENCHMARKS=ON）；`asan` preset。
+- 公开数据：`scripts/fetch_geonames_global.sh` 拉取固定镜像 commit `f116e7280babe97675646beb4d24c8e4bc4565f7` 的 GeoNames `cities1000.txt`（23,121,235 bytes、135,233 城市、SHA-256 `2da58594ccb70088a3ecefa18acf50ee129b5e05c3db207e668bfffb27bdf6ae`），`--verify-only` 通过；数据落 `benchmarks/data/`，不入库。
+- 基准口径：`bench_spherical_index_dataset` 100 查询（80 真实城市 + 20 全球均匀），暴力参考 / geohash / H3 逐项 parity；半径 10/100/1000 km、2° 跨日界线 bbox、nearest 报告 P50/P85/P95。
+
+| 检查 | 实测 |
+|---|---|
+| 零依赖构建（`ci` preset） | `/WX` 通过；**122/122**（118 既有 + 4 项 S12 GeoNames 解析/加载用例）；`H=1.0`、`mode=enforce`、`verdict=pass`；全仓格式 0 |
+| 零依赖 ASan（`asan` preset） | 通过；**122/122**，无 ASan/泄漏报错 |
+| 双后端 + H3 构建（Ceres+GTSAM+H3 ON，`/WX`） | 通过；**127/127**（122 零依赖 + 5 项 GTSAM IMU 守卫）；`SPATIALAI_HAS_H3=ON` |
+| GTSAM-only 本地复现（BENCHMARKS=ON） | 通过；**127/127** |
+| Clang 18 本地复现（零依赖 + BENCHMARKS=ON） | 通过；**122/122** |
+| 公开数据校验（`--verify-only`） | `ok cities1000.txt bytes=23121235`，SHA-256 一致 |
+| 全球基准（H3=ON，`build/s12`） | `cities=135233 accepted=135233 skipped=0 queries=100`；`h3_available=1 parity=ok criterion=ok`；构建 geohash 47.90 ms / H3 151.28 ms；10 km geohash P50 15 µs（暴力 5.50 ms、H3 16.91 ms）；100 km geohash 67.8 µs（暴力 5.51 ms、H3 16.87 ms）；1000 km geohash P50 0.94 ms / P85 4.70 ms（H3 16.94 ms）；bbox geohash 55.5 µs（暴力 134 µs、H3 135 µs）；nearest geohash 4.57 ms、H3 5.91 ms |
+| 全球基准（H3=OFF，零依赖） | `cities=135233`；`h3_available=0 parity=ok criterion=ok`（geohash 与暴力参考逐项 parity） |
+| 价值看板 | `seams=5 l1_plus=3 l2_plus=1 seam_coverage=0.60 value_realization_rate=0.60 criterion_registration_rate=1.00`，`--check` rc=0（`ISpatialIndex` 维持 L1） |
+| 复现命令 | `bash scripts/fetch_geonames_global.sh --verify-only && ./build/s12/benchmarks/bench_spherical_index_dataset benchmarks/data/cities1000.txt 100` |
+
+**结论与边界**：G5 公开全球基准证据闭环，geohash/H3/暴力参考结果逐项 parity=ok；geohash 在 10/100 km 半径与 bbox 上体现显著索引收益；H3 半径 >40 环（约 6.8 km）回退全表扫描（P50 ≈16.9 ms，慢于暴力参考）、bbox/nearest 全表扫描的限制被公开数据量化。`ISpatialIndex` 维持 **L1**（L2 仍要求 R*-tree/PostGIS），不将 H3 宣称为性能组件（见 [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)）。
+
+> 注：S12 结束后双后端测试总数为 127 项、默认零依赖构建为 122 项（S7/S8 的 96 项、S9 的 106 项、S10 的 118/113 项、S11 的 123/118 项为当时历史记录）。

@@ -324,6 +324,31 @@
   多色地标渲染的向后兼容约束（空 `landmarks` 走旧单目标路径逐点一致）与语言套件判据
   （[decisions.md](decisions.md) D13）。
 
+### S12 — 公开 GeoNames 全球城市数据集球面索引基准（Phase 4 backlog G5）✅ 收口
+- **目标**：补齐 G5 / D9 revisit trigger——在公开 10⁵+ GeoNames 全球城市数据上给出
+  geohash/H3/暴力参考的构建与查询延迟、命中对照和逐项 parity，同时如实记录 H3 的性能限制。
+- **DoR**：S11 收口（基线 `a81a294`，零依赖 118/118、双后端 123/123，CI 连续三绿）；CSIV 1.8.0
+  私有副本重读 + doctor PASS + 成熟度检查（M1，gate_fit 有效）。
+- **任务**：RED（追加 4 项测试，零依赖编译失败）✅；零依赖 GeoNames 解析器
+  （`parse_geonames_cities` / `load_geonames_cities`，前 15 列、畸形行跳过计数、缺失文件 `NotFound`）✅；
+  `scripts/fetch_geonames_global.sh`（固定 commit + SHA-256 + `--verify-only`）✅；
+  `bench_spherical_index_dataset`（135,233 城市、100 查询、暴力 oracle/geohash/H3、半径
+  10/100/1000 km + 2° 跨日界线 bbox + nearest、P50/P85/P95、parity）✅；CI h3-backend 启用
+  benchmarks + 拉取公开数据 + 运行基准 ✅；报告
+  [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md) + D14 ✅。
+- **DoD**：零依赖 122/122 ✅、双后端 127/127（含 H3）✅、GTSAM-only 127/127 ✅、ASan 122/122 ✅、
+  Clang 18 122/122 ✅、`/WX` 零告警 ✅；公开数据校验 SHA-256 一致 ✅；基准
+  `cities=135233 skipped=0 h3_available=1 parity=ok criterion=ok` ✅；零依赖基准
+  `h3_available=0 parity=ok` ✅；`H=1.0 verdict=pass`、格式 0、价值看板
+  `l1_plus=3`、`value_realization_rate=0.60` 维持 ✅。
+- **结果摘要**：geohash 构建 47.90 ms、H3 151.28 ms；10 km 半径 geohash P50 15 µs
+  （暴力 5.50 ms、H3 16.91 ms），100 km 67.8 µs（暴力 5.51 ms、H3 16.87 ms），1000 km
+  geohash P50 0.94 ms / P85 4.70 ms；2° bbox geohash 55.5 µs（暴力 134 µs、H3 135 µs）；
+  nearest geohash 4.57 ms、H3 5.91 ms（均线性扫描）；三后端命中均值一致
+  （6.54 / 264.52 / 11053.18，bbox 305.47），parity 逐项通过。
+- **Θ 修订**：确定 G5 数据固定/校验/不 vendor 口径、零依赖解析器公开 API 契约与基准 parity/
+  限制披露要求；`ISpatialIndex` 维持 L1，不因正确性验证或公开基准而虚升（[decisions.md](decisions.md) D14）。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。

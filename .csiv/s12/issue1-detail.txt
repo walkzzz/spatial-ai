@@ -1,0 +1,1 @@
+geonames_parser_handles_empty_and_null_buffers 首版对 &byte,1 期望 InvalidArgument，但按规格非空畸形数据应跳过并返回空结果；仅 nullptr+size>0 为 InvalidArgument。处置：测试改为 nullptr,1 断言 InvalidArgument，并追加非空单字节缓冲返回空且 skipped=1 的断言；重跑 122/122 全绿。

@@ -155,6 +155,26 @@ All notable changes to this project are documented here. The format follows
   `docs/s11-language-token-vln-report.md`, ADR D13, environment-matrix section 15; evidence in
   `.csiv/s11/`.
 
+- S12: public GeoNames global-cities spherical-index benchmark (G5) — zero-dependency
+  `geonames.hpp/.cpp` parser (`parse_geonames_cities` / `load_geonames_cities`, first 15 columns,
+  skipped malformed rows counted, `NotFound` for missing files, `InvalidArgument` for null+non-zero
+  buffers); `scripts/fetch_geonames_global.sh` pins GeoNames `cities1000.txt` (135,233 cities,
+  23,121,235 bytes, SHA-256 `2da5859...`, raw GitHub commit `f116e72...`, not vendored);
+  `bench_spherical_index_dataset` runs 100 fixed-seed queries (80 sampled cities + 20 global uniform)
+  against a brute-force oracle, `GeohashSphericalIndex` and optional `H3SphericalIndex`, reporting
+  build time, 10/100/1000 km radius and 2-degree antimeridian-aware bbox hit averages and P50/P85/P95
+  latencies, nearest-neighbour latency, and exact parity (sorted-id checksums + nearest id and
+  distance <= 1e-6 m). Results on 135,233 cities: parity=ok with h3_available=1; geohash build
+  47.90 ms, H3 151.28 ms; 10 km geohash P50 15 us (brute force 5.50 ms, H3 16.91 ms), 100 km
+  67.8 us (5.51 ms / 16.87 ms), 1000 km geohash P50 0.94 ms / P85 4.70 ms; 2-degree bbox geohash
+  55.5 us (brute 134 us, H3 135 us); nearest geohash 4.57 ms / H3 5.91 ms (linear scans). H3 falls
+  back to a full bucket scan above 40 rings (~6.8 km), which is reported as a limitation;
+  `ISpatialIndex` stays at L1 (`l1_plus=3`, `seam_coverage=value_realization_rate=0.60`,
+  `l2_plus=1`). 4 new tests (122 total zero-dependency, 127 with GTSAM guards); h3-backend CI job now
+  fetches the public dataset and runs the benchmark; report
+  `docs/s12-global-index-benchmark-report.md`, ADR D14, environment-matrix section 16; evidence in
+  `.csiv/s12/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's
