@@ -26,7 +26,7 @@ package, optional dependencies and presets.
 | `reasoning` | `SpatialAI::reasoning` | §3.2 空间推理 | qualitative relations, 3D scene graph |
 | `generation` | `SpatialAI::generation` | §3.3 空间生成 | generator interface, SDS schedule |
 | `reconstruction` | `SpatialAI::reconstruction` | §3.4 3D 重建与隐式表示 | triangulation, reprojection, Gaussian splats |
-| `slam` | `SpatialAI::slam` | §3.5 SLAM 与多视图几何 | constant-velocity odometry, pose graph |
+| `slam` | `SpatialAI::slam` | §3.5 SLAM 与多视图几何 | constant-velocity odometry, pose graph, IMU preintegration / GTSAM IMU factor graph |
 | `embodied` | `SpatialAI::embodied` | §3.6 具身智能与导航 | occupancy grid, A* planner |
 | `gis` | `SpatialAI::gis` | §3.7 空间数据与检索 | geohash, WGS84/ECEF, spatial index |
 
@@ -104,6 +104,7 @@ spatial-ai/
 - [Value dashboard](docs/value-dashboard.md) — seam levels, value realisation rate (generated from `docs/value-ledger.json`)
 - [S8 dual-loop audit](docs/s8-dual-loop-audit.md) — maturity three questions, Phase 3 exit check, gate exemptions
 - [S9 pose-graph g2o benchmark](docs/s9-pose-g2o-report.md) — zero-dependency g2o reader (SE2 / SE3:QUAT) and public-dataset Ceres vs GTSAM vs relaxation comparison
+- [S10 IMU factor-graph report](docs/s10-imu-factor-graph-report.md) — zero-dependency IMU preintegration and GTSAM IMU factor graph (ATE / bias / latency on a synthetic helix; `PoseGraphSolver` L2)
 - [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
 - [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
 - [Decisions](docs/decisions.md) — ADRs: S0-first / L3 / incremental comments / GTSAM-first / R-tree-first

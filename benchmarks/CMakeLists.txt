@@ -10,6 +10,10 @@ target_link_libraries(bench_pose_graph PRIVATE SpatialAI::slam SpatialAI::compil
 add_executable(bench_pose_graph_dataset bench_pose_graph_dataset.cpp)
 target_link_libraries(bench_pose_graph_dataset PRIVATE SpatialAI::slam SpatialAI::compile_options)
 
+# IMU factor-graph benchmark: synthetic analytic helix, pose-only vs IMU-aided ATE and bias (S10).
+add_executable(bench_imu_factor_graph bench_imu_factor_graph.cpp)
+target_link_libraries(bench_imu_factor_graph PRIVATE SpatialAI::slam SpatialAI::compile_options)
+
 # Backend comparison: flat scan vs R-tree when libspatialindex was discovered.
 add_executable(bench_spatial_index bench_spatial_index.cpp)
 target_link_libraries(bench_spatial_index PRIVATE SpatialAI::gis SpatialAI::compile_options)

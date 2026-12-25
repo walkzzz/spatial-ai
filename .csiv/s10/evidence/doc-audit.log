@@ -1,0 +1,24 @@
+-- stale test counts (expect 0 hits for 96 项 outside history):
+-- 118 test count documented:
+docs/testing-system.md:4
+docs/roadmap.md:1
+-- 113 zero-dep count documented:
+docs/testing-system.md:4
+docs/roadmap.md:1
+-- D12 / S10 / §14 / s10 report cross-links:
+1
+1
+1
+README.md:1
+docs/README.zh-CN.md:2
+docs/roadmap.md:3
+docs/sprints.md:1
+docs/decisions.md:1
+docs/environment-matrix.md:1
+docs/value-ledger.json:1
+-- imu API documented in header:
+4
+-- G4 closed in roadmap:
+1
+-- value ledger L2:
+1

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "updated": "2026-12-25",
-  "sprint": "S9-POSE-G2O-BENCH",
+  "sprint": "S10-IMU-FACTOR-GRAPH",
   "level_definition": {
     "L0": "参考算法（内置零依赖实现）",
     "L1": "可用后端：真实后端 /WX 通过全部测试 + 至少一个公开数据集或基准对照报告 + 默认零依赖构建不受影响 + 双语三级注释齐备",
@@ -17,15 +17,15 @@
     {
       "seam": "PoseGraphSolver",
       "module": "slam",
-      "level": "L1",
-      "target": "L2（GTSAM 因子图含 IMU）",
-      "level_rationale": "Ceres 2.2.0 与 GTSAM 4.2.0 真库均通过 /WX 构建与全部测试，默认零依赖构建不受影响；S9 补齐公开 g2o 数据集对照（4 个公开数据集，含回环 1661 节点 3D 图上 Ceres/GTSAM 终值相对差 3.0×10⁻⁷）；Auto 工厂与显式回退有测试锁定；双语三级注释齐备。",
+      "level": "L2",
+      "target": "L3（增量平滑 ISAM2）",
+      "level_rationale": "Ceres 2.2.0 与 GTSAM 4.2.0 真库均通过 /WX 构建与全部测试，默认零依赖构建不受影响；S9 补齐公开 g2o 数据集对照（4 个公开数据集，含回环 1661 节点 3D 图上 Ceres/GTSAM 终值相对差 3.0×10⁻⁷）；S10 接入 GTSAM IMU 预积分因子（ImuFactor + ConstantBias + 速度先验 + LM）并在合成解析螺旋轨迹上给出成对 ATE/偏置/延迟证据：ATE 0.1219 m → 0.0075 m（相对初值 16.2×，相对纯位姿图 0.077×），陀螺偏置误差 0.0023 rad/s、加计偏置误差 0.0206 m/s²，满足 L2「GTSAM 因子图（含 IMU）」定义；Auto 工厂与显式回退有测试锁定；双语三级注释齐备。",
       "criterion_id": "D4",
-      "criterion": "公开数据集对照 + 合成基准：成对报告初值/终值残差（P50/P85/P95）、reduction 与延迟 P50/P85/P95，且真后端与内置松弛 parity、Ceres 与 GTSAM 终值相对差 ≤10⁻³",
+      "criterion": "公开数据集对照 + 合成基准：成对报告初值/终值残差（P50/P85/P95）、reduction 与延迟 P50/P85/P95，且真后端与内置松弛 parity、Ceres 与 GTSAM 终值相对差 ≤10⁻³；L2 附加判据（S10）：IMU 因子图在解析螺旋轨迹上 ATE 相对初值下降 ≥4×、相对纯位姿图 ≥2×，常值陀螺/加计偏置估计误差有界，固定节点零漂移，零依赖预积分 delta 与 GTSAM PIM 一致（≤10⁻⁵）",
       "criterion_met": true,
-      "measured": "合成 4 节点回环图：Ceres/GTSAM 终值误差为松弛 0.7525 倍（不变）。公开 g2o 数据集（S9）：parking-garage.g2o（SE3:QUAT，1661 顶点/6275 边）初值 16725.44 → Ceres 1.2683886 / GTSAM 1.2683882（相对差 3.0×10⁻⁷）/ 松弛 17.69，P50 延迟 485/140/39 ms；pose2example.txt（SE2，11 顶点/12 边）初值 6.852 → Ceres 1.09893 / GTSAM 1.09903 / 松弛 1.5644；victoriaPark/cityTrees reduced 1k 为隐式纯链（初值残差 0，仅证规模与延迟）",
-      "gap": "GTSAM IMU 预积分因子未接（G4 余项，故严格口径维持 L1）；两后端信息矩阵仅对角白化；KITTI 原始子集、EDGE3/VERTEX2 方言未覆盖",
-      "next_action": "Phase 4（G4 余项）：接入 GTSAM IMU 预积分因子后在合成/公开 IMU 数据上验证并评估 L2",
+      "measured": "公开 g2o 数据集（S9）：parking-garage.g2o（SE3:QUAT，1661 顶点/6275 边）初值 16725.44 → Ceres 1.2683886 / GTSAM 1.2683882（相对差 3.0×10⁻⁷）/ 松弛 17.69，P50 延迟 485/140/39 ms；pose2example.txt 初值 6.852 → Ceres 1.09893 / GTSAM 1.09903 / 松弛 1.5644；victoriaPark/cityTrees reduced 1k 为隐式纯链（初值残差 0，仅证规模与延迟）。IMU 因子图（S10，合成螺旋 17 节点/16 IMU 边/4 稀疏关键帧边）：ATE 初值 0.1219 m、纯位姿图 0.0977 m、IMU 因子图 0.0075 m（下降 16.2×，相对纯位姿图 0.077×），旋转 ATE 0.0360 → 0.0053 rad；陀螺偏置误差 0.0023 rad/s、加计偏置误差 0.0206 m/s²、首节点速度误差已由单测断言 <0.05 m/s；优化延迟 P50 3.49 / P85 5.35 / P95 6.75 ms（纯位姿图 P50 0.36 ms）；零依赖预积分与 GTSAM PIM 在变输入流上最大差 |dR|=3.7×10⁻⁷、|dV|=9.1×10⁻⁷、|dP|=1.8×10⁻⁷（常值输入 2×10⁻¹⁵）",
+      "gap": "IMU 仅合成螺旋轨迹验证（未接 KITTI/公开 IMU 数据集）；两后端信息矩阵仅对角白化；KITTI 原始子集、EDGE3/VERTEX2 方言未覆盖；ISAM2 增量平滑（L3）未接",
+      "next_action": "Phase 4：接公开 IMU 数据集（如 KITTI 子集）复核 L2 结论，评估 ISAM2 增量平滑（L3）",
       "evidence": [
         "docs/sprints.md",
         "docs/decisions.md",
@@ -34,7 +34,11 @@
         "docs/s9-pose-g2o-report.md",
         "benchmarks/bench_pose_graph_dataset.cpp",
         "scripts/fetch_g2o_datasets.sh",
-        "modules/slam/include/spatialai/slam/g2o.hpp"
+        "modules/slam/include/spatialai/slam/g2o.hpp",
+        "docs/s10-imu-factor-graph-report.md",
+        "modules/slam/include/spatialai/slam/imu.hpp",
+        "modules/slam/src/imu.cpp",
+        "benchmarks/bench_imu_factor_graph.cpp"
       ]
     },
     {

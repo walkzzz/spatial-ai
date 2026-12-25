@@ -40,6 +40,9 @@ quality-report.json
 # Public g2o datasets fetched by scripts/fetch_g2o_datasets.sh (pinned, not vendored)
 benchmarks/data/
 
+# Local CSIV skill copies installed by skillhub (tooling, not project source)
+.csiv/tools/
+
 # Local assistant workspace data
 .workbuddy/
 

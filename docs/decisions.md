@@ -395,6 +395,50 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D12 — GTSAM IMU 预积分因子图口径（`PoseGraphSolver` 升 L2）
+
+- **Status**: Accepted（2026-12-25，S10，CSIV 1.4.23）
+- **Context**: Roadmap §3 把 `PoseGraphSolver` 的 L2 定义为「GTSAM 因子图（含 IMU）」；S9 完成公开
+  g2o 数据集对照后仍缺 IMU 预积分因子（G4 余项）。IMU 集成涉及：零依赖预积分与 GTSAM
+  `PreintegratedImuMeasurements` 的口径/数值差、GTSAM 键布局与固定节点无常量参数块、GTSAM LM 对
+  `Values` 中孤立键的消元一致性检查、初始速度估计与偏置先验，以及零依赖构建不得引入 GTSAM 依赖。
+- **Decision**:
+  1. 零依赖 `preintegrate_imu_samples`：右端点欧拉、i 系增量（`Δp += Δv·dt + 0.5·ΔR·a·dt²`、
+     `Δv += ΔR·a·dt`、`ΔR = ΔR·so3_exp(ω·dt)`，样本已扣常值偏置）；校验有限性、≥2 样本、时间戳
+     严格递增、噪声密度/先验 σ>0，失败返回 `InvalidArgument`。始终编译，不引入新依赖。
+  2. 零依赖 delta 与 GTSAM `TangentPreintegration` 允许 ≤10⁻⁵ 数值差（实测变输入流
+     `|dR|=3.7×10⁻⁷`、`|dV|=9.1×10⁻⁷`、`|dP|=1.8×10⁻⁷`；常值输入 ≤2×10⁻¹⁵）。
+  3. GTSAM IMU 因子图（`make_imu_factor_graph_solver()` 返回 `"gtsam-imu"`，仅 `SPATIALAI_USE_GTSAM`
+     编译）：键布局位姿 `[0,N)`、速度 `[N,2N)`、常值偏置 `2N`；因子 = `BetweenFactor<Pose3>`（对角线
+     精度）+ `ImuFactor` + 偏置先验 `PriorFactor<ConstantBias>`（σ 顺序 `[accel×3, gyro×3]`）+
+     首节点速度先验 `PriorFactor<Vector3>`；固定节点用 `Constrained::All(6)` 先验并在优化后逐位恢复；
+     至少一个固定节点（否则 `FailedPrecondition`）；空图 `FailedPrecondition`、负迭代 `InvalidArgument`、
+     非有限/非正参数 `InvalidArgument`。
+  4. 孤立键不写入 `Values`：仅「被固定先验/合法位姿边/合法 IMU 边引用」的位姿键与「首节点速度先验 +
+     合法 IMU 边端点」的速度键进入 `Values`，避免 GTSAM LM 抛 `InconsistentEliminationRequested`。
+  5. 初始速度由预积分校正估计：`v_i = (p_j - p_i)/dt - 0.5·g·dt - R_i·Δp_imu/dt`，
+     `v_j = v_i + g·dt + R_i·Δv_imu`，多边端点取平均；非法 IMU 边（越界/自环/<2 样本/时间戳问题/非有限）
+     跳过并计入 `imu_edges_skipped`。
+  6. 零依赖构建无 IMU 优化回退：工厂返回 `nullptr`，`ImuPoseGraph::optimize()` 返回 `FailedPrecondition`；
+     不谎称可优化，不引入新依赖。
+  7. 螺旋基准与单测数据设计：位姿节点带确定性噪声（平移 ~0.08–0.12 m、旋转 ~0.025–0.035 rad），
+     位姿边改为每 4 节点一条稀疏关键帧边（平移 ~0.01 m、旋转 ~0.003 rad 噪声，信息对角旋转 400 /
+     平移 100），使 IMU 主导轨迹且常值偏置由稀疏精确锚点可观；`bench_imu_factor_graph` 与测试共用该设计。
+- **Alternatives**: (a) 直接把零依赖预积分喂给 GTSAM 仅做 `BetweenFactor` 约束（丢掉 `ImuFactor`
+  的偏置/速度联合估计，非真正 IMU 因子图）——否决，不满足 L2「GTSAM 因子图（含 IMU）」定义；
+  (b) 为固定节点改写 GTSAM 参数化（无常量参数块，需自定义 manifold/强先验）——成本高且易引入数值问题，
+  维持 `Constrained` 先验 + 事后逐位恢复；(c) 用 GTSAM `PreintegrationBase` 线性化点对齐替代零依赖
+  欧拉——保留两套实现并允许 ≤10⁻⁵ 数值差即可验证口径一致，不增加耦合。
+- **Consequences**: 合成螺旋轨迹上 ATE 0.1219 m → 0.0075 m（相对初值 16.2×、纯位姿图 0.077×），
+  陀螺/加计偏置误差 0.0023 rad/s / 0.0206 m/s²，固定节点逐位不变，优化延迟 P50 3.49 ms；测试
+  106→118（零依赖 113）；`PoseGraphSolver` 在价值账本升 **L2**，看板 `l2_plus=1`（其余比率不变）；
+  报告 [s10-imu-factor-graph-report.md](s10-imu-factor-graph-report.md)。限制：仅合成数据、对角白化、
+  IMU 边离散化误差与固定节点实现口径，如实记录于报告 §5。
+- **Revisit trigger**: 接入 KITTI 等公开 IMU 数据集复核、需要完整 6×6 信息白化、或推进 L3
+  （ISAM2 增量平滑）时重报对照；若零依赖预积分与 GTSAM 差超过 10⁻⁵，需先对齐积分口径再更新容差。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

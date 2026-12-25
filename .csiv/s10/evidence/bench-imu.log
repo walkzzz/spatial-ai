@@ -1,0 +1,11 @@
+available=1 nodes=17 imu_edges=16 imu_dt=0.01 pose_dt=0.25 iterations=40 repeats=7
+initial_ate_m=0.121889 initial_rotation_ate_rad=0.0360223
+pose_only_ate_m=0.0977068 pose_only_rotation_ate_rad=0.0320934
+imu_ate_m=0.00753176 imu_rotation_ate_rad=0.00532949
+ate_reduction_imu_over_initial=16.1834 ate_ratio_imu_over_pose_only=0.0770853
+true_gyro_bias=0.02,-0.015,0.03 estimated_gyro_bias=0.021097,-0.0148716,0.0279751 gyro_bias_error_norm=0.00230655
+true_accel_bias=0.08,-0.05,0.06 estimated_accel_bias=0.0891479,-0.0316311,0.0621006 accel_bias_error_norm=0.020628
+pose_only_imu_edges_used=0 imu_edges_used=16 imu_edges_skipped=0
+pose_only_latency_ms_p50=0.355787 pose_only_latency_ms_p85=0.637925 pose_only_latency_ms_p95=1.0336
+imu_latency_ms_p50=3.49171 imu_latency_ms_p85=5.34978 imu_latency_ms_p95=6.75371
+status=ok

@@ -410,3 +410,25 @@ Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.m
 延迟分位数为 WSL2 单机测量，Ceres P85/P95 尾延迟受虚拟机调度抖动影响（见 [s9-pose-g2o-report.md](s9-pose-g2o-report.md)）。
 
 > 注：S9 结束后默认构建测试总数为 106 项（S7/S8 章节的 96 项为当时历史记录）。
+
+## 14. S10 实测结果：GTSAM IMU 预积分因子图（2026-12-25）
+
+- 环境：WSL2 Ubuntu 24.04（g++ 13.3.0、CMake 3.28.3、Ninja）；Ceres 2.2.0、GTSAM 4.2.0、Eigen 3.4.0（与 §8–§13 同版本）；Clang 18.1.3。
+- 构建配置：`build/s10` 用 `-G Ninja -DCMAKE_BUILD_TYPE=Release -DSPATIALAI_WITH_CERES=ON -DSPATIALAI_WITH_GTSAM=ON -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON`（`Eigen=ON OpenCV=OFF Ceres=ON GTSAM=ON SpatialIndex=ON H3=OFF Open3D=OFF`）；零依赖 `ci` 与 `asan` preset 全 `WITH_*=OFF`；`build/s10-clang` 零依赖 + `BENCHMARKS=ON`。
+- 关键口径：GTSAM `ImuFactor` + `imuBias::ConstantBias` + `PriorFactor<Vector3>` 速度先验 + 固定节点 `Constrained::All(6)` 事后逐位恢复；孤立键不写入 `Values`；初始速度由预积分校正估计（见 D12）。
+
+| 检查 | 实测 |
+|---|---|
+| 零依赖构建（`ci` preset） | `/WX` 通过；**113/113**（106 既有 + 7 项零依赖 IMU 用例）；`H=1.0`、`verdict=pass`；全仓格式 0 |
+| 零依赖 ASan（`asan` preset） | 通过；**113/113**，无 ASan/泄漏报错 |
+| 双后端构建（Ceres+GTSAM ON，`/WX`） | 通过；**118/118**（+5 项 GTSAM IMU 守卫用例） |
+| Clang 18 本地复现（零依赖 + BENCHMARKS=ON） | 通过；**113/113** |
+| `bench_imu_factor_graph --intervals 16 --repeats 7` | 17 节点 / 16 IMU 边 / 4 稀疏关键帧边；平移 ATE 初值 0.121889 → 纯位姿图 0.097707 → IMU **0.007532 m**（相对初值 16.18×、纯位姿图 0.0771×）；旋转 ATE 0.036022 → 0.005329 rad；陀螺偏置误差 0.002307 rad/s、加计偏置误差 0.020628 m/s²；延迟 P50 3.49 / P85 5.35 / P95 6.75 ms（纯位姿图 P50 0.36 ms） |
+| 零依赖 vs GTSAM 预积分 | 变输入流最大差 `|dR|=3.7×10⁻⁷`、`|dV|=9.1×10⁻⁷`、`|dP|=1.8×10⁻⁷`；常值输入 ≤2×10⁻¹⁵；测试容差 10⁻⁵ |
+| 价值看板 | `seams=5 l1_plus=2 l2_plus=1 seam_coverage=0.40 value_realization_rate=0.40 criterion_registration_rate=1.00`，`--check` rc=0 |
+
+**结论与边界**：合成解析螺旋轨迹上 IMU 因子图显著优于初值与纯位姿图、常值偏置估计误差有界、固定节点零漂移，
+`PoseGraphSolver` 在价值账本升 **L2**；限制为仅合成数据（未接公开 IMU 数据集）、对角白化、右端点欧拉离散误差
+（见 [s10-imu-factor-graph-report.md](s10-imu-factor-graph-report.md)）。
+
+> 注：S10 结束后双后端测试总数为 118 项、默认零依赖构建为 113 项（S7/S8 的 96 项与 S9 的 106 项为当时历史记录）。

@@ -119,6 +119,23 @@ All notable changes to this project are documented here. The format follows
   as scale/parsing evidence only; `PoseGraphSolver` stays at L1 (no IMU factors yet). Report
   `docs/s9-pose-g2o-report.md`, ADR D11, environment-matrix section 13; evidence in `.csiv/s9/`.
 
+- S10: GTSAM IMU preintegration factor graph — zero-dependency IMU preintegration
+  (`modules/slam/include/spatialai/slam/imu.hpp`, `src/imu.cpp`; `preintegrate_imu_samples` with
+  right-endpoint Euler, bias removal, finite/strictly-increasing-timestamp/positive-noise validation,
+  `InvalidArgument` on malformed input); `ImuFactorGraphSolver` seam with `make_imu_factor_graph_solver()`
+  returning the GTSAM backend (`"gtsam-imu"`) only under `SPATIALAI_USE_GTSAM` and `nullptr` otherwise;
+  GTSAM backend builds pose/velocity/constant-bias keys, `BetweenFactor<Pose3>` + `ImuFactor` +
+  `PriorFactor<ConstantBias>` + node-0 velocity prior + fixed-node `Constrained::All(6)` prior with
+  bit-exact restoration, skipping malformed IMU edges, omitting isolated keys from `Values` and seeding
+  velocities from preintegrated pose differences; `ImuPoseGraph` container; `bench_imu_factor_graph`
+  helix benchmark (17 nodes / 16 IMU edges / 4 keyframe pose edges): translation ATE 0.1219 m initial
+  and 0.0977 m pose-only -> 0.0075 m IMU (16.2x over initial, 0.077x of pose-only), rotation ATE
+  0.0360 -> 0.0053 rad, gyro bias error 0.0023 rad/s, accel bias error 0.0206 m/s^2, latency P50
+  3.49 ms; zero-dependency preintegration agrees with GTSAM PIM within 9.1e-7 (tolerance 1e-5);
+  12 new tests (118 total with GTSAM, 113 zero-dependency); `PoseGraphSolver` raised to L2 in
+  `docs/value-ledger.json` (dashboard `l2_plus=1`), report `docs/s10-imu-factor-graph-report.md`,
+  ADR D12, environment-matrix section 14; evidence in `.csiv/s10/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

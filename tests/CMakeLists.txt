@@ -14,6 +14,7 @@ add_executable(spatialai_tests
   test_radiance.cpp
   test_slam.cpp
   test_g2o.cpp
+  test_imu.cpp
   test_embodied.cpp
   test_gis.cpp)
 
@@ -36,6 +37,8 @@ if(SPATIALAI_HAS_CERES)
 endif()
 if(SPATIALAI_HAS_GTSAM)
   target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_GTSAM=1)
+  # S10: tests also compare zero-dependency preintegration against GTSAM's PIM directly.
+  target_link_libraries(spatialai_tests PRIVATE SpatialAI::gtsam)
 endif()
 if(SPATIALAI_HAS_SPATIALINDEX)
   target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_SPATIALINDEX=1)

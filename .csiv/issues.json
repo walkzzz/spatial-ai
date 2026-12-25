@@ -1,8 +1,8 @@
 {
-  "task_id": "S9-POSE-G2O-BENCH",
+  "task_id": "S10-IMU-FACTOR-GRAPH",
   "level": "M",
-  "project": "D:\\forWorkbuddy\\spatial-ai",
-  "finished_at": "2026-12-25T04:09:42Z",
+  "project": "/mnt/d/forWorkbuddy/spatial-ai",
+  "finished_at": "2026-12-25T05:21:23Z",
   "counts": {
     "blocker": 0,
     "major": 0,
@@ -10,14 +10,14 @@
     "nit": 0
   },
   "total": 0,
-  "closed": 52,
+  "closed": 58,
   "closed_counts": {
     "blocker": 0,
-    "major": 16,
-    "minor": 25,
-    "nit": 11
+    "major": 17,
+    "minor": 29,
+    "nit": 12
   },
-  "total_all": 52,
+  "total_all": 58,
   "blocking": false,
   "issues": [
     {
@@ -229,6 +229,19 @@
       "at": "2026-12-25T10:20:00Z"
     },
     {
+      "id": "ISS-issuesjsonl-4d2da124",
+      "severity": "major",
+      "stage": "GREEN",
+      "summary": "IMU 初始速度公式漏掉预积分比力项 R*delta_p/dt，z 向初速偏差约 1.23 m/s 致 LM 早停、ATE 0.125~0.129",
+      "detail": "初版 v_from = delta_t/dt - gravity*(0.5*dt) 漏掉 R_from*delta_p/dt；probe 证实初值代价约 5.4e6，LM 4 次迭代即停，ATE 0.125~0.129。处置：改用一次预积分的 PreparedImuEdge{duration,pim}，v_from=(p_to-p_from)/dt-0.5*g*dt-R_from*delta_p/dt，v_to=v_from+g*dt+R_from*delta_v，多边端点取平均；修复后基准 ATE 0.00753 m、陀螺/加计偏置误差 0.0023/0.0206，单测 imu_pose_graph_recovers_helix_pose_and_bias 与 imu_factor_graph_beats_pose_only_and_anchors 通过。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "IMU 预积分因子图的初始速度要用预积分 delta_p/delta_v 与重力联合校正，而非只扣重力项。",
+      "status": "closed",
+      "resolution": "改用一次预积分的 PreparedImuEdge 校正初始速度（v_i=(p_j-p_i)/dt-0.5*g*dt-R_i*delta_p/dt，v_j=v_i+g*dt+R_i*delta_v，多边取平均）；基准 ATE 0.00753 m，imu_pose_graph_recovers_helix_pose_and_bias 与 imu_factor_graph_beats_pose_only_and_anchors 锁定",
+      "at": "2026-12-25T09:45:00Z"
+    },
+    {
       "id": "ISS-issuesjsonl-82392973",
       "severity": "minor",
       "stage": "RETRO",
@@ -304,7 +317,7 @@
       "fix_hint": "所有尺寸乘法使用 uint64 溢出前检查，与 validate_navigation_observation 保持一致",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：render 以 uint64 溢出前比较后再分配；render 相关测试锁定",
-      "at": "2026-12-25T04:09:42Z"
+      "at": "2026-12-25T05:21:23Z"
     },
     {
       "id": "ISS-issuesjsonl-df12ed11",
@@ -317,7 +330,7 @@
       "fix_hint": "对外部可配数值参数统一做 finite+range 校验",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：VLA 策略与 episode 配置校验有限正步长/方向参数；embodied 测试锁定",
-      "at": "2026-12-25T04:09:42Z"
+      "at": "2026-12-25T05:21:23Z"
     },
     {
       "id": "ISS-issuesjsonl-24bd8919",
@@ -554,6 +567,58 @@
       "at": "2026-12-25T07:30:00Z"
     },
     {
+      "id": "ISS-issuesjsonl-d8592d22",
+      "severity": "minor",
+      "stage": "INIT",
+      "summary": "共享嵌套 CSIV 目录再次被并发升级 rmtree 清空（WinError 32），sync_publish --mode auto 失败；改用 skillhub install --dir 安装私有 1.4.23 副本",
+      "detail": "S10 开工读取嵌套副本 1.4.21 后执行 sync_publish.py --mode auto：remote 1.4.23，status=failed，shutil.rmtree(target_dir) 报 PermissionError WinError 32（另一进程占用），嵌套目录 @user_c9c99682/controlled-sdd-tdd-cybernetics-engineering 被清空为空目录（与 S9 复盘第 51 行同一故障模式复发）。处置：skillhub install controlled-sdd-tdd-cybernetics-engineering --namespace user_c9c99682 --force --dir . 安装私有副本到 .csiv/tools/@user_c9c99682/...（_meta.json 1.4.23），重读 SKILL.md，doctor.sh 输出 DOCTOR PASS；.csiv/tools/ 已加入 .gitignore 不提交入库。",
+      "source": "issues.jsonl",
+      "target": "skill",
+      "fix_hint": "共用 Skill 目录升级前先确认无并发会话占用；失败后检查目标目录是否被清空并用 --dir 安装私有副本继续。",
+      "status": "closed",
+      "resolution": "以 skillhub install --dir 安装私有 1.4.23 副本到 .csiv/tools/ 并 doctor PASS；.csiv/tools/ 已入 .gitignore，复盘/关闭/自我迭代全部改用私有副本",
+      "at": "2026-12-25T08:10:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-b40b50eb",
+      "severity": "minor",
+      "stage": "GREEN",
+      "summary": "GTSAM LM 报 InconsistentEliminationRequested：Values 含因子图未引用的孤立位姿/速度键",
+      "detail": "双后端测试多例报 'GTSAM IMU factor graph failed: An inference algorithm was called with inconsistent arguments'（gtsam::InconsistentEliminationRequested）。根因：优化前把所有位姿/速度节点都插入 gtsam::Values，但未连接任何因子（或被跳过的 IMU 边另一端）的节点没有出现在因子图中。处置：计算 pose_key_used（fixed ∪ 合法位姿边端点 ∪ 合法 IMU 边端点）与 velocity_key_used（节点 0 速度先验 ∪ 合法 IMU 边端点），只插入被引用的键，其余节点保留原位姿/初始速度；imu_solver_skips_invalid_imu_edges 与 pose-only 用例转绿。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "GTSAM LM 前确保 Values 中每个键都至少被一个因子引用，孤立节点不要写入 Values。",
+      "status": "closed",
+      "resolution": "仅把被固定先验/合法位姿边/合法 IMU 边引用的位姿键与（首节点速度先验∪合法 IMU 边端点）速度键写入 Values，孤立节点保留原状态；imu_solver_skips_invalid_imu_edges 与 IMU 螺旋用例通过（118/118）",
+      "at": "2026-12-25T09:20:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-49d5b2da",
+      "severity": "minor",
+      "stage": "GREEN",
+      "summary": "零依赖预积分与 GTSAM PIM 一致性测试容差 1e-9 过严（实测差 1.8e-7~9.1e-7）",
+      "detail": "imu_preintegration_matches_gtsam 在 /WX 双后端构建下失败。probe 实测同一变输入流（100 步）最大绝对差 |dR|=3.7e-7、|dV|=9.1e-7、|dP|=1.8e-7（GTSAM TangentPreintegration 内部偏置切空间级数）；常值输入流差 <=2e-15。处置：容差放宽为 1e-5 并在用例注释与报告中记录实测值；用例通过。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "跨实现数值一致性容差须先测实数再定；报告中必须写实测最大误差。",
+      "status": "closed",
+      "resolution": "probe 实测差 |dR|=3.7e-7/|dV|=9.1e-7/|dP|=1.8e-7 后把容差定为 1e-5 并在用例注释与报告记录；imu_preintegration_matches_gtsam 通过",
+      "at": "2026-12-25T10:00:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-e4487283",
+      "severity": "minor",
+      "stage": "GREEN",
+      "summary": "螺旋测试/基准的位姿边噪声与 IMU 权重同量级，导致真值附近优化仍被位姿噪声拉偏且偏置 z 不可观",
+      "detail": "probe5 显示真值初始化下 truth+edges 优化后 err=0.091、ATE≈0.034，陀螺偏置 z 估计 0.0095 vs 真值 0.03；IMU-only 时偏置不可观。处置：位姿边改为每 4 节点一条稀疏关键帧边，噪声平移 ~0.01 m、旋转 ~0.003 rad，信息对角旋转 400/平移 100；tests/test_imu.cpp 与 benchmarks/bench_imu_factor_graph.cpp 同步修改。结果 ATE 0.00753 m、陀螺偏置误差 0.0023、加计偏置误差 0.0206，所有断言通过。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "IMU 因子图合成验证需让关键帧位姿锚点精度远高于 IMU 噪声，且 IMU 主导轨迹以便常值偏置可观测。",
+      "status": "closed",
+      "resolution": "位姿边改每 4 节点稀疏关键帧边（平移 ~0.01 m、旋转 ~0.003 rad，信息对角旋转 400/平移 100），test_imu.cpp 与 bench_imu_factor_graph.cpp 同步；ATE 0.00753 m、偏置误差 0.0023/0.0206，全部断言通过",
+      "at": "2026-12-25T10:20:00Z"
+    },
+    {
       "id": "ISS-issuesjsonl-c71be85b",
       "severity": "nit",
       "stage": "VERIFY",
@@ -695,6 +760,19 @@
       "status": "closed",
       "resolution": "报告以 P50 为主并在 §5 记录 WSL 调度抖动；保留原始 dataset-bench.log/bench-pose-graph.log",
       "at": "2026-12-25T06:50:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-a91ca742",
+      "severity": "nit",
+      "stage": "VERIFY",
+      "summary": "新增 4 个 C++ 文件未按仓库 .clang-format 排版（145 行违规）",
+      "detail": "首次全仓 clang-format --dry-run --Werror 报 imu.hpp/imu.cpp/test_imu.cpp/bench_imu_factor_graph.cpp 145 行违规；clang-format -i 后重跑 format-check.sh 得 format_rc=0、0 行输出。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "写新 C++ 文件后先 clang-format -i 再进构建，避免 verify 阶段返工。",
+      "status": "closed",
+      "resolution": "4 个新 C++ 文件 clang-format -i 后重跑 .csiv/s10/format-check.sh：format_rc=0、全仓 0 违规",
+      "at": "2026-12-25T10:40:00Z"
     }
   ]
 }

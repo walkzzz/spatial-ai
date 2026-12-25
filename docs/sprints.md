@@ -278,6 +278,28 @@
   新增「大图（>64 节点）换稀疏正规方程 Cholesky、小图维持 DENSE_QR」的求解器选择规则；
   明确「生成树初值恰好零残差的纯链数据集不计入优化收益」的诚实口径。
 
+### S10 — GTSAM IMU 预积分因子图（2 周，Phase 4 backlog G4 余项）✅ 收口
+- **目标**：补齐 G4 余项——接入 GTSAM IMU 预积分因子（`ImuFactor` + 常值偏置 + 速度先验 + LM），
+  在合成解析螺旋轨迹上验证 ATE、偏置估计与固定节点锚定，评估 `PoseGraphSolver` 是否达 L2。
+- **DoR**：S9 收口（基线 `3ac4a64`，106/106，CI 连续三绿）；WSL 双后端前缀可用（Ceres 2.2.0 /
+  GTSAM 4.2.0）；CSIV 私有 1.4.23 副本 doctor PASS。
+- **任务**：零依赖 IMU 预积分（`imu.hpp`/`imu.cpp`：右端点欧拉、偏置扣除、有限/递增/噪声 σ 校验）✅；
+  `ImuFactorGraphSolver` 接缝 + GTSAM 后端（`make_imu_factor_graph_solver()`，键布局位姿/速度/偏置，
+  固定节点 `Constrained::All(6)` + 事后逐位恢复，孤立键不写入 `Values`）✅；
+  `ImuPoseGraph` 容器（校验索引/有限性/自环）✅；`bench_imu_factor_graph` 螺旋基准 ✅；
+  12 项新测试（106→118；零依赖 113：7 项零依赖 + 5 项 GTSAM 守卫）✅；
+  报告 [s10-imu-factor-graph-report.md](s10-imu-factor-graph-report.md) + D12 ✅。
+- **DoD**：零依赖 ci 构建 113/113 ✅、ASan 113/113 ✅、双后端构建 118/118 ✅、Clang 18 113/113 ✅、
+  `/WX` 零告警 ✅；基准落盘（`.csiv/s10/evidence/bench-imu.log`）✅；`H=1.0 verdict=pass`、格式 0、
+  价值看板复算 `l2_plus=1` ✅；`PoseGraphSolver` 升 **L2**（保留原 D4 L1 判据 + L2 附加判据）✅。
+- **结果摘要**：17 节点 / 16 段 IMU / 4 条稀疏关键帧位姿边螺旋轨迹上，平移 ATE 初值 0.1219 m、
+  纯位姿图 0.0977 m、IMU 因子图 **0.0075 m**（相对初值 16.2×、相对纯位姿图 0.077×）；旋转 ATE
+  0.0360 → 0.0053 rad；陀螺偏置误差 0.0023 rad/s、加计偏置误差 0.0206 m/s²；固定节点逐位不变；
+  优化延迟 P50 3.49 / P85 5.35 / P95 6.75 ms（纯位姿图 P50 0.36 ms）。
+- **Θ 修订**：确立 IMU 预积分口径（右端点欧拉、i 系增量、零依赖与 GTSAM PIM 差 ≤10⁻⁵）、GTSAM IMU
+  因子图键布局与「孤立键不写入 `Values`」、初始速度由预积分校正估计、零依赖构建不提供 IMU 优化回退
+  （[decisions.md](decisions.md) D12）。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。
