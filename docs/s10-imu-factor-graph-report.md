@@ -101,6 +101,7 @@ GTSAM 后端键布局：位姿 `[0, N)`、速度 `[N, 2N)`、常值偏置 `2N`�
 | 零依赖 `ci` preset（全 `WITH_*=OFF`） | g++ 13.3.0 | 113/113 | 通过，`/WX` 零告警 |
 | 零依赖 `asan` preset | g++ 13.3.0 | 113/113 | 无 ASan/泄漏报错 |
 | 双后端 `build/s10`（Ceres+GTSAM+BENCH，`/WX`） | g++ 13.3.0 | 118/118 | 通过，基准可运行 |
+| GTSAM-only 本地复现（`build/s10-gtsam`，与 CI GTSAM 作业同参数） | g++ 13.3.0 | 118/118 | 通过（修复 `std::vector<bool>` 触发的 `-Werror=null-dereference` 后） |
 | 零依赖 Clang 18 本地复现 | Clang 18.1.3 | 113/113 | 通过（含 BENCHMARKS=ON） |
 | clang-format 全仓 | — | — | 0 违规 |
 
