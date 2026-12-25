@@ -1,0 +1,9 @@
+[0/2] Re-checking globbed directories...
+[1/8] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o
+[2/8] Linking CXX static library modules/slam/libspatialai_slam.a
+[3/8] Linking CXX executable examples/example_pose_graph
+[4/8] Linking CXX executable benchmarks/bench_pose_graph
+[5/8] Linking CXX executable benchmarks/bench_pose_graph_dataset
+[6/8] Linking CXX executable apps/spatialai_cli/spatialai_cli
+[7/8] Linking CXX executable benchmarks/bench_imu_factor_graph
+[8/8] Linking CXX executable tests/spatialai_tests

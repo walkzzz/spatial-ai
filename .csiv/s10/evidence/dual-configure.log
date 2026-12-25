@@ -24,6 +24,6 @@
 --   Tests / Benchmarks  : ON / ON
 --   Optional deps       : Eigen=ON OpenCV=OFF Ceres=ON GTSAM=ON SpatialIndex=ON H3=OFF Open3D=OFF
 -- 
--- Configuring done (52.9s)
+-- Configuring done (56.2s)
 -- Generating done (0.8s)
 -- Build files have been written to: /mnt/d/forWorkbuddy/spatial-ai/build/s10

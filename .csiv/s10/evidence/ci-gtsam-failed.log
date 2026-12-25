@@ -1,0 +1,95 @@
+﻿GTSAM backend (optional, warn mode)	Build	﻿2026-12-25T05:25:16.6670870Z ##[group]Run cmake --build build-gtsam -j
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6671122Z ^[[36;1mcmake --build build-gtsam -j^[[0m
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6704556Z shell: /usr/bin/bash -e {0}
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6704719Z env:
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6704892Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6705165Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6705428Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6705686Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6705926Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6706170Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6706371Z ##[endgroup]
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:16.6807674Z [0/2] Re-checking globbed directories...
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:17.3848443Z [1/74] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/log.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:17.4795782Z [2/74] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/depth.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:17.5090117Z [3/74] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/camera.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:17.5323474Z [4/74] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/se3.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:17.7303037Z [5/74] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/spatial.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:17.9343297Z [6/74] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/config.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:18.1498727Z [7/74] Linking CXX static library modules/core/libspatialai_core.a
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:18.1583344Z [8/74] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/generation.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:18.1923325Z [9/74] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/pointcloud.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:18.2869162Z [10/74] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/scene_graph.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:18.3183045Z [11/74] Linking CXX static library modules/geometry/libspatialai_geometry.a
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:18.8083255Z [12/74] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/triangulation.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:18.9463553Z [13/74] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/representation.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:19.2403334Z [14/74] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/gaussian_splat_io.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:19.6273501Z [15/74] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/structured_latent.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:19.6773260Z [16/74] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/grid_map.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:20.3663057Z [17/74] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/g2o.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:20.4713020Z [18/74] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/slam.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:20.9053398Z [19/74] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/planner.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:20.9173135Z [20/74] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/geo.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:20.9863100Z [21/74] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/index.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:21.2993364Z [22/74] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:21.4463523Z [23/74] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/vla.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:21.5813614Z [24/74] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index_h3.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:21.6483387Z [25/74] Linking CXX static library modules/perception/libspatialai_perception.a
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:21.7299854Z [26/74] Linking CXX static library modules/reasoning/libspatialai_reasoning.a
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:21.7763253Z [27/74] Building CXX object tests/CMakeFiles/spatialai_test_main.dir/test_main.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:21.8343294Z [28/74] Linking CXX static library modules/generation/libspatialai_generation.a
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:21.9043388Z [29/74] Linking CXX static library modules/reconstruction/libspatialai_reconstruction.a
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:21.9163341Z [30/74] Linking CXX static library modules/embodied/libspatialai_embodied.a
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:22.4641785Z [31/74] Building CXX object examples/CMakeFiles/example_astar.dir/astar.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:22.5433197Z [32/74] Building CXX object examples/CMakeFiles/example_camera.dir/camera.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:22.6623075Z [33/74] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:22.8582392Z [34/74] Linking CXX static library modules/gis/libspatialai_gis.a
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:22.9829198Z [35/74] Building CXX object apps/spatialai_cli/CMakeFiles/spatialai_cli.dir/src/main.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:23.1207612Z [36/74] Building CXX object examples/CMakeFiles/example_structured_latent.dir/structured_latent.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:23.1322701Z [37/74] Building CXX object examples/CMakeFiles/example_pose_graph.dir/pose_graph.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:23.8093050Z [38/74] Building CXX object examples/CMakeFiles/example_vln_sim.dir/vln_sim.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:23.8143029Z [39/74] Building CXX object benchmarks/CMakeFiles/bench_pointcloud.dir/bench_pointcloud.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:24.3043169Z [40/74] Building CXX object benchmarks/CMakeFiles/bench_pose_graph.dir/bench_pose_graph.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:24.3533375Z [41/74] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_dataset.dir/bench_pose_graph_dataset.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:24.4493196Z [42/74] Linking CXX static library tests/libspatialai_test_main.a
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:25.5633275Z [43/74] Building CXX object benchmarks/CMakeFiles/bench_spatial_index.dir/bench_spatial_index.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:25.7302625Z [44/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_core.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:25.8653263Z [45/74] Building CXX object benchmarks/CMakeFiles/bench_imu_factor_graph.dir/bench_imu_factor_graph.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:26.0084616Z [46/74] Building CXX object benchmarks/CMakeFiles/bench_radiance_field.dir/bench_radiance_field.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:26.5427205Z [47/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_perception.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:26.7083435Z [48/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_geometry.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:26.7996345Z [49/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reasoning.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:27.4831108Z [50/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:27.6143898Z [51/74] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/pose_graph_backends.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:27.8653166Z [52/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reconstruction.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:28.4643165Z [53/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:29.2001824Z [54/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_radiance.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:29.3473009Z [55/74] Linking CXX executable examples/example_camera
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:29.4953039Z [56/74] Linking CXX executable examples/example_astar
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:29.6331476Z [57/74] Linking CXX executable examples/example_structured_latent
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:29.7200258Z [58/74] Linking CXX executable examples/example_vln_sim
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:29.7340371Z [59/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_g2o.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:29.8522997Z [60/74] Linking CXX executable benchmarks/bench_pointcloud
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:29.8613125Z [61/74] Linking CXX executable benchmarks/bench_spatial_index
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:29.9833545Z [62/74] Linking CXX executable benchmarks/bench_radiance_field
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0233380Z [63/74] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0253252Z FAILED: [code=1] modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o 
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0286916Z /usr/bin/c++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_CONTAINER_DYN_LINK -DBOOST_CONTAINER_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_REGEX_DYN_LINK -DBOOST_REGEX_NO_LIB -DBOOST_SERIALIZATION_DYN_LINK -DBOOST_SERIALIZATION_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DBOOST_TIMER_DYN_LINK -DBOOST_TIMER_NO_LIB -DSPATIALAI_USE_GTSAM=1 -I/home/runner/work/spatial-ai/spatial-ai/modules/slam/include -I/home/runner/work/spatial-ai/spatial-ai/build-gtsam/generated -I/home/runner/work/spatial-ai/spatial-ai/modules/core/include -I/home/runner/work/spatial-ai/spatial-ai/modules/geometry/include -isystem /usr/include/eigen3 -O3 -DNDEBUG -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -Werror -MD -MT modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o -MF modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o.d -o modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o -c /home/runner/work/spatial-ai/spatial-ai/modules/slam/src/imu.cpp
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0292721Z In file included from /usr/include/c++/15/vector:69,
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0293281Z                  from /home/runner/work/spatial-ai/spatial-ai/modules/core/include/spatialai/core/types.hpp:19,
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0293946Z                  from /home/runner/work/spatial-ai/spatial-ai/modules/slam/include/spatialai/slam/imu.hpp:24,
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0294521Z                  from /home/runner/work/spatial-ai/spatial-ai/modules/slam/src/imu.cpp:9:
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0296135Z In member function ‘std::_Bit_reference& std::_Bit_reference::operator=(bool)’,
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0298177Z     inlined from ‘virtual spatialai::Status spatialai::{anonymous}::GtsamImuFactorGraphSolver::optimize(std::vector<spatialai::PoseGraphNode>&, const std::vector<spatialai::PoseGraphEdge>&, const std::vector<spatialai::ImuEdge>&, const spatialai::ImuPreintegrationParams&, int, spatialai::ImuGraphResult*) const’ at /home/runner/work/spatial-ai/spatial-ai/modules/slam/src/imu.cpp:265:30:
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0299871Z /usr/include/c++/15/bits/stl_bvector.h:113:15: error: potential null pointer dereference [-Werror=null-dereference]
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0300762Z   113 |         *_M_p |= _M_mask;
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0301023Z       |         ~~~~~~^~~~~~~~~~
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0301499Z /usr/include/c++/15/bits/stl_bvector.h:113:9: error: potential null pointer dereference [-Werror=null-dereference]
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0302135Z   113 |         *_M_p |= _M_mask;
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0302371Z       |         ^~~~~
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.0302609Z cc1plus: all warnings being treated as errors
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.3457122Z [64/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:30.5659055Z [65/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:32.9058940Z [66/74] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_imu.cpp.o
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:32.9059430Z ninja: build stopped: subcommand failed.
+GTSAM backend (optional, warn mode)	Build	2026-12-25T05:25:32.9085094Z ##[error]Process completed with exit code 1.

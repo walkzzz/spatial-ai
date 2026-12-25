@@ -1,2 +1,6 @@
 [0/2] Re-checking globbed directories...
-ninja: no work to do.
+[1/5] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o
+[2/5] Linking CXX static library modules/slam/libspatialai_slam.a
+[3/5] Linking CXX executable examples/example_pose_graph
+[4/5] Linking CXX executable apps/spatialai_cli/spatialai_cli
+[5/5] Linking CXX executable tests/spatialai_tests

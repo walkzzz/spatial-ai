@@ -260,25 +260,26 @@ class GtsamImuFactorGraphSolver final : public ImuFactorGraphSolver {
 
       // GTSAM's LM elimination expects every Values key to appear in the factor graph;
       // isolated nodes are therefore omitted from Values and keep their original state.
-      std::vector<bool> pose_key_used(n, false);
-      std::vector<bool> velocity_key_used(n, false);
-      velocity_key_used[0] = true;  // velocity prior is anchored on node 0
+      // Plain byte flags (not vector<bool>) keep GCC 15's -Wnull-dereference quiet.
+      std::vector<char> pose_key_used(n, 0);
+      std::vector<char> velocity_key_used(n, 0);
+      velocity_key_used.at(0) = 1;  // velocity prior is anchored on node 0
       for (std::size_t i = 0; i < n; ++i) {
         if (nodes[i].fixed)
-          pose_key_used[i] = true;
+          pose_key_used[i] = 1;
       }
       for (const PoseGraphEdge& edge : edges) {
         if (edge.from >= 0 && edge.to >= 0 && static_cast<std::size_t>(edge.from) < n &&
             static_cast<std::size_t>(edge.to) < n) {
-          pose_key_used[static_cast<std::size_t>(edge.from)] = true;
-          pose_key_used[static_cast<std::size_t>(edge.to)] = true;
+          pose_key_used[static_cast<std::size_t>(edge.from)] = 1;
+          pose_key_used[static_cast<std::size_t>(edge.to)] = 1;
         }
       }
       for (const PreparedImuEdge& item : prepared) {
-        pose_key_used[item.from] = true;
-        pose_key_used[item.to] = true;
-        velocity_key_used[item.from] = true;
-        velocity_key_used[item.to] = true;
+        pose_key_used[item.from] = 1;
+        pose_key_used[item.to] = 1;
+        velocity_key_used[item.from] = 1;
+        velocity_key_used[item.to] = 1;
       }
 
       gtsam::NonlinearFactorGraph graph;
