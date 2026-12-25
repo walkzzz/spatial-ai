@@ -66,7 +66,7 @@
     "report": ".csiv/s9/执行报告.md",
     "clang": "106/106 (Clang 18.1.3, /WX; local reproduction of CI clang++ gate)"
   },
-  "remote_ci": "stage1: run 51723071274 @ 308405c 11/11 success (after fixing clang++ kSqrtHalf failure in first run 51721359965 @ d5d935b 10/11)",
+  "remote_ci": "2 consecutive greens: run 51723071274 @ 308405c (11/11), run 51723412897 @ 261bda5 (11/11); prior green run 51713240092 @ 503cb0d (11/11); first run 51721359965 @ d5d935b failed clang++ only (fixed in 308405c)",
   "retro": {
     "issues_total": 52,
     "issues_open": 0,
