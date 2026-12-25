@@ -7,7 +7,7 @@
   "task_card": ".csiv/s12/任务卡.md",
   "verification_matrix": ".csiv/s12/验证矩阵.md",
   "base_commit": "a81a294",
-  "head": "9ca1946",
+  "head": "f72be0b",
   "status": "done",
   "skill_version": "1.8.0 (private copy auto-synced via sync_publish --mode auto; doctor PASS; maturity M1 gate_fit effective; 度量 insufficient-data)",
   "started_at": "2026-12-25",
@@ -110,7 +110,7 @@
     "report": ".csiv/s12/执行报告.md",
     "clang": "122/122 (Clang 18.1.3, /WX; local reproduction of CI clang++ gate)"
   },
-  "remote_ci": "run 51752221801 @ 9ca1946: 11/11 success (H3 job fetched GeoNames dataset and ran global benchmark: h3_available=1 parity=ok criterion=ok)",
+  "remote_ci": "two consecutive greens: 51752221801 @ 9ca1946 (11/11), 51752628241 @ f72be0b (11/11)",
   "retro": {
     "issues_total": 65,
     "issues_open": 0,
@@ -134,7 +134,7 @@
   "history": [
     {
       "task_id": "S12-G5-GLOBAL-INDEX-BENCH",
-      "commit": "9ca1946",
+      "commit": "f72be0b",
       "report": ".csiv/s12/执行报告.md",
       "counts": {
         "blocker": 0,
