@@ -1,0 +1,5 @@
+gate-negative  mode=enforce policy=listed verdict=block blocking=['min_pass_rate'] failed=['min_pass_rate'] exempted=[] expired=[]
+gate-warn      mode=enforce policy=listed verdict=warn  blocking=[] failed=['min_diff_coverage'] exempted=[] expired=[]
+gate-exempted  mode=enforce policy=listed verdict=warn  blocking=[] failed=['min_diff_coverage'] exempted=['min_health'] expired=[]
+gate-expired   mode=enforce policy=listed verdict=block blocking=['min_health'] failed=['min_diff_coverage', 'min_health'] exempted=[] expired=['min_health']
+gate-legacy    mode=enforce policy=all    verdict=block blocking=['min_diff_coverage'] failed=['min_diff_coverage'] exempted=[] expired=[]

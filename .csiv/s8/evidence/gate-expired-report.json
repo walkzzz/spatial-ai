@@ -1,0 +1,108 @@
+{
+  "state_vector": {
+    "p": 1.0,
+    "c_delta": 0.5,
+    "d": null,
+    "e": null,
+    "tau": null,
+    "t_fb": null,
+    "f": null,
+    "source": {
+      "p": "cli",
+      "c_delta": "cli"
+    }
+  },
+  "normalised": {
+    "p": 1.0,
+    "c_delta": 0.5
+  },
+  "health": 0.6875,
+  "classification": "healthy",
+  "completeness": 0.4,
+  "collection": {
+    "exemptions_file": ".csiv/s8/evidence/tmp-expired-exemptions.json"
+  },
+  "warnings": [
+    "component 'd' unavailable; excluded from H (weight redistributed)",
+    "component 'e' unavailable; excluded from H (weight redistributed)",
+    "component 'tau' unavailable; excluded from H (weight redistributed)",
+    "component 't_fb' unavailable; excluded from H (weight redistributed)",
+    "component 'f' unavailable; excluded from H (weight redistributed)",
+    "health estimate based on only 40% of gate weight; treat H as provisional until missing components are instrumented"
+  ],
+  "gates": {
+    "mode": "enforce",
+    "verdict": "block",
+    "policy": "listed",
+    "enforce_gates": [
+      "min_health",
+      "min_pass_rate"
+    ],
+    "checks": [
+      {
+        "gate": "min_pass_rate",
+        "actual": 1.0,
+        "threshold": 1.0,
+        "op": ">=",
+        "status": "pass",
+        "enforced": true
+      },
+      {
+        "gate": "min_diff_coverage",
+        "actual": 0.5,
+        "threshold": 0.8,
+        "op": ">=",
+        "status": "fail",
+        "enforced": false
+      },
+      {
+        "gate": "max_escape_rate",
+        "actual": null,
+        "threshold": 0.08,
+        "op": "<=",
+        "status": "unknown",
+        "enforced": false
+      },
+      {
+        "gate": "max_feedback_minutes",
+        "actual": null,
+        "threshold": 10,
+        "op": "<=",
+        "status": "unknown",
+        "enforced": false
+      },
+      {
+        "gate": "max_flaky_rate",
+        "actual": null,
+        "threshold": 0.02,
+        "op": "<=",
+        "status": "unknown",
+        "enforced": false
+      },
+      {
+        "gate": "min_health",
+        "actual": 0.6875,
+        "threshold": 0.99,
+        "op": ">=",
+        "status": "fail",
+        "enforced": true
+      }
+    ],
+    "failed": [
+      "min_diff_coverage",
+      "min_health"
+    ],
+    "blocking": [
+      "min_health"
+    ],
+    "exempted": [],
+    "expired_exemptions": [
+      "min_health"
+    ],
+    "unknown": [
+      "max_escape_rate",
+      "max_feedback_minutes",
+      "max_flaky_rate"
+    ]
+  }
+}

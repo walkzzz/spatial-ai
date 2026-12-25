@@ -1,0 +1,2 @@
+ERROR: seams[0] (PoseGraphSolver): evidence missing on disk: docs/does-not-exist-s8.md
+VALUE-DASHBOARD FAIL: 1 problem(s)

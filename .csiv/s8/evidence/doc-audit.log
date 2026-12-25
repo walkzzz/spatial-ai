@@ -1,0 +1,15 @@
+-- stale --build-dir in testing-system (expect 0):
+0
+-- enforce_gates documented (expect >=1):
+docs/testing-system.md:4
+docs/decisions.md:3
+docs/s8-dual-loop-audit.md:6
+docs/sprints.md:2
+-- D10 / S8 / archive / dashboard sections:
+1
+1
+1
+README.md:1
+docs/README.zh-CN.md:1
+-- stale 51-test claims in live testing-system (expect only historical none):
+0

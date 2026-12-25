@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\scripts\quality_metrics.py", line 596, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\forWorkbuddy\spatial-ai\scripts\quality_metrics.py", line 503, in main
+    return self_test()
+           ^^^^^^^^^^^
+  File "D:\forWorkbuddy\spatial-ai\scripts\quality_metrics.py", line 426, in self_test
+    v_pg = evaluate_gates(w4, h4, pg, today="2026-12-25")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: evaluate_gates() got an unexpected keyword argument 'today'

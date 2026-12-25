@@ -1,52 +1,86 @@
 {
-  "task_id": "S7-H3-SPHERICAL-INDEX",
+  "task_id": "S8-DUAL-LOOP-AUDIT",
   "tier": "M",
   "stage": "DONE",
-  "goal": "GIS 接缝 L3：补齐球面/全球尺度索引接缝 ISphericalIndex，交付零依赖 GeohashSphericalIndex 与可选 libh3 后端 H3SphericalIndex，不改平面 ISpatialIndex",
-  "spec": ".csiv/s7/规格卡.md",
-  "task_card": ".csiv/s7/任务卡.md",
-  "verification_matrix": ".csiv/s7/验证矩阵.md",
-  "base_commit": "816b0ed",
-  "head": "8c526dd",
+  "goal": "双环成熟度三问自评、价值兑现率看板、门禁豁免台账、threshold 整定（warn→enforce 分级阻断）、roadmap 淘汰/归档评审；从严核对 Phase 3 退出条件",
+  "spec": ".csiv/s8/规格卡.md",
+  "task_card": ".csiv/s8/任务卡.md",
+  "verification_matrix": ".csiv/s8/验证矩阵.md",
+  "base_commit": "54c5ebb",
+  "head": "de0d8aa",
   "status": "done",
   "skill_version": "1.4.18",
   "started_at": "2026-12-25",
   "finished_at": "2026-12-25",
   "verify": {
-    "tests": "96/96",
-    "asan": "96/96 clean (asan+ubsan+fco)",
-    "h3_tests": "96/96 (SPATIALAI_WITH_H3=ON, libh3 4.1.0, SPATIALAI_TEST_HAS_H3=1)",
+    "tests": "96/96 (unchanged)",
+    "asan": "96/96 clean (unchanged)",
     "quality_verdict": "pass",
+    "gate_mode": "enforce",
+    "enforce_gates": ["min_health", "min_pass_rate"],
     "health": 1.0,
     "completeness": 0.15,
     "format_violations": 0,
     "vln_value_gap": 0.5,
-    "summary": ".csiv/s7/evidence/verify-summary.txt",
-    "h3_summary": ".csiv/s7/evidence-h3/verify-h3-summary.txt",
-    "report": ".csiv/s7/执行报告.md"
+    "self_test": "ok (5 new groups)",
+    "gate_cases": {
+      "negative_enforced": 2,
+      "warn_advisory": 0,
+      "active_exemption": 0,
+      "expired_exemption": 2,
+      "legacy_all_gates": 2
+    },
+    "value_dashboard": {
+      "seams": 5,
+      "l1_plus": 2,
+      "l2_plus": 0,
+      "seam_coverage": 0.40,
+      "value_realization_rate": 0.40,
+      "criterion_registration_rate": 1.00
+    },
+    "maturity": {
+      "dual_loop": "L3",
+      "phase3_exit": "not-met",
+      "ci_fast_loop_p50_s": 75,
+      "ci_fast_loop_p85_s": 89,
+      "ci_fast_loop_p95_s": 93
+    },
+    "summary": ".csiv/s8/evidence/verify-summary.txt",
+    "report": ".csiv/s8/执行报告.md"
   },
-  "remote_ci": "2 consecutive greens (1 round): run 51705468714 @ a125e2d (11/11), run 51705772918 @ e372794 (11/11); prior green run 51628532926 @ 816b0ed (10/10)",
+  "remote_ci": "pending",
   "retro": {
-    "issues_total": 38,
+    "issues_total": 43,
     "issues_open": 0,
-    "issues_closed": 38,
+    "issues_closed": 43,
     "counts": {
       "blocker": 0,
       "major": 16,
-      "minor": 15,
-      "nit": 7
+      "minor": 18,
+      "nit": 9
     },
     "round_new": {
       "blocker": 0,
-      "major": 2,
-      "minor": 1,
-      "nit": 0
+      "major": 0,
+      "minor": 3,
+      "nit": 2
     },
     "blocking": false,
-    "iterations_proposals": 19,
+    "iterations_proposals": 20,
     "applied": 0
   },
   "history": [
+    {
+      "task_id": "S8-DUAL-LOOP-AUDIT",
+      "commit": "de0d8aa",
+      "report": ".csiv/s8/执行报告.md",
+      "counts": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 3,
+        "nit": 2
+      }
+    },
     {
       "task_id": "S7-H3-SPHERICAL-INDEX",
       "commit": "8c526dd",
@@ -90,17 +124,6 @@
         "minor": 3,
         "nit": 1
       }
-    },
-    {
-      "task_id": "S6-VLA-NAVIGATION",
-      "commit": "725c8c4",
-      "report": ".csiv/s6/执行报告.md",
-      "counts": {
-        "blocker": 0,
-        "major": 4,
-        "minor": 5,
-        "nit": 2
-      }
     }
   ],
   "retrospective": {
@@ -109,12 +132,12 @@
     "counts": {
       "blocker": 0,
       "major": 16,
-      "minor": 15,
-      "nit": 7
+      "minor": 18,
+      "nit": 9
     },
-    "closed": 38,
+    "closed": 43,
     "open": 0,
     "blocking": false,
-    "snapshot": ".csiv/s7/retro/"
+    "snapshot": ".csiv/s8/retro/"
   }
 }
