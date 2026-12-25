@@ -1,0 +1,10 @@
+[0/2] Re-checking globbed directories...
+[1/9] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/g2o.cpp.o
+[2/9] Linking CXX static library modules/slam/libspatialai_slam.a
+[3/9] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_g2o.cpp.o
+[4/9] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_dataset.dir/bench_pose_graph_dataset.cpp.o
+[5/9] Linking CXX executable examples/example_pose_graph
+[6/9] Linking CXX executable benchmarks/bench_pose_graph
+[7/9] Linking CXX executable benchmarks/bench_pose_graph_dataset
+[8/9] Linking CXX executable apps/spatialai_cli/spatialai_cli
+[9/9] Linking CXX executable tests/spatialai_tests

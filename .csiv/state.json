@@ -1,20 +1,20 @@
 {
-  "task_id": "S8-DUAL-LOOP-AUDIT",
+  "task_id": "S9-POSE-G2O-BENCH",
   "tier": "M",
   "stage": "DONE",
-  "goal": "双环成熟度三问自评、价值兑现率看板、门禁豁免台账、threshold 整定（warn→enforce 分级阻断）、roadmap 淘汰/归档评审；从严核对 Phase 3 退出条件",
-  "spec": ".csiv/s8/规格卡.md",
-  "task_card": ".csiv/s8/任务卡.md",
-  "verification_matrix": ".csiv/s8/验证矩阵.md",
-  "base_commit": "54c5ebb",
-  "head": "de0d8aa",
+  "goal": "Phase 4 backlog G4 前半：零依赖 g2o 读取器（SE2/SE3:QUAT、显式/隐式顶点、FIX、信息矩阵重排）与公开数据集基准，成对报告 Relaxation/Ceres/GTSAM 终值残差与延迟，回答 D4 revisit trigger",
+  "spec": ".csiv/s9/规格卡.md",
+  "task_card": ".csiv/s9/任务卡.md",
+  "verification_matrix": ".csiv/s9/验证矩阵.md",
+  "base_commit": "503cb0d",
+  "head": "18686f5",
   "status": "done",
-  "skill_version": "1.4.18",
+  "skill_version": "1.4.18 (start) -> 1.4.21 (mid-closeout resync, doctor PASS)",
   "started_at": "2026-12-25",
   "finished_at": "2026-12-25",
   "verify": {
-    "tests": "96/96 (unchanged)",
-    "asan": "96/96 clean (unchanged)",
+    "tests": "106/106 (ci, asan, dual-backend Ceres+GTSAM; 96 + 10 g2o cases)",
+    "asan": "106/106 clean",
     "quality_verdict": "pass",
     "gate_mode": "enforce",
     "enforce_gates": [
@@ -25,13 +25,34 @@
     "completeness": 0.15,
     "format_violations": 0,
     "vln_value_gap": 0.5,
-    "self_test": "ok (5 new groups)",
-    "gate_cases": {
-      "negative_enforced": 2,
-      "warn_advisory": 0,
-      "active_exemption": 0,
-      "expired_exemption": 2,
-      "legacy_all_gates": 2
+    "self_test": "ok",
+    "dataset_sha256": "4/4 ok (pose2example, victoriaPark_reduced_1k, cityTrees_reduced_1k, parking-garage)",
+    "benchmarks": {
+      "pose2example": {
+        "initial_error": 6.8523916,
+        "relaxation": 1.564418363,
+        "ceres": 1.098933779,
+        "gtsam": 1.099027292,
+        "ceres_gtsam_rel_diff": "8.5e-5"
+      },
+      "parking-garage": {
+        "initial_error": 16725.43829,
+        "relaxation": 17.69276955,
+        "ceres": 1.268388564,
+        "gtsam": 1.268388183,
+        "ceres_gtsam_rel_diff": "3.0e-7",
+        "latency_p50_ms": {
+          "relaxation": 38.95,
+          "ceres": 485.24,
+          "gtsam": 140.16
+        }
+      },
+      "victoriaPark_reduced_1k": "implicit 1000-vertex pure chain, zero initial residual (scale/latency evidence only)",
+      "cityTrees_reduced_1k": "implicit 1000-vertex pure chain, zero initial residual (scale/latency evidence only)",
+      "small_graph_ratios": {
+        "ceres": 0.752523,
+        "gtsam": 0.752524
+      }
     },
     "value_dashboard": {
       "seams": 5,
@@ -41,38 +62,42 @@
       "value_realization_rate": 0.4,
       "criterion_registration_rate": 1.0
     },
-    "maturity": {
-      "dual_loop": "L3",
-      "phase3_exit": "not-met",
-      "ci_fast_loop_p50_s": 75,
-      "ci_fast_loop_p85_s": 89,
-      "ci_fast_loop_p95_s": 93
-    },
-    "summary": ".csiv/s8/evidence/verify-summary.txt",
-    "report": ".csiv/s8/执行报告.md"
+    "summary": ".csiv/s9/evidence/verify-summary.txt",
+    "report": ".csiv/s9/执行报告.md"
   },
-  "remote_ci": "2 consecutive greens (1 round): run 51712705957 @ 9f82bfe (11/11), run 51712937356 @ fb1808c (11/11); prior green run 51706061872 @ 54c5ebb (11/11)",
+  "remote_ci": "pending first push",
   "retro": {
-    "issues_total": 43,
+    "issues_total": 51,
     "issues_open": 0,
-    "issues_closed": 43,
+    "issues_closed": 51,
     "counts": {
       "blocker": 0,
       "major": 16,
-      "minor": 18,
-      "nit": 9
+      "minor": 24,
+      "nit": 11
     },
     "round_new": {
       "blocker": 0,
       "major": 0,
-      "minor": 3,
+      "minor": 6,
       "nit": 2
     },
     "blocking": false,
-    "iterations_proposals": 20,
+    "iterations_proposals": 21,
     "applied": 0
   },
   "history": [
+    {
+      "task_id": "S9-POSE-G2O-BENCH",
+      "commit": "18686f5",
+      "report": ".csiv/s9/执行报告.md",
+      "counts": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 6,
+        "nit": 2
+      }
+    },
     {
       "task_id": "S8-DUAL-LOOP-AUDIT",
       "commit": "de0d8aa",
@@ -134,13 +159,9 @@
     "issues_path": ".csiv/issues.json",
     "counts": {
       "blocker": 0,
-      "major": 16,
-      "minor": 18,
-      "nit": 9
-    },
-    "closed": 43,
-    "open": 0,
-    "blocking": false,
-    "snapshot": ".csiv/s8/retro/"
+      "major": 0,
+      "minor": 0,
+      "nit": 0
+    }
   }
 }

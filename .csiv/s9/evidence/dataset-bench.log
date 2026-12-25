@@ -1,0 +1,24 @@
+### pose2example.txt iterations=100 repeats=7
+dataset=benchmarks/data/pose2example.txt vertices=11 explicit_vertices=11 implicit_vertices=0 edges=12 fixed=1 ignored_landmarks=0 malformed=0 rejected_edges=0
+backend=relaxation available=1 status=ok iterations=100 repeats=7 initial_error=6.8523916 final_error_p50=1.564418363 final_error_p85=1.564418363 final_error_p95=1.564418363 reduction=4.380152881 latency_ms_p50=0.25782 latency_ms_p85=0.2704691 latency_ms_p95=0.2813777
+backend=ceres available=1 status=ok iterations=100 repeats=7 initial_error=6.8523916 final_error_p50=1.098933779 final_error_p85=1.098933779 final_error_p95=1.098933779 reduction=6.235490919 latency_ms_p50=0.72974 latency_ms_p85=14.9595403 latency_ms_p95=99.8949001
+backend=gtsam available=1 status=ok iterations=100 repeats=7 initial_error=6.8523916 final_error_p50=1.099027292 final_error_p85=1.099027292 final_error_p95=1.099027292 reduction=6.234960362 latency_ms_p50=1.446379 latency_ms_p85=62.4784812 latency_ms_p95=425.8763484
+pose2example_rc=0
+### victoriaPark_reduced_1k.g2o iterations=50 repeats=5
+dataset=benchmarks/data/victoriaPark_reduced_1k.g2o vertices=1000 explicit_vertices=0 implicit_vertices=1000 edges=999 fixed=1 ignored_landmarks=606 malformed=0 rejected_edges=0
+backend=relaxation available=1 status=ok iterations=50 repeats=5 initial_error=0 final_error_p50=7.966647771e-24 final_error_p85=7.966647771e-24 final_error_p95=7.966647771e-24 reduction=n/a latency_ms_p50=9.267123 latency_ms_p85=9.415189 latency_ms_p95=9.429579
+backend=ceres available=1 status=ok iterations=50 repeats=5 initial_error=0 final_error_p50=1.096171507e-24 final_error_p85=1.096171507e-24 final_error_p95=1.096171507e-24 reduction=n/a latency_ms_p50=3.42908 latency_ms_p85=192.5331572 latency_ms_p95=380.9791884
+backend=gtsam available=1 status=ok iterations=50 repeats=5 initial_error=0 final_error_p50=1.217781343e-24 final_error_p85=1.217781343e-24 final_error_p95=1.217781343e-24 reduction=n/a latency_ms_p50=64.205849 latency_ms_p85=65.73233 latency_ms_p95=66.555544
+victoria_rc=0
+### cityTrees_reduced_1k.g2o iterations=50 repeats=5
+dataset=benchmarks/data/cityTrees_reduced_1k.g2o vertices=1000 explicit_vertices=0 implicit_vertices=1000 edges=999 fixed=1 ignored_landmarks=406 malformed=0 rejected_edges=0
+backend=relaxation available=1 status=ok iterations=50 repeats=5 initial_error=0 final_error_p50=4.080212332e-26 final_error_p85=4.080212332e-26 final_error_p95=4.080212332e-26 reduction=n/a latency_ms_p50=10.865892 latency_ms_p85=11.596276 latency_ms_p95=11.821156
+backend=ceres available=1 status=ok iterations=50 repeats=5 initial_error=0 final_error_p50=9.093757245e-25 final_error_p85=9.093757245e-25 final_error_p95=9.093757245e-25 reduction=n/a latency_ms_p50=2.89552 latency_ms_p85=3.2865116 latency_ms_p95=3.4727232
+backend=gtsam available=1 status=ok iterations=50 repeats=5 initial_error=0 final_error_p50=8.069859128e-25 final_error_p85=8.069859128e-25 final_error_p95=8.069859128e-25 reduction=n/a latency_ms_p50=49.367517 latency_ms_p85=53.6293228 latency_ms_p95=53.7895196
+citytrees_rc=0
+### parking-garage.g2o iterations=30 repeats=5
+dataset=benchmarks/data/parking-garage.g2o vertices=1661 explicit_vertices=1661 implicit_vertices=0 edges=6275 fixed=1 ignored_landmarks=0 malformed=0 rejected_edges=0
+backend=relaxation available=1 status=ok iterations=30 repeats=5 initial_error=16725.43829 final_error_p50=17.69276955 final_error_p85=17.69276955 final_error_p95=17.69276955 reduction=945.3261824 latency_ms_p50=38.946205 latency_ms_p85=41.6139552 latency_ms_p95=43.0623044
+backend=ceres available=1 status=ok iterations=30 repeats=5 initial_error=16725.43829 final_error_p50=1.268388564 final_error_p85=1.268388564 final_error_p95=1.268388564 reduction=13186.36793 latency_ms_p50=485.243642 latency_ms_p85=911.6210428 latency_ms_p95=1323.94455
+backend=gtsam available=1 status=ok iterations=30 repeats=5 initial_error=16725.43829 final_error_p50=1.268388183 final_error_p85=1.268388183 final_error_p95=1.268388183 reduction=13186.3719 latency_ms_p50=140.159677 latency_ms_p85=150.9879272 latency_ms_p95=156.3582844
+parking_rc=0
