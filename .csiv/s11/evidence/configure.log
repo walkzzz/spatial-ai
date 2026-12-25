@@ -13,6 +13,6 @@ Preset CMake variables:
 --   Tests / Benchmarks  : ON / OFF
 --   Optional deps       : Eigen=ON OpenCV=OFF Ceres=OFF GTSAM=OFF SpatialIndex=OFF H3=OFF Open3D=OFF
 -- 
--- Configuring done (13.2s)
--- Generating done (1.8s)
+-- Configuring done (19.6s)
+-- Generating done (2.4s)
 -- Build files have been written to: /mnt/d/forWorkbuddy/spatial-ai/build/ci

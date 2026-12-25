@@ -13,7 +13,7 @@ README.md:1
 docs/README.zh-CN.md:2
 docs/roadmap.md:3
 docs/sprints.md:1
-docs/decisions.md:0
+docs/decisions.md:1
 docs/environment-matrix.md:1
 docs/value-ledger.json:1
 -- language token API documented in header:

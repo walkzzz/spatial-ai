@@ -1,9 +1,2 @@
 [0/2] Re-checking globbed directories...
-[1/8] Building CXX object examples/CMakeFiles/example_vln_sim.dir/vln_sim.cpp.o
-[2/8] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/vla.cpp.o
-[3/8] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o
-[4/8] Linking CXX static library modules/embodied/libspatialai_embodied.a
-[5/8] Linking CXX executable examples/example_astar
-[6/8] Linking CXX executable examples/example_vln_sim
-[7/8] Linking CXX executable apps/spatialai_cli/spatialai_cli
-[8/8] Linking CXX executable tests/spatialai_tests
+ninja: no work to do.

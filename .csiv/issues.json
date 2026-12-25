@@ -1,8 +1,8 @@
 {
-  "task_id": "S10-IMU-FACTOR-GRAPH",
+  "task_id": "S11-LANG-TOKEN-VLN",
   "level": "M",
   "project": "/mnt/d/forWorkbuddy/spatial-ai",
-  "finished_at": "2026-12-25T05:35:46Z",
+  "finished_at": "2026-12-25T06:46:09Z",
   "counts": {
     "blocker": 0,
     "major": 0,
@@ -10,14 +10,14 @@
     "nit": 0
   },
   "total": 0,
-  "closed": 59,
+  "closed": 62,
   "closed_counts": {
     "blocker": 0,
     "major": 17,
-    "minor": 30,
-    "nit": 12
+    "minor": 32,
+    "nit": 13
   },
-  "total_all": 59,
+  "total_all": 62,
   "blocking": false,
   "issues": [
     {
@@ -317,7 +317,7 @@
       "fix_hint": "所有尺寸乘法使用 uint64 溢出前检查，与 validate_navigation_observation 保持一致",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：render 以 uint64 溢出前比较后再分配；render 相关测试锁定",
-      "at": "2026-12-25T05:35:46Z"
+      "at": "2026-12-25T06:46:09Z"
     },
     {
       "id": "ISS-issuesjsonl-df12ed11",
@@ -330,7 +330,7 @@
       "fix_hint": "对外部可配数值参数统一做 finite+range 校验",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：VLA 策略与 episode 配置校验有限正步长/方向参数；embodied 测试锁定",
-      "at": "2026-12-25T05:35:46Z"
+      "at": "2026-12-25T06:46:09Z"
     },
     {
       "id": "ISS-issuesjsonl-24bd8919",
@@ -632,6 +632,32 @@
       "at": "2026-12-25T05:35:00Z"
     },
     {
+      "id": "ISS-issuesjsonl-732ea166",
+      "severity": "minor",
+      "stage": "GREEN",
+      "summary": "render_grid_observation 空花括号实参在单目标 Vec2 与多色 vector 重载间二义，测试编译失败",
+      "detail": "tests/test_embodied.cpp 调用 render_grid_observation(grid, agent, {}, 16, 16, 3) 时 GCC 报 call of overloaded 'render_grid_observation(..., <brace-enclosed initializer list>, ...)' is ambiguous；根因：新增 vector<VLNLandmark> 重载后，{} 同时可转换为 Vec2 与 vector。处置：用例改为显式 std::vector<VLNLandmark>{}；重载文档说明空地标列表用显式类型。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "同时存在 Vec2 与 vector<VLNLandmark> 重载时，空列表实参必须显式写 std::vector<VLNLandmark>{}。",
+      "status": "closed",
+      "resolution": "tests/test_embodied.cpp 空地标列表改用显式 std::vector<VLNLandmark>{}；多色渲染用例与既有渲染用例全部通过（零依赖 118/118、双后端 123/123）",
+      "at": "2026-12-25T11:05:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-f01d9e8e",
+      "severity": "minor",
+      "stage": "GREEN",
+      "summary": "beacon_waypoint 定义早于 move_token_count 导致零依赖 /WX 构建报未声明与未使用函数",
+      "detail": "首次 GREEN 构建报 vla.cpp:145 'move_token_count' was not declared in this scope 与 defined but not used [-Werror=unused-function]。根因：把共用打分 helper 插到 move_token_count 定义之前。处置：将 move_token_count/move_token 前移到 beacon_waypoint 之前；重新构建 rc=0，118/118 全绿。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "抽取 helper 到匿名命名空间时按调用顺序排列定义，或先声明后定义，避免 /WX unused-function 失败。",
+      "status": "closed",
+      "resolution": "move_token_count/move_token 前移到 beacon_waypoint 之前；零依赖 /WX 构建 rc=0，118/118 全绿，双后端 123/123",
+      "at": "2026-12-25T11:10:00Z"
+    },
+    {
       "id": "ISS-issuesjsonl-c71be85b",
       "severity": "nit",
       "stage": "VERIFY",
@@ -786,6 +812,19 @@
       "status": "closed",
       "resolution": "4 个新 C++ 文件 clang-format -i 后重跑 .csiv/s10/format-check.sh：format_rc=0、全仓 0 违规",
       "at": "2026-12-25T10:40:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-6bf57368",
+      "severity": "nit",
+      "stage": "VERIFY",
+      "summary": "临时脚本 value-check.sh 末尾 grep 模式未匹配生成的看板表头，导致脚本 rc=1 而 check 实为 rc=0",
+      "detail": "value_dashboard.py 生成成功后 value_dashboard.py --check rc=0（VALUE-DASHBOARD CHECK OK），但脚本最后 grep -E 'seams=|l1_plus|value_realization_rate' docs/value-dashboard.md 无命中返回 1。处置：verify.sh 直接采集 --check rc 与输出；value-check.sh 改为匹配看板中文指标行。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "脚本结论以工具真实退出码为准，装饰性 grep 不应决定脚本退出码。",
+      "status": "closed",
+      "resolution": "verify.sh 直接采集 value_dashboard --check rc（0）与输出；value-check.sh 改为匹配看板中文指标行；看板 l1_plus=3 value_realization_rate=0.60",
+      "at": "2026-12-25T11:25:00Z"
     }
   ]
 }
