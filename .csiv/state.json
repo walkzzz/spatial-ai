@@ -17,7 +17,10 @@
     "asan": "96/96 clean (unchanged)",
     "quality_verdict": "pass",
     "gate_mode": "enforce",
-    "enforce_gates": ["min_health", "min_pass_rate"],
+    "enforce_gates": [
+      "min_health",
+      "min_pass_rate"
+    ],
     "health": 1.0,
     "completeness": 0.15,
     "format_violations": 0,
@@ -34,9 +37,9 @@
       "seams": 5,
       "l1_plus": 2,
       "l2_plus": 0,
-      "seam_coverage": 0.40,
-      "value_realization_rate": 0.40,
-      "criterion_registration_rate": 1.00
+      "seam_coverage": 0.4,
+      "value_realization_rate": 0.4,
+      "criterion_registration_rate": 1.0
     },
     "maturity": {
       "dual_loop": "L3",
@@ -48,7 +51,7 @@
     "summary": ".csiv/s8/evidence/verify-summary.txt",
     "report": ".csiv/s8/执行报告.md"
   },
-  "remote_ci": "pending",
+  "remote_ci": "run 51712705957 @ 9f82bfe (11/11 success, coverage+health job passed under enforced gates)",
   "retro": {
     "issues_total": 43,
     "issues_open": 0,
