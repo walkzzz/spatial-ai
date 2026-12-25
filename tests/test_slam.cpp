@@ -531,6 +531,8 @@ SPATIALAI_TEST(gtsam_isam2_rebuilds_on_graph_change) {
 
   // 1) Mutate an already-added edge measurement: must rebuild from current estimates.
   std::vector<PoseGraphEdge> modified_edges = edges;
+  if (modified_edges.empty())
+    return;
   modified_edges[0].relative.t.x += 0.25;
   std::vector<PoseGraphNode> inc_nodes = nodes;
   std::vector<PoseGraphNode> fresh_nodes = nodes;
@@ -563,6 +565,8 @@ SPATIALAI_TEST(gtsam_isam2_rebuilds_on_graph_change) {
 
   // 3) Externally perturb an old mutable node: must rebuild from the new estimate.
   std::vector<PoseGraphNode> perturbed = shrunk_inc;
+  if (perturbed.size() <= 2)
+    return;
   perturbed[2].pose.t.x += 0.4;
   std::vector<PoseGraphNode> perturbed_inc = perturbed;
   std::vector<PoseGraphNode> perturbed_fresh = perturbed;

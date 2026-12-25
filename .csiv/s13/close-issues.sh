@@ -10,3 +10,5 @@ python3 "$SKILL/scripts/关闭问题.py" "$PROJ" ISS-issuesjsonl-a6a86b86 \
   --resolution "已删除临时环境变量与 iostream 调试代码并把固定参数阈值（relinearizeThreshold=0.01、relinearizeSkip=2）写入 D15 规则与 S13 规格卡；仓内 clang-format 检查器 0 违规、验证矩阵回归全绿。" --strict
 python3 "$SKILL/scripts/关闭问题.py" "$PROJ" ISS-issuesjsonl-e8c40e6c \
   --resolution "已沉淀报告与验证矩阵回归：记录 batch_cold 波动区间及开发期重复范围，保留预登记 ≥5× 门禁阈值；用真实算法参数（skip=2 + 同图 refine）把最终累计加速提升到 7.50×（开发期 7.06–7.50×）、P50 15.39×，后续回归以同阈值检查器复跑。" --strict
+python3 "$SKILL/scripts/关闭问题.py" "$PROJ" ISS-issuesjsonl-afdf82df \
+  --resolution "已沉淀回归用例/门禁：tests/test_slam.cpp 的修改边与外部扰动节点下标前增加 empty/size 守卫，保持 6 项 ISAM2 条件测试与 133/133 门禁；本地 build/s13 复跑 133/133 全绿，后续以 CI run 51773319472 之后的 GTSAM job 构建成功与连续两绿作为回归检查器。" --strict

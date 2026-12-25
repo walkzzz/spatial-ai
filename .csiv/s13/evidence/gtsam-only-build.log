@@ -1,12 +1,3 @@
 [0/2] Re-checking globbed directories...
-[1/11] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_isam2.dir/bench_pose_graph_isam2.cpp.o
-[2/11] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
-[3/11] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/pose_graph_backends.cpp.o
-[4/11] Linking CXX static library modules/slam/libspatialai_slam.a
-[5/11] Linking CXX executable benchmarks/bench_pose_graph_dataset
-[6/11] Linking CXX executable benchmarks/bench_pose_graph_isam2
-[7/11] Linking CXX executable examples/example_pose_graph
-[8/11] Linking CXX executable benchmarks/bench_pose_graph
-[9/11] Linking CXX executable benchmarks/bench_imu_factor_graph
-[10/11] Linking CXX executable apps/spatialai_cli/spatialai_cli
-[11/11] Linking CXX executable tests/spatialai_tests
+[1/2] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
+[2/2] Linking CXX executable tests/spatialai_tests

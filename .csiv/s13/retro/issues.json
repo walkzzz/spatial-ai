@@ -2,7 +2,7 @@
   "task_id": "S13-POSE-ISAM2-L3",
   "level": "M",
   "project": "/mnt/d/forWorkbuddy/spatial-ai",
-  "finished_at": "2026-12-25T10:48:12Z",
+  "finished_at": "2026-12-25T10:59:11Z",
   "counts": {
     "blocker": 0,
     "major": 0,
@@ -10,14 +10,14 @@
     "nit": 0
   },
   "total": 0,
-  "closed": 69,
+  "closed": 70,
   "closed_counts": {
     "blocker": 0,
-    "major": 19,
+    "major": 20,
     "minor": 36,
     "nit": 14
   },
-  "total_all": 69,
+  "total_all": 70,
   "blocking": false,
   "issues": [
     {
@@ -268,6 +268,19 @@
       "at": "2026-12-25T10:16:17Z"
     },
     {
+      "id": "ISS-issuesjsonl-afdf82df",
+      "severity": "major",
+      "stage": "VERIFY",
+      "summary": "CI GTSAM 作业因 test_slam.cpp 未判空下标触发 -Werror=null-dereference 构建失败",
+      "detail": "CI run 51773319472 GTSAM job Build 阶段日志：tests/test_slam.cpp:534:32/34 与 :566:23/25 potential/null pointer dereference [-Werror=null-dereference]，ninja build stopped。本地 GCC 13.3 build/s13 未触发该警告。修复：modified_edges 下标前 if (modified_edges.empty()) return; perturbed 下标前 if (perturbed.size() <= 2) return; 保持 6 项 ISAM2 测试与 133/133 门禁；复跑本地 build/s13 133/133 后推送新 run 验证 GTSAM job。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已沉淀回归用例/门禁：tests/test_slam.cpp 的修改边与外部扰动节点下标前增加 empty/size 守卫，保持 6 项 ISAM2 条件测试与 133/133 门禁；本地 build/s13 复跑 133/133 全绿，后续以 CI run 51773319472 之后的 GTSAM job 构建成功与连续两绿作为回归检查器。",
+      "at": "2026-12-25T10:54:54Z"
+    },
+    {
       "id": "ISS-issuesjsonl-82392973",
       "severity": "minor",
       "stage": "RETRO",
@@ -343,7 +356,7 @@
       "fix_hint": "所有尺寸乘法使用 uint64 溢出前检查，与 validate_navigation_observation 保持一致",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：render 以 uint64 溢出前比较后再分配；render 相关测试锁定",
-      "at": "2026-12-25T10:48:12Z"
+      "at": "2026-12-25T10:59:11Z"
     },
     {
       "id": "ISS-issuesjsonl-df12ed11",
@@ -356,7 +369,7 @@
       "fix_hint": "对外部可配数值参数统一做 finite+range 校验",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：VLA 策略与 episode 配置校验有限正步长/方向参数；embodied 测试锁定",
-      "at": "2026-12-25T10:48:12Z"
+      "at": "2026-12-25T10:59:11Z"
     },
     {
       "id": "ISS-issuesjsonl-24bd8919",

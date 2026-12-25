@@ -14,7 +14,7 @@ history.insert(0, {
     "task_id": "S13-POSE-ISAM2-L3",
     "commit": head[:7],
     "report": ".csiv/s13/执行报告.md",
-    "counts": {"blocker": 0, "major": 2, "minor": 2, "nit": 0},
+    "counts": {"blocker": 0, "major": 3, "minor": 2, "nit": 0},
 })
 
 state = {
@@ -104,13 +104,13 @@ state = {
     },
     "remote_ci": remote_ci,
     "retro": {
-        "issues_total": 69,
+        "issues_total": 70,
         "issues_open": 0,
-        "issues_closed": 69,
-        "counts": {"blocker": 0, "major": 19, "minor": 36, "nit": 14},
-        "round_new": {"blocker": 0, "major": 2, "minor": 2, "nit": 0},
+        "issues_closed": 70,
+        "counts": {"blocker": 0, "major": 20, "minor": 36, "nit": 14},
+        "round_new": {"blocker": 0, "major": 3, "minor": 2, "nit": 0},
         "blocking": False,
-        "iterations_proposals": 25,
+        "iterations_proposals": 26,
         "applied": 0,
     },
     "history": history,
