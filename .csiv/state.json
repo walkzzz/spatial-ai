@@ -7,7 +7,7 @@
   "task_card": ".csiv/s15/任务卡.md",
   "verification_matrix": ".csiv/s15/验证矩阵.md",
   "base_commit": "8daf2e3",
-  "head": "pending",
+  "head": "d0feacc",
   "status": "done",
   "skill_version": "1.27.0 (private copy auto-synced via sync_publish --mode auto; doctor PASS; maturity M1 gate_fit effective; 度量 insufficient-data)",
   "started_at": "2026-12-25",
@@ -174,7 +174,7 @@
   "history": [
     {
       "task_id": "S15-RSTAR-L2-PUBLIC",
-      "commit": "pending",
+      "commit": "d0feacc",
       "report": ".csiv/s15/执行报告.md",
       "counts": {
         "blocker": 0,
