@@ -1,0 +1,9 @@
+run=51774583572 head=0ad9dd1ba9e4d3077c852a0e80f145b4ca994f7a status=completed conclusion=success url=https://github.com/walkzzz/spatial-ai/actions/runs/51774583572
+jobs=11 success=11 failure=0
+GTSAM backend (optional, warn mode): conclusion=success
+oneshot_batch_error=1.268388183 oneshot_batch_ms=126.901968 oneshot_isam2_error=1.26838818 oneshot_isam2_ms=81.593185 oneshot_rel_diff=2.818658794e-09 oneshot_fixed_drift=0
+stream_final_error=1.268388179 stream_batch_final_error=1.268388183 stream_rel_diff=3.03541304e-09 stream_vs_oneshot_rel_diff=3.03541304e-09 stream_fixed_drift=0
+stream_incremental_ms_p50=4.111054 p85=13.94903245 p95=20.03329655 total_ms=438.593116 refine_ms=41.740379
+stream_batch_cold_ms_p50=46.335649 p85=92.3965647 p95=102.8532471 total_ms=3038.642149
+speedup_p50=11.27099012 speedup_cumulative=6.928157415
+parity=ok criterion=ok

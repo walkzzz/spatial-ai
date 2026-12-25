@@ -7,7 +7,7 @@
   "task_card": ".csiv/s13/任务卡.md",
   "verification_matrix": ".csiv/s13/验证矩阵.md",
   "base_commit": "69e82d8",
-  "head": "e782f01",
+  "head": "0ad9dd1",
   "status": "done",
   "skill_version": "1.15.0 (private copy auto-synced via sync_publish --mode auto; doctor PASS; maturity M1 gate_fit effective; 度量 insufficient-data)",
   "started_at": "2026-12-25",
@@ -126,7 +126,7 @@
   "history": [
     {
       "task_id": "S13-POSE-ISAM2-L3",
-      "commit": "e782f01",
+      "commit": "0ad9dd1",
       "report": ".csiv/s13/执行报告.md",
       "counts": {
         "blocker": 0,
