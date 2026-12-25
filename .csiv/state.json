@@ -25,7 +25,7 @@
     "h3_summary": ".csiv/s7/evidence-h3/verify-h3-summary.txt",
     "report": ".csiv/s7/执行报告.md"
   },
-  "remote_ci": "2 consecutive greens: run 51628532926 @ 816b0ed (10/10 success), run 51705468714 @ a125e2d (11/11 success incl. new H3 spherical index job)",
+  "remote_ci": "2 consecutive greens (1 round): run 51705468714 @ a125e2d (11/11), run 51705772918 @ e372794 (11/11); prior green run 51628532926 @ 816b0ed (10/10)",
   "retro": {
     "issues_total": 38,
     "issues_open": 0,
