@@ -2,7 +2,7 @@
   "task_id": "S9-POSE-G2O-BENCH",
   "level": "M",
   "project": "D:\\forWorkbuddy\\spatial-ai",
-  "finished_at": "2026-12-25T04:00:33Z",
+  "finished_at": "2026-12-25T04:09:42Z",
   "counts": {
     "blocker": 0,
     "major": 0,
@@ -10,14 +10,14 @@
     "nit": 0
   },
   "total": 0,
-  "closed": 51,
+  "closed": 52,
   "closed_counts": {
     "blocker": 0,
     "major": 16,
-    "minor": 24,
+    "minor": 25,
     "nit": 11
   },
-  "total_all": 51,
+  "total_all": 52,
   "blocking": false,
   "issues": [
     {
@@ -304,7 +304,7 @@
       "fix_hint": "所有尺寸乘法使用 uint64 溢出前检查，与 validate_navigation_observation 保持一致",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：render 以 uint64 溢出前比较后再分配；render 相关测试锁定",
-      "at": "2026-12-25T04:00:33Z"
+      "at": "2026-12-25T04:09:42Z"
     },
     {
       "id": "ISS-issuesjsonl-df12ed11",
@@ -317,7 +317,7 @@
       "fix_hint": "对外部可配数值参数统一做 finite+range 校验",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：VLA 策略与 episode 配置校验有限正步长/方向参数；embodied 测试锁定",
-      "at": "2026-12-25T04:00:33Z"
+      "at": "2026-12-25T04:09:42Z"
     },
     {
       "id": "ISS-issuesjsonl-24bd8919",
@@ -539,6 +539,19 @@
       "status": "closed",
       "resolution": "从规范副本重新 sync 得到 1.4.21 嵌套副本并 doctor PASS；按 1.4.21 重读后继续复盘并关闭",
       "at": "2026-12-25T07:05:00Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-0ee04fe4",
+      "severity": "minor",
+      "stage": "VERIFY",
+      "summary": "远端 CI 首轮 clang++ 硬门禁失败：tests/test_g2o.cpp 的 kSqrtHalf 未使用触发 -Werror,-Wunused-const-variable；本地 verify 只构建了 GCC（ci preset 默认），未本地跑 clang++ 门",
+      "detail": "run 51721359965：ubuntu-latest / g++ 通过（106/106），ubuntu-latest / clang++ 在 Build 步骤失败（/home/runner/.../tests/test_g2o.cpp:15:18: error: unused variable 'kSqrtHalf' [-Werror,-Wunused-const-variable]）；其余 10 作业 success。处置：删除未使用的 kSqrtHalf；新增 .csiv/s9/clang-build.sh 在 WSL 用 clang++ 18.1.3 + /WX 构建 build/s9-clang，结果 clang_build_rc=0、106 test(s), 0 failure(s)；随后重推并等待 CI。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "verify.sh/收口前应在本地同时跑 g++ 与 clang++ 两套 /WX 构建（CI 双硬门），只跑 GCC 会漏掉 clang 独有告警（如 unused-const-variable）。",
+      "status": "closed",
+      "resolution": "删除未使用的 kSqrtHalf；新增 .csiv/s9/clang-build.sh 本地 clang++ 18.1.3 + /WX 构建通过 106/106；重推后以 CI 双硬门为准",
+      "at": "2026-12-25T07:30:00Z"
     },
     {
       "id": "ISS-issuesjsonl-c71be85b",

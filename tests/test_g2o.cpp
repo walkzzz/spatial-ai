@@ -12,8 +12,6 @@ using namespace spatialai;
 
 namespace {
 
-constexpr double kSqrtHalf = 0.7071067811865476;
-
 PoseGraph empty_relaxation_graph() {
   return PoseGraph(std::make_unique<RelaxationPoseGraphSolver>());
 }

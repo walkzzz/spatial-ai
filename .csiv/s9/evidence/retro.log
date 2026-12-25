@@ -1,4 +1,5 @@
-{"issues": 0, "counts": {"blocker": 0, "major": 0, "minor": 0, "nit": 0}, "closed": 51, "closed_counts": {"blocker": 0, "major": 16, "minor": 24, "nit": 11}, "total_all": 51, "blocking": false, "report": "D:\\forWorkbuddy\\spatial-ai\\.csiv\\复盘报告.md"}
+{"issues": 0, "counts": {"blocker": 0, "major": 0, "minor": 0, "nit": 0}, "closed": 52, "closed_counts": {"blocker": 0, "major": 16, "minor": 25, "nit": 11}, "total_all": 52, "blocking": false, "report": "D:\\forWorkbuddy\\spatial-ai\\.csiv\\复盘报告.md"}
 retro rc=0
 iter rc=0 (proposals=21, skipped project-minor=30, applied=0)
 snapshot: .csiv/s9/retro/{复盘报告.md,issues.json,iter-s9.json}
+note: 1 extra issue (ISS-issuesjsonl-0ee04fe4, CI clang++ kSqrtHalf) added and closed after first CI run
