@@ -90,6 +90,24 @@ else()
   set(SPATIALAI_HAS_SPATIALINDEX OFF CACHE INTERNAL "")
 endif()
 
+if(SPATIALAI_WITH_H3)
+  # libh3 installs h3api.h either at the include root (distro package) or under
+  # h3/ (source build); accept both layouts.
+  find_path(H3_INCLUDE_DIR NAMES h3/h3api.h h3api.h)
+  find_library(H3_LIBRARY NAMES h3)
+  if(H3_INCLUDE_DIR AND H3_LIBRARY)
+    set(SPATIALAI_HAS_H3 ON CACHE INTERNAL "")
+    add_library(SpatialAI::h3 INTERFACE IMPORTED)
+    target_include_directories(SpatialAI::h3 INTERFACE ${H3_INCLUDE_DIR})
+    target_link_libraries(SpatialAI::h3 INTERFACE ${H3_LIBRARY})
+    target_compile_definitions(SpatialAI::h3 INTERFACE SPATIALAI_USE_H3=1)
+  else()
+    set(SPATIALAI_HAS_H3 OFF CACHE INTERNAL "")
+  endif()
+else()
+  set(SPATIALAI_HAS_H3 OFF CACHE INTERNAL "")
+endif()
+
 if(SPATIALAI_WITH_OPEN3D)
   find_package(Open3D QUIET)
   if(Open3D_FOUND)
@@ -129,6 +147,7 @@ function(spatialai_print_summary)
   message(STATUS "  Tests / Benchmarks  : ${SPATIALAI_BUILD_TESTS} / ${SPATIALAI_BUILD_BENCHMARKS}")
   message(STATUS "  Optional deps       : Eigen=${SPATIALAI_HAS_EIGEN} OpenCV=${SPATIALAI_HAS_OPENCV} "
                   "Ceres=${SPATIALAI_HAS_CERES} GTSAM=${SPATIALAI_HAS_GTSAM} "
-                  "SpatialIndex=${SPATIALAI_HAS_SPATIALINDEX} Open3D=${SPATIALAI_HAS_OPEN3D}")
+                  "SpatialIndex=${SPATIALAI_HAS_SPATIALINDEX} H3=${SPATIALAI_HAS_H3} "
+                  "Open3D=${SPATIALAI_HAS_OPEN3D}")
   message(STATUS "")
 endfunction()

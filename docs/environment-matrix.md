@@ -344,3 +344,37 @@ python3 scripts/quality_metrics.py --junit build/s4/ctest-junit.xml \
 Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.md)）。
 
 > 注：S4 结束后默认构建测试总数为 51 项；S3 及更早章节里的 45 项为其时间点的历史记录。
+
+## 12. S7 实测结果：H3 球面索引（2026-12-25）
+
+- 目标依赖：**H3 4.1.0**（Ubuntu 24.04 `noble/universe`：`libh3-dev 4.1.0-2build1`、`libh3-1`、`libh3-bin`）。
+- 本机 WSL 无免密 sudo（`sudo -n true` → password required），改用非特权的用户本地前缀：
+  `apt-get download libh3-dev libh3-1 libh3-bin`（在 `~/h3-debs`）→ `dpkg-deb -x *.deb ~/h3-local`；
+  头文件在 `~/h3-local/usr/include/h3api.h`，库在 `~/h3-local/usr/lib/x86_64-linux-gnu/libh3.so`，
+  `cmake -DCMAKE_PREFIX_PATH="$HOME/h3-local/usr"` 即可被 `find_path(H3_INCLUDE_DIR …)/find_library(H3_LIBRARY h3)` 发现。
+- 参考程序（`gcc -I…/usr/include -L…/usr/lib/x86_64-linux-gnu -Wl,-rpath,… -lh3`，输出存 `.csiv/s7/h3-reference.txt`）：
+
+| 坐标（lat, lon） | H3 res 9 cell |
+|---|---|
+| 37.775938728915946, -122.41795063018799（H3 官方文档示例） | `8928308280fffff` |
+| 39.9042, 116.4074（北京） | `8931aa4282fffff` |
+| 51.5074, -0.1278（伦敦） | `89195da49b7ffff` |
+| 0, 0 | `89754e64993ffff` |
+| 0, 180 | `897eb57221bffff` |
+| 90, 0（北极） | `890326233abffff` |
+| -90, 0（南极） | `89f29380e0fffff` |
+
+- `gridDisk(cell, k)` 尺寸：k=0→1、k=1→7、k=2→19、k=3→37（`maxGridDiskSize`）。
+
+| 检查 | 实测 |
+|---|---|
+| 零依赖构建（`-DSPATIALAI_WITH_H3=OFF`） | `/WX` 通过；`H3=OFF`；**96/96**（ci）与 asan 均全绿；`H=1.0`、`verdict=pass`；全仓格式 0 |
+| H3 真库构建（`-DSPATIALAI_WITH_H3=ON -DCMAKE_PREFIX_PATH=~/h3-local/usr`） | `/WX` 通过；摘要 `H3=ON`；**96/96**（含 `SPATIALAI_TEST_HAS_H3` 门控的 H3 契约 parity 与 7 点格网锚定） |
+| 全球 parity（geohash 与 H3 后端分别 vs 暴力参考） | 400 Fibonacci 球面点 + 极点/日界线/近极/重复点；7 中心 × 7 半径 + 精确闭边界 + 7 bbox + nearest，**0 差异** |
+| CI | 新增 `h3-backend` 作业（可选、`continue-on-error`、warn 模式），`apt-get install -y ninja-build libh3-dev` 后 `-DSPATIALAI_WITH_H3=ON` 构建并跑 ctest/质量门 |
+
+**结论与边界**：H3 4.1.0 真库在零强制依赖前提下可复现接入，且在确定性全球夹具上与零依赖 geohash
+参考实现和暴力 oracle 逐项一致；H3 后端固定 res 9 分桶，半径查询 `gridDisk` 上限 k=40（约 7 km，
+更大半径退化为扫描已占用格网），未接多分辨率/多边形枚举。公开全球数据集吞吐基准不在 S7 判据内。
+
+> 注：S7 结束后默认构建测试总数为 96 项。

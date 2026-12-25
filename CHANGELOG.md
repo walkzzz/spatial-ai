@@ -69,6 +69,22 @@ All notable changes to this project are documented here. The format follows
   migrated), and `docs/s6-vla-navigation-report.md` with ADR D8.
 - Out-of-band macOS verification workflow (`.github/workflows/macos.yml`, manual
   + weekly) so hosted-runner queue cancellations no longer fail main pushes.
+- S7: spherical (lat/lon) spatial-index seam `ISphericalIndex` with
+  `great_circle_distance` (haversine, mean radius 6371008.8 m), a zero-dependency
+  `GeohashSphericalIndex` reference (geohash precision-6 buckets, adaptive prefix
+  enumeration, exact great-circle / lat-lon filtering; closed radius and bbox,
+  `min.lon > max.lon` wraps across the antimeridian, non-finite insert ignored,
+  finite out-of-range coordinates clamped), an optional H3 4.x backend
+  (`H3SphericalIndex`: res-9 buckets, `gridDisk` candidates with full-scan
+  fallback for large radii, exact filtering), `h3_cell_id` diagnostics,
+  `make_spherical_index(Auto|Geohash|H3)` factory (Auto prefers H3, explicit H3
+  returns nullptr when not compiled), `SPATIALAI_WITH_H3` option +
+  `SpatialAI::h3` imported target, 8 new tests (96 total; H3 tests gated by
+  `SPATIALAI_TEST_HAS_H3`) including a global parity suite against a brute-force
+  reference and 7 H3 4.1.0 cell anchors, CI `h3-backend` job (optional, warn
+  mode), bilingual three-level header contracts, and ADR D9. H3 4.1.0 verified
+  locally via a user-prefix extraction of the Ubuntu packages (environment-matrix
+  §12).
 
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the

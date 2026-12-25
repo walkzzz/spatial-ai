@@ -232,6 +232,56 @@ jobs:
             spatialindex-benchmark.txt
           if-no-files-found: ignore
 
+  h3-backend:
+    name: H3 spherical index (optional, warn mode)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install libh3 and Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libh3-dev
+
+      - name: Configure H3 build
+        run: >
+          cmake -S . -B build-h3 -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DSPATIALAI_WITH_H3=ON
+          -DSPATIALAI_WITH_CERES=OFF
+          -DSPATIALAI_WITH_GTSAM=OFF
+          -DSPATIALAI_WITH_SPATIALINDEX=OFF
+          -DSPATIALAI_WITH_OPENCV=OFF
+          -DSPATIALAI_WITH_OPEN3D=OFF
+          -DSPATIALAI_BUILD_BENCHMARKS=OFF
+          -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build build-h3 -j
+
+      - name: Test with JUnit report
+        run: ctest --test-dir build-h3 --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-h3/ctest-junit.xml"
+
+      - name: Health gates (warn mode)
+        run: >
+          python3 scripts/quality_metrics.py
+          --junit "$GITHUB_WORKSPACE/build-h3/ctest-junit.xml"
+          --gates scripts/quality_gates.json
+          --output h3-quality-report.json
+
+      - name: Upload H3 artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: h3-backend
+          path: |
+            build-h3/ctest-junit.xml
+            h3-quality-report.json
+          if-no-files-found: ignore
+
   radiance-field:
     name: Radiance field / 3DGS PLY (S4)
     runs-on: ubuntu-latest

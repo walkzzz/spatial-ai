@@ -1,5 +1,6 @@
 #include "spatialai/gis/geo.hpp"
 #include "spatialai/gis/index.hpp"
+#include "spatialai/gis/spherical_index.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -270,4 +271,352 @@ SPATIALAI_TEST(spatial_index_backends_match_reference) {
     CHECK(rtree_nearest == flat_nearest);
     CHECK_NEAR(rtree_distance, flat_distance, 1e-9);
   }
+}
+
+// ---------------------------------------------------------------------------
+// S7: spherical (lat/lon) index — geohash-grid reference and optional H3.
+// ---------------------------------------------------------------------------
+
+namespace {
+
+constexpr Scalar kTestPi = 3.14159265358979323846;
+
+// Deterministic global dataset: 400 Fibonacci-sphere points plus boundary
+// anchors (poles, both sides of the antimeridian, near-pole points, duplicates).
+std::vector<std::pair<int, LatLon>> spherical_sample_points() {
+  std::vector<std::pair<int, LatLon>> points;
+  const int n = 400;
+  const Scalar golden = kTestPi * (3.0 - std::sqrt(5.0));
+  for (int i = 0; i < n; ++i) {
+    const Scalar z = 1.0 - (2.0 * i + 1.0) / n;
+    const Scalar lat = std::asin(z) * 180.0 / kTestPi;
+    Scalar lon = std::fmod(static_cast<Scalar>(i) * golden * 180.0 / kTestPi, 360.0);
+    if (lon > 180.0)
+      lon -= 360.0;
+    points.push_back({1000 + i, LatLon{lat, lon}});
+  }
+  points.push_back({1, {90.0, 0.0}});
+  points.push_back({2, {-90.0, 0.0}});
+  points.push_back({3, {0.0, 180.0}});
+  points.push_back({4, {0.0, -180.0}});
+  points.push_back({5, {0.0, 179.999}});
+  points.push_back({6, {0.0, -179.999}});
+  points.push_back({7, {89.999, 120.0}});
+  points.push_back({8, {-89.999, -60.0}});
+  points.push_back({9, {30.5728, 104.0668}});
+  points.push_back({10, {30.5728, 104.0668}});  // duplicate id and coordinate
+  return points;
+}
+
+std::vector<int> reference_spherical_within_radius(
+    const std::vector<std::pair<int, LatLon>>& points, const LatLon& center, Scalar radius_m) {
+  std::vector<int> out;
+  if (!std::isfinite(center.lat) || !std::isfinite(center.lon) || !std::isfinite(radius_m) ||
+      radius_m < 0.0) {
+    return out;
+  }
+  if (radius_m >= kTestPi * kEarthMeanRadiusM) {
+    for (const auto& p : points) out.push_back(p.first);
+    return out;
+  }
+  for (const auto& p : points) {
+    if (great_circle_distance(center, p.second) <= radius_m)
+      out.push_back(p.first);
+  }
+  return out;
+}
+
+std::vector<int> reference_spherical_within_bbox(const std::vector<std::pair<int, LatLon>>& points,
+                                                 const LatLon& min, const LatLon& max) {
+  std::vector<int> out;
+  if (!std::isfinite(min.lat) || !std::isfinite(min.lon) || !std::isfinite(max.lat) ||
+      !std::isfinite(max.lon)) {
+    return out;
+  }
+  const Scalar lat_lo = clamp(min.lat, -90.0, 90.0);
+  const Scalar lat_hi = clamp(max.lat, -90.0, 90.0);
+  if (lat_lo > lat_hi)
+    return out;
+  const Scalar lon_lo = clamp(min.lon, -180.0, 180.0);
+  const Scalar lon_hi = clamp(max.lon, -180.0, 180.0);
+  for (const auto& p : points) {
+    if (p.second.lat < lat_lo || p.second.lat > lat_hi)
+      continue;
+    const bool lon_hit = lon_lo <= lon_hi ? (p.second.lon >= lon_lo && p.second.lon <= lon_hi)
+                                          : (p.second.lon >= lon_lo || p.second.lon <= lon_hi);
+    if (lon_hit)
+      out.push_back(p.first);
+  }
+  return out;
+}
+
+int reference_spherical_nearest(const std::vector<std::pair<int, LatLon>>& points,
+                                const LatLon& query, Scalar* distance) {
+  if (!std::isfinite(query.lat) || !std::isfinite(query.lon))
+    return -1;
+  int best = -1;
+  Scalar best_d = std::numeric_limits<Scalar>::max();
+  for (const auto& p : points) {
+    const Scalar d = great_circle_distance(query, p.second);
+    if (d < best_d) {
+      best_d = d;
+      best = p.first;
+    }
+  }
+  if (distance && best >= 0)
+    *distance = best_d;
+  return best;
+}
+
+void check_spherical_matches_reference(ISphericalIndex& index) {
+  const auto points = spherical_sample_points();
+  for (const auto& p : points) index.insert(p.first, p.second);
+  CHECK(index.size() == points.size());
+
+  const std::vector<LatLon> centers{{30.5728, 104.0668}, {90.0, 0.0},   {-90.0, 0.0},
+                                    {0.0, 180.0},        {0.0, -179.9}, {51.5074, -0.1278},
+                                    {-33.8688, 151.2093}};
+  const std::vector<Scalar> radii{0.0,
+                                  1000.0,
+                                  50e3,
+                                  500e3,
+                                  3000e3,
+                                  kTestPi * kEarthMeanRadiusM * 0.5,
+                                  kTestPi * kEarthMeanRadiusM * 1.01};
+  for (const LatLon& center : centers) {
+    for (const Scalar radius : radii) {
+      CHECK(sorted_ids(index.within_radius(center, radius)) ==
+            sorted_ids(reference_spherical_within_radius(points, center, radius)));
+    }
+    // Exact closed-boundary radius: the distance to a stored point is inclusive.
+    for (const std::size_t k : {std::size_t{0}, std::size_t{123}, std::size_t{399}}) {
+      const Scalar boundary = great_circle_distance(center, points[k].second);
+      CHECK(sorted_ids(index.within_radius(center, boundary)) ==
+            sorted_ids(reference_spherical_within_radius(points, center, boundary)));
+    }
+  }
+
+  const std::vector<std::pair<LatLon, LatLon>> boxes{
+      {{29.0, 103.0}, {32.0, 105.0}},     // Chengdu area
+      {{-10.0, 170.0}, {10.0, -170.0}},   // wraps across the antimeridian
+      {{60.0, -180.0}, {90.0, 180.0}},    // north polar cap, all longitudes
+      {{-90.0, -180.0}, {90.0, 180.0}},   // whole globe
+      {{-50.0, 10.0}, {-60.0, 20.0}},     // inverted latitudes -> empty
+      {{0.0, 0.0}, {0.0, 0.0}},           // degenerate single point
+      {{-90.0, -180.0}, {-60.0, -100.0}}  // south-west corner
+  };
+  for (const auto& box : boxes) {
+    CHECK(sorted_ids(index.within_bbox(box.first, box.second)) ==
+          sorted_ids(reference_spherical_within_bbox(points, box.first, box.second)));
+  }
+
+  for (const LatLon& query : centers) {
+    Scalar distance = -1.0;
+    Scalar expected = -1.0;
+    const int got = index.nearest(query, &distance);
+    const int want = reference_spherical_nearest(points, query, &expected);
+    CHECK(got == want);
+    CHECK_NEAR(distance, expected, 1e-4);
+  }
+}
+
+}  // namespace
+
+SPATIALAI_TEST(spherical_index_great_circle_distance) {
+  const Scalar one_degree = kEarthMeanRadiusM * kTestPi / 180.0;
+  CHECK_NEAR(great_circle_distance({0.0, 0.0}, {1.0, 0.0}), one_degree, 1e-6);
+  CHECK_NEAR(great_circle_distance({0.0, 0.0}, {0.0, 1.0}), one_degree, 1e-6);
+  CHECK_NEAR(great_circle_distance({90.0, 0.0}, {-90.0, 0.0}), kTestPi * kEarthMeanRadiusM, 1e-3);
+  // Antipodal pair: asin argument must be clamped so the result is pi*R, not NaN.
+  CHECK_NEAR(great_circle_distance({0.0, 0.0}, {0.0, 180.0}), kTestPi * kEarthMeanRadiusM, 1e-3);
+  CHECK_NEAR(great_circle_distance({30.5728, 104.0668}, {30.5728, 104.0668}), 0.0, 1e-12);
+  const LatLon chengdu{30.5728, 104.0668};
+  const LatLon london{51.5074, -0.1278};
+  const Scalar d1 = great_circle_distance(chengdu, london);
+  const Scalar d2 = great_circle_distance(london, chengdu);
+  CHECK_NEAR(d1, d2, 1e-9);
+  CHECK(d1 > 8.0e6 && d1 < 8.3e6);
+  // Non-finite inputs propagate NaN without UB.
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  CHECK(std::isnan(great_circle_distance({nan, 0.0}, {0.0, 0.0})));
+  CHECK(std::isnan(great_circle_distance({0.0, 0.0}, {0.0, inf})));
+}
+
+SPATIALAI_TEST(spherical_index_queries) {
+  GeohashSphericalIndex index;
+  CHECK(std::string(index.name()) == "geohash");
+  Scalar untouched = -1.0;
+  CHECK(index.nearest({0.0, 0.0}, &untouched) == -1);
+  CHECK_NEAR(untouched, -1.0, 1e-12);  // empty index leaves distance untouched
+
+  const LatLon chengdu{30.5728, 104.0668};
+  const LatLon nearby{30.6586, 104.0648};  // ~9.5 km north of Chengdu
+  const LatLon farther{30.5728, 104.2};    // ~12.8 km east of Chengdu
+  index.insert(1, chengdu);
+  index.insert(2, nearby);
+  index.insert(3, farther);
+  index.insert(1, chengdu);  // duplicate id and coordinate
+  CHECK(index.size() == 4);
+
+  const Scalar d_nearby = great_circle_distance(chengdu, nearby);
+  const Scalar d_farther = great_circle_distance(chengdu, farther);
+
+  // Closed boundary semantics driven by the measured distance.
+  CHECK(sorted_ids(index.within_radius(chengdu, d_nearby * 0.999)) == std::vector<int>({1, 1}));
+  CHECK(sorted_ids(index.within_radius(chengdu, d_nearby)) == std::vector<int>({1, 1, 2}));
+  CHECK(sorted_ids(index.within_radius(chengdu, d_nearby * 1.001)) == std::vector<int>({1, 1, 2}));
+  CHECK(sorted_ids(index.within_radius(chengdu, d_farther)) == std::vector<int>({1, 1, 2, 3}));
+  CHECK(sorted_ids(index.within_radius(chengdu, 0.0)) == std::vector<int>({1, 1}));
+  CHECK(index.within_radius(chengdu, -1.0).empty());
+
+  Scalar d = -1.0;
+  CHECK(index.nearest({30.5729, 104.0669}, &d) == 1);
+  CHECK(d >= 0.0 && d < 200.0);
+  CHECK(index.nearest({30.5729, 104.0669}) == 1);  // null output allowed
+
+  const auto boxed = index.within_bbox({30.0, 103.0}, {31.0, 105.0});
+  CHECK(sorted_ids(boxed) == std::vector<int>({1, 1, 2, 3}));
+
+  index.clear();
+  CHECK(index.size() == 0);
+  CHECK(index.nearest(chengdu) == -1);
+  index.insert(42, chengdu);
+  CHECK(index.size() == 1);
+  CHECK(index.within_radius(chengdu, 1.0) == std::vector<int>({42}));
+}
+
+SPATIALAI_TEST(spherical_index_bbox_and_antimeridian) {
+  GeohashSphericalIndex index;
+  index.insert(1, {0.0, 179.5});
+  index.insert(2, {0.0, -179.5});
+  index.insert(3, {0.0, 0.0});
+  index.insert(4, {0.0, 180.0});
+  index.insert(5, {0.0, -180.0});
+
+  // min.lon > max.lon wraps across the antimeridian.
+  CHECK(sorted_ids(index.within_bbox({-1.0, 179.0}, {1.0, -179.0})) ==
+        std::vector<int>({1, 2, 4, 5}));
+  // Non-wrapping box excludes the western side.
+  CHECK(sorted_ids(index.within_bbox({-1.0, 179.0}, {1.0, 180.0})) == std::vector<int>({1, 4}));
+  CHECK(sorted_ids(index.within_bbox({-1.0, -180.0}, {1.0, -179.0})) == std::vector<int>({2, 5}));
+  // Inverted latitude range is empty; the whole globe returns everything.
+  CHECK(index.within_bbox({10.0, -180.0}, {-10.0, 180.0}).empty());
+  CHECK(sorted_ids(index.within_bbox({-90.0, -180.0}, {90.0, 180.0})) ==
+        std::vector<int>({1, 2, 3, 4, 5}));
+  // Finite out-of-range bounds clamp to the WGS84 domain.
+  CHECK(sorted_ids(index.within_bbox({-100.0, -200.0}, {100.0, 200.0})) ==
+        std::vector<int>({1, 2, 3, 4, 5}));
+}
+
+SPATIALAI_TEST(spherical_index_global_parity_with_reference) {
+  GeohashSphericalIndex index;
+  check_spherical_matches_reference(index);
+}
+
+SPATIALAI_TEST(spherical_index_rejects_non_finite) {
+  GeohashSphericalIndex index;
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  index.insert(1, {nan, 0.0});
+  index.insert(2, {0.0, nan});
+  index.insert(3, {inf, 120.0});
+  index.insert(4, {40.0, -inf});
+  CHECK(index.size() == 0);
+
+  // Finite out-of-range coordinates clamp to the WGS84 domain on insertion.
+  index.insert(5, {95.0, 200.0});
+  CHECK(index.size() == 1);
+  CHECK(index.within_radius({90.0, 180.0}, 1.0) == std::vector<int>({5}));
+  CHECK(index.within_bbox({89.9, 179.9}, {90.0, 180.0}) == std::vector<int>({5}));
+
+  // Non-finite queries yield empty results / -1 and leave the distance untouched.
+  CHECK(index.within_radius({nan, 0.0}, 100.0).empty());
+  CHECK(index.within_radius({0.0, nan}, 100.0).empty());
+  CHECK(index.within_radius({0.0, 0.0}, nan).empty());
+  CHECK(index.within_radius({0.0, 0.0}, inf).empty());
+  CHECK(index.within_radius({90.0, 180.0}, inf).empty());
+  CHECK(index.within_radius({90.0, 180.0}, -5.0).empty());
+  CHECK(index.within_bbox({nan, 0.0}, {1.0, 1.0}).empty());
+  CHECK(index.within_bbox({0.0, 0.0}, {1.0, nan}).empty());
+  Scalar d = -7.0;
+  CHECK(index.nearest({nan, 0.0}, &d) == -1);
+  CHECK_NEAR(d, -7.0, 1e-12);
+}
+
+SPATIALAI_TEST(spherical_index_backend_selection) {
+  auto geohash = make_spherical_index(SphericalIndexBackend::Geohash);
+  CHECK(geohash != nullptr);
+  if (geohash)
+    CHECK(std::string(geohash->name()) == "geohash");
+
+  auto automatic = make_spherical_index();  // SphericalIndexBackend::Auto
+  CHECK(automatic != nullptr);
+  if (automatic) {
+#if defined(SPATIALAI_TEST_HAS_H3)
+    CHECK(std::string(automatic->name()) == "h3");
+#else
+    CHECK(std::string(automatic->name()) == "geohash");
+#endif
+  }
+
+#if defined(SPATIALAI_TEST_HAS_H3)
+  auto h3 = make_spherical_index(SphericalIndexBackend::H3);
+  CHECK(h3 != nullptr);
+  if (h3)
+    CHECK(std::string(h3->name()) == "h3");
+  CHECK(make_h3_spherical_index() != nullptr);
+#else
+  // Explicit H3 is unavailable in the zero-dependency build; callers fall back
+  // to GeohashSphericalIndex (or use Auto).
+  CHECK(make_spherical_index(SphericalIndexBackend::H3) == nullptr);
+  CHECK(make_h3_spherical_index() == nullptr);
+#endif
+}
+
+SPATIALAI_TEST(spherical_index_contract_all_backends) {
+  for (const SphericalIndexBackend backend :
+       {SphericalIndexBackend::Geohash, SphericalIndexBackend::H3}) {
+    auto index = make_spherical_index(backend);
+    if (!index)
+      continue;
+
+    Scalar distance = -1.0;
+    CHECK(index->nearest({0.0, 0.0}, &distance) == -1);
+    CHECK_NEAR(distance, -1.0, 1e-12);
+    CHECK(index->within_radius({0.0, 0.0}, 1.0).empty());
+    CHECK(index->within_bbox({0.0, 0.0}, {1.0, 1.0}).empty());
+
+    check_spherical_matches_reference(*index);
+
+    index->clear();
+    CHECK(index->size() == 0);
+    index->insert(42, {30.5728, 104.0668});
+    CHECK(index->size() == 1);
+    Scalar d2 = -1.0;
+    CHECK(index->nearest({30.5728, 104.0668}, &d2) == 42);
+    CHECK_NEAR(d2, 0.0, 1e-9);
+    CHECK(index->within_radius({30.5728, 104.0668}, 1.0) == std::vector<int>({42}));
+  }
+}
+
+SPATIALAI_TEST(h3_cell_id_reference_anchors) {
+#if defined(SPATIALAI_TEST_HAS_H3)
+  // Anchors produced by the H3 4.1.0 reference program (.csiv/s7/h3-reference.txt).
+  CHECK(h3_cell_id({37.775938728915946, -122.41795063018799}) == "8928308280fffff");
+  CHECK(h3_cell_id({39.9042, 116.4074}) == "8931aa4282fffff");
+  CHECK(h3_cell_id({0.0, 0.0}) == "89754e64993ffff");
+  CHECK(h3_cell_id({90.0, 0.0}) == "890326233abffff");
+  CHECK(h3_cell_id({-90.0, 0.0}) == "89f29380e0fffff");
+  CHECK(h3_cell_id({0.0, 180.0}) == "897eb57221bffff");
+  CHECK(h3_cell_id({51.5074, -0.1278}) == "89195da49b7ffff");
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  CHECK(h3_cell_id({nan, 0.0}).empty());
+  CHECK(h3_cell_id({0.0, 0.0}, -1).empty());
+  CHECK(h3_cell_id({0.0, 0.0}, 16).empty());
+#else
+  // Unavailable state when H3 was not compiled.
+  CHECK(h3_cell_id({37.775938728915946, -122.41795063018799}).empty());
+  CHECK(h3_cell_id({39.9042, 116.4074}).empty());
+#endif
 }

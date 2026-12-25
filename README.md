@@ -48,16 +48,19 @@ For multi-config generators (Visual Studio, Xcode), pass `--config Release` to
 `build/apps/spatialai_cli/Release/`.
 
 No third-party dependency is required; optional integrations (Eigen, OpenCV,
-Ceres, GTSAM, libspatialindex, Open3D, pybind11) are auto-detected with
+Ceres, GTSAM, libspatialindex, libh3, Open3D, pybind11) are auto-detected with
 `find_package` or direct probes. When Ceres or GTSAM is found, `SpatialAI::slam`
 links it and the pose-graph backend is selected automatically (GTSAM first, then
 Ceres, then the bundled solver); when libspatialindex is found, `SpatialAI::gis`
 links the R-tree backend and `make_spatial_index()` prefers it over the flat
-scan. Use `make_pose_graph_solver(PoseGraphBackend::Ceres/Gtsam)` or
-`make_spatial_index(SpatialIndexBackend::Flat/RTree)` for explicit tests, or
+scan; when libh3 is found, `SpatialAI::gis` links the H3 backend and
+`make_spherical_index()` prefers it over the dependency-free geohash grid. Use
+`make_pose_graph_solver(PoseGraphBackend::Ceres/Gtsam)`,
+`make_spatial_index(SpatialIndexBackend::Flat/RTree)` or
+`make_spherical_index(SphericalIndexBackend::Geohash/H3)` for explicit tests, or
 `cmake --preset ceres` / `cmake --preset gtsam` / `cmake --preset spatialindex`
 for reproducible real-library builds (automatic policies and benchmark evidence
-are recorded in `docs/decisions.md` D4/D5).
+are recorded in `docs/decisions.md` D4/D5/D9).
 
 ## Repository layout
 

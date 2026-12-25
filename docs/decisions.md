@@ -286,6 +286,37 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D9: 球面索引独立接缝与「与暴力参考全球 parity」价值判据
+
+- **Status**: Accepted（2026-12-25，S7，CSIV 1.4.18）
+- **Context**: Roadmap §3 把 `ISpatialIndex` 的 L3 档定为「H3 球面索引」。但平面 `ISpatialIndex`
+  的输入/语义是 `Vec2` 欧氏距离与轴对齐包围盒：经纬度喂进去会在极区与 180° 日界线处给出错误结果，
+  且平面类没有地方表达「大圆距离」「跨日界线环绕包围盒」。
+- **Decision**:
+  1. 另立球面接缝 `ISphericalIndex`（`modules/gis/include/spatialai/gis/spherical_index.hpp`），
+     不修改平面 `ISpatialIndex`；语义对齐平面接缝（重复 id、闭区间、空索引 nearest=-1）。
+  2. 零依赖参考实现 `GeohashSphericalIndex`（geohash 6 位分桶 + 自适应前缀枚举 + 精确大圆/经纬度过滤）
+     作为正确性基线与回退；可选真实后端 `H3SphericalIndex`（libh3 4.x，res 9 分桶 + `gridDisk` 候选 +
+     精确过滤）仅在 `SPATIALAI_HAS_H3` 时编译，`make_spherical_index(Auto)` 优先 H3、未编译回退 Geohash、
+     显式 H3 未编译返回 nullptr（与 D5 的 R-tree 口径一致）。
+  3. 确立 GIS 接缝 L3 价值判据为「**球面索引正确性**：在确定性全球夹具（400 Fibonacci 球面点 + 极点、
+     日界线 ±180、近极点、重复点）上，对多中心 × 多半径（0、1 km、50 km、500 km、3000 km、πR/2、1.01πR）
+     + 精确闭边界 + 跨日界线/极冠/整球/反向 bbox + nearest，与暴力参考逐项集合相等」；H3 真库另以
+     7 个坐标的 `h3_cell_id` 与 H3 4.1.0 参考程序逐字符一致锚定。
+- **Alternatives**: (a) 给 `ISpatialIndex` 增加 `Vec2`→经纬度约定适配层——无法修复语义错位
+  （大圆 vs 欧氏、环绕 bbox），且污染平面接口的闭区间契约；破坏既有 10+ 处索引测试语义。
+  (b) 直接用 H3 作为唯一实现——默认构建会失去零依赖能力，违反 roadmap §2 约束 1。
+  (c) 在 CI 里强制 libh3——默认/离线构建被阻断；改为可选 warn 作业。
+- **Consequences**: 新增 `spherical_index.hpp` + `spherical_index.cpp`（~330 行）+
+  `spherical_index_h3.cpp`（可选，~230 行）；测试 88→96（8 个新用例，H3 用例由 `SPATIALAI_TEST_HAS_H3` 门控）；
+  CI 增 `h3-backend` 作业（可选、warn 模式，apt 安装 `libh3-dev`）；零依赖构建行为与既有 88 项测试不变。
+  本机因 WSL 无免密 sudo，H3 4.1.0 通过 `apt-get download libh3-dev libh3-1` + `dpkg-deb -x ~/h3-local`
+  本地前缀验证（见 environment-matrix §12）。
+- **Revisit trigger**: 接入真实全球数据集（OSM/GeoNames，10⁵+ 点）时若需要性能判据（吞吐/延迟对照），
+  另补基准并沿用同一正确性 oracle；若需要多分辨率父/子/压缩或 `polygonToCells` 多边形枚举，再扩展 H3 适配层。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

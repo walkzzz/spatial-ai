@@ -39,6 +39,9 @@ endif()
 if(SPATIALAI_HAS_SPATIALINDEX)
   target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_SPATIALINDEX=1)
 endif()
+if(SPATIALAI_HAS_H3)
+  target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_H3=1)
+endif()
 
 # Deterministic 3DGS PLY fixture used by reconstruction tests (S4).
 target_compile_definitions(spatialai_tests PRIVATE
