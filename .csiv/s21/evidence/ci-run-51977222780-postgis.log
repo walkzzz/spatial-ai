@@ -1,0 +1,915 @@
+﻿PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	﻿2026-12-26T16:43:44.2045803Z Current runner version: '2.338.2'
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2068201Z ##[group]Runner Image Provisioner
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2069658Z Hosted Compute Agent
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2070186Z Version: 20261207.648
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2070681Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2071359Z Build Date: 2026-12-07T12:11:09Z
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2071910Z Worker ID: {6947a83f-d54a-4fc3-a6ed-bbbd3a62e8f0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2072520Z Region: westcentralus
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2073017Z Cloud: Azure
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2073444Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2074685Z ##[group]Operating System
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2075195Z Ubuntu
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2075668Z 26.04.1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2076136Z LTS
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2076588Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2077120Z ##[group]Runner Image
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2077616Z Image: ubuntu-26.04
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2078104Z Version: 20261214.36.1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2079276Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2080736Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2081504Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2082493Z ##[group]GITHUB_TOKEN Permissions
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2084211Z Contents: read
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2084773Z Metadata: read
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2085257Z Packages: read
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2085712Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2087512Z Secret source: Actions
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2088291Z Cache mode: write
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2089148Z Prepare workflow directory
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2447618Z Prepare all required actions
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.2502970Z Getting action download info
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.6201512Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:44.7475554Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:45.0067011Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Set up job	2026-12-26T16:43:45.1664844Z Complete job name: PostGIS spatial index backend (real PostgreSQL + PostGIS)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	﻿2026-12-26T16:43:45.2223339Z ##[group]Checking docker version
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.2234384Z ##[command]/usr/bin/docker version --format '{{.Server.APIVersion}}'
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3149719Z '1.54'
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3168531Z Docker daemon API version: '1.54'
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3169568Z ##[command]/usr/bin/docker version --format '{{.Client.APIVersion}}'
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3335296Z '1.54'
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3352473Z Docker client API version: '1.54'
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3359255Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3362567Z ##[group]Clean up resources from previous jobs
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3367175Z ##[command]/usr/bin/docker ps --all --quiet --no-trunc --filter "label=e2f87c"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3519963Z ##[command]/usr/bin/docker network prune --force --filter "label=e2f87c"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3676305Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3676877Z ##[group]Create local container network
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.3686272Z ##[command]/usr/bin/docker network create --label e2f87c github_network_d031b634a14a43aeb77fb07289e1c2a2
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.4787109Z b835956a2848cd39ea0f0dc61e327649f44a3384dfe0c651a76c027d9ebbe6ba
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.4811742Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.4834044Z ##[group]Starting postgres service container
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.4853121Z ##[command]/usr/bin/docker pull postgis/postgis:16-3.4
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:45.9543102Z 16-3.4: Pulling from postgis/postgis
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2971726Z 4c4edc0cb26f: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2973047Z 727d74116f2d: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2974087Z 4f4fb700ef54: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2975036Z cd093c5183d1: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2975973Z 7b2c716625f5: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2976760Z 89309ab6ec5c: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2977536Z e6e8e27367b6: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2978509Z 49ceb16de0d3: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2980040Z dd6b4c1f3061: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2981027Z 468aad998ee4: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2981943Z 315b848cddf7: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2982898Z 221a983ee5dc: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2983897Z ec15c40427cc: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2984806Z 3ad70e9add39: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2985681Z 16411f24b2ed: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2986472Z 472754f8b8cd: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2987326Z 5150605ea86b: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.2988437Z fa0650a893c2: Pulling fs layer
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.3013093Z 4f4fb700ef54: Already exists
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.5008061Z dd6b4c1f3061: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.5013012Z 315b848cddf7: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.5022863Z ec15c40427cc: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.5030728Z 49ceb16de0d3: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.6030750Z 5150605ea86b: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.6034057Z 468aad998ee4: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.6036723Z e6e8e27367b6: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.6047227Z 472754f8b8cd: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.6053976Z 727d74116f2d: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.6056423Z 89309ab6ec5c: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.6063892Z 4c4edc0cb26f: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.9022296Z 3ad70e9add39: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.9032031Z 16411f24b2ed: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.9042490Z 221a983ee5dc: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:46.9050935Z fa0650a893c2: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:47.8000403Z cd093c5183d1: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:47.8001095Z 7b2c716625f5: Download complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:47.8061435Z 49ceb16de0d3: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:47.8169438Z fa0650a893c2: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:47.9136776Z 16411f24b2ed: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:47.9145992Z 221a983ee5dc: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:48.0122255Z 3ad70e9add39: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:48.1024991Z 315b848cddf7: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:48.1054333Z 5150605ea86b: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:48.1075161Z e6e8e27367b6: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:49.4049537Z 472754f8b8cd: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:49.4062228Z 727d74116f2d: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:49.4081466Z 89309ab6ec5c: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:49.4118093Z 7b2c716625f5: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:49.5030408Z ec15c40427cc: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:49.5041183Z 468aad998ee4: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:50.2037108Z cd093c5183d1: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:50.2255867Z 4f4fb700ef54: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:50.2263002Z dd6b4c1f3061: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:50.2273959Z 4c4edc0cb26f: Pull complete
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:50.2274785Z Digest: sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:50.2275483Z Status: Downloaded newer image for postgis/postgis:16-3.4
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:50.2281578Z docker.io/postgis/postgis:16-3.4
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:50.2355571Z ##[command]/usr/bin/docker create --name 885e2a7c1d854c74b2e6f8d5243238f3_postgispostgis1634_6ea81d --label e2f87c --network github_network_d031b634a14a43aeb77fb07289e1c2a2 --network-alias postgres -p 5432:5432 --health-cmd "pg_isready -U spatialai -d spatialai_test" --health-interval 10s --health-timeout 5s --health-retries 10 -e "POSTGRES_USER=spatialai" -e "POSTGRES_PASSWORD=spatialai" -e "POSTGRES_DB=spatialai_test" -e GITHUB_ACTIONS=true -e CI=true postgis/postgis:16-3.4
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.3011494Z 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.3037680Z ##[command]/usr/bin/docker start 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.7547298Z 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.7582114Z ##[command]/usr/bin/docker ps --all --filter id=0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e --filter status=running --no-trunc --format "{{.ID}} {{.Status}}"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.7754188Z 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e Up Less than a second (health: starting)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.7779946Z ##[command]/usr/bin/docker port 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.7929598Z 5432/tcp -> 0.0.0.0:5432
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.7929984Z 5432/tcp -> [::]:5432
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.7975754Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.7983373Z ##[group]Waiting for all services to be ready
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.7995112Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.8139960Z starting
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:57.8167347Z postgres service is starting, waiting 2 seconds before checking again.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:59.8166163Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:59.8318573Z starting
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:43:59.8339088Z postgres service is starting, waiting 3 seconds before checking again.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:44:03.5351365Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:44:03.5542670Z starting
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:44:03.5559451Z postgres service is starting, waiting 9 seconds before checking again.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:44:12.6718777Z ##[command]/usr/bin/docker inspect --format="{{if .Config.Healthcheck}}{{print .State.Health.Status}}{{end}}" 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:44:12.6846529Z healthy
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:44:12.6865419Z postgres service is healthy.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Initialize containers	2026-12-26T16:44:12.6866112Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	﻿2026-12-26T16:44:12.7098398Z ##[group]Run actions/checkout@v4
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7099112Z with:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7099301Z   repository: walkzzz/spatial-ai
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7101606Z   token: ***
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7101787Z   ssh-strict: true
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7101961Z   ssh-user: git
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7102162Z   persist-credentials: true
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7102358Z   clean: true
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7102542Z   sparse-checkout-cone-mode: true
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7102750Z   fetch-depth: 1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7102935Z   fetch-tags: false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7103107Z   show-progress: true
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7103276Z   lfs: false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7103430Z   submodules: false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7103610Z   set-safe-directory: true
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7103811Z   allow-unsafe-pr-checkout: false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7104157Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7104567Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7104935Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7947709Z Syncing repository: walkzzz/spatial-ai
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7949336Z ##[group]Getting Git version info
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7949846Z Working directory is '/home/runner/work/spatial-ai/spatial-ai'
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7950545Z [command]/usr/bin/git version
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7950897Z git version 2.56.1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7960819Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7973364Z Temporarily overriding HOME='/home/runner/work/_temp/7ab368a2-3547-4e97-bf47-a0473b40e189' before making global git config changes
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7974482Z Adding repository directory to the temporary git global config as a safe directory
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.7977611Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8044452Z Deleting the contents of '/home/runner/work/spatial-ai/spatial-ai'
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8046895Z ##[group]Initializing the repository
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8050993Z [command]/usr/bin/git init /home/runner/work/spatial-ai/spatial-ai
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8168761Z hint: Using 'master' as the name for the initial branch. This default branch name
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8169695Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8170565Z hint: to use in all of your new repositories, which will suppress this warning,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8171615Z hint: call:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8171891Z hint:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8172273Z hint: 	git config --global init.defaultBranch <name>
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8172699Z hint:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8173078Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8174101Z hint: 'development'. The just-created branch can be renamed via this command:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8174589Z hint:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8174841Z hint: 	git branch -m <name>
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8175332Z hint:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8175745Z hint: Disable this message with "git config set advice.defaultBranchName false"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8180647Z Initialized empty Git repository in /home/runner/work/spatial-ai/spatial-ai/.git/
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8193322Z [command]/usr/bin/git remote add origin https://github.com/walkzzz/spatial-ai
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8251378Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8251893Z ##[group]Disabling automatic garbage collection
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8254833Z [command]/usr/bin/git config --local gc.auto 0
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8294269Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8294757Z ##[group]Setting up auth
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8295331Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8330521Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8758960Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.8788758Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.9024870Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.9054169Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.9285653Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.9320546Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.9320927Z ##[group]Fetching the repository
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:12.9327760Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +a2256fd6b45a5f1611b8161e9dd4d7426927965e:refs/remotes/origin/main
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.5368472Z From https://github.com/walkzzz/spatial-ai
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.5369186Z  * [new ref]         a2256fd6b45a5f1611b8161e9dd4d7426927965e -> origin/main
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.5373399Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.5373831Z ##[group]Determining the checkout info
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.5379541Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.5385438Z [command]/usr/bin/git sparse-checkout disable
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.5428869Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.5454147Z ##[group]Checking out the ref
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.5457631Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.6132118Z Switched to a new branch 'main'
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.6135923Z branch 'main' set up to track 'origin/main'.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.6144236Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.6188366Z [command]/usr/bin/git log -1 --format=%H
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/checkout@v4	2026-12-26T16:44:13.6211419Z a2256fd6b45a5f1611b8161e9dd4d7426927965e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	﻿2026-12-26T16:44:13.6436412Z ##[group]Run actions/setup-python@v5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.6436694Z with:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.6436871Z   python-version: 3.12
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.6437163Z   check-latest: false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.6440020Z   token: ***
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.6440259Z   update-environment: true
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.6440528Z   allow-prereleases: false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.6440751Z   freethreaded: false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.6440982Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.6441465Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.6442125Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.7582537Z ##[group]Installed versions
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.8324262Z (node:2634) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.8325463Z (Use `node --trace-deprecation ...` to show where the warning was created)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.8326116Z Successfully set up CPython (3.12.16)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Run actions/setup-python@v5	2026-12-26T16:44:13.8375384Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	﻿2026-12-26T16:44:13.8509034Z ##[group]Run sudo apt-get update && sudo apt-get install -y ninja-build libpq-dev postgresql-client
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8509983Z ^[[36;1msudo apt-get update && sudo apt-get install -y ninja-build libpq-dev postgresql-client^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8665348Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8665737Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8666573Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8667326Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8667906Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8668341Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8668852Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8669246Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8669546Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.8669943Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.9510698Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.9933892Z Hit:2 http://azure.archive.ubuntu.com/ubuntu resolute InRelease
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:13.9937814Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.0053290Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.0309555Z Get:7 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [234 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.0542184Z Get:4 http://azure.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.0595327Z Get:8 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [247 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.0645249Z Get:5 http://azure.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.0845063Z Get:9 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1091 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.1344758Z Get:10 http://azure.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [238 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.1443979Z Get:11 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [818 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.1643458Z Get:12 http://azure.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.1747328Z Get:13 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [790 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.1842284Z Get:14 http://azure.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.1941300Z Get:15 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.2041477Z Get:16 http://azure.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.2143580Z Get:17 http://azure.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [873 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.2343355Z Get:18 http://azure.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [192 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.2956313Z Get:19 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.3147365Z Get:20 http://azure.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.3243522Z Get:21 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [692 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.3443602Z Get:22 http://azure.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [148 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.3543131Z Get:23 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:14.3641762Z Get:24 http://azure.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:17.1303329Z Fetched 6940 kB in 1s (13.1 MB/s)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:17.7393127Z Reading package lists...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:17.7682075Z Reading package lists...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:17.9334519Z Building dependency tree...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:17.9340633Z Reading state information...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:17.9626117Z libpq-dev is already the newest version (19.0-2.pgdg26.04+1).
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:18.0181070Z Solving dependencies...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:18.1170702Z The following NEW packages will be installed:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:18.1179163Z   ninja-build postgresql-client
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:18.1351302Z 0 upgraded, 2 newly installed, 0 to remove and 106 not upgraded.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:18.1351886Z Need to get 188 kB of archives.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:18.1352325Z After this operation, 487 kB of additional disk space will be used.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:18.1352838Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:18.1634306Z Get:2 http://azure.archive.ubuntu.com/ubuntu resolute/universe amd64v3 ninja-build amd64 1.13.2-1 [173 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:18.1877045Z Get:3 http://azure.archive.ubuntu.com/ubuntu resolute/main amd64v3 postgresql-client all 18+290ubuntu1 [15.2 kB]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.0813300Z Fetched 188 kB in 0s (2783 kB/s)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1467657Z Selecting previously unselected package ninja-build.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1704801Z (Reading database ... 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1705278Z (Reading database ... 5%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1705604Z (Reading database ... 10%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1705956Z (Reading database ... 15%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1706257Z (Reading database ... 20%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1706560Z (Reading database ... 25%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1706915Z (Reading database ... 30%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1707217Z (Reading database ... 35%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1707539Z (Reading database ... 40%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1707835Z (Reading database ... 45%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1708108Z (Reading database ... 50%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.1920673Z (Reading database ... 55%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.2367045Z (Reading database ... 60%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.2664460Z (Reading database ... 65%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.3101981Z (Reading database ... 70%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.3458497Z (Reading database ... 75%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.3793095Z (Reading database ... 80%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.4494816Z (Reading database ... 85%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.4820354Z (Reading database ... 90%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.5394625Z (Reading database ... 95%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.5395049Z (Reading database ... 100%
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.5395461Z (Reading database ... 214874 files and directories currently installed.)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.5439393Z Preparing to unpack .../ninja-build_1.13.2-1_amd64v3.deb ...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.5456175Z Unpacking ninja-build (1.13.2-1) ...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.5900106Z Selecting previously unselected package postgresql-client.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.6025432Z Preparing to unpack .../postgresql-client_18+290ubuntu1_all.deb ...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.6031932Z Unpacking postgresql-client (18+290ubuntu1) ...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.6701926Z Setting up postgresql-client (18+290ubuntu1) ...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.6720616Z Setting up ninja-build (1.13.2-1) ...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.6740407Z Processing triggers for man-db (2.13.1-1build1) ...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:19.6759414Z Not building database; man-db/auto-update is not 'true'.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2577729Z 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2578537Z Running kernel seems to be up-to-date.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2579025Z 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2579157Z Restarting services...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2661514Z 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2661998Z Service restarts being deferred:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2665026Z  systemctl restart hosted-compute-agent.service
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2685338Z 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2685609Z No containers need to be restarted.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2685861Z 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2686012Z No user sessions are running outdated binaries.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2686277Z 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Install libpq and Ninja	2026-12-26T16:44:20.2686508Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	﻿2026-12-26T16:44:21.1562373Z ##[group]Run PGPASSWORD=spatialai psql -h 127.0.0.1 -p 5432 -U spatialai -d spatialai_test -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1563220Z ^[[36;1mPGPASSWORD=spatialai psql -h 127.0.0.1 -p 5432 -U spatialai -d spatialai_test -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS postgis;"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1597345Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1597566Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1598209Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1598839Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1599211Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1599543Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1599840Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1600128Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1600471Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.1600729Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.2768118Z NOTICE:  extension "postgis" already exists, skipping
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Enable PostGIS extension	2026-12-26T16:44:21.2768726Z CREATE EXTENSION
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	﻿2026-12-26T16:44:21.2805708Z ##[group]Run cmake -S . -B build-postgis -G Ninja -DCMAKE_BUILD_TYPE=Release -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_WITH_SPATIALINDEX=OFF -DSPATIALAI_WITH_CERES=OFF -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_H3=OFF -DSPATIALAI_WITH_OPENCV=OFF -DSPATIALAI_WITH_OPEN3D=OFF -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2807437Z ^[[36;1mcmake -S . -B build-postgis -G Ninja -DCMAKE_BUILD_TYPE=Release -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_WITH_SPATIALINDEX=OFF -DSPATIALAI_WITH_CERES=OFF -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_H3=OFF -DSPATIALAI_WITH_OPENCV=OFF -DSPATIALAI_WITH_OPEN3D=OFF -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2842646Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2842858Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2843320Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2843789Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2844170Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2844499Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2844802Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2845095Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2845394Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:21.2845657Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.3890855Z -- The CXX compiler identification is GNU 15.2.0
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.4401896Z -- Detecting CXX compiler ABI info
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.6013320Z -- Detecting CXX compiler ABI info - done
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.6192220Z -- Check for working CXX compiler: /usr/bin/c++ - skipped
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.6197646Z -- Detecting CXX compile features
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.6223076Z -- Detecting CXX compile features - done
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9543301Z -- 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9543609Z -- SpatialAI 0.1.0 configuration
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9543892Z --   Build type          : Release
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9544119Z --   Compiler            : GNU 15.2.0
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9544350Z --   Shared libs         : OFF
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9544557Z --   Apps / Examples     : ON / ON
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9544772Z --   Tests / Benchmarks  : ON / ON
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9545162Z --   Optional deps       : Eigen=OFF OpenCV= Ceres=OFF GTSAM=OFF SpatialIndex=OFF PostGIS=ON H3=OFF Open3D=OFF
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9545779Z -- 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9552709Z -- Configuring done (2.1s)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9936817Z -- Generating done (0.0s)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Configure PostGIS build	2026-12-26T16:44:23.9940979Z -- Build files have been written to: /home/runner/work/spatial-ai/spatial-ai/build-postgis
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	﻿2026-12-26T16:44:24.0546923Z ##[group]Run cmake --build build-postgis -j
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0547404Z ^[[36;1mcmake --build build-postgis -j^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0594575Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0594889Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0595592Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0596328Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0596875Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0597406Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0597930Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0598429Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0599089Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0599515Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.0705962Z [0/2] Re-checking globbed directories...
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.8524870Z [1/91] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/log.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.9475369Z [2/91] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/depth.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.9516651Z [3/91] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/camera.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:24.9939918Z [4/91] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/se3.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:25.3121444Z [5/91] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/spatial.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:25.5979803Z [6/91] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/config.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:25.7243179Z [7/91] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/generation.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:25.7399862Z [8/91] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/pointcloud.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:26.0177741Z [9/91] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/scene_graph.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:26.4153043Z [10/91] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/representation.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:26.5109714Z [11/91] Linking CXX static library modules/core/libspatialai_core.a
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:26.6339967Z [12/91] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/triangulation.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:26.7302279Z [13/91] Linking CXX static library modules/geometry/libspatialai_geometry.a
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:27.0663808Z [14/91] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/gaussian_splat_io.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:27.1237476Z [15/91] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/structured_latent.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:27.3619905Z [16/91] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/pose_graph_backends.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:27.4770059Z [17/91] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/grid_map.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:27.8243852Z [18/91] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:28.2629972Z [19/91] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/planner.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:28.2849826Z [20/91] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/slam.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:28.3629988Z [21/91] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/geo.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:28.8749774Z [22/91] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/g2o.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:29.1514648Z [23/91] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/index.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:29.2820566Z [24/91] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/geonames.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:29.4069932Z [25/91] Linking CXX static library modules/perception/libspatialai_perception.a
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:29.6299890Z [26/91] Linking CXX static library modules/reasoning/libspatialai_reasoning.a
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:29.8199904Z [27/91] Linking CXX static library modules/generation/libspatialai_generation.a
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:29.8309880Z [28/91] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index_h3.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:29.8446642Z [29/91] Building CXX object tests/CMakeFiles/spatialai_test_main.dir/test_main.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:30.0125514Z [30/91] Linking CXX static library modules/reconstruction/libspatialai_reconstruction.a
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:30.0149420Z [31/91] Linking CXX static library modules/slam/libspatialai_slam.a
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:30.1479854Z [32/91] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/vla.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:30.3049731Z [33/91] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:30.3899839Z [34/91] Linking CXX static library modules/embodied/libspatialai_embodied.a
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:30.6019830Z [35/91] Building CXX object examples/CMakeFiles/example_camera.dir/camera.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:31.0144404Z [36/91] Building CXX object examples/CMakeFiles/example_astar.dir/astar.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:31.0549892Z [37/91] Building CXX object examples/CMakeFiles/example_pose_graph.dir/pose_graph.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:31.0789908Z [38/91] Building CXX object apps/spatialai_cli/CMakeFiles/spatialai_cli.dir/src/main.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:31.2039846Z [39/91] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:31.3110469Z [40/91] Building CXX object examples/CMakeFiles/example_structured_latent.dir/structured_latent.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:31.3674078Z [41/91] Linking CXX static library modules/gis/libspatialai_gis.a
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:31.6109928Z [42/91] Building CXX object benchmarks/CMakeFiles/bench_pointcloud.dir/bench_pointcloud.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:31.7329409Z [43/91] Building CXX object examples/CMakeFiles/example_vln_sim.dir/vln_sim.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:32.5319818Z [44/91] Building CXX object benchmarks/CMakeFiles/bench_pose_graph.dir/bench_pose_graph.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:32.6700019Z [45/91] Building CXX object benchmarks/CMakeFiles/bench_imu_factor_graph.dir/bench_imu_factor_graph.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:32.9631341Z [46/91] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_dataset.dir/bench_pose_graph_dataset.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:33.5768857Z [47/91] Building CXX object benchmarks/CMakeFiles/bench_spatial_index.dir/bench_spatial_index.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:33.8414168Z [48/91] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_isam2.dir/bench_pose_graph_isam2.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:33.9273391Z [49/91] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_dataset.dir/bench_spatial_index_dataset.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:34.4550232Z [50/91] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis.dir/bench_spatial_index_postgis.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:34.9830175Z [51/91] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_geography.dir/bench_spatial_index_postgis_geography.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:35.2029610Z [52/91] Linking CXX static library tests/libspatialai_test_main.a
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:35.2456928Z [53/91] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_spheroid.dir/bench_spatial_index_postgis_spheroid.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:35.3980198Z [54/91] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_pool.dir/bench_spatial_index_postgis_pool.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:36.2750101Z [55/91] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_persistent.dir/bench_spatial_index_postgis_persistent.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:36.2849643Z [56/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_geometry.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:36.3509848Z [57/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_perception.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:36.3629980Z [58/91] Building CXX object benchmarks/CMakeFiles/bench_radiance_field.dir/bench_radiance_field.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:36.7092799Z [59/91] Building CXX object benchmarks/CMakeFiles/bench_spherical_index_dataset.dir/bench_spherical_index_dataset.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:36.7149557Z [60/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_core.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:37.0859519Z [61/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reasoning.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:37.4670007Z [62/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reconstruction.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:38.3434553Z [63/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_imu.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:38.5929796Z [64/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:38.7659699Z [65/91] Linking CXX executable apps/spatialai_cli/spatialai_cli
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:38.9359820Z [66/91] Linking CXX executable examples/example_camera
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.0859815Z [67/91] Linking CXX executable examples/example_astar
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.1419811Z [68/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.2519782Z [69/91] Linking CXX executable examples/example_structured_latent
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.2679710Z [70/91] Linking CXX executable examples/example_pose_graph
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.3109927Z [71/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_g2o.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.3589667Z [72/91] Linking CXX executable benchmarks/bench_pointcloud
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.4309622Z [73/91] Linking CXX executable benchmarks/bench_pose_graph_dataset
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.4639708Z [74/91] Linking CXX executable examples/example_vln_sim
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.4999783Z [75/91] Linking CXX executable benchmarks/bench_imu_factor_graph
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.5229624Z [76/91] Linking CXX executable benchmarks/bench_pose_graph
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.5339749Z [77/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_radiance.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.6559763Z [78/91] Linking CXX executable benchmarks/bench_spatial_index
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.6599500Z [79/91] Linking CXX executable benchmarks/bench_pose_graph_isam2
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.7349963Z [80/91] Linking CXX executable benchmarks/bench_spatial_index_postgis
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.7840020Z [81/91] Linking CXX executable benchmarks/bench_spatial_index_dataset
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.8930423Z [82/91] Linking CXX executable benchmarks/bench_spatial_index_postgis_spheroid
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.9319759Z [83/91] Linking CXX executable benchmarks/bench_spatial_index_postgis_pool
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:39.9949907Z [84/91] Linking CXX executable benchmarks/bench_spatial_index_postgis_geography
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:40.0080019Z [85/91] Linking CXX executable benchmarks/bench_radiance_field
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:40.0372077Z [86/91] Linking CXX executable benchmarks/bench_spatial_index_postgis_persistent
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:40.0441183Z [87/91] Linking CXX executable benchmarks/bench_spherical_index_dataset
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:40.5902393Z [88/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:42.9968047Z [89/91] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Build	2026-12-26T16:44:43.0828829Z [90/91] Linking CXX executable tests/spatialai_tests
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	﻿2026-12-26T16:44:43.0870726Z ##[group]Run ctest --test-dir build-postgis --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-postgis/ctest-junit.xml"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0871434Z ^[[36;1mctest --test-dir build-postgis --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-postgis/ctest-junit.xml"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0905234Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0905444Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0905919Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0906535Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0906882Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0907213Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0907504Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0907800Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0908100Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.0908418Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:43.9702572Z Test project /home/runner/work/spatial-ai/spatial-ai/build-postgis
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:44.0063584Z     Start 1: spatialai_unit_tests
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:44.6521797Z 1/1 Test #1: spatialai_unit_tests .............   Passed    0.65 sec
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:44.6529051Z 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:44.6529220Z 100% tests passed out of 1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:44.6529471Z 
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Test with JUnit report	2026-12-26T16:44:44.6529627Z Total Test time (real) =   0.68 sec
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	﻿2026-12-26T16:44:44.6766010Z ##[group]Run python3 scripts/quality_metrics.py --junit "$GITHUB_WORKSPACE/build-postgis/ctest-junit.xml" --gates scripts/quality_gates.json --output postgis-quality-report.json
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6766968Z ^[[36;1mpython3 scripts/quality_metrics.py --junit "$GITHUB_WORKSPACE/build-postgis/ctest-junit.xml" --gates scripts/quality_gates.json --output postgis-quality-report.json^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6801179Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6801395Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6801879Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6802319Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6802658Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6802985Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6803303Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6803593Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6803933Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:44.6804193Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3857205Z {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3857588Z   "state_vector": {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3857854Z     "p": 1.0,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3858109Z     "c_delta": null,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3858377Z     "d": null,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3858769Z     "e": null,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3858997Z     "tau": null,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3859216Z     "t_fb": null,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3859440Z     "f": null,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3859655Z     "source": {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3860050Z       "p": "/home/runner/work/spatial-ai/spatial-ai/build-postgis/ctest-junit.xml",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3860518Z       "c_delta": "unavailable"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3860775Z     }
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3860977Z   },
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3861180Z   "normalised": {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3861438Z     "p": 1.0
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3861643Z   },
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3861841Z   "health": 1.0,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3862095Z   "classification": "healthy",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3862365Z   "completeness": 0.15,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3862614Z   "collection": {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3862831Z     "ctest": {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3863063Z       "passed": 1,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3863308Z       "failed": 0,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3863548Z       "skipped": 0,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3863793Z       "executed": 1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3864025Z     },
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3864325Z     "exemptions_file": "scripts/gate_exemptions.json"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3864701Z   },
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3864924Z   "warnings": [
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3865339Z     "component 'c_delta' unavailable; excluded from H (weight redistributed)",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3865954Z     "component 'd' unavailable; excluded from H (weight redistributed)",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3866529Z     "component 'e' unavailable; excluded from H (weight redistributed)",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3867396Z     "component 'tau' unavailable; excluded from H (weight redistributed)",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3868010Z     "component 't_fb' unavailable; excluded from H (weight redistributed)",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3868734Z     "component 'f' unavailable; excluded from H (weight redistributed)",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3869553Z     "health estimate based on only 15% of gate weight; treat H as provisional until missing components are instrumented"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3870192Z   ],
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3870410Z   "gates": {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3870648Z     "mode": "enforce",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3871120Z     "verdict": "pass",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3871524Z     "policy": "listed",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3871903Z     "enforce_gates": [
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3872315Z       "min_health",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3872641Z       "min_pass_rate"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3872975Z     ],
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3873389Z     "checks": [
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3873788Z       {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3874187Z         "gate": "min_pass_rate",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3874600Z         "actual": 1.0,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3874994Z         "threshold": 1.0,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3875729Z         "op": ">=",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3876108Z         "status": "pass",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3876554Z         "enforced": true
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3876998Z       },
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3877342Z       {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3877760Z         "gate": "min_diff_coverage",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3878255Z         "actual": null,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3878825Z         "threshold": 0.8,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3879283Z         "op": ">=",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3894081Z         "status": "unknown",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3894463Z         "enforced": false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3894774Z       },
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3894992Z       {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3895232Z         "gate": "max_escape_rate",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3895576Z         "actual": null,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3895860Z         "threshold": 0.08,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3896134Z         "op": "<=",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3896382Z         "status": "unknown",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3896679Z         "enforced": false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3896938Z       },
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3897179Z       {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3897425Z         "gate": "max_feedback_minutes",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3897764Z         "actual": null,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3898040Z         "threshold": 10,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3898315Z         "op": "<=",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3898555Z         "status": "unknown",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3899042Z         "enforced": false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3899296Z       },
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3899503Z       {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3899732Z         "gate": "max_flaky_rate",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3900030Z         "actual": null,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3900296Z         "threshold": 0.02,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3900572Z         "op": "<=",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3900827Z         "status": "unknown",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3901109Z         "enforced": false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3901378Z       },
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3901582Z       {
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3901810Z         "gate": "min_health",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3902120Z         "actual": 1.0,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3902392Z         "threshold": 0.18,
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3902665Z         "op": ">=",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3902926Z         "status": "pass",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3903213Z         "enforced": true
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3903489Z       }
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3903711Z     ],
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3903947Z     "failed": [],
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3904201Z     "blocking": [],
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3904462Z     "exempted": [],
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3904737Z     "expired_exemptions": [],
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3905032Z     "unknown": [
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3905389Z       "min_diff_coverage",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3905661Z       "max_escape_rate",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3905938Z       "max_feedback_minutes",
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3906226Z       "max_flaky_rate"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3906454Z     ]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3906653Z   }
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Health gates (warn mode)	2026-12-26T16:44:45.3906880Z }
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	﻿2026-12-26T16:44:45.3965291Z ##[group]Run bash scripts/fetch_geonames_global.sh
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.3965609Z ^[[36;1mbash scripts/fetch_geonames_global.sh^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.3999313Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.3999526Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.3999980Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.4000431Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.4000778Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.4001116Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.4001419Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.4001713Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.4002010Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.4002267Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.4119293Z fetch         cities1000.txt <- https://raw.githubusercontent.com/nabilashraf/cities1000/f116e7280babe97675646beb4d24c8e4bc4565f7/cities1000.txt
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public GeoNames cities1000 dataset	2026-12-26T16:44:45.6766357Z ok            cities1000.txt 2da58594ccb70088a3ecefa18acf50ee129b5e05c3db207e668bfffb27bdf6ae bytes=23121235
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	﻿2026-12-26T16:44:45.6795285Z ##[group]Run set -o pipefail
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6795552Z ^[[36;1mset -o pipefail^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6795892Z ^[[36;1m./build-postgis/benchmarks/bench_spatial_index_postgis | tee postgis-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6796319Z ^[[36;1mgrep -qx 'postgis_available=1' postgis-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6796641Z ^[[36;1mgrep -qx 'parity=ok' postgis-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6796935Z ^[[36;1mgrep -qx 'criterion=ok' postgis-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6797178Z ^[[36;1m{^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6797393Z ^[[36;1m  echo "### PostGIS spatial-index backend benchmark"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6797664Z ^[[36;1m  cat postgis-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6797912Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6831501Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6831717Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6832205Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6832649Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6833065Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6833403Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6833706Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6834007Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6834305Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:45.6834564Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:46.3813585Z dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:46.3815960Z backend=flat_ available=1 queries=100 insert_ms=1.354045 finalize_ms=4e-05 build_ms=1.354085 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.1155885 radius1deg_ms_p85=0.132658 radius1deg_ms_p95=0.14605615 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.1128445 bbox2deg_ms_p85=0.15893275 bbox2deg_ms_p95=0.1872575 nearest_ms_p50=0.110106 nearest_ms_p85=0.1175543 nearest_ms_p95=0.1246585
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:46.3819060Z backend=postgis_ available=1 queries=100 insert_ms=1.366614 finalize_ms=407.814009 build_ms=409.180623 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.337748 radius1deg_ms_p85=0.79607045 radius1deg_ms_p95=0.9738095 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.315359 bbox2deg_ms_p85=0.627486 bbox2deg_ms_p95=0.7470156 nearest_ms_p50=0.180281 nearest_ms_p85=0.2050588 nearest_ms_p95=0.23376025
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:46.3820652Z postgis_available=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:46.3820909Z postgis_expected=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:46.3821155Z parity=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:46.3821368Z availability_criterion=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS spatial-index benchmark	2026-12-26T16:44:46.3821631Z criterion=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	﻿2026-12-26T16:44:46.3941292Z ##[group]Run set -o pipefail
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3941715Z ^[[36;1mset -o pipefail^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3942101Z ^[[36;1m./build-postgis/benchmarks/bench_spatial_index_postgis_geography | tee postgis-geography-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3942614Z ^[[36;1mgrep -qx 'postgis_geography_available=1' postgis-geography-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3942998Z ^[[36;1mgrep -qx 'parity=ok' postgis-geography-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3943328Z ^[[36;1mgrep -qx 'criterion=ok' postgis-geography-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3943587Z ^[[36;1m{^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3943819Z ^[[36;1m  echo "### PostGIS geography spatial-index backend benchmark"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3944125Z ^[[36;1m  cat postgis-geography-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3944366Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3977718Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3977933Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3978403Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3979028Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3979367Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3979697Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3980010Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3980311Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3980639Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:46.3980917Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:48.8255732Z dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:48.8262632Z reference_backend=bruteforce_spherical available=1 queries=100 total_ms=585.769748 radius100km_hits_avg=247.57 radius500km_hits_avg=4094.55 bbox2deg_hits_avg=263.82
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:48.8265712Z postgis_geography_backend=postgis_geography available=1 queries=100 insert_ms=1.438542 finalize_ms=996.936901 build_ms=998.375443 radius100km_hits_avg=247.57 radius100km_ms_p50=0.478529 radius100km_ms_p85=1.5299665 radius100km_ms_p95=2.0147581 radius500km_hits_avg=4094.55 radius500km_ms_p50=1.923992 radius500km_ms_p85=13.69333785 radius500km_ms_p95=21.0080685 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.324508 bbox2deg_ms_p85=0.77753705 bbox2deg_ms_p95=1.0213576 nearest_ms_p50=0.2505815 nearest_ms_p85=0.33576055 nearest_ms_p95=0.42331505
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:48.8268119Z postgis_geography_available=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:48.8268549Z postgis_geography_expected=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:48.8269130Z parity=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:48.8269541Z availability_criterion=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography spatial-index benchmark	2026-12-26T16:44:48.8270092Z criterion=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	﻿2026-12-26T16:44:48.8400309Z ##[group]Run set -o pipefail
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8400707Z ^[[36;1mset -o pipefail^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8401341Z ^[[36;1m./build-postgis/benchmarks/bench_spatial_index_postgis_spheroid | tee postgis-spheroid-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8402257Z ^[[36;1mgrep -qx 'postgis_geography_spheroid_available=1' postgis-spheroid-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8402916Z ^[[36;1mgrep -qx 'parity=ok' postgis-spheroid-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8403454Z ^[[36;1mgrep -qx 'criterion=ok' postgis-spheroid-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8403884Z ^[[36;1m{^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8404305Z ^[[36;1m  echo "### PostGIS geography WGS84 spheroid spatial-index backend benchmark"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8404883Z ^[[36;1m  cat postgis-spheroid-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8405274Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8451202Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8451425Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8452175Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8452932Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8453484Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8454252Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8454738Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8455212Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8455563Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:48.8455818Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:55.7301534Z dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:55.7303107Z reference_backend=bruteforce_wgs84_vincenty available=1 queries=100 total_ms=4039.83867 radius100km_hits_avg=247.01 radius500km_hits_avg=4086.15 bbox2deg_hits_avg=263.82
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:55.7306077Z postgis_geography_spheroid_backend=postgis_geography_spheroid available=1 queries=100 insert_ms=1.439183 finalize_ms=988.095131 build_ms=989.534314 radius100km_hits_avg=247.01 radius100km_ms_p50=0.606256 radius100km_ms_p85=2.8018449 radius100km_ms_p95=4.1083556 radius500km_hits_avg=4086.15 radius500km_ms_p50=3.931369 radius500km_ms_p85=38.2897862 radius500km_ms_p95=56.43096545 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.2927095 bbox2deg_ms_p85=0.7056025 bbox2deg_ms_p95=0.92762645 nearest_ms_p50=0.510462 nearest_ms_p85=0.6097237 nearest_ms_p95=0.7344723
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:55.7308455Z postgis_geography_spheroid_available=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:55.7308957Z postgis_geography_spheroid_expected=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:55.7309264Z parity=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:55.7309499Z availability_criterion=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS geography WGS84 spheroid spatial-index benchmark	2026-12-26T16:44:55.7309781Z criterion=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	﻿2026-12-26T16:44:55.7441620Z ##[group]Run set -o pipefail
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7441917Z ^[[36;1mset -o pipefail^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7442321Z ^[[36;1m./build-postgis/benchmarks/bench_spatial_index_postgis_persistent | tee postgis-persistent-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7442859Z ^[[36;1mgrep -qx 'postgis_persistent_available=1' postgis-persistent-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7443290Z ^[[36;1mgrep -qx 'reopen_count_ok=ok' postgis-persistent-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7443636Z ^[[36;1mgrep -qx 'parity=ok' postgis-persistent-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7443962Z ^[[36;1mgrep -qx 'criterion=ok' postgis-persistent-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7444260Z ^[[36;1m{^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7444535Z ^[[36;1m  echo "### PostGIS persistent business-table spatial-index backend benchmark"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7444886Z ^[[36;1m  cat postgis-persistent-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7445139Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7479051Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7479312Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7479771Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7480214Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7480554Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7480903Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7481201Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7481491Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7481802Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:55.7482059Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.7106486Z NOTICE:  relation "spatialai_bench_persist_163105077524" already exists, skipping
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.7110939Z NOTICE:  relation "spatialai_bench_persist_163105077524_gist" already exists, skipping
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.8203208Z dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.8205681Z flat_backend=flat available=1 queries=100 insert_ms=1.300634 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.1121335 radius1deg_ms_p85=0.11938215 radius1deg_ms_p95=0.12418305 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.10664 bbox2deg_ms_p85=0.15167715 bbox2deg_ms_p95=0.1844744 nearest_ms_p50=0.110115 nearest_ms_p85=0.11259065 nearest_ms_p95=0.1236921
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.8210024Z persistent_backend=postgis_persistent table=spatialai_bench_persist_163105077524 available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=1.376759 finalize_ms=789.769415 build_ms=791.146174 reopen_ms=8.661018 dropped=1 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.263766 radius1deg_ms_p85=0.69645475 radius1deg_ms_p95=0.92530855 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.2372915 bbox2deg_ms_p85=0.6598092 bbox2deg_ms_p95=0.8588874 nearest_ms_p50=0.2039515 nearest_ms_p85=0.22133015 nearest_ms_p95=0.24124375
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.8212466Z postgis_persistent_available=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.8213016Z postgis_persistent_expected=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.8213349Z reopen_count_ok=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.8213587Z parity=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.8213832Z availability_criterion=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS persistent business-table spatial-index benchmark	2026-12-26T16:44:56.8214096Z criterion=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	﻿2026-12-26T16:44:56.8359808Z ##[group]Run set -o pipefail
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8360088Z ^[[36;1mset -o pipefail^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8360456Z ^[[36;1m./build-postgis/benchmarks/bench_spatial_index_postgis_pool | tee postgis-pool-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8360916Z ^[[36;1mgrep -qx 'postgis_pool_available=1' postgis-pool-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8361272Z ^[[36;1mgrep -q 'pool_created=1' postgis-pool-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8361599Z ^[[36;1mgrep -qx 'temp_isolation_ok=ok' postgis-pool-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8361928Z ^[[36;1mgrep -qx 'pool_reuse_ok=ok' postgis-pool-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8362246Z ^[[36;1mgrep -qx 'parity=ok' postgis-pool-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8362548Z ^[[36;1mgrep -qx 'criterion=ok' postgis-pool-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8362804Z ^[[36;1m{^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8363028Z ^[[36;1m  echo "### PostGIS connection-pool lifecycle benchmark"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8363324Z ^[[36;1m  cat postgis-pool-benchmark.txt^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8363587Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8396925Z shell: /usr/bin/bash -e {0}
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8397128Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8397593Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8398036Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8398371Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8398863Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8399172Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8399466Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8399757Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:56.8400015Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:57.9710553Z NOTICE:  relation "spatialai_bench_pool_164216538865" already exists, skipping
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:57.9713181Z NOTICE:  relation "spatialai_bench_pool_164216538865_gist" already exists, skipping
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0765008Z dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0767516Z flat_backend=flat available=1 queries=100 insert_ms=1.305762 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.113005 radius1deg_ms_p85=0.120186 radius1deg_ms_p95=0.123911 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.1098355 bbox2deg_ms_p85=0.1568811 bbox2deg_ms_p95=0.1812023 nearest_ms_p50=0.110155 nearest_ms_p85=0.1103855 nearest_ms_p95=0.1184985
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0771550Z pool_backend=postgis_persistent table=spatialai_bench_pool_164216538865 available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=1.350569 finalize_ms=953.673571 build_ms=955.02414 reopen_ms=8.123585 dropped=1 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.2656795 radius1deg_ms_p85=0.67132095 radius1deg_ms_p95=0.89636795 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.2548735 bbox2deg_ms_p85=0.6062181 bbox2deg_ms_p95=0.8483193 nearest_ms_p50=0.196856 nearest_ms_p85=0.2250013 nearest_ms_p95=0.25836045
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0774546Z pool_config_max=4 pool_checkout_timeout_ms=3000 pool_idle_timeout_ms=60000 pool_max_lifetime_ms=300000
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0775591Z pool_created=1 pool_reused=3 pool_closed=0 pool_discarded=0 pool_timed_out=0 pool_in_use=0 pool_idle=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0776208Z temp_isolation_ok=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0776478Z reopen_count_ok=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0776743Z pool_reuse_ok=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0777020Z postgis_pool_available=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0777329Z postgis_pool_expected=1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0777605Z parity=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0777851Z availability_criterion=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	PostGIS connection-pool lifecycle benchmark	2026-12-26T16:44:58.0778122Z criterion=ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	﻿2026-12-26T16:44:58.0944636Z ##[group]Run actions/upload-artifact@v4
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0944898Z with:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0945076Z   name: postgis-backend
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0945748Z   path: build-postgis/ctest-junit.xml
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	postgis-quality-report.json
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	postgis-benchmark.txt
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	postgis-geography-benchmark.txt
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	postgis-spheroid-benchmark.txt
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	postgis-persistent-benchmark.txt
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	postgis-pool-benchmark.txt
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0946446Z   if-no-files-found: ignore
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0946640Z   compression-level: 6
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0946822Z   overwrite: false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0947001Z   include-hidden-files: false
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0947193Z env:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0947648Z   SPATIALAI_POSTGIS_DSN: host=127.0.0.1 port=5432 user=spatialai *** dbname=spatialai_test connect_timeout=5
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0948087Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0948428Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0949323Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0949690Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0949989Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0950283Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.0950537Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.2389443Z (node:3454) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.2390655Z (Use `node --trace-deprecation ...` to show where the warning was created)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.2472971Z Multiple search paths detected. Calculating the least common ancestor of all paths
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.2480869Z The least common ancestor is /home/runner/work/spatial-ai/spatial-ai. This will be the root directory of the artifact
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.2509839Z With the provided path, there will be 7 files uploaded
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.2519772Z Artifact name is valid!
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.2520114Z Root directory input is valid!
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.5497899Z Beginning upload of artifact content to blob storage
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.5732618Z (node:3454) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.7693444Z Uploaded bytes 4787
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.8211859Z Finished uploading artifact content to blob storage!
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.8212641Z SHA256 digest of uploaded artifact zip is 477b700c6ba3ab9b3a4e77e340047854c7402facbb79800dc4aee732747da9a3
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:58.8213574Z Finalizing artifact upload
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:59.1739455Z Artifact postgis-backend.zip successfully finalized. Artifact ID 17923676056
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:59.1740090Z Artifact postgis-backend has been successfully uploaded! Final size is 4787 bytes. Artifact ID is 17923676056
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Upload PostGIS artifacts	2026-12-26T16:44:59.1740687Z Artifact download URL: https://github.com/walkzzz/spatial-ai/actions/runs/51977222780/artifacts/17923676056
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/setup-python@v5	﻿2026-12-26T16:44:59.1896210Z Post job cleanup.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/setup-python@v5	2026-12-26T16:44:59.2844629Z (node:3487) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/setup-python@v5	2026-12-26T16:44:59.2845623Z (Use `node --trace-deprecation ...` to show where the warning was created)
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	﻿2026-12-26T16:44:59.3023708Z Post job cleanup.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.3728039Z [command]/usr/bin/git version
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.3767541Z git version 2.56.1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.3797073Z Temporarily overriding HOME='/home/runner/work/_temp/16daeee2-8a8b-4683-95af-4ecc90c5442e' before making global git config changes
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.3798302Z Adding repository directory to the temporary git global config as a safe directory
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.3801575Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.3840290Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.3872734Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.4167060Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.4183458Z http.https://github.com/.extraheader
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.4193823Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.4236795Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.4521765Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Post Run actions/checkout@v4	2026-12-26T16:44:59.4561964Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	﻿2026-12-26T16:44:59.4930671Z Print service container logs: 885e2a7c1d854c74b2e6f8d5243238f3_postgispostgis1634_6ea81d
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.4935704Z ##[command]/usr/bin/docker logs --details 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5075254Z  initdb: warning: enabling "trust" authentication for local connections
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5075790Z  The files belonging to this database system will be owned by user "postgres".
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5076524Z  initdb: hint: You can change this by editing pg_hba.conf or using the option -A, or --auth-local and --auth-host, the next time you run initdb.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5077801Z  This user must also own the server process.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5078411Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5079483Z  2026-12-26 16:44:00.732 UTC [1] LOG:  starting PostgreSQL 16.4 (Debian 16.4-1.pgdg110+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 10.2.1-6) 10.2.1 20210110, 64-bit
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5080424Z  The database cluster will be initialized with locale "en_US.utf8".
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5081074Z  2026-12-26 16:44:00.732 UTC [1] LOG:  listening on IPv4 address "0.0.0.0", port 5432
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5081649Z  2026-12-26 16:44:00.732 UTC [1] LOG:  listening on IPv6 address "::", port 5432
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5082268Z  2026-12-26 16:44:00.733 UTC [1] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5082925Z  2026-12-26 16:44:00.736 UTC [72] LOG:  database system was shut down at 2026-12-26 16:44:00 UTC
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5083572Z  2026-12-26 16:44:00.740 UTC [1] LOG:  database system is ready to accept connections
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5084122Z  2026-12-26 16:44:44.583 UTC [118] FATAL:  terminating connection due to administrator command
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5084643Z  2026-12-26 16:44:44.585 UTC [1] LOG:  background worker "logical replication launcher" (PID 75) exited with exit code 1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5089256Z  The default database encoding has accordingly been set to "UTF8".
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5089988Z  The default text search configuration will be set to "english".
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5090848Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5091218Z  Data page checksums are disabled.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5091644Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5092033Z  fixing permissions on existing directory /var/lib/postgresql/data ... ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5092396Z  creating subdirectories ... ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5092666Z  selecting dynamic shared memory implementation ... posix
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5092949Z  selecting default max_connections ... 100
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5093194Z  selecting default shared_buffers ... 128MB
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5093442Z  selecting default time zone ... Etc/UTC
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5093671Z  creating configuration files ... ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5093895Z  running bootstrap script ... ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5094148Z  performing post-bootstrap initialization ... ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5094400Z  syncing data to disk ... ok
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5094594Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5094748Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5094937Z  Success. You can now start the database server using:
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5095190Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5095401Z      pg_ctl -D /var/lib/postgresql/data -l logfile start
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5095654Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5096204Z  waiting for server to start....2026-12-26 16:43:58.618 UTC [48] LOG:  starting PostgreSQL 16.4 (Debian 16.4-1.pgdg110+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 10.2.1-6) 10.2.1 20210110, 64-bit
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5096903Z  2026-12-26 16:43:58.618 UTC [48] LOG:  listening on Unix socket "/var/run/postgresql/.s.PGSQL.5432"
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5097347Z  2026-12-26 16:43:58.621 UTC [51] LOG:  database system was shut down at 2026-12-26 16:43:58 UTC
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5097745Z  2026-12-26 16:43:58.624 UTC [48] LOG:  database system is ready to accept connections
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5098033Z   done
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5098229Z  server started
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5098409Z  CREATE DATABASE
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5098576Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5098889Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5099210Z  /usr/local/bin/docker-entrypoint.sh: sourcing /docker-entrypoint-initdb.d/10_postgis.sh
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5099979Z  CREATE DATABASE
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5100443Z  Loading PostGIS extensions into template_postgis
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5100829Z  CREATE EXTENSION
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5101072Z  CREATE EXTENSION
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5101385Z  You are now connected to database "template_postgis" as user "spatialai".
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5101681Z  CREATE EXTENSION
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5101850Z  CREATE EXTENSION
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5102041Z  Loading PostGIS extensions into spatialai_test
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5102273Z  CREATE EXTENSION
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5102438Z  CREATE EXTENSION
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5102678Z  You are now connected to database "spatialai_test" as user "spatialai".
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5102961Z  CREATE EXTENSION
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5103120Z  CREATE EXTENSION
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5103284Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5103492Z  2026-12-26 16:44:00.313 UTC [48] LOG:  received fast shutdown request
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5103895Z  waiting for server to shut down....2026-12-26 16:44:00.313 UTC [48] LOG:  aborting any active transactions
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5117477Z  2026-12-26 16:44:00.316 UTC [48] LOG:  background worker "logical replication launcher" (PID 54) exited with exit code 1
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5117996Z  2026-12-26 16:44:00.316 UTC [49] LOG:  shutting down
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5118346Z  2026-12-26 16:44:00.316 UTC [49] LOG:  checkpoint starting: shutdown immediate
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5120185Z  2026-12-26 16:44:00.637 UTC [49] LOG:  checkpoint complete: wrote 4481 buffers (27.3%); 0 WAL file(s) added, 0 removed, 2 recycled; write=0.300 s, sync=0.020 s, total=0.322 s; sync files=963, longest=0.012 s, average=0.001 s; distance=35002 kB, estimate=35002 kB; lsn=0/3715598, redo lsn=0/3715598
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5121250Z  2026-12-26 16:44:00.648 UTC [48] LOG:  database system is shut down
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5121519Z   done
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5121686Z  server stopped
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5121850Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5122057Z  PostgreSQL init process complete; ready for start up.
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5122314Z  
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5127463Z Stop and remove container: 885e2a7c1d854c74b2e6f8d5243238f3_postgispostgis1634_6ea81d
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.5132015Z ##[command]/usr/bin/docker rm --force 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.8281805Z 0d5990b0b271b670ef606c488fd68fa4b079a7113d9e873876fc173d53d9c80e
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.8310494Z Remove container network: github_network_d031b634a14a43aeb77fb07289e1c2a2
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.8313868Z ##[command]/usr/bin/docker network rm github_network_d031b634a14a43aeb77fb07289e1c2a2
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Stop containers	2026-12-26T16:44:59.8911690Z github_network_d031b634a14a43aeb77fb07289e1c2a2
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Complete job	﻿2026-12-26T16:44:59.8980806Z Cleaning up orphan processes
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Complete job	2026-12-26T16:44:59.9285878Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

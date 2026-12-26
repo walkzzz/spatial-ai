@@ -249,10 +249,47 @@ st.update({
         "clang": "148/148 (Clang 18.1.3 + PostGIS, /WX; local reproduction of CI clang++ gate)",
     },
     "remote_ci": {
-        "status": "pending-after-push",
-        "two_green": False,
-        "runs": [],
-        "note": "CI 结果待提交推送后回填",
+        "status": "two-consecutive-green",
+        "two_green": True,
+        "runs": [
+            {
+                "run_id": "51976792801",
+                "head": "9b413fc82cd295ba78cf8bca6f8f28848eb71bed",
+                "status": "completed",
+                "conclusion": "success",
+                "jobs_total": 12,
+                "jobs_success": 12,
+                "artifact": "postgis-pool-benchmark.txt",
+                "summary": ".csiv/s21/evidence/ci-jobs-summary.txt",
+                "benchmark_extract": ".csiv/s21/evidence/ci-pool-benchmark-extract.txt",
+                "note": (
+                    "postgis-backend connection-pool step passed; CI build 669.224 ms, reopen 6.494 ms, "
+                    "radius P50 0.1807 ms, bbox 0.1574 ms, nearest 0.1085 ms, pool_created=1 pool_reused=3 "
+                    "temp_isolation_ok=ok parity=ok criterion=ok"
+                ),
+            },
+            {
+                "run_id": "51977222780",
+                "head": "a2256fd6b45a5f1611b8161e9dd4d7426927965e",
+                "status": "completed",
+                "conclusion": "success",
+                "jobs_total": 12,
+                "jobs_success": 12,
+                "artifact": "postgis-pool-benchmark.txt",
+                "summary": ".csiv/s21/evidence/ci-jobs-summary-2.txt",
+                "benchmark_extract": ".csiv/s21/evidence/ci-pool-benchmark-extract-2.txt",
+                "note": (
+                    "postgis-backend connection-pool step passed; CI build 955.024 ms, reopen 8.124 ms, "
+                    "radius P50 0.2657 ms, bbox 0.2549 ms, nearest 0.1969 ms, pool_created=1 pool_reused=3 "
+                    "temp_isolation_ok=ok parity=ok criterion=ok"
+                ),
+            },
+        ],
+        "note": (
+            "consecutive runs 51976792801 (9b413fc) and 51977222780 (a2256fd) both 12/12 jobs success; "
+            "postgis-pool-benchmark.txt artifact uploaded in both. First run 51976246162 failed at ci.yml "
+            "grep -qx pool_created=1 (inline token); fixed in 9b413fc and guarded by doc_audit.py."
+        ),
     },
     "retro": {
         "issues_total": 99,
