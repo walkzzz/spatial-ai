@@ -1,0 +1,15 @@
+ledger: sprint=S18-POSTGIS-GEOGRAPHY ISpatialIndex=L2 criterion_met=True PoseGraphSolver=L3
+.csiv/s18/evidence/s18-postgis-tests.log: 145 test(s), 0 failure(s)
+.csiv/s18/evidence/s18-zero-bench-tests.log: 134 test(s), 0 failure(s)
+.csiv/s18/evidence/s18-clang-tests.log: 134 test(s), 0 failure(s)
+.csiv/s18/evidence/s18-asan-tests.log: 134 test(s), 0 failure(s)
+.csiv/s18/evidence/geography-public.log: parity=ok criterion=ok
+.csiv/s18/evidence/zero-geography-public.log: parity=ok criterion=ok
+.csiv/s18/evidence/postgis-public.log: parity=ok criterion=ok
+.csiv/s18/evidence/zero-postgis-public.log: parity=ok criterion=ok
+.csiv/s18/evidence/rstar-public-postgis.log: parity=ok criterion=ok
+.csiv/s18/evidence/rstar-regression.log: parity=ok criterion=ok
+.csiv/s18/evidence/legacy-bench.log: parity=ok criterion=n/a
+.csiv/s18/evidence/legacy-zero.log: parity=BAD criterion=n/a
+report refs checked: 11 files
+DOC AUDIT OK

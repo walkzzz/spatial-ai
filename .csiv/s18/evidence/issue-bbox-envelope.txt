@@ -1,0 +1,12 @@
+S18 process issue: initial benchmark run bench_spatial_index_postgis_geography on GeoNames
+cities1000 reported parity=MISMATCH. radius100/500 hits matched (247.57 / 4094.55) but bbox
+hits differed (263.82 vs 263.79) because the SQL bbox candidate used
+`geog && ST_MakeEnvelope(...)::geography`, whose geography index/distance semantics dropped a
+few bbox-boundary points. Fix: keep `geom geometry(Point,4326)` alongside
+`geog geography(Point,4326)`, create two GiST indexes
+`spatialai_geo_points_geom_gist (geom)` and `spatialai_geo_points_geog_gist (geog)`
+(modules/gis/src/spatial_index_backends.cpp lines 1124-1129), and use
+`geom && ST_MakeEnvelope($1,$2,$3,$4,4326)` for bbox candidates before exact C++ closed
+intervals (lines 1219-1220). After the fix the public benchmark is parity=ok criterion=ok
+(.csiv/s18/evidence/geography-public.log) and S17 planar PostGIS benchmark remains
+postgis_available=1 parity=ok criterion=ok.

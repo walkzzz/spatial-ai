@@ -596,3 +596,28 @@ Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.m
 **结论与边界**：S17 在 WSL 真实安装 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev 并新增可选 `SpatialIndexBackend::PostGIS`（`name()=="postgis"`，libpq 连接 + 会话临时表 + `COPY` 批量导入 + GiST 索引，radius/bbox 用 `ST_DWithin`/`&&` 取候选后 C++ 闭区间精过滤，nearest 用 `<->` KNN）；公开 GeoNames 基准 `postgis_available=1 parity=ok criterion=ok`，但本机 TCP 下查询 P50 0.23–0.50 ms（慢于进程内 Flat 2.1–4.7×）、构建 746.99 ms，均如实披露；`Auto` 不自动选 PostGIS，零依赖/无 DSN 返回 `nullptr`。限制：临时表/单连接、未接 SRID 4326 测地距离与持久化/连接池、仍仅 GeoNames 一个公开平面数据集、`ISpatialIndex` 维持 **L2**（见 [s17-postgis-backend-report.md](s17-postgis-backend-report.md)、D19）。
 
 > 注：S17 结束后双后端测试总数为 141 项、默认零依赖构建为 130 项（S12 的 127/122、S13 的 133/122、S14 的 134/123、S15 的 136/125、S16 的 137/126 及更早计数为当时历史记录）。
+
+## 22. S18 实测结果：PostGIS SRID 4326 geography 测地后端（2026-12-26）
+- 环境：WSL2 Ubuntu 24.04.1；**PostgreSQL 16.16-0ubuntu0.24.04.1**、**PostGIS 3.4.2+dfsg-1ubuntu3.1**、**libpq-dev 16.16-0ubuntu0.24.04.1**；`env-versions.log` 记录 `postgresql_online=1`、`postgis_version=3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1`；`env-probe.log` 记录 `ST_Distance(...,false)` 赤道 1° = `111195.07973463 m`、`use_spheroid=true` = `111319.49079327 m`、`COPY` 到 `geography(Point,4326)` 成功、geography `<->` = `22239.015946926316 m`。
+- 构建配置：`build/s18-zero-bench`（零依赖 + bench，PostGIS=OFF，`/WX`）；`build/s18-postgis`（PostGIS+Ceres+GTSAM+libspatialindex，`/WX`，BENCHMARKS=ON，DSN 已设）；`build/s18-clang`（Clang 18 + PostGIS，`/WX`）；`build/s18-asan`（Debug ASan/UBSan + PostGIS）。
+- 公开数据：`scripts/fetch_geonames_global.sh --verify-only` 通过（cities1000.txt，135,233 城市，23,121,235 bytes，SHA-256 `2da58594…`，`fetch-geonames-verify.log`）。
+- 基准口径：`bench_spatial_index_postgis_geography benchmarks/data/cities1000.txt 100`（80 真实城市 + 20 全球均匀）；参考后端为单次扫描的暴力球面实现（`R=6371008.8 m`）；预登记判据：配置 DSN 时必须 `postgis_geography_available=1 postgis_geography_expected=1 availability_criterion=ok parity=ok criterion=ok`；零依赖/无 DSN 允许 `available=0 expected=0 parity=ok criterion=ok`；不设速度阈值。
+
+| 检查 | 实测 |
+|---|---|
+| 环境证据 | `.csiv/s18/evidence/env-versions.log` 与 `env-probe.log`：Ubuntu 24.04.1 LTS；PostgreSQL 16.16、PostGIS 3.4.2、libpq-dev 16.16；`postgis_version=3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1` |
+| 零依赖构建（`build/s18-zero-bench`，PostGIS=OFF） | `/WX` 通过；**134/134**（130 既有 + 4 项 S18 geography 用例）；`Ceres=OFF GTSAM=OFF SpatialIndex=OFF PostGIS=OFF`；全仓格式 0；`value_dashboard.py --check` rc=0 |
+| PostGIS + 既有后端（`build/s18-postgis`，`/WX`，DSN 已设） | 通过；**145/145**（134 + 5 IMU + 6 ISAM2）；`Ceres=ON GTSAM=ON SpatialIndex=ON PostGIS=ON`；4 项 `postgis_geography_*` 用例 `[PASS]` |
+| Clang 18 + PostGIS（`build/s18-clang`） | 通过；**134/134**，`/WX`，`PostGIS=ON` |
+| ASan/UBSan + PostGIS（`build/s18-asan`） | 通过；**134/134**，无 ASan/泄漏报错，`PostGIS=ON` |
+| 公开 geography 基准（`build/s18-postgis`，DSN 已设） | `cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured`；`postgis_geography_available=1 postgis_geography_expected=1 parity=ok availability_criterion=ok criterion=ok`，退出 0；构建 **1632.309 ms**（insert 0.986 + finalize 1631.323）；100 km P50 **0.6204975 ms**（P85 1.75504195 / P95 2.83755795，命中 247.57）；500 km P50 **2.4505455 ms**（P85 17.4473453 / P95 27.61608545，命中 4094.55）；2° bbox P50 **0.4770275 ms**（P85 0.99064775 / P95 1.37710585，命中 263.82）；nearest P50 **0.3763775 ms**（P85 0.50117755 / P95 0.6159763）；参考暴力球面总扫描 575.737 ms |
+| 零依赖 geography 基准（无 DSN） | `postgis_geography_available=0 postgis_geography_expected=0 parity=ok availability_criterion=ok criterion=ok`，退出 0 |
+| S17 平面 PostGIS 回归（`build/s18-postgis`） | `postgis_available=1 postgis_expected=1 parity=ok availability_criterion=ok criterion=ok`；构建 Flat 1.490847 / PostGIS 734.076039 ms（0.868341 + 733.207698）；1° 半径 P50 0.1030695 / 0.5570845 ms；2° bbox 0.116101 / 0.415955 ms；nearest 0.10681 / 0.215625 ms；零依赖平面基准 `postgis_available=0 postgis_expected=0 parity=ok criterion=ok` |
+| S16 RStarTree 公开回归（`build/s18-postgis`） | degree `parity=ok criterion=ok`：构建 13.493961 ms，半径 16.64401891×、bbox 17.44997874×、nearest 12.28252057×；metric `metric_parity=ok metric_criterion=ok`：构建 11.319578 ms，半径 19.1205932×、bbox 18.23310926×、nearest 9.019778376×；零依赖回归 `rstar_available=0 parity=ok criterion=ok metric_criterion=ok` |
+| 旧合成基准（`bench_spatial_index`，PostGIS 构建） | `points=100000 queries=200 parity=ok`，退出 0；`backend=flat` 与 `backend=rtree` 均完成，`Auto`/`RTree` 仍为 `rtree`；R-tree 构建 4175.29 ms（Flat 3.1745 ms）；零依赖构建 `legacy-zero.log` 记录 rtree unavailable |
+| 价值看板 | `ISpatialIndex=L2`；`seams=5 l1_plus=3 l2_plus=2 seam_coverage=0.60 value_realization_rate=0.60 criterion_registration_rate=1.00`，`--check` rc=0 |
+| 复现命令 | `wsl.exe -u root -e bash .csiv/s18/setup-db.sh && export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3" && ./build/s18-postgis/tests/spatialai_tests && ./build/s18-postgis/benchmarks/bench_spatial_index_postgis_geography benchmarks/data/cities1000.txt 100` |
+
+**结论与边界**：S18 新增显式 `SpatialIndexBackend::PostGISGeography`（`name()=="postgis_geography"`，libpq 连接 + 会话临时表 `spatialai_geo_points`，`geom geometry(Point,4326)` + `geog geography(Point,4326)` 双 GiST 索引；radius 用 `ST_DWithin(...,false)` 候选 + C++ Haversine 闭区间精过滤；bbox 用 `geom && ST_MakeEnvelope` 候选 + C++ 度闭区间精过滤；nearest 用 geography `<->` KNN + C++ Haversine 距离）；公开 GeoNames 基准 `postgis_geography_available=1 parity=ok criterion=ok`，但构建约 1.63 s 且查询走本机 TCP，均如实披露，不宣称速度优势。限制：单连接/临时表、固定球面半径 `6371008.8 m`（未接椭球 `use_spheroid=true`）、无持久化/连接池、仍仅 GeoNames 一个公开真实数据集、`ISpatialIndex` 维持 **L2**（见 [s18-postgis-geography-report.md](s18-postgis-geography-report.md)、D20）。
+
+> 注：S18 结束后双后端测试总数为 145 项、默认零依赖构建为 134 项（S12 的 127/122、S13 的 133/122、S14 的 134/123、S15 的 136/125、S16 的 137/126、S17 的 141/130 及更早计数为当时历史记录）。

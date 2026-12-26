@@ -1,0 +1,3 @@
+backend=flat points=100000 queries=200 build_ms=2.22044 radius_tight_hits_avg=7.73 radius_medium_hits_avg=188.85 bbox_tight_hits_avg=9.74 bbox_medium_hits_avg=239.615 radius_tight_ms_p50=0.072664 radius_tight_ms_p85=0.0840564 radius_tight_ms_p95=0.101016 radius_medium_ms_p50=0.075333 radius_medium_ms_p85=0.0869542 radius_medium_ms_p95=0.105581 bbox_tight_ms_p50=0.291705 bbox_tight_ms_p85=0.397258 bbox_tight_ms_p95=0.448855 bbox_medium_ms_p50=0.316177 bbox_medium_ms_p85=0.440339 bbox_medium_ms_p95=0.503382 nearest_ms_p50=0.0739965 nearest_ms_p85=0.0966156 nearest_ms_p95=0.123217
+backend=rtree unavailable
+rtree backend unavailable (libspatialindex not found)

@@ -333,6 +333,18 @@ jobs:
             cat postgis-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: PostGIS geography spatial-index benchmark
+        run: |
+          set -o pipefail
+          ./build-postgis/benchmarks/bench_spatial_index_postgis_geography | tee postgis-geography-benchmark.txt
+          grep -qx 'postgis_geography_available=1' postgis-geography-benchmark.txt
+          grep -qx 'parity=ok' postgis-geography-benchmark.txt
+          grep -qx 'criterion=ok' postgis-geography-benchmark.txt
+          {
+            echo "### PostGIS geography spatial-index backend benchmark"
+            cat postgis-geography-benchmark.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload PostGIS artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -342,6 +354,7 @@ jobs:
             build-postgis/ctest-junit.xml
             postgis-quality-report.json
             postgis-benchmark.txt
+            postgis-geography-benchmark.txt
           if-no-files-found: ignore
 
   h3-backend:

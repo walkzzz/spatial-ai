@@ -1,0 +1,13 @@
+os=Ubuntu 24.04.1 LTS
+postgresql_online=1
+pg_isready=127.0.0.1:5432 - accepting connections
+libpq-dev/noble-updates,noble-security,now 16.16-0ubuntu0.24.04.1 amd64 [installed]
+postgis/noble-updates,noble-security,now 3.4.2+dfsg-1ubuntu3.1 amd64 [installed]
+postgresql-16-postgis-3/noble-updates,noble-security,now 3.4.2+dfsg-1ubuntu3.1 amd64 [installed]
+postgresql-16/noble-updates,noble-security,now 16.16-0ubuntu0.24.04.1 amd64 [installed,automatic]
+libpq-dev 16.16-0ubuntu0.24.04.1
+postgis 3.4.2+dfsg-1ubuntu3.1
+postgresql-16 16.16-0ubuntu0.24.04.1
+postgresql-16-postgis-3 3.4.2+dfsg-1ubuntu3.1
+postgis_version=3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+postgres_version=PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit

@@ -971,6 +971,107 @@ SPATIALAI_TEST(geonames_parser_handles_empty_and_null_buffers) {
   CHECK(blank_stats.total_lines == 0);
 }
 
+namespace {
+
+constexpr double kGeoTestRadiusM = 6371008.8;
+constexpr double kGeoTestPi = 3.14159265358979323846;
+
+double geo_test_distance_m(const Vec2& a, const Vec2& b) {
+  const double lon1 = static_cast<double>(a.x);
+  const double lat1 = static_cast<double>(a.y);
+  const double lon2 = static_cast<double>(b.x);
+  const double lat2 = static_cast<double>(b.y);
+  const double phi1 = lat1 * kGeoTestPi / 180.0;
+  const double phi2 = lat2 * kGeoTestPi / 180.0;
+  const double dphi = (lat2 - lat1) * kGeoTestPi / 180.0;
+  const double dlambda = (lon2 - lon1) * kGeoTestPi / 180.0;
+  const double s1 = std::sin(dphi * 0.5);
+  const double s2 = std::sin(dlambda * 0.5);
+  double h = s1 * s1 + std::cos(phi1) * std::cos(phi2) * s2 * s2;
+  h = std::min(1.0, std::max(0.0, h));
+  return 2.0 * kGeoTestRadiusM * std::asin(std::sqrt(h));
+}
+
+bool geo_test_valid(const Vec2& point) {
+  const double lon = static_cast<double>(point.x);
+  const double lat = static_cast<double>(point.y);
+  return std::isfinite(lon) && std::isfinite(lat) && lon >= -180.0 && lon <= 180.0 &&
+         lat >= -90.0 && lat <= 90.0;
+}
+
+struct GeoRefEntry {
+  int id;
+  Vec2 position;
+};
+
+std::vector<GeoRefEntry> geo_test_points() {
+  return {
+      {7, {0.0, 0.0}},
+      {1, {0.0, 0.0}},
+      {2, {1.0, 0.0}},
+      {3, {0.0, 1.0}},
+      {4, {-1.0, 0.0}},
+      {5, {0.0, -1.0}},
+      {5, {0.0, -1.0}},  // duplicate id and coordinate
+      {6, {179.9, 0.0}},
+      {7, {-179.9, 0.0}},
+      {8, {179.9, 1.0}},
+      {9, {-179.9, 1.0}},
+      {10, {60.0, 10.0}},
+      {11, {60.0, 11.0}},
+      {12, {151.2093, -33.8688}},
+      {13, {151.3, -33.9}},
+      {-2, {-74.0, 40.7}},
+      {14, {-74.006, 40.7128}},
+      {15, {0.0, 89.5}},
+      {16, {45.0, -89.5}},
+  };
+}
+
+std::vector<int> geo_ref_radius(const std::vector<GeoRefEntry>& points, const Vec2& query,
+                                double radius_m) {
+  std::vector<int> out;
+  if (!geo_test_valid(query) || !std::isfinite(radius_m) || radius_m < 0.0)
+    return out;
+  for (const GeoRefEntry& entry : points) {
+    if (geo_test_distance_m(query, entry.position) <= radius_m)
+      out.push_back(entry.id);
+  }
+  return out;
+}
+
+std::vector<int> geo_ref_bbox(const std::vector<GeoRefEntry>& points, const Vec2& min,
+                              const Vec2& max) {
+  std::vector<int> out;
+  if (!std::isfinite(static_cast<double>(min.x)) || !std::isfinite(static_cast<double>(min.y)) ||
+      !std::isfinite(static_cast<double>(max.x)) || !std::isfinite(static_cast<double>(max.y)) ||
+      min.x > max.x || min.y > max.y)
+    return out;
+  for (const GeoRefEntry& entry : points) {
+    if (entry.position.x >= min.x && entry.position.x <= max.x && entry.position.y >= min.y &&
+        entry.position.y <= max.y)
+      out.push_back(entry.id);
+  }
+  return out;
+}
+
+std::pair<int, double> geo_ref_nearest(const std::vector<GeoRefEntry>& points, const Vec2& query) {
+  int best_id = -1;
+  double best = std::numeric_limits<double>::infinity();
+  if (!geo_test_valid(query) || points.empty())
+    return {best_id, 0.0};
+  for (const GeoRefEntry& entry : points) {
+    const double distance = geo_test_distance_m(query, entry.position);
+    if (distance < best) {
+      best = distance;
+      best_id = entry.id;
+    }
+  }
+  return {best_id, best};
+}
+
+}  // namespace
+
 SPATIALAI_TEST(postgis_backend_selection) {
   auto requested = make_spatial_index(SpatialIndexBackend::PostGIS);
 #if defined(SPATIALAI_TEST_HAS_POSTGIS)
@@ -1113,4 +1214,192 @@ SPATIALAI_TEST(postgis_invalid_dsn_returns_null) {
   CHECK(automatic != nullptr);
   if (automatic)
     CHECK(std::string(automatic->name()) != "postgis");
+}
+
+SPATIALAI_TEST(postgis_geography_backend_selection) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+  const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+  const bool has_dsn = dsn != nullptr && dsn[0] != '\0';
+#else
+  const bool has_dsn = false;
+#endif
+
+  auto requested = make_spatial_index(SpatialIndexBackend::PostGISGeography);
+  if (has_dsn) {
+    CHECK(requested != nullptr);
+    if (requested)
+      CHECK(std::string(requested->name()) == "postgis_geography");
+  } else {
+    CHECK(requested == nullptr);
+  }
+
+  auto automatic = make_spatial_index();
+  CHECK(automatic != nullptr);
+  if (automatic) {
+    CHECK(std::string(automatic->name()) != "postgis_geography");
+    CHECK(std::string(automatic->name()) != "postgis");
+  }
+
+  auto planar = make_spatial_index(SpatialIndexBackend::PostGIS);
+  if (has_dsn) {
+    CHECK(planar != nullptr);
+    if (planar)
+      CHECK(std::string(planar->name()) == "postgis");
+  } else {
+    CHECK(planar == nullptr);
+  }
+
+  const char* bad_dsn =
+      "host=127.0.0.1 port=1 user=spatialai password=spatialai "
+      "dbname=spatialai_test connect_timeout=1";
+  CHECK(make_postgis_geography_spatial_index(bad_dsn) == nullptr);
+}
+
+SPATIALAI_TEST(postgis_geography_matches_reference) {
+  auto geography = make_spatial_index(SpatialIndexBackend::PostGISGeography);
+  if (!geography) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+    const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+    if (dsn != nullptr && dsn[0] != '\0')
+      CHECK(geography != nullptr);
+#endif
+    return;
+  }
+  CHECK(std::string(geography->name()) == "postgis_geography");
+
+  const std::vector<GeoRefEntry> input = geo_test_points();
+  std::vector<GeoRefEntry> reference = input;
+  for (const GeoRefEntry& entry : input) geography->insert(entry.id, entry.position);
+  CHECK(geography->size() == reference.size());
+  geography->build();
+  geography->build();  // idempotent batch finalize
+  CHECK(geography->size() == reference.size());
+
+  const std::vector<Vec2> queries{{0.0, 0.0},      {179.9, 0.5},  {-179.9, -0.5}, {60.0, 10.5},
+                                  {151.2, -33.87}, {-74.0, 40.7}, {0.0, 89.0},    {45.0, -89.0}};
+  for (const Vec2& query : queries) {
+    for (const double radius_m : {0.0, 1.0, 50000.0, 150000.0, 500000.0, 5000000.0, 20000000.0}) {
+      CHECK(sorted_ids(geography->within_radius(query, radius_m)) ==
+            sorted_ids(geo_ref_radius(reference, query, radius_m)));
+    }
+    const std::vector<std::pair<Vec2, Vec2>> boxes{
+        {{-10.0, -10.0}, {10.0, 10.0}},
+        {{179.8, -1.0}, {180.0, 1.0}},
+        {{-180.0, -1.0}, {-179.8, 1.0}},
+        {{151.1, -34.0}, {151.4, -33.6}},
+        {{-75.0, 40.0}, {-73.0, 41.5}},
+        {{query.x - 5.0, query.y - 5.0}, {query.x + 5.0, query.y + 5.0}},
+    };
+    for (const auto& box : boxes) {
+      CHECK(sorted_ids(geography->within_bbox(box.first, box.second)) ==
+            sorted_ids(geo_ref_bbox(reference, box.first, box.second)));
+    }
+    const auto expected = geo_ref_nearest(reference, query);
+    CHECK(expected.first != -1);
+    Scalar distance = -1.0;
+    const int nearest_id = geography->nearest(query, &distance);
+    CHECK(nearest_id != -1);
+    CHECK_NEAR(distance, expected.second, 1e-6);
+  }
+
+  // Closed spherical boundary: a point exactly at the haversine radius is included.
+  const double boundary_m = geo_test_distance_m({0.0, 0.0}, {0.0, 1.0});
+  CHECK(sorted_ids(geography->within_radius({0.0, 0.0}, boundary_m)) ==
+        sorted_ids(geo_ref_radius(reference, {0.0, 0.0}, boundary_m)));
+  CHECK(sorted_ids(geography->within_radius({0.0, 0.0}, boundary_m - 1.0)) ==
+        sorted_ids(geo_ref_radius(reference, {0.0, 0.0}, boundary_m - 1.0)));
+
+  // Insert after build must update the GiST-backed geography table.
+  geography->insert(7777, Vec2{7.25, -3.75});
+  reference.push_back({7777, {7.25, -3.75}});
+  CHECK(geography->size() == reference.size());
+  CHECK(sorted_ids(geography->within_radius({7.25, -3.75}, 0.0)) ==
+        sorted_ids(geo_ref_radius(reference, {7.25, -3.75}, 0.0)));
+  CHECK(sorted_ids(geography->within_bbox({7.0, -4.0}, {7.5, -3.5})) ==
+        sorted_ids(geo_ref_bbox(reference, {7.0, -4.0}, {7.5, -3.5})));
+  Scalar inserted_distance = -1.0;
+  CHECK(geography->nearest({7.25, -3.75}, &inserted_distance) == 7777);
+  CHECK_NEAR(inserted_distance, 0.0, 1e-9);
+
+  geography->clear();
+  CHECK(geography->size() == 0);
+  CHECK(geography->nearest({0.0, 0.0}) == -1);
+  CHECK(geography->within_radius({0.0, 0.0}, 1000.0).empty());
+  CHECK(geography->within_bbox({-1.0, -1.0}, {1.0, 1.0}).empty());
+  geography->insert(42, Vec2{10.0, 20.0});
+  CHECK(geography->size() == 1);
+  CHECK(geography->nearest({10.0, 20.0}) == 42);
+}
+
+SPATIALAI_TEST(postgis_geography_metric_semantics) {
+  auto geography = make_spatial_index(SpatialIndexBackend::PostGISGeography);
+  if (!geography) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+    const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+    if (dsn != nullptr && dsn[0] != '\0')
+      CHECK(geography != nullptr);
+#endif
+    return;
+  }
+  CHECK(std::string(geography->name()) == "postgis_geography");
+  geography->insert(1, Vec2{0.0, 0.0});
+  geography->insert(2, Vec2{1.0, 0.0});
+  geography->insert(3, Vec2{0.0, 1.0});
+  geography->insert(4, Vec2{60.0, 60.0});
+  geography->insert(5, Vec2{61.0, 60.0});
+  CHECK(geography->size() == 5);
+  geography->build();
+
+  // 1 degree at the equator is ~111195.08 m on the 6371008.8 m sphere.
+  CHECK(sorted_ids(geography->within_radius({0.0, 0.0}, 111000.0)) == std::vector<int>{1});
+  CHECK(sorted_ids(geography->within_radius({0.0, 0.0}, 111196.0)) == (std::vector<int>{1, 2, 3}));
+  // At 60N, 1 degree of longitude is ~55597 m; a 56 km radius includes it, 55 km does not.
+  CHECK(sorted_ids(geography->within_radius({60.0, 60.0}, 55000.0)) == std::vector<int>{4});
+  CHECK(sorted_ids(geography->within_radius({60.0, 60.0}, 56000.0)) == (std::vector<int>{4, 5}));
+  CHECK(geography->within_radius({0.0, 0.0}, -1.0).empty());
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  CHECK(geography->within_radius({0.0, 0.0}, nan).empty());
+
+  // bbox remains in lon/lat degrees, independent of the metre radius.
+  CHECK(sorted_ids(geography->within_bbox({-0.5, -0.5}, {1.5, 0.5})) == (std::vector<int>{1, 2}));
+
+  Scalar distance = -1.0;
+  CHECK(geography->nearest(Vec2{0.2, 0.0}, &distance) == 1);
+  CHECK_NEAR(distance, 22239.0159469, 1e-3);
+}
+
+SPATIALAI_TEST(postgis_geography_invalid_inputs) {
+  auto geography = make_spatial_index(SpatialIndexBackend::PostGISGeography);
+  if (!geography)
+    return;
+  CHECK(std::string(geography->name()) == "postgis_geography");
+  CHECK(geography->size() == 0);
+  Scalar empty_distance = 123.0;
+  CHECK(geography->nearest({0.0, 0.0}, &empty_distance) == -1);
+  CHECK_NEAR(empty_distance, 123.0, 0.0);
+
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  geography->insert(1, {nan, 0.0});
+  geography->insert(2, {0.0, nan});
+  geography->insert(3, {inf, 0.0});
+  geography->insert(4, {181.0, 0.0});
+  geography->insert(5, {0.0, 91.0});
+  geography->insert(6, {0.0, -90.0001});
+  CHECK(geography->size() == 0);
+
+  geography->insert(7, {0.0, 0.0});
+  CHECK(geography->size() == 1);
+  geography->build();
+  CHECK(geography->within_radius({0.0, 0.0}, nan).empty());
+  CHECK(geography->within_radius({181.0, 0.0}, 1000.0).empty());
+  CHECK(geography->within_radius({0.0, 91.0}, 1000.0).empty());
+  CHECK(geography->within_radius({nan, 0.0}, 1000.0).empty());
+  CHECK(geography->within_bbox({nan, 0.0}, {1.0, 1.0}).empty());
+  CHECK(geography->within_bbox({2.0, 0.0}, {1.0, 1.0}).empty());
+  Scalar untouched = 456.0;
+  CHECK(geography->nearest({181.0, 0.0}, &untouched) == -1);
+  CHECK_NEAR(untouched, 456.0, 0.0);
+  CHECK(geography->nearest({0.0, 91.0}, &untouched) == -1);
+  CHECK_NEAR(untouched, 456.0, 0.0);
 }

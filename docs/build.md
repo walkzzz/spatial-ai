@@ -201,6 +201,46 @@ in-process Flat scan; S17 reports latency honestly (see
 [s17-postgis-backend-report.md](s17-postgis-backend-report.md)). CI runs a
 blocking `postgis-backend` job with the `postgis/postgis:16-3.4` service.
 
+## PostGIS SRID 4326 geography backend (S18)
+
+The explicit `SpatialIndexBackend::PostGISGeography` request and
+`make_postgis_geography_spatial_index(dsn)` reuse the same PostgreSQL/PostGIS
+setup (`scripts/setup_postgis_test_db.sh`, `SPATIALAI_POSTGIS_DSN`, §21/§22 of
+[environment-matrix.md](environment-matrix.md)) but expose lon/lat degree
+coordinates (`Vec2{x=lon, y=lat}`, valid `lon∈[-180,180]`, `lat∈[-90,90]`),
+metre radii on the fixed 6371008.8 m sphere (PostGIS `use_spheroid=false`),
+degree bounding boxes, and metre distances from `nearest`:
+
+```bash
+export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3"
+cmake -S . -B build/postgis -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON -DSPATIALAI_WITH_CERES=OFF \
+  -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_SPATIALINDEX=OFF
+cmake --build build/postgis -j
+./build/postgis/tests/spatialai_tests
+./build/postgis/benchmarks/bench_spatial_index_postgis_geography benchmarks/data/cities1000.txt 100
+```
+
+Each instance owns a libpq connection and session temp table
+`spatialai_geo_points(entry_id, lon, lat, geom geometry(Point,4326),
+geog geography(Point,4326))` with GiST indexes on both `geom` and `geog`.
+Inserts validate the lon/lat domain (invalid points are ignored); `build()` (or
+a lazy query) bulk-loads via `COPY FROM STDIN` and creates the indexes in one
+transaction, inserts after build keep appending, and `clear()` truncates.
+Radius queries use `ST_DWithin(geog, query, expanded, false)` candidates plus
+an exact C++ Haversine closed-interval filter; bbox queries use
+`geom && ST_MakeEnvelope(...,4326)` candidates plus an exact degree
+closed-interval filter; nearest uses the geography `<->` KNN operator and
+writes back the exact Haversine metre distance. Missing DSN, unreachable
+server or missing PostGIS extension returns `nullptr`; `Auto` never selects
+`PostGISGeography`. The benchmark enforces
+`postgis_geography_available=1 postgis_geography_expected=1 parity=ok
+availability_criterion=ok criterion=ok` when a DSN is configured (and prints
+`available=0 expected=0` on zero-dependency builds). No speed criterion is
+pre-registered; S18 reports build (~1.63 s) and query latencies honestly (see
+[s18-postgis-geography-report.md](s18-postgis-geography-report.md)).
+
 ## Radiance field / 3DGS PLY (S4)
 
 S4 needs no third-party dependency; the benchmark reads the bundled deterministic

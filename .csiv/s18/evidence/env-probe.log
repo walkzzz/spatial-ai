@@ -1,0 +1,15 @@
+probing=online
+127.0.0.1:5432 - accepting connections
+3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+111195.07973463|111319.49079327
+POINT(1 2)|4326
+NOTICE:  table "probe_geo" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+COPY 2
+1|4326|0|0
+2|4326|1|0
+1
+2
+1
+1|22239.015946926316

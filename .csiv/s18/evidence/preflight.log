@@ -1,0 +1,72 @@
+=== sync_publish --mode auto ===
+{"skill": "@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering", "mode": "auto", "local": "1.36.0", "remote": "1.36.0", "remote_source": "skillhub search", "local_meta": {"frontmatter": "1.36.0", "meta": "1.36.0", "publishedAt": 1798256386774}, "skill_root": "/mnt/d/forWorkbuddy/spatial-ai/.csiv/tools/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering", "action": "auto", "status": "up-to-date-unverified", "version": "1.36.0", "doctor": "pass", "note": "版本号相等，但本机没有这一版的内容回执：只能说明「这个号发过」，不能说明「发的是本地这份」。要确认请 skillhub install --force 到临时目录比对，或 --force-publish 重发"}
+sync_rc=0
+=== doctor ===
+== CSIV doctor v1.20 skill=/mnt/d/forWorkbuddy/spatial-ai/.csiv/tools/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering root=/mnt/d/forWorkbuddy/spatial-ai ==
+-- Python 可用
+Python 3.12.3
+   ok
+-- bash 可用
+   ok
+-- Python 探测: /usr/bin/python3
+Python 3.12.3
+-- 平台: Linux
+-- SKILL.md 存在
+   ok
+-- gate.sh 存在
+   ok
+-- doctor.sh 存在
+   ok
+-- heal.sh 存在
+   ok
+-- 自愈引擎存在
+   ok
+-- 自愈基线存在
+   ok
+-- 自愈基线副本齐全
+   ok
+-- check_traceability.py
+   ok
+-- check_state_commands.py
+   ok
+-- collect_evidence.sh
+   ok
+-- state.json 模板存在
+   ok
+-- references 目录非空
+   ok
+-- state.json 可解析
+   ok
+-- 基线与文件一致性
+   ok
+-- 项目 assets/state.json 未初始化（告警，不阻断）
+DOCTOR PASS
+doctor_rc=0
+=== maturity ===
+成熟度：M1（随机型）  门禁强度：低（无门禁）  适配：有效
+  L1 缺 —— 没找到准出判据文件（docs/准出判据.md / .csiv/exit-criteria.md / docs/exit-criteria.md / docs/quality-gate.md）
+  L2 缺 —— 没有 .csiv/metrics.json（先跑 接线.py --apply，再跑 度量.py --write）
+  L3 缺 —— state.json 未记录 gate_mode（alarm|block），门禁强度不可判定
+  L4 有
+缺口：L1 没找到准出判据文件（docs/准出判据.md / .csiv/exit-criteria.md / docs/exit-criteria.md / docs/quality-gate.md）；L2 没有 .csiv/metrics.json（先跑 接线.py --apply，再跑 度量.py --write）；L3 state.json 未记录 gate_mode（alarm|block），门禁强度不可判定
+下一步：先建 L1：写一页准出判据（数字阈值），其它都别急
+{"project": "/mnt/d/forWorkbuddy/spatial-ai", "level": "M1", "level_name": "随机型", "layers": {"L1": {"present": false, "path": null, "has_threshold_number": false, "note": "没找到准出判据文件（docs/准出判据.md / .csiv/exit-criteria.md / docs/exit-criteria.md / docs/quality-gate.md）"}, "L2": {"present": false, "samples": 0, "note": "没有 .csiv/metrics.json（先跑 接线.py --apply，再跑 度量.py --write）"}, "L3": {"present": false, "gate_mode": "none", "note": "state.json 未记录 gate_mode（alarm|block），门禁强度不可判定"}, "L4": {"present": true, "closed": 86, "asseted": 30, "note": ""}}, "gate_strength": "none", "gate_strength_name": "低（无门禁）", "gate_fit": "有效", "gaps": [{"layer": "L1", "note": "没找到准出判据文件（docs/准出判据.md / .csiv/exit-criteria.md / docs/exit-criteria.md / docs/quality-gate.md）"}, {"layer": "L2", "note": "没有 .csiv/metrics.json（先跑 接线.py --apply，再跑 度量.py --write）"}, {"layer": "L3", "note": "state.json 未记录 gate_mode（alarm|block），门禁强度不可判定"}], "adaptiveEvidence": false, "nextStep": "先建 L1：写一页准出判据（数字阈值），其它都别急", "status": "ok"}
+maturity_rc=0
+=== skill version ===
+version: 1.36.0
+=== git base ===
+?? .csiv/issues.jsonl.bak
+?? .csiv/s18/
+?? ".csiv/\345\221\250\346\212\245.md"
+?? ".csiv/\345\244\215\347\233\230\346\212\245\345\221\212-S12-G5-GLOBAL-INDEX-BENCH.md"
+?? ".csiv/\345\244\215\347\233\230\346\212\245\345\221\212-S13-POSE-ISAM2-L3.md"
+?? ".csiv/\345\244\215\347\233\230\346\212\245\345\221\212-S14-H3-SPHERICAL-FASTPATH.md"
+?? ".csiv/\345\244\215\347\233\230\346\212\245\345\221\212-S15-RSTAR-L2-PUBLIC-2febf431.md"
+?? ".csiv/\345\244\215\347\233\230\346\212\245\345\221\212-S16-RSTAR-ADAPTIVE-BUILD-56955ac6.md"
+?? ".csiv/\345\244\215\347\233\230\346\212\245\345\221\212-S17-POSTGIS-BACKEND-22e1052a.md"
+?? ".csiv/\345\244\215\347\233\230\346\212\245\345\221\212-S9-POSE-G2O-BENCH-1.md"
+4cad62a S17 补：two consecutive CI greens confirmed (51915975059, 51916231922)
+1664885 S17 补：CI green evidence (12/12 jobs, PostGIS criterion=ok)
+09bc5e4 S17 补：执行报告与待确认远端 CI 状态
+=== postgres status ===
+127.0.0.1:5432 - no response

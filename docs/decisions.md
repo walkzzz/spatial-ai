@@ -752,6 +752,64 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D20 — PostGIS SRID 4326 geography 测地距离后端（S18，2026-12-26）
+
+- **背景**: `docs/value-ledger.json` 中 `ISpatialIndex` L2 gap 首项为「仅平面 SRID 0，未接
+  SRID 4326 geography 测地距离」，next_action 为「在 PostGIS 后端评估 SRID 4326 geography
+  测地距离与持久化/连接池扩展选项」；S17 报告亦将 SRID 4326 测地距离列为候选。S18 预登记
+  判据：零依赖 134/134、全后端 `/WX` 145/145、Clang 134/134、ASan 134/134、全仓格式 0；
+  显式 `PostGISGeography` 与 `make_postgis_geography_spatial_index(dsn)`；公开 GeoNames
+  cities1000（135,233 城市、100 查询）上 `postgis_geography_available=1
+  postgis_geography_expected=1 availability_criterion=ok parity=ok criterion=ok`，不设速度阈值；
+  `Auto` 与平面 `PostGIS` 行为不变。
+- **Decision**:
+  1. **公开 API**：`SpatialIndexBackend` 增加 `PostGISGeography`（名称 `postgis_geography`），
+     新增 `make_postgis_geography_spatial_index(const char* dsn = nullptr)`；空/`nullptr` DSN
+     读取 `SPATIALAI_POSTGIS_DSN`；未编译、缺 DSN、连接失败、缺 PostGIS 扩展返回 `nullptr`；
+     `make_spatial_index(PostGISGeography)` 调用该工厂；`Auto` 仍优先 `rtree` 否则 `flat`，
+     不自动选 `PostGIS` 或 `PostGISGeography`。
+  2. **语义**：坐标约定 `Vec2{x=经度(度), y=纬度(度)}`，合法域 `lon∈[-180,180]`、
+     `lat∈[-90,90]`；`within_radius` 半径单位为**米**，固定球面半径 `6371008.8 m`
+     （PostGIS `use_spheroid=false`）闭区间；`within_bbox` 保持经纬度度闭区间；`nearest`
+     回写米制球面距离；越界/非有限插入忽略，非法查询返回空或 `-1` 且不改写距离。
+  3. **真实后端**：`PostGISGeographySpatialIndex`（独立 libpq 连接 + 会话临时表
+     `spatialai_geo_points(entry_id, lon, lat, geom geometry(Point,4326), geog geography(Point,4326))`）
+     单事务 `COPY FROM STDIN` 批量导入并建两把 GiST 索引（`geom` 与 `geog`）；radius 用
+     `ST_DWithin(geog, query, expanded, false)` 取候选后 C++ Haversine（同半径常数）精确闭区间
+     过滤；bbox 用 `geom && ST_MakeEnvelope(...,4326)` 取候选后 C++ 度闭区间过滤；nearest 用
+     geography `<->` KNN LIMIT 1 并回写 C++ Haversine 精确距离；`build()` 幂等、查询前惰性触发、
+     build 后插入继续追加、`clear()` TRUNCATE。使用 `geom` 列而非 `geog && ST_MakeEnvelope`，
+     修复 geography bbox 候选漏边界点导致的公开基准 parity 不一致。
+  4. **基准与 CI**：新增 `bench_spatial_index_postgis_geography`（GeoNames cities1000、100 查询：
+     80 城市 + 20 均匀），对暴力球面参考（`R=6371008.8 m`）比较 100 km / 500 km 半径、2° 经纬度
+     bbox、nearest（距离容差 `max(1e-3, 1e-9*max)`），门控 `postgis_geography_available`、
+     `parity`、`availability_criterion`、`criterion`；CI `postgis-backend` 作业新增 geography
+     基准步骤与 artifact，作业总数维持 12。
+  5. **边界**：不实现 WGS84 椭球 `use_spheroid=true` 默认语义或完整 geography 函数面；仍为单连接
+     + 临时表，无持久化业务表/连接池/事务 API；不改变平面 `PostGIS`/`Auto`；不新增第二公开真实
+     数据集；不做版本 bump；`ISpatialIndex` 维持 **L2**。
+- **Alternatives**: (a) 把平面 `PostGIS` 改为 geography 语义——破坏 S17 既有调用方与平面基准，
+  否决；(b) 直接用 `geog` GiST 做 bbox——公开基准首跑 bbox hits 263.82 vs 263.79 不一致，否决；
+  (c) 只由 C++ Haversine 全表扫描不建 PostGIS 索引——伪称 PostGIS 后端，否决；(d) 同时加入
+  `use_spheroid=true` 椭球模式——扩大语义面且与零依赖参考无法精确 parity，超出预登记范围，
+  否决；(e) 为 geography 构建/查询设速度阈值——构建约 1.63 s 且查询受本机 TCP 影响，预登记明确
+  不设速度阈值、如实披露，否决。
+- **Consequences**: 零依赖 130→134、全后端 141→145（新增 4 项 geography 用例）；四套构建
+  134/134、145/145、134/134、134/134，全仓格式 0。公开 GeoNames geography 基准
+  `postgis_geography_available=1 parity=ok criterion=ok`（`.csiv/s18/evidence/geography-public.log`）：
+  build 1632.309 ms（insert 0.986 + finalize 1631.323）；100 km P50 0.6205 / 500 km P50 2.4505 /
+  bbox P50 0.4770 / nearest P50 0.3764 ms，命中均值 247.57 / 4094.55 / 263.82 一致；零依赖无 DSN
+  `available=0 expected=0 parity=ok criterion=ok`。S17 平面 PostGIS、S16 RStarTree 与旧合成
+  `bench_spatial_index`（Auto/RTree 仍 `rtree`）均不回退；报告
+  [s18-postgis-geography-report.md](s18-postgis-geography-report.md)。限制：单连接/临时表、
+  固定球面半径、无持久化/连接池/第二公开数据集、geography 构建约 1.63 s。
+- **Revisit trigger**: 引入持久化业务表/连接池/事务 API、切换椭球 `use_spheroid=true` 默认语义、
+  扩展第二公开真实数据集（OSM POI）或评估 `Auto` 自动选择 PostGIS 分支时，必须另开 ADR 并重跑
+  `bench_spatial_index_postgis_geography` 保持 parity 判据不下降；若 libpq/PostGIS 主版本或 CI
+  服务镜像升级，复跑本地环境证据与 CI 作业。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

@@ -1,0 +1,7 @@
+S18 process issue: postgis_geography_metric_semantics initially used points {60,10} and {60,11}
+(latitude delta 1 degree) as a longitude-convergence check at 60N. A 1-degree latitude step is
+still ~111 km on the sphere, so the 56 km radius assertion failed (expected {4,5}, got {4}).
+Fix: use same-latitude points {60,60} and {61,60} (1 degree longitude at 60N ~= 55.6 km) in
+tests/test_gis.cpp lines 1348-1358. Regression test postgis_geography_metric_semantics now
+asserts 55 km excludes / 56 km includes the neighbour; geo-tests-first.log and the final
+145/145 PostGIS test log show [PASS] postgis_geography_metric_semantics.

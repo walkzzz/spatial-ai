@@ -292,6 +292,39 @@ All notable changes to this project are documented here. The format follows
   section 21, build/modules/roadmap/sprints/testing-system/README/CHANGELOG/ledger/dashboard and
   process overview updated; evidence in `.csiv/s17/`.
 
+- S18: PostGIS SRID 4326 `geography` geodesic backend (`ISpatialIndex` stays **L2**, SRID 4326
+  geodesic gap closed) — new explicit `SpatialIndexBackend::PostGISGeography`
+  (`name()=="postgis_geography"`) and `make_postgis_geography_spatial_index(const char* dsn=nullptr)`
+  (falls back to `SPATIALAI_POSTGIS_DSN`; returns `nullptr` when not compiled, DSN missing,
+  connection fails or PostGIS extension missing); `Auto` still prefers `rtree` then `flat` and
+  never selects PostGIS/PostGISGeography. `PostGISGeographySpatialIndex` owns one libpq connection
+  and a session temp table `spatialai_geo_points(entry_id, lon, lat, geom geometry(Point,4326),
+  geog geography(Point,4326))`, validates lon∈[-180,180]/lat∈[-90,90] on insert, bulk-loads via
+  `COPY FROM STDIN` and builds both `geom` and `geog` GiST indexes in one transaction (idempotent
+  `build()`, inserts after build, `clear()` truncates). `within_radius` takes metres on the fixed
+  6371008.8 m sphere (PostGIS `use_spheroid=false`, closed interval): `ST_DWithin(geog, query,
+  expanded, false)` candidates + exact Haversine filter; `within_bbox` stays in lon/lat degrees:
+  `geom && ST_MakeEnvelope(...,4326)` candidates + exact C++ closed-interval filter (using `geom`
+  instead of `geog && ST_MakeEnvelope` fixes boundary misses that caused a public benchmark parity
+  mismatch); `nearest` uses geography `<->` KNN LIMIT 1 and writes back the exact Haversine metre
+  distance. 4 new tests (`postgis_geography_backend_selection`, `postgis_geography_matches_reference`,
+  `postgis_geography_metric_semantics`, `postgis_geography_invalid_inputs`); builds: zero-dependency
+  134/134 (`PostGIS=OFF`, benchmarks ON), PostGIS+Ceres+GTSAM+libspatialindex `/WX` 145/145 (DSN
+  set), Clang 18+PostGIS 134/134, ASan/UBSan+PostGIS 134/134; clang-format clean. New
+  `bench_spatial_index_postgis_geography` on pinned GeoNames cities1000 (135,233 cities, 100
+  queries): `postgis_geography_available=1 postgis_geography_expected=1 parity=ok
+  availability_criterion=ok criterion=ok`, build 1632.309 ms (insert 0.986 + finalize 1631.323),
+  100 km / 500 km radius P50 0.6204975 / 2.4505455 ms (hits 247.57 / 4094.55), 2° bbox P50
+  0.4770275 ms (263.82), nearest P50 0.3763775 ms, against a brute-force spherical reference
+  (575.737 ms total scan); no speed criterion was pre-registered and no speed claim is made.
+  Zero-dependency/no-DSN run prints `postgis_geography_available=0 postgis_geography_expected=0
+  parity=ok availability_criterion=ok criterion=ok`; S17 planar PostGIS, S16 RStarTree public
+  benchmarks and legacy synthetic `bench_spatial_index` (`Auto`/`RTree` remain `rtree`) do not
+  regress. CI `postgis-backend` job adds the geography benchmark step and artifact (12 jobs total).
+  Report `docs/s18-postgis-geography-report.md`, ADR D20, environment-matrix section 22,
+  build/modules/roadmap/sprints/testing-system/README/CHANGELOG/ledger/dashboard and process
+  overview updated; evidence in `.csiv/s18/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

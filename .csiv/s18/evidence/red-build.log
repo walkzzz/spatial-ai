@@ -1,0 +1,29 @@
+[0/2] Re-checking globbed directories...
+[1/4] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+FAILED: tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o 
+/usr/bin/g++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_REGEX_DYN_LINK -DBOOST_REGEX_NO_LIB -DBOOST_SERIALIZATION_DYN_LINK -DBOOST_SERIALIZATION_NO_LIB -DBOOST_SYSTEM_DYN_LINK -DBOOST_SYSTEM_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DBOOST_TIMER_DYN_LINK -DBOOST_TIMER_NO_LIB -DSPATIALAI_TEST_DATA_DIR=\"/mnt/d/forWorkbuddy/spatial-ai/tests/data\" -DSPATIALAI_TEST_HAS_CERES=1 -DSPATIALAI_TEST_HAS_GTSAM=1 -DSPATIALAI_TEST_HAS_POSTGIS=1 -DSPATIALAI_TEST_HAS_SPATIALINDEX=1 -DSPATIALAI_USE_GTSAM=1 -I/mnt/d/forWorkbuddy/spatial-ai/modules/core/include -I/mnt/d/forWorkbuddy/spatial-ai/build/s17-postgis/generated -I/mnt/d/forWorkbuddy/spatial-ai/modules/geometry/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/perception/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reasoning/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/generation/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reconstruction/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/slam/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/embodied/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/gis/include -I/mnt/d/forWorkbuddy/spatial-ai/tests -isystem /usr/include/eigen3 -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -MD -MT tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o -MF tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o.d -o tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o -c /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_geography_backend_selection()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1228:60: error: ‘PostGISGeography’ is not a member of ‘spatialai::SpatialIndexBackend’
+ 1228 |   auto requested = make_spatial_index(SpatialIndexBackend::PostGISGeography);
+      |                                                            ^~~~~~~~~~~~~~~~
+In file included from /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:16:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1256:9: error: ‘make_postgis_geography_spatial_index’ was not declared in this scope
+ 1256 |   CHECK(make_postgis_geography_spatial_index(bad_dsn) == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_geography_matches_reference()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1260:60: error: ‘PostGISGeography’ is not a member of ‘spatialai::SpatialIndexBackend’
+ 1260 |   auto geography = make_spatial_index(SpatialIndexBackend::PostGISGeography);
+      |                                                            ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_geography_metric_semantics()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1337:60: error: ‘PostGISGeography’ is not a member of ‘spatialai::SpatialIndexBackend’
+ 1337 |   auto geography = make_spatial_index(SpatialIndexBackend::PostGISGeography);
+      |                                                            ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_geography_invalid_inputs()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1377:60: error: ‘PostGISGeography’ is not a member of ‘spatialai::SpatialIndexBackend’
+ 1377 |   auto geography = make_spatial_index(SpatialIndexBackend::PostGISGeography);
+      |                                                            ^~~~~~~~~~~~~~~~
+[2/4] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o
+ninja: build stopped: subcommand failed.

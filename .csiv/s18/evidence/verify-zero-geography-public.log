@@ -1,0 +1,8 @@
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=none
+reference_backend=skipped available=0
+postgis_geography_backend=postgis_geography available=0
+postgis_geography_available=0
+postgis_geography_expected=0
+parity=ok
+availability_criterion=ok
+criterion=ok

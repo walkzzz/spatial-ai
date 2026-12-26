@@ -1,0 +1,6 @@
+{
+  "sprint": "S18-POSTGIS-GEOGRAPHY",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s18/evidence/s18-postgis-tests.log 145/145; s18-zero-bench-tests.log 134/134; s18-clang-tests.log 134/134; s18-asan-tests.log 134/134; ci-tests.log 134/134; verify-postgis-tests.log 145/145",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

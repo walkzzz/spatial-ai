@@ -16,6 +16,7 @@
 
 #include "spatialai/gis/index.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -1021,6 +1022,346 @@ class PostGISSpatialIndex : public ISpatialIndex {
   bool index_ready_{false};
 };
 
+struct PostgisGeoPoint {
+  int id;
+  double lon;
+  double lat;
+};
+
+constexpr double kGeographySphereRadiusMeters = 6371008.8;
+constexpr double kGeographyPi = 3.14159265358979323846;
+
+bool is_finite_lonlat(double lon, double lat) {
+  return std::isfinite(lon) && std::isfinite(lat) && lon >= -180.0 && lon <= 180.0 &&
+         lat >= -90.0 && lat <= 90.0;
+}
+
+// WGS84 sphere great-circle distance in metres, matching PostGIS geography
+// functions with use_spheroid=false (sphere radius 6371008.8 m). The sin^2
+// half-angle form handles antimeridian crossings without explicit wrapping.
+double spherical_distance_meters(double lon1, double lat1, double lon2, double lat2) {
+  const double phi1 = lat1 * kGeographyPi / 180.0;
+  const double phi2 = lat2 * kGeographyPi / 180.0;
+  const double dphi = (lat2 - lat1) * kGeographyPi / 180.0;
+  const double dlambda = (lon2 - lon1) * kGeographyPi / 180.0;
+  const double s1 = std::sin(dphi * 0.5);
+  const double s2 = std::sin(dlambda * 0.5);
+  double h = s1 * s1 + std::cos(phi1) * std::cos(phi2) * s2 * s2;
+  h = std::min(1.0, std::max(0.0, h));
+  return 2.0 * kGeographySphereRadiusMeters * std::asin(std::sqrt(h));
+}
+
+// S18 explicit PostGIS geography backend: lon/lat WGS84 points in a session
+// temporary table with a geography(Point,4326) GiST index. Radius queries use
+// ST_DWithin(..., use_spheroid=false) for candidates and an exact C++ haversine
+// filter on the same sphere radius; bbox stays in lon/lat degrees; nearest uses
+// the geography <-> KNN operator and writes the exact metre distance.
+class PostGISGeographySpatialIndex : public ISpatialIndex {
+ public:
+  explicit PostGISGeographySpatialIndex(const std::string& dsn) {
+    std::string effective = dsn;
+    if (effective.find("connect_timeout") == std::string::npos)
+      effective += " connect_timeout=3";
+    conn_ = PQconnectdb(effective.c_str());
+    if (conn_ == nullptr || PQstatus(conn_) != CONNECTION_OK) {
+      release_connection();
+      return;
+    }
+    PgResult version(PQexec(conn_, "SELECT postgis_version()"));
+    if (!version || PQresultStatus(version.get()) != PGRES_TUPLES_OK ||
+        PQntuples(version.get()) < 1) {
+      release_connection();
+      return;
+    }
+    valid_ = true;
+  }
+
+  ~PostGISGeographySpatialIndex() override { release_connection(); }
+
+  bool valid() const { return valid_; }
+  const char* name() const override { return "postgis_geography"; }
+
+  void insert(int id, const Vec2& position) override {
+    const double lon = static_cast<double>(position.x);
+    const double lat = static_cast<double>(position.y);
+    if (!valid_ || !is_finite_lonlat(lon, lat))
+      return;
+    try {
+      pending_.push_back(PostgisGeoPoint{id, lon, lat});
+      ++size_;
+    } catch (const std::exception&) {
+      // Keep the interface noexcept: a failed insert leaves size unchanged.
+    }
+  }
+
+  std::size_t size() const override { return size_; }
+
+  void clear() override {
+    pending_.clear();
+    size_ = 0;
+    if (!valid_ || !table_ready_ || failed_)
+      return;
+    if (!exec_command("TRUNCATE TABLE spatialai_geo_points"))
+      failed_ = true;
+  }
+
+  void build() override {
+    if (!valid_ || failed_ || pending_.empty())
+      return;
+    if (!ensure_table()) {
+      failed_ = true;
+      pending_.clear();
+      return;
+    }
+    if (!exec_command("BEGIN")) {
+      failed_ = true;
+      pending_.clear();
+      return;
+    }
+    bool ok = copy_pending();
+    if (ok && !index_ready_) {
+      ok = exec_command(
+          "CREATE INDEX IF NOT EXISTS spatialai_geo_points_geom_gist "
+          "ON spatialai_geo_points USING GIST (geom)");
+      if (ok) {
+        ok = exec_command(
+            "CREATE INDEX IF NOT EXISTS spatialai_geo_points_geog_gist "
+            "ON spatialai_geo_points USING GIST (geog)");
+      }
+    }
+    if (ok)
+      ok = exec_command("COMMIT");
+    else
+      (void)exec_command("ROLLBACK");
+    if (!ok) {
+      failed_ = true;
+      pending_.clear();
+      return;
+    }
+    pending_.clear();
+    index_ready_ = true;
+  }
+
+  std::vector<int> within_radius(const Vec2& query, Scalar radius) const override {
+    std::vector<int> out;
+    if (!valid_ || failed_ || size_ == 0)
+      return out;
+    const double qx = static_cast<double>(query.x);
+    const double qy = static_cast<double>(query.y);
+    const double r = static_cast<double>(radius);
+    if (!is_finite_lonlat(qx, qy) || !std::isfinite(r) || r < 0.0)
+      return out;
+    const_cast<PostGISGeographySpatialIndex*>(this)->build();
+    if (failed_ || !table_ready_)
+      return out;
+    // Widen the SQL candidate radius slightly; the inclusive boundary is
+    // decided by the identical haversine formula in C++.
+    const double expanded = r + std::max(1e-5, r * 1e-9);
+    char qx_buf[64];
+    char qy_buf[64];
+    char r_buf[64];
+    if (!format_double(qx, qx_buf, sizeof(qx_buf)) || !format_double(qy, qy_buf, sizeof(qy_buf)) ||
+        !format_double(expanded, r_buf, sizeof(r_buf)))
+      return out;
+    const char* params[3] = {qx_buf, qy_buf, r_buf};
+    PgResult result(
+        exec_params("SELECT entry_id, lon, lat FROM spatialai_geo_points WHERE ST_DWithin("
+                    "geog, ST_SetSRID(ST_MakePoint($1::double precision, "
+                    "$2::double precision), 4326)::geography, $3::double precision, false)",
+                    3, params));
+    if (!result || PQresultStatus(result.get()) != PGRES_TUPLES_OK)
+      return out;
+    const int rows = PQntuples(result.get());
+    for (int row = 0; row < rows; ++row) {
+      PostgisGeoPoint point{};
+      if (!read_geo_point(result.get(), row, point))
+        continue;
+      if (spherical_distance_meters(qx, qy, point.lon, point.lat) <= r)
+        out.push_back(point.id);
+    }
+    return out;
+  }
+
+  std::vector<int> within_bbox(const Vec2& min, const Vec2& max) const override {
+    std::vector<int> out;
+    const double min_x = static_cast<double>(min.x);
+    const double min_y = static_cast<double>(min.y);
+    const double max_x = static_cast<double>(max.x);
+    const double max_y = static_cast<double>(max.y);
+    if (!valid_ || failed_ || size_ == 0 || !std::isfinite(min_x) || !std::isfinite(min_y) ||
+        !std::isfinite(max_x) || !std::isfinite(max_y) || min_x > max_x || min_y > max_y)
+      return out;
+    const_cast<PostGISGeographySpatialIndex*>(this)->build();
+    if (failed_ || !table_ready_)
+      return out;
+    // Clamp the candidate envelope to the valid lon/lat domain; exact filtering
+    // below still uses the caller's original box.
+    const double env_min_x = std::max(-180.0, min_x);
+    const double env_min_y = std::max(-90.0, min_y);
+    const double env_max_x = std::min(180.0, max_x);
+    const double env_max_y = std::min(90.0, max_y);
+    if (env_min_x > env_max_x || env_min_y > env_max_y)
+      return out;
+    const double span = std::max(std::max(env_max_x - env_min_x, env_max_y - env_min_y), 1.0);
+    const double eps = span * 1e-12 + 1e-12;
+    const double q_min_x = std::max(-180.0, env_min_x - eps);
+    const double q_min_y = std::max(-90.0, env_min_y - eps);
+    const double q_max_x = std::min(180.0, env_max_x + eps);
+    const double q_max_y = std::min(90.0, env_max_y + eps);
+    char buf[4][64];
+    if (!format_double(q_min_x, buf[0], sizeof(buf[0])) ||
+        !format_double(q_min_y, buf[1], sizeof(buf[1])) ||
+        !format_double(q_max_x, buf[2], sizeof(buf[2])) ||
+        !format_double(q_max_y, buf[3], sizeof(buf[3])))
+      return out;
+    const char* params[4] = {buf[0], buf[1], buf[2], buf[3]};
+    PgResult result(
+        exec_params("SELECT entry_id, lon, lat FROM spatialai_geo_points WHERE geom && "
+                    "ST_MakeEnvelope($1::double precision, $2::double precision, "
+                    "$3::double precision, $4::double precision, 4326)",
+                    4, params));
+    if (!result || PQresultStatus(result.get()) != PGRES_TUPLES_OK)
+      return out;
+    const int rows = PQntuples(result.get());
+    for (int row = 0; row < rows; ++row) {
+      PostgisGeoPoint point{};
+      if (!read_geo_point(result.get(), row, point))
+        continue;
+      if (point.lon >= min_x && point.lon <= max_x && point.lat >= min_y && point.lat <= max_y)
+        out.push_back(point.id);
+    }
+    return out;
+  }
+
+  int nearest(const Vec2& query, Scalar* distance) const override {
+    if (!valid_ || failed_ || size_ == 0)
+      return -1;
+    const double qx = static_cast<double>(query.x);
+    const double qy = static_cast<double>(query.y);
+    if (!is_finite_lonlat(qx, qy))
+      return -1;
+    const_cast<PostGISGeographySpatialIndex*>(this)->build();
+    if (failed_ || !table_ready_)
+      return -1;
+    char qx_buf[64];
+    char qy_buf[64];
+    if (!format_double(qx, qx_buf, sizeof(qx_buf)) || !format_double(qy, qy_buf, sizeof(qy_buf)))
+      return -1;
+    const char* params[2] = {qx_buf, qy_buf};
+    PgResult result(
+        exec_params("SELECT entry_id, lon, lat FROM spatialai_geo_points ORDER BY geog <-> "
+                    "ST_SetSRID(ST_MakePoint($1::double precision, $2::double precision), "
+                    "4326)::geography LIMIT 1",
+                    2, params));
+    if (!result || PQresultStatus(result.get()) != PGRES_TUPLES_OK || PQntuples(result.get()) < 1)
+      return -1;
+    PostgisGeoPoint point{};
+    if (!read_geo_point(result.get(), 0, point))
+      return -1;
+    if (distance != nullptr)
+      *distance = spherical_distance_meters(qx, qy, point.lon, point.lat);
+    return point.id;
+  }
+
+ private:
+  static bool format_double(double value, char* buffer, std::size_t size) {
+    const int written = std::snprintf(buffer, size, "%.17g", value);
+    return written > 0 && static_cast<std::size_t>(written) < size;
+  }
+
+  static bool read_geo_point(const PGresult* result, int row, PostgisGeoPoint& out) {
+    if (result == nullptr || row < 0 || row >= PQntuples(result) || PQnfields(result) < 3)
+      return false;
+    if (PQgetisnull(result, row, 0) || PQgetisnull(result, row, 1) || PQgetisnull(result, row, 2))
+      return false;
+    const char* id_text = PQgetvalue(result, row, 0);
+    const char* lon_text = PQgetvalue(result, row, 1);
+    const char* lat_text = PQgetvalue(result, row, 2);
+    char* id_end = nullptr;
+    char* lon_end = nullptr;
+    char* lat_end = nullptr;
+    const long id = std::strtol(id_text, &id_end, 10);
+    const double lon = std::strtod(lon_text, &lon_end);
+    const double lat = std::strtod(lat_text, &lat_end);
+    if (id_end == id_text || *id_end != '\0' || lon_end == lon_text || *lon_end != '\0' ||
+        lat_end == lat_text || *lat_end != '\0')
+      return false;
+    out = PostgisGeoPoint{static_cast<int>(id), lon, lat};
+    return true;
+  }
+
+  PGresult* exec_params(const char* sql, int param_count, const char* const* params) const {
+    if (conn_ == nullptr)
+      return nullptr;
+    return PQexecParams(conn_, sql, param_count, nullptr, params, nullptr, nullptr, 0);
+  }
+
+  bool exec_command(const char* sql) {
+    if (conn_ == nullptr)
+      return false;
+    PgResult result(PQexec(conn_, sql));
+    return result && PQresultStatus(result.get()) == PGRES_COMMAND_OK;
+  }
+
+  bool ensure_table() {
+    if (table_ready_)
+      return true;
+    if (!exec_command("CREATE TEMP TABLE IF NOT EXISTS spatialai_geo_points ("
+                      "entry_id integer NOT NULL, lon double precision NOT NULL, "
+                      "lat double precision NOT NULL, geom geometry(Point, 4326) NOT NULL, "
+                      "geog geography(Point, 4326) NOT NULL)"))
+      return false;
+    table_ready_ = true;
+    return true;
+  }
+
+  bool copy_pending() {
+    PgResult begin(PQexec(conn_,
+                          "COPY spatialai_geo_points (entry_id, lon, lat, geom, geog) FROM STDIN "
+                          "WITH (FORMAT text)"));
+    if (!begin || PQresultStatus(begin.get()) != PGRES_COPY_IN)
+      return false;
+    begin.reset();
+    bool ok = true;
+    for (const PostgisGeoPoint& point : pending_) {
+      char line[512];
+      const int written = std::snprintf(
+          line, sizeof(line),
+          "%d\t%.17g\t%.17g\tSRID=4326;POINT(%.17g %.17g)\tSRID=4326;POINT(%.17g %.17g)\n",
+          point.id, point.lon, point.lat, point.lon, point.lat, point.lon, point.lat);
+      if (written <= 0 || static_cast<std::size_t>(written) >= sizeof(line) ||
+          PQputCopyData(conn_, line, written) != 1) {
+        ok = false;
+        break;
+      }
+    }
+    const char* failure = ok ? nullptr : "postgis geography copy aborted";
+    if (PQputCopyEnd(conn_, failure) != 1)
+      ok = false;
+    PgResult result(PQgetResult(conn_));
+    if (!result || PQresultStatus(result.get()) != PGRES_COMMAND_OK)
+      ok = false;
+    while (PGresult* extra = PQgetResult(conn_)) PQclear(extra);
+    return ok;
+  }
+
+  void release_connection() {
+    if (conn_ != nullptr) {
+      PQfinish(conn_);
+      conn_ = nullptr;
+    }
+    valid_ = false;
+  }
+
+  PGconn* conn_{nullptr};
+  std::vector<PostgisGeoPoint> pending_;
+  std::size_t size_{0};
+  bool valid_{false};
+  bool failed_{false};
+  bool table_ready_{false};
+  bool index_ready_{false};
+};
+
 #endif  // SPATIALAI_USE_POSTGIS
 
 }  // namespace
@@ -1043,6 +1384,8 @@ std::unique_ptr<ISpatialIndex> make_spatial_index(SpatialIndexBackend backend) {
 #endif
     case SpatialIndexBackend::PostGIS:
       return make_postgis_spatial_index();
+    case SpatialIndexBackend::PostGISGeography:
+      return make_postgis_geography_spatial_index();
     case SpatialIndexBackend::Auto:
     default:
 #if defined(SPATIALAI_USE_SPATIALINDEX)
@@ -1066,6 +1409,28 @@ std::unique_ptr<ISpatialIndex> make_postgis_spatial_index(const char* dsn) {
   if (resolved.empty())
     return nullptr;
   std::unique_ptr<PostGISSpatialIndex> index(new PostGISSpatialIndex(resolved));
+  if (!index->valid())
+    return nullptr;
+  return index;
+#else
+  (void)dsn;
+  return nullptr;
+#endif
+}
+
+std::unique_ptr<ISpatialIndex> make_postgis_geography_spatial_index(const char* dsn) {
+#if defined(SPATIALAI_USE_POSTGIS)
+  std::string resolved;
+  if (dsn != nullptr && dsn[0] != '\0') {
+    resolved = dsn;
+  } else {
+    const char* env = std::getenv("SPATIALAI_POSTGIS_DSN");
+    if (env != nullptr)
+      resolved = env;
+  }
+  if (resolved.empty())
+    return nullptr;
+  std::unique_ptr<PostGISGeographySpatialIndex> index(new PostGISGeographySpatialIndex(resolved));
   if (!index->valid())
     return nullptr;
   return index;
