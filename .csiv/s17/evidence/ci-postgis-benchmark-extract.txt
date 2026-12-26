@@ -1,0 +1,7 @@
+﻿^[[36;1mgrep -qx 'postgis_available=1' postgis-benchmark.txt^[[0m
+dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+postgis_available=1
+postgis_expected=1
+parity=ok
+availability_criterion=ok
+criterion=ok

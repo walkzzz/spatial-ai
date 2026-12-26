@@ -116,6 +116,11 @@
 - 新增本报告、D19、`environment-matrix.md` §21、`docs/build.md` PostGIS 段；同步 roadmap/sprints/testing-system/README/README.zh/CHANGELOG/value-ledger/value-dashboard 与设计开发过程概要；`value_dashboard.py --check` 通过。
 - 质量门禁（真实 JUnit，enforce 模式）：`health=1.0 completeness=0.15 classification=healthy verdict=pass failed=[] blocking=[]`。
 
+### 4.5 CI 实测（GitHub Actions）
+
+- 推送 `main`（`09bc5e4`）触发 run `51915975059`：**12/12 作业 success**（含新增 `PostGIS spatial index backend (real PostgreSQL + PostGIS)`，耗时 59 s，非 `continue-on-error`）。
+- 作业日志证据（`.csiv/s17/evidence/ci-postgis-benchmark-extract.txt`、`ci-jobs-summary.txt`）：服务容器 `postgis/postgis:16-3.4` 启动；`cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured`；`postgis_available=1`、`postgis_expected=1`、`parity=ok`、`availability_criterion=ok`、`criterion=ok`；随后按约定推送补提交验证连续两次全绿。
+
 ## 5. 等级结论与限制
 
 `ISpatialIndex` 维持 **L2**；S17 关闭「PostGIS 客户端未接」gap，但同时如实登记：
