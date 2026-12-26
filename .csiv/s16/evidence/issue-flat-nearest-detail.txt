@@ -1,0 +1,1 @@
+S16 新增用例 rstar_adaptive_metric_parity 含合法负 id（-20..43、重复 id 7、负 id -2）。测试发现 modules/gis/src/index.cpp 的 SpatialIndex::nearest 使用 `best >= 0` 判断是否写回 *distance：当最近条目 id 为负数时返回了负 id 但未写距离（输出保持 -1），与 ISpatialIndex 负 id 合法保留的契约不一致；RStarTree 后端用 found 布尔判定正常写回，导致两后端距离不一致。修复：Flat::nearest 改为 bool found 判定找到即写回距离；回归用例 rstar_adaptive_metric_parity 钉住两后端 id/距离 parity。

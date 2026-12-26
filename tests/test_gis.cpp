@@ -202,6 +202,9 @@ SPATIALAI_TEST(spatial_index_contract_all_backends) {
     index->insert(-2, {-1.0, 0.0});  // negative ids are preserved
     CHECK(index->size() == 4);
 
+    // Optional batch finalize must keep the contract unchanged for every backend.
+    index->build();
+
     // Radius and box boundaries are closed (<= / inclusive).
     CHECK(sorted_ids(index->within_radius({0.0, 0.0}, 1.0)) == std::vector<int>({-2, 3, 7, 7}));
     CHECK(index->within_radius({0.0, 0.0}, -1.0).empty());
@@ -346,6 +349,83 @@ SPATIALAI_TEST(rstar_tree_matches_reference) {
   CHECK(rstar->nearest({0.0, 0.0}) == -1);
   CHECK(rstar->within_radius({0.0, 0.0}, 10.0).empty());
   CHECK(rstar->within_bbox({-1.0, -1.0}, {1.0, 1.0}).empty());
+}
+
+SPATIALAI_TEST(rstar_adaptive_metric_parity) {
+  auto rstar = make_spatial_index(SpatialIndexBackend::RStarTree);
+  if (!rstar) {
+    auto automatic = make_spatial_index();
+    CHECK(automatic != nullptr);
+    if (automatic)
+      CHECK(std::string(automatic->name()) == "flat");
+    return;
+  }
+  CHECK(std::string(rstar->name()) == "rstar");
+
+  SpatialIndex flat;
+  const auto insert_both = [&](int id, Vec2 point) {
+    flat.insert(id, point);
+    rstar->insert(id, point);
+  };
+  // Degree-like city coordinates around the globe with duplicated/negative ids.
+  for (int i = 0; i < 64; ++i) {
+    const double x = -170.0 + static_cast<double>(i % 8) * 47.3 + 0.013 * i;
+    const double y = -70.0 + static_cast<double>(i / 8) * 19.7 - 0.017 * i;
+    insert_both(i - 20, Vec2{x, y});
+  }
+  insert_both(7, Vec2{3.25, -4.75});  // duplicate id at a distinct position
+  insert_both(-2, Vec2{-170.0, -70.0});
+  // Metric-scale coordinates (100 km+ magnitudes) that broke the fixed 1-unit buckets.
+  for (int i = 0; i < 64; ++i) {
+    const double x = 500000.0 + static_cast<double>(i % 8) * 1700.0 + 0.11 * i;
+    const double y = 3000000.0 + static_cast<double>(i / 8) * 1300.0 - 0.07 * i;
+    insert_both(1000 + i, Vec2{x, y});
+  }
+  // Non-finite coordinates are ignored by both backends' numeric contract (flat skips at query
+  // time only if inserted; avoid non-finite here to keep parity meaningful).
+  CHECK(rstar->size() == flat.size());
+  rstar->build();
+  rstar->build();  // idempotent finalize
+  CHECK(rstar->size() == flat.size());
+
+  const std::vector<Vec2> queries{
+      {-120.2, -40.3}, {3.25, -4.75}, {502500.0, 3001500.0}, {510900.0, 3005200.0}};
+  const std::vector<Scalar> radii{0.0, 12.5, 35.0, 800.0, 19000.0};
+  const std::vector<std::pair<Vec2, Vec2>> boxes{
+      {{-171.0, -71.0}, {-120.0, -40.0}},
+      {{500000.0, 3000000.0}, {515000.0, 3010500.0}},
+      {{502000.0, 3001000.0}, {509000.0, 3005000.0}},
+  };
+  for (const Vec2& query : queries) {
+    for (const Scalar radius : radii) {
+      CHECK(sorted_ids(rstar->within_radius(query, radius)) ==
+            sorted_ids(flat.within_radius(query, radius)));
+    }
+    for (const auto& box : boxes) {
+      CHECK(sorted_ids(rstar->within_bbox(box.first, box.second)) ==
+            sorted_ids(flat.within_bbox(box.first, box.second)));
+    }
+    Scalar flat_distance = -1.0;
+    Scalar rstar_distance = -1.0;
+    const int flat_nearest = flat.nearest(query, &flat_distance);
+    const int rstar_nearest = rstar->nearest(query, &rstar_distance);
+    // Negative ids are valid (see contract test): -1 is ambiguous, so compare ids directly and
+    // always compare the reported distance, including for negative-id winners.
+    CHECK(rstar_nearest == flat_nearest);
+    CHECK_NEAR(rstar_distance, flat_distance, 1e-9);
+  }
+
+  // Insert after build marks the adaptive structure dirty and must stay consistent.
+  insert_both(7777, Vec2{502345.5, 3002345.5});
+  CHECK(rstar->size() == flat.size());
+  CHECK(sorted_ids(rstar->within_radius({502345.5, 3002345.5}, 1.0)) ==
+        sorted_ids(flat.within_radius({502345.5, 3002345.5}, 1.0)));
+  CHECK(rstar->nearest({502345.5, 3002345.5}) == 7777);
+
+  rstar->clear();
+  CHECK(rstar->size() == 0);
+  CHECK(rstar->nearest({0.0, 0.0}) == -1);
+  CHECK(rstar->within_radius({0.0, 0.0}, 1e9).empty());
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,12 @@
+-- 
+-- SpatialAI 0.1.0 configuration
+--   Build type          : Release
+--   Compiler            : GNU 13.3.0
+--   Shared libs         : OFF
+--   Apps / Examples     : OFF / OFF
+--   Tests / Benchmarks  : ON / ON
+--   Optional deps       : Eigen=ON OpenCV= Ceres=OFF GTSAM=OFF SpatialIndex=OFF H3=OFF Open3D=OFF
+-- 
+-- Configuring done (7.8s)
+-- Generating done (0.7s)
+-- Build files have been written to: /mnt/d/forWorkbuddy/spatial-ai/build/s16-zero-bench

@@ -425,6 +425,13 @@
 - **Θ 修订**：确立显式 R*-tree 分桶目录、预登记阈值不因首轮失败下调、零依赖回退与 `Auto` 兼容契约
   （[decisions.md](decisions.md) D17）；记录 3 项过程问题（1 major + 2 minor）并全部关闭。
 
+### S16（2026-12-26，S16-RSTAR-ADAPTIVE-BUILD）
+- **上游信号**：value-ledger `ISpatialIndex` S15 gap「RStarTree 固定 1 坐标单位分桶（米制坐标退化）」「构建 70.99 ms 高于 flat 1.58 ms」；next_action「用 bulk-load/自适应分桶降低 RStarTree 构建耗时；复跑 `bench_spatial_index_dataset`（D17 revisit trigger）」。
+- **Delivery**：`ISpatialIndex` 新增可选 `virtual void build() {}`（旧后端源码兼容）✅；`RStarTreeSpatialIndex` 改为延迟收集 `points_` + 自适应分桶（包围盒 + 目标桶数 `ceil(n/32)` 计算 cell，origin 归桶，每非空桶为 `RV_RSTAR` 目录项）✅；`build()` 幂等、空集合释放、异常可重试、build 后插入标 dirty、clear 重置、查询惰性 `ensure_built()` ✅；`bench_spatial_index_dataset` 增加 metric ×10,000 套件、`insert_ms`/`finalize_ms`/`build_ms`、`rstar_build_ms`、`build_criterion` 与两套合取 `criterion` ✅；新增 `rstar_adaptive_metric_parity` 与契约 `build()` 调用 ✅；修复 `Flat::nearest` 负 id 不写距离并把测试断言改为两后端 id/距离一致 ✅；报告 [s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md) + D18 + [design-development-process-overview.md](design-development-process-overview.md) ✅。
+- **DoD**：零依赖 126/126 ✅、双后端 `/WX` + libspatialindex 137/137 ✅、GTSAM-only 137/137 ✅、Clang 18 126/126 ✅、ASan/UBSan 126/126 ✅；公开基准 degree `parity=ok criterion=ok`：构建 Flat 1.316 ms / RStarTree 16.412 ms（`insert` 1.308 + `finalize` 15.104，12.47× 慢），1° 半径 P50 0.1058615→0.007564 ms（14.00×），2° bbox 0.1177965→0.0072995 ms（16.14×），nearest 0.1009275→0.0082755 ms（12.20×）；metric ×10,000 `metric_parity=ok metric_criterion=ok`：构建 11.641 ms，半径 13.94×、bbox 10.60×、nearest 10.00×，命中均值与 degree 一致（252.56 / 310.72）✅；零依赖 `rstar_available=0 parity=ok criterion=ok` ✅；旧合成基准 `parity=ok` 且 `Auto`/`RTree` 仍为 `rtree` ✅；全仓格式 0、价值看板 `ISpatialIndex=L2` 与五项指标不变 ✅。
+- **结果摘要**：`ISpatialIndex` 维持 **L2**（证据补强）；RStarTree 总构建从 S15 的 70.99 ms 降至约 11.64–16.41 ms，经纬度与米制 ×10,000 双套件均通过预登记判据；负 id 距离缺陷被新测试暴露并修复；PostGIS、第二公开真实数据集、外部 bulk-load 与 `Auto` 切换仍登记为 gap。
+- **Θ 修订**：确立可选 `build()` 延迟批式收尾 + 自适应分桶 + 双尺度公开基准判据（[decisions.md](decisions.md) D18）；记录 S16 过程问题（测试断言与负 id 契约冲突、Flat 距离写回缺陷）并全部关闭。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。

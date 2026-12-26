@@ -233,6 +233,32 @@ All notable changes to this project are documented here. The format follows
   report `docs/s15-rstar-l2-report.md`, ADR D17, environment-matrix section 19; evidence in
   `.csiv/s15/`.
 
+- S16: RStarTree adaptive buckets, optional `build()` finalization and dual-scale public benchmark
+  (`ISpatialIndex` stays **L2**) — `ISpatialIndex` gains `virtual void build() {}` (no-op default),
+  and `RStarTreeSpatialIndex` now collects finite points lazily in `insert`, marks dirty, and on
+  `build()` (explicit or lazy via `ensure_built()`) derives `cell = sqrt(area / ceil(n/32))`
+  from the point-set bbox, buckets points relative to the bbox origin into `RV_RSTAR` directory
+  entries, and keeps exact closed-interval filtering plus nearest upper-bound/±D bucket
+  refinement; `build()` is idempotent, empty sets release the tree, exceptions leave dirty for
+  retry, inserts after build trigger rebuild and `clear()` resets everything. `bench_spatial_index_dataset`
+  adds a uniform ×10,000 metric suite (same coordinates, queries, radius, half-box and world
+  bounds scaled), reports `insert_ms`/`finalize_ms`/`build_ms`/`rstar_build_ms`/`build_criterion`,
+  and enforces pre-registered criteria for both suites (parity=ok, radius P50 ≥2x, bbox P50 ≥5x,
+  total build ≤50.0 ms); zero-dependency output stays `rstar_available=0 parity=ok criterion=ok`
+  and legacy synthetic `bench_spatial_index` stays parity=ok with `Auto`/`RTree` still `rtree`.
+  Public GeoNames cities1000 benchmark (`build/s16-rstar`, 135,233 cities, 100 queries): degree
+  parity=ok criterion=ok, build Flat 1.316 ms vs RStarTree 16.412 ms (`insert` 1.308 + `finalize`
+  15.104), radius P50 14.00x, bbox 16.14x, nearest 12.20x; metric ×10,000 parity=ok criterion=ok,
+  build 11.641 ms, radius 13.94x, bbox 10.60x, nearest 10.00x with identical hit averages
+  (252.56 / 310.72). Bucket target was tuned 8→16→32 points/bucket with criteria unchanged;
+  pre-registered total build criterion ≤50.0 ms passed with margin (host-load outlier observed at
+  the 16-point setting).
+  Fixed `Flat::nearest` not writing `*distance` when the nearest id is negative (uses `bool found`).
+  1 new non-conditional test `rstar_adaptive_metric_parity` (126 zero/Clang/ASan, 137 dual/GTSAM-only);
+  report `docs/s16-rstar-adaptive-report.md`, process overview
+  `docs/design-development-process-overview.md`, ADR D18, environment-matrix section 20; evidence
+  in `.csiv/s16/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

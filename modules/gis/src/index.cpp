@@ -40,15 +40,17 @@ std::vector<int> SpatialIndex::within_bbox(const Vec2& min, const Vec2& max) con
 
 int SpatialIndex::nearest(const Vec2& query, Scalar* distance) const {
   int best = -1;
+  bool found = false;
   Scalar best_sq = std::numeric_limits<Scalar>::max();
   for (const auto& e : entries_) {
     const Scalar d = squared_norm(e.position - query);
-    if (d < best_sq) {
+    if (!found || d < best_sq) {
+      found = true;
       best_sq = d;
       best = e.id;
     }
   }
-  if (distance && best >= 0)
+  if (distance && found)
     *distance = std::sqrt(best_sq);
   return best;
 }

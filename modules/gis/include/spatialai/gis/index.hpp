@@ -4,13 +4,13 @@
 /// @brief 【EN】2D spatial-index abstraction and zero-dependency flat reference implementation.
 /// @details 【中】默认构建只含暴力遍历；libspatialindex R*-tree 后端在探测到时编译，
 ///          提供兼容请求 `RTree`（点级 R*-tree，名称 `rtree`）与显式 L2 请求 `RStarTree`
-///          （1 坐标单位分桶的 R*-tree 目录，名称 `rstar`）；自动工厂优先选择 `rtree`，
+///          （自适应分桶 + 批式收尾的 R*-tree 目录，名称 `rstar`）；自动工厂优先选择 `rtree`，
 ///          显式请求未编译后端时返回 nullptr。
 ///          【EN】The default build ships only the flat scan; a libspatialindex R*-tree backend
 ///          is compiled when discovered. It exposes the compatibility request `RTree` (point
-///          R*-tree, name `rtree`) and the explicit L2 request `RStarTree` (R*-tree directory over
-///          1-coordinate-unit buckets, name `rstar`). Auto prefers `rtree`; explicit requests
-///          return nullptr when the backend was not compiled.
+///          R*-tree, name `rtree`) and the explicit L2 request `RStarTree` (adaptive buckets
+///          with a batch-finalized R*-tree directory, name `rstar`). Auto prefers `rtree`;
+///          explicit requests return nullptr when the backend was not compiled.
 
 #include "spatialai/core/types.hpp"
 
@@ -25,22 +25,23 @@ namespace spatialai {
 /// explicit R*-tree.
 /// @details 【中】Auto 保持历史行为并优先 R*-tree（名称 `rtree`），未编译时回退暴力遍历；
 ///          Flat 始终可用且名称 `flat`；RTree 为 S3 兼容请求（点级 R*-tree，名称 `rtree`），
-///          未编译时返回 nullptr；RStarTree 为 S15 显式 L2 生产后端请求（1 坐标单位分桶的
-///          `RV_RSTAR` 目录，名称 `rstar`），面向平面经纬度等大跨度坐标，未编译时同样返回
-///          nullptr。
+///          未编译时返回 nullptr；RStarTree 为 S15 显式 L2 生产后端请求（S16 起为自适应分桶 +
+///          可选 `build()` 批式收尾的 `RV_RSTAR` 目录，名称 `rstar`），面向经纬度与米制等不同
+///          坐标尺度，未编译时同样返回 nullptr。
 ///          【EN】Auto preserves historical behavior and prefers `rtree`, falling back to flat
 ///          when it was not compiled. Flat is always available (name `flat`). RTree is the S3
 ///          compatibility request (point R*-tree, name `rtree`). RStarTree is the explicit S15
-///          L2 production request (`RV_RSTAR` directory over 1-coordinate-unit buckets, name
-///          `rstar`) aimed at planar lon/lat-style coordinates; both return nullptr when the
-///          optional backend was not compiled.
+///          L2 production request (since S16 an adaptive-bucket `RV_RSTAR` directory with optional
+///          `build()` batch finalization, name `rstar`) for lon/lat and metric coordinate scales;
+///          both return nullptr when the optional backend was not compiled.
 enum class SpatialIndexBackend {
   Auto,  ///< 【中】按编译期能力自动选择；【EN】pick by compile-time availability.
   Flat,  ///< 【中】零依赖暴力遍历参考实现；【EN】zero-dependency brute-force reference.
-  RTree,      ///< 【中】S3 兼容点级 R-tree 请求（RV_RSTAR，名称 "rtree"）；
-              ///< 【EN】S3 compatibility point R-tree request (RV_RSTAR, name "rtree").
-  RStarTree,  ///< 【中】显式 L2 分桶 R*-tree 后端（RV_RSTAR 目录，名称 "rstar"）；
-              ///< 【EN】explicit L2 bucketed R*-tree backend (RV_RSTAR directory, name "rstar").
+  RTree,  ///< 【中】S3 兼容点级 R-tree 请求（RV_RSTAR，名称 "rtree"）；
+          ///< 【EN】S3 compatibility point R-tree request (RV_RSTAR, name "rtree").
+  RStarTree,  ///< 【中】显式 L2 自适应分桶 R*-tree 后端（RV_RSTAR 目录，名称 "rstar"）；
+              ///< 【EN】explicit L2 adaptive-bucket R*-tree backend (RV_RSTAR directory, name
+              ///< "rstar").
 };
 
 /// @brief 【中】空间索引抽象：按 id 维护 2D 点，支持半径、包围盒与最近邻查询。
@@ -70,6 +71,15 @@ class ISpatialIndex {
 
   /// @brief 【中】清空全部条目并回到初始状态；【EN】Remove all entries and reset state.
   virtual void clear() = 0;
+
+  /// @brief 【中】批量导入收尾：允许后端构建/压缩索引；默认空操作。
+  /// @brief 【EN】Finalize a batch import so a backend can build/compact its index; no-op default.
+  /// @details 【中】可在批量 `insert` 后调用；实现必须在该调用被省略时仍保证查询正确（可惰性
+  ///          构建），并保证重复调用幂等、`clear()` 后重新可插入。不改变本接口的查询语义。
+  ///          【EN】Call after a batch of `insert`s; implementations must still answer queries
+  ///          correctly when it is omitted (lazy build), and must be idempotent and reusable
+  ///          after `clear()`. It does not change the query contract of this interface.
+  virtual void build() {}
 
   /// @brief 【中】返回与 query 距离不超过 radius 的条目 id（闭区间）。
   /// @brief 【EN】Ids whose position is within `radius` of `query` (inclusive).

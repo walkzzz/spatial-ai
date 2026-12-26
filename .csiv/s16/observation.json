@@ -1,0 +1,6 @@
+{
+  "sprint": "S16-RSTAR-ADAPTIVE-BUILD",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s16/evidence/s16-rstar-tests.log 137/137; s16-gtsam-tests.log 137/137; s16-zero-bench-tests.log 126/126; s16-clang-tests.log 126/126; s16-asan-tests.log 126/126; ci-tests.log 126/126",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

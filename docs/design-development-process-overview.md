@@ -1,0 +1,151 @@
+# SpatialAI 设计开发过程概要
+
+- 仓库：`spatial-ai`（C++17 空间智能框架，`walkzzz/spatial-ai`）
+- 维护方式：按 CSIV（受控规格—实现—验证工程）以 Sprint 为单位小步闭环，S0–S16 连续演进
+- 更新日期：2026-12-26（S16 收口）
+
+## 1. 项目定位与总体架构
+
+SpatialAI 将空间智能拆成可替换的“接缝（seam）”，用同一套接口承接参考算法与真实后端，并坚持三条不可让步的约束：
+
+1. **默认构建零强制依赖**：零依赖构建永远保持可编译、可测试、可运行；
+2. **旧调用点源码兼容**：接口只增不改，工厂保留 `Auto` 回退语义；
+3. **真实后端必须有证据**：没有公开基准或契约测试证明收益的能力不进入主线。
+
+核心结构：
+
+- **模块**：`core`、`geometry`、`perception`、`reasoning`、`reconstruction`、`generation`、`slam`、`gis`、`embodied`，共 9 个核心模块与 5 个主接缝；应用、示例、测试、基准与绑定位于仓库根级 `apps/`、`examples/`、`tests/`、`benchmarks/`、`bindings/`；
+- **五接缝**：`RadianceField`、`Generator`、`NavigationPolicy`、`PoseGraphSolver`、`ISpatialIndex`，另有球面接缝 `ISphericalIndex`；
+- **可选依赖**：`SPATIALAI_WITH_CERES`、`GTSAM`、`SPATIALINDEX`、`H3`、`Eigen`、`OpenCV`、`Open3D`、`pybind11`，由工厂在运行时按能力选择，未编译时显式后端返回 `nullptr`、`Auto` 回退到零依赖实现；
+- **文档规范**：公开 API 采用中英双语三级注释，设计决策写入 `docs/decisions.md`（D0–D18），每轮验证与环境版本写入 `docs/environment-matrix.md`。
+
+## 2. 工程控制方法：双环 + CSIV 五反馈环
+
+### 2.1 双环
+
+- **快环（交付质量）**：编译器/格式化/单元测试/契约测试/ASan/Clang 多工具链/CI 门禁，负责快速证伪；
+- **慢环（价值兑现）**：`docs/value-ledger.json` 登记每个接缝的价值判据、实测、缺口与下一步，`scripts/value_dashboard.py` 生成 `docs/value-dashboard.md`，公开数据集基准负责验证“真实后端是否真的比参考实现好”。
+
+### 2.2 CSIV 状态机与证据链
+
+每一轮 Sprint 沿固定状态推进：
+
+```
+INIT → DISCOVER → SPECIFY → PLAN → TASK → RED → GREEN → REFACTOR
+     → VERIFY → RELEASE → OPERATE → RETRO → DONE
+```
+
+- **L0 工具环**：编译器、clang-format、静态告警（`/WX`）；
+- **L1 TDD 环**：先写可失败的测试并留存 RED 日志，再改生产代码转绿；
+- **L2 一致性环**：规格卡 / 任务卡 / 验证矩阵 / 实际实现与测试四方对齐；
+- **L3 发布环**：多工具链构建、完整 `verify.sh` 链、CI 连续两次全绿；
+- **L4 学习环**：问题登记（`.csiv/issues.jsonl`）、事后复盘、度量写入 `.csiv/metrics.json`、自我迭代提案（默认只提议不应用）。
+
+每一轮的最小工件包括：
+
+1. `.csiv/sXX/规格卡.md`：预登记验收判据、非目标、约束；
+2. `.csiv/sXX/任务卡.md`：任务拆分、Test List、风险与提交计划；
+3. `.csiv/sXX/验证矩阵.md`：需求到验证命令/证据的追踪；
+4. `.csiv/sXX/evidence/`：RED 编译失败日志、构建/测试/基准/格式/文档审计/`verify-summary` 等真实证据；
+5. `.csiv/sXX/执行报告.md` 与 `docs/sXX-*-report.md`：结果、限制与复现命令；
+6. 代码、测试、README、CHANGELOG、ADR、roadmap、sprints、environment-matrix、台账、看板同步更新并提交。
+
+## 3. S0–S16 演进概要
+
+| Sprint | 主题 | 主要交付与意义 |
+|---|---|---|
+| S0 | 地基与双环审计 | C++17/CMake 骨架、版本矩阵、测试与质量度量体系、零强制依赖基线 |
+| S1–S2 | 位姿图真实后端 | 接入 Ceres 与 GTSAM，`PoseGraphSolver` 后端选择、契约测试与合成基准 |
+| S3 | 平面空间索引 | `libspatialindex` R-tree 适配、`Auto`/`RTree` 工厂回退与 10⁵ 点合成基准 |
+| S4 | 辐射场基线 | 零依赖 3DGS PLY 加载、批量查询缓存与渲染质量基线 |
+| S5 | 结构化生成结果 | SLAT 兼容 `GenerationResult` 双形态无损编解码与下游消费样例 |
+| S6 | 具身导航观测 | VLA 观测契约与确定性 VLN 仿真套件 |
+| S7 | 球面索引接缝 | 独立 `ISphericalIndex`、零依赖 geohash 参考实现、可选 H3 后端 |
+| S8 | 双环成熟度审计 | 价值判据登记、分级阻断门禁、Phase 3 退出核查与缺口台账 |
+| S9 | 公开 g2o 数据集 | 零依赖 g2o 读取器，Ceres/GTSAM/松弛在三类公开数据集上对照 |
+| S10 | IMU 因子图 | 零依赖 IMU 预积分与 GTSAM `ImuFactor`，合成螺旋轨迹 ATE 0.1219 m → 0.0075 m，`PoseGraphSolver` 升 L2 |
+| S11 | 语言条件导航 | 指令 token 解析、多色地标渲染与 `LanguageTokenVLAPolicy`，语言套件 1.00 对语言盲 0.50，`NavigationPolicy` 升 L1 |
+| S12 | 全球公开索引基准 | 固定 commit+SHA-256 的 GeoNames cities1000（135,233 城市）解析器与 geohash/H3/暴力对照基准 |
+| S13 | ISAM2 增量平滑 | 显式 `GtsamIsam2` 后端与公开 parking-garage.g2o 流式基准（终值相对差 3.04×10⁻⁹，累计加速 7.50×），`PoseGraphSolver` 升 L3 |
+| S14 | H3 多分辨率快速路径 | `{9,6,3,0}` 多分辨率半径 + 0.25° 纬度带剪枝；10/100/1000 km 与 bbox/nearest 公开基准加速，构建 238.11 ms |
+| S15 | 显式 R*-tree L2 | 新增 `SpatialIndexBackend::RStarTree`（`rstar`，1 坐标单位桶 `RV_RSTAR` 目录 + 桶内精确闭区间过滤），公开平面基准 13.33×/17.17×/10.87×，`ISpatialIndex` 升 L2 |
+| S16 | 自适应分桶 + 延迟收尾 | 为 `ISpatialIndex` 增加可选 `build()`；`RStarTree` 改为延迟收集 + 自适应桶；公开基准同时覆盖经纬度与 ×10,000 米制坐标；修复 `Flat::nearest` 负 id 不写距离的缺陷；构建 70.99 ms → 约 11.64–16.41 ms |
+
+## 4. 单轮设计开发流程（以 S16 为例）
+
+### 4.1 预检与选题
+
+1. 同步并复检 CSIV 私有副本（S16 从 1.27.0 自动升级到 1.34.0，重新通读 `SKILL.md`），运行 `doctor.sh` 与 `成熟度.py`；
+2. 从 `docs/value-ledger.json` 的 `ISpatialIndex.next_action` 选题：S15 遗留的两个 gap 是“固定 1 坐标单位分桶在米制坐标退化”和“构建 70.99 ms 高于 Flat”，且 D17 revisit trigger 明确要求调整分桶/容量时复跑公开基准；
+3. 冻结 S16 非目标：不接 PostGIS、不新增第二公开数据集、不改 `Auto`/`RTree`、不引入外部 `createAndBulkLoadNewRTree` 流式 API、不做版本 bump。
+
+### 4.2 预登记判据（规格卡/任务卡/验证矩阵）
+
+- **C1 正确性**：旧测试不回退；新增测试后零依赖 126、双后端/GTSAM-only 137、Clang 18 126、ASan 126；全仓 clang-format 0 违规。
+- **C2 公开经纬度套件**：`parity=ok`；1° 半径 P50 ≥2×；2° bbox P50 ≥5×；nearest 最小距离 parity（容差 1e-9，允许并列）；RStarTree 总构建（`insert`+`build()`）≤50.0 ms。
+- **C3 米制缩放套件**：同一 GeoNames 坐标与查询（含半径、半盒、边界）整体 ×10,000；`parity=ok`；半径 P50 ≥2×、bbox P50 ≥5×、nearest parity、总构建 ≤50.0 ms。
+- **C4 零依赖**：`rstar_available=0 parity=ok criterion=ok` 退出 0；显式 `RStarTree` 返回 `nullptr`、`Auto` 回退 `flat` 不变。
+- **C5 旧合成基准**：`bench_spatial_index` 保持 `parity=ok`，`Auto`/`RTree` 名称仍为 `rtree`。
+- **C6 文档与门禁**：S16 报告、本过程概要、D18、`environment-matrix.md` §20、台账/看板更新；`value_dashboard.py --check`、`verify.sh` 全链 rc=0；CI 连续两绿。
+
+### 4.3 测试先行（RED → GREEN）
+
+1. 先在 `tests/test_gis.cpp` 增加/扩展用例：契约用例在插入后调用 `build()`；新增 `rstar_adaptive_metric_parity` 覆盖经纬度与米制点集、`build()` 幂等、build 后再插入、`clear()`、与 `Flat` 的 radius/bbox/nearest parity；
+2. 编译得到 RED：`'class spatialai::ISpatialIndex' has no member named 'build'`，日志 `.csiv/s16/evidence/red-build.log`；
+3. 实现新行为后转 GREEN。过程中发现原测试断言 `nearest >= 0` 与“负 id 合法”契约矛盾，且 `Flat::nearest` 在最近 id 为负数时不写回距离；按事实修正断言并修复 `Flat`（`found` 布尔替代 `best >= 0` 判定），使两后端在负 id 下距离也一致；
+4. 初始桶目标为每桶约 8 点，实测构建 30.72 ms / 33.65 ms（满足 ≤50 ms）；在不改变预登记判据的前提下先后调为每桶约 16 点（18.65/20.07 ms，但宿主机负载波动时出现 233.96 ms 离群）与最终每桶约 32 点（约 16.41 ms / 11.64 ms，连续三次 12.5–14.0 ms / 12.2–13.3 ms），查询加速仍保持 10–16×，给 CI 机器波动留出余量。
+
+### 4.4 实现要点：自适应分桶与可选 `build()`
+
+- `ISpatialIndex` 新增 `virtual void build() {}`，默认空实现保持旧后端源码兼容；
+- `RStarTreeSpatialIndex` 插入时仅把有效非有限坐标校验后的点追加到 `points_` 并标记 `dirty_`，不再即时插树；
+- `build()` 对非空点集求包围盒，按目标桶数 `ceil(n / 32)` 计算自适应边长 `cell = sqrt(area / target)`（退化时用 span/√target 或 1.0，并 clamp 防零）；以包围盒最小点为原点，按 `floor((x-origin)/cell)`、`floor((y-origin)/cell)` 归桶，每个非空桶作为 `RV_RSTAR` 目录项，payload 为桶下标；
+- `build()` 幂等，空集合释放树；查询前通过 `ensure_built()` 惰性构建；build 后继续 `insert` 标 dirty，下次查询自动重建；`clear()` 重置点集、树与 dirty 状态；
+- 查询沿用 S15 的精确闭区间过滤与 nearest“最近桶上界 + ±D 桶精化”逻辑，保证与 `Flat` 一致；
+- 基准 `bench_spatial_index_dataset` 同时跑 degree 与 metric ×10,000 两套 suite，分别输出 `insert_ms`、`finalize_ms`、`build_ms`、命中均值、P50/P85/P95、加速比、parity 与 criterion，任一预登记判据失败即非零退出；零依赖只要求 `rstar_available=0 parity=ok criterion=ok` 退出 0。
+
+## 5. 验证与发布门禁
+
+每轮收口至少包含：
+
+1. **五套本地构建与测试**：双后端（Ceres+GTSAM+libspatialindex，`/WX`）、GTSAM-only、零依赖+bench、Clang 18 零依赖+bench、ASan/UBSan；
+2. **真实公开基准复跑**：固定 SHA-256 的 GeoNames cities1000（`scripts/fetch_geonames_global.sh --verify-only`），权威日志与 `verify.sh` 复跑记录并披露波动；
+3. **`verify.sh` 全链**：质量度量自检 → ci preset 配置/构建/ctest/测试 → 真实 JUnit 质量报告 → 价值看板 `--check` → 文档审计 → 全仓 clang-format → 数据集校验 → 双后端与零依赖基准；
+4. **文档同步与审计**：本报告、D18、roadmap/sprints/testing-system/environment-matrix/README/CHANGELOG/ledger/dashboard 同步，文档审计脚本检查残留旧计数与链接；
+5. **CSIV 复盘与度量**：记录新发现问题、关闭并写明沉淀物、生成复盘报告与 `metrics.json`（数据不足如实写 `insufficient-data`）；
+6. **提交与 CI**：主提交 + 证据/报告提交，推送后等待 CI 连续两次全绿（含 `R*-tree spatial index` 作业公开基准通过）。
+
+## 6. 当前状态与后续路线（S16 收口时）
+
+- **已完成**：`ISpatialIndex` 维持 L2，`RStarTree` 已具备自适应分桶、可选 `build()` 收尾与米制/经纬度双套件支撑；公开基准 `criterion=ok`，构建耗时显著下降；`Flat::nearest` 负 id 距离缺陷修复并有回归用例；
+- **仍保留的 gap**：
+  1. PostGIS 客户端未接；
+  2. 公开平面基准仍仅 GeoNames cities1000 一个数据集（米制套件是同一数据缩放，不冒充第二数据集）；
+  3. `Auto`/`RTree` 仍为点级 `rtree`，不自动切换到 `RStarTree`；
+  4. 未引入 libspatialindex `createAndBulkLoadNewRTree` 外部流式 bulk-load；
+  5. 最近邻并列允许返回任意等距条目（契约如此，基准按最小距离 parity）；
+  6. `RadianceField` / `Generator` / `NavigationPolicy` 的真实后端仍待 Phase 4 继续推进。
+- **下一步候选**：接 PostGIS 客户端或第二公开真实数据集；评估 bulk-load API；继续推进其他接缝的 L1 价值兑现。
+
+## 7. 复现入口
+
+```bash
+# 数据校验
+bash scripts/fetch_geonames_global.sh --verify-only
+
+# 双后端（Ceres+GTSAM+libspatialindex）构建与测试
+cmake -S . -B build/s16-rstar -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WITH_SPATIALINDEX=ON -DSPATIALAI_WITH_CERES=ON -DSPATIALAI_WITH_GTSAM=ON \
+  -DSPATIALAI_WITH_H3=OFF -DSPATIALAI_WITH_OPENCV=OFF -DSPATIALAI_WITH_OPEN3D=OFF
+cmake --build build/s16-rstar -j
+./build/s16-rstar/tests/spatialai_tests
+
+# 公开平面基准（degree + metric ×10000）
+./build/s16-rstar/benchmarks/bench_spatial_index_dataset benchmarks/data/cities1000.txt 100
+
+# 零依赖回退
+./build/s16-zero-bench/benchmarks/bench_spatial_index_dataset benchmarks/data/cities1000.txt 100
+```
+
+相关文档：`docs/s16-rstar-adaptive-report.md`、`docs/s15-rstar-l2-report.md`、`docs/decisions.md`（D17/D18）、`.csiv/s16/规格卡.md`、`.csiv/s16/执行报告.md`。

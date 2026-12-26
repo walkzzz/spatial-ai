@@ -647,6 +647,56 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D18 — RStarTree 自适应分桶、延迟 `build()` 与米制缩放基准（S16，2026-12-26）
+
+- **背景**: S15 显式 `RStarTree` 在公开 GeoNames cities1000 基准上达到 L2，但 D17 与台账留下两个
+  gap：固定 1 坐标单位分桶在米制/任意尺度坐标下退化为近点级目录；每新桶即时插树导致构建
+  70.99 ms（高于 Flat 1.58 ms 约 44.9×）。S16 预登记判据：公开基准同时跑度制与 ×10,000
+  米制缩放套件，均 `parity=ok`，半径 P50 ≥2×、bbox P50 ≥5×、nearest 最小距离 parity，
+  RStarTree 总构建（`insert`+`build()`）≤50.0 ms；测试零依赖 125→126、双后端/GTSAM-only
+  136→137。
+- **Decision**:
+  1. **可选收尾接口**：`ISpatialIndex` 新增 `virtual void build() {}` 默认空实现，旧 `Flat`/
+     `RTree` 与调用点零改动；`RStarTree` 支持显式批式收尾，也可在查询中惰性触发。
+  2. **延迟收集 + 自适应分桶**：`RStarTreeSpatialIndex::insert` 只做有限坐标校验并追加到
+     `points_` 且标 `dirty_`；`build()` 求点集包围盒，以 `ceil(n/32)` 为目标桶数计算
+     `cell = sqrt(area/target)`（退化用 span/√target 或 1.0 并 clamp 防零），以包围盒最小点为
+     原点按 `floor((x-origin)/cell)` 归桶，每个非空桶作为 `RV_RSTAR` 目录项（payload 为桶
+     下标）。桶内精确闭区间过滤与 nearest「最近桶上界 D + ±D 桶精化」逻辑沿用 S15；`build()`
+     幂等、空集合释放树、异常保持 dirty 可重试；build 后继续插入标 dirty 并在下次查询重建；
+     `clear()` 全量重置。桶目标从初版 8 点/桶（构建 30.72/33.65 ms）调为 16 点/桶
+     （约 18.65/20.07 ms，但负载波动时出现 233.96 ms 离群）再调为 32 点/桶
+     （静默权威轮约 16.41/11.64 ms，连续三次 12.5–14.0/12.2–13.3 ms），预登记判据未改动。
+  3. **双尺度公开基准**：`bench_spatial_index_dataset` 保留 S15 degree 套件并新增同一坐标、
+     查询、半径、半盒与边界整体 ×10,000 的 metric 套件；分别输出 `insert_ms`/`finalize_ms`/
+     `build_ms`、命中均值、P50/P85/P95、加速比、`build_criterion` 与 `criterion`；两套
+     `criterion=ok` 才退出 0；零依赖仍只要求 `rstar_available=0 parity=ok criterion=ok`。
+  4. **负 id 距离修复**：新增用例暴露 `Flat::nearest` 用 `best >= 0` 判定写回距离，最近 id 为
+     负时不写 `*distance`；改为 `bool found` 判定，并使测试按两后端 id/距离一致断言，保持
+     「负 id 合法」契约。
+  5. **边界**：`Auto`/`RTree` 保持点级 `rtree` 不改；不接 PostGIS、不新增第二公开数据集、
+     不引入 `createAndBulkLoadNewRTree` 外部流式 bulk-load、不做版本 bump；`ISpatialIndex`
+     维持 **L2**（L2 证据增强，不升 L3）。
+- **Alternatives**: (a) 维持固定 1 单位分桶只加 `build()`——米制坐标仍退化，不能满足 C3，
+  否决；(b) 改为纯哈希网格替代 R*-tree——不再是 R*-tree 后端且违背 D17，否决；
+  (c) 调低 50 ms 或加速阈值凑绿——违反预登记，否决；(d) 直接接 libspatialindex 外部
+  `createAndBulkLoadNewRTree`——当前版本未暴露所需流式接口且超出本 Sprint，否决；
+  (e) 改 `Auto` 自动选 `RStarTree`——改变既有行为，否决。
+- **Consequences**: 公开基准（`build/s16-rstar`，`cities=135233 accepted=135233 skipped=0
+  queries=100`）：degree `parity=ok criterion=ok`，构建 Flat 1.316 ms / RStarTree 16.412 ms
+  （12.47× 慢；`insert` 1.308 + `finalize` 15.104），1° 半径 P50 0.1058615→0.007564 ms（14.00×），
+  2° bbox 0.1177965→0.0072995 ms（16.14×），nearest 0.1009275→0.0082755 ms（12.20×）；
+  metric ×10,000 `parity=ok criterion=ok`，构建 11.641 ms，半径 13.94×、bbox 10.60×、
+  nearest 10.00×，命中均值与 degree 一致（252.56 / 310.72）；零依赖 `rstar_available=0 parity=ok criterion=ok`；
+  旧合成基准 `parity=ok` 且 `Auto`/`RTree` 仍为 `rtree`；测试零依赖 125→126、双后端/GTSAM-only
+  136→137；报告 [s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md) 与
+  [design-development-process-overview.md](design-development-process-overview.md)。
+- **Revisit trigger**: 调整桶目标/容量、改用外部 bulk-load 或新增第二公开真实数据集时必须
+  复跑 `bench_spatial_index_dataset` 并保持双套件 parity 与预登记判据不变；接 PostGIS 或
+  评估 `Auto` 切换 RStarTree 时另开 ADR。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

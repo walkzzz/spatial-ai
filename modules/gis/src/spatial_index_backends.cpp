@@ -4,13 +4,15 @@
 /// factory.
 /// @details 【中】R*-tree 适配层仅在 `SPATIALAI_USE_SPATIALINDEX` 下编译；未启用时文件只含工厂，
 ///          默认零依赖构建仍保持拉平暴力实现。兼容 `RTree`/`Auto` 使用点级内存 R*-tree
-///          （`RV_RSTAR`，名称 `rtree`）；显式 `RStarTree` 使用 1 坐标单位分桶的 `RV_RSTAR`
-///          目录（名称 `rstar`），桶内连续扫描做精确闭区间过滤。两者均无需磁盘临时文件。
+///          （`RV_RSTAR`，名称 `rtree`）；显式 `RStarTree` 使用自适应分桶 + 可选 `build()`
+///          批式收尾的 `RV_RSTAR` 目录（名称 `rstar`），桶内连续扫描做精确闭区间过滤，
+///          同一套逻辑同时适配经纬度与米制坐标尺度。两者均无需磁盘临时文件。
 ///          【EN】The R*-tree adapter compiles only under `SPATIALAI_USE_SPATIALINDEX`; otherwise
 ///          this file only carries the factory. `RTree`/`Auto` keep the point-level in-memory
 ///          R*-tree (`RV_RSTAR`, name `rtree`); explicit `RStarTree` uses an `RV_RSTAR` directory
-///          over 1-coordinate-unit buckets (name `rstar`) with contiguous exact filtering inside
-///          buckets. Neither writes temporary files.
+///          over adaptive buckets with optional `build()` batch finalization (name `rstar`) and
+///          contiguous exact filtering inside buckets, covering lon/lat and metric coordinate
+///          scales with one implementation. Neither writes temporary files.
 
 #include "spatialai/gis/index.hpp"
 
@@ -355,24 +357,30 @@ class NearestCellCollector : public sidx::IVisitor {
   uint32_t index_{0};
 };
 
-/// @brief 【中】显式 R*-tree 生产后端：libspatialindex `RV_RSTAR` 目录 + 1 坐标单位点桶。
+/// @brief 【中】显式 R*-tree 生产后端：libspatialindex `RV_RSTAR` 目录 + 自适应点桶。
 /// @brief 【EN】Explicit R*-tree production backend: libspatialindex `RV_RSTAR` directory
-/// over 1-coordinate-unit point buckets.
-/// @details 【中】按 `floor(x)`/`floor(y)` 将点放入连续桶，R*-tree 以 1×1 区域作为目录项；
-///          查询先用 R*-tree 找相交/最近桶，再在桶内做精确闭区间过滤与最近邻比较。
-///          适用于平面经纬度（度）等坐标跨度远大于 1 的 2D 场景；重复/负 id、空索引、
-///          clear 与关闭区间语义与 `Flat` 参考一致，未编译 libspatialindex 时工厂返回
-///          nullptr。构建耗时与 1° 空间离散粒度限制在 S15 报告中披露。
-///          【EN】Points are bucketed by `floor(x)`/`floor(y)`; the R*-tree indexes 1x1 cell
-///          regions. Queries use the R*-tree to find intersecting/nearest cells, then run exact
-///          closed-interval filtering and nearest comparison inside those buckets. Suited to
-///          planar lon/lat degrees (spans far larger than 1); duplicate/negative ids, empty
-///          index, clear and closed-boundary semantics match the `Flat` reference. The factory
-///          returns nullptr without libspatialindex.
+/// over adaptive point buckets.
+/// @details 【中】插入先收集有效点到待建集合；`build()`（或首次查询惰性）按点集包围盒与
+///          目标桶数自适应计算桶边长，以包围盒最小点为原点归一后按 `floor((x-origin)/cell)`
+///          归桶，每个非空桶作为 `RV_RSTAR` 目录项；查询先用 R*-tree 找相交/最近桶，再在桶内
+///          做精确闭区间过滤与最近邻比较。经纬度、米制坐标或任意尺度都适配相同平均桶占用；
+///          重复/负 id、空索引、clear、build 幂等、build 后继续插入与关闭区间语义与 `Flat`
+///          参考一致，未编译
+///          libspatialindex 时工厂返回 nullptr。`build()` 为可选收尾，未调用时查询仍正确。
+///          【EN】Inserts collect valid points first; `build()` (or the first query lazily)
+///          derives an adaptive cell size from the point-set bounding box and target bucket
+///          count, buckets relative to the box origin via `floor((x-origin)/cell)`, and indexes
+///          each non-empty bucket as an `RV_RSTAR` directory entry. Queries use the R*-tree to
+///          find intersecting/nearest cells, then run exact closed-interval filtering and nearest
+///          comparison inside buckets. Lon/lat, metric and arbitrary scales share the same target
+///          average occupancy; duplicate/negative ids, empty index, clear, idempotent build,
+///          insert-after-build and closed-boundary semantics match the `Flat` reference. The
+///          factory returns nullptr without libspatialindex. `build()` is an optional finalize;
+///          queries remain correct when it is omitted.
 class RStarTreeSpatialIndex : public ISpatialIndex {
  public:
   RStarTreeSpatialIndex() { reset(); }
-  ~RStarTreeSpatialIndex() override { release(); }
+  ~RStarTreeSpatialIndex() override { release_index(); }
 
   RStarTreeSpatialIndex(const RStarTreeSpatialIndex&) = delete;
   RStarTreeSpatialIndex& operator=(const RStarTreeSpatialIndex&) = delete;
@@ -380,56 +388,103 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
   const char* name() const override { return "rstar"; }
 
   void insert(int id, const Vec2& position) override {
-    if (tree_ == nullptr)
-      return;
-    const StoredPoint point{id, static_cast<double>(position.x), static_cast<double>(position.y)};
-    if (!std::isfinite(point.x) || !std::isfinite(point.y))
+    const double x = static_cast<double>(position.x);
+    const double y = static_cast<double>(position.y);
+    if (!std::isfinite(x) || !std::isfinite(y))
       return;
     try {
-      const CellKey key{cell_index(point.x), cell_index(point.y)};
-      const auto existing = bucket_index_.find(key);
-      if (existing != bucket_index_.end()) {
-        buckets_[existing->second].points.push_back(point);
-        ++size_;
-        return;
-      }
-      if (buckets_.size() >= static_cast<std::size_t>(std::numeric_limits<uint32_t>::max()))
-        return;
-      const std::size_t bucket = buckets_.size();
-      buckets_.push_back(Bucket{});
-      buckets_.back().points.push_back(point);
-      try {
-        bucket_index_.emplace(key, bucket);
-      } catch (const std::exception&) {
-        buckets_.pop_back();
-        return;
-      }
-      const uint32_t payload = static_cast<uint32_t>(bucket);
-      try {
-        const double low[2] = {cell_min(key.x), cell_min(key.y)};
-        const double high[2] = {cell_min(key.x) + kCellSize, cell_min(key.y) + kCellSize};
-        const sidx::Region region(low, high, 2);
-        tree_->insertData(static_cast<uint32_t>(sizeof(payload)),
-                          reinterpret_cast<const uint8_t*>(&payload), region, next_key_);
-      } catch (const std::exception&) {
-        bucket_index_.erase(key);
-        buckets_.pop_back();
-        return;
-      }
-      ++next_key_;
-      ++size_;
+      points_.push_back(StoredPoint{id, x, y});
+      dirty_ = true;
     } catch (const std::exception&) {
-      // Keep the interface noexcept: failed inserts leave size unchanged.
+      // Keep the interface noexcept: a failed insert leaves size unchanged.
     }
   }
 
-  std::size_t size() const override { return size_; }
+  std::size_t size() const override { return points_.size(); }
 
   void clear() override { reset(); }
 
+  void build() override {
+    if (!dirty_)
+      return;
+    if (points_.empty()) {
+      release_index();
+      dirty_ = false;
+      return;
+    }
+    try {
+      double min_x = points_.front().x;
+      double max_x = min_x;
+      double min_y = points_.front().y;
+      double max_y = min_y;
+      for (const StoredPoint& point : points_) {
+        if (point.x < min_x)
+          min_x = point.x;
+        if (point.x > max_x)
+          max_x = point.x;
+        if (point.y < min_y)
+          min_y = point.y;
+        if (point.y > max_y)
+          max_y = point.y;
+      }
+      const double max_abs = std::max(std::max(std::fabs(min_x), std::fabs(max_x)),
+                                      std::max(std::fabs(min_y), std::fabs(max_y)));
+      const double cell = choose_cell_size(max_x - min_x, max_y - min_y, points_.size(), max_abs);
+      release_index();
+      storage_ = sidx::StorageManager::createNewMemoryStorageManager();
+      tree_ = sidx::RTree::createNewRTree(*storage_, /*fillFactor=*/kRTreeFillFactor,
+                                          /*indexCapacity=*/kRTreeIndexCapacity,
+                                          /*leafCapacity=*/kRTreeLeafCapacity,
+                                          /*dimension=*/2, sidx::RTree::RV_RSTAR, root_id_);
+      origin_x_ = min_x;
+      origin_y_ = min_y;
+      cell_size_ = cell;
+      next_key_ = 1;
+      const std::size_t target_buckets = std::max<std::size_t>(
+          1, static_cast<std::size_t>(
+                 std::ceil(static_cast<double>(points_.size()) / kTargetPointsPerBucket)));
+      buckets_.reserve(target_buckets);
+      std::unordered_map<CellKey, std::size_t, CellKeyHash> bucket_index;
+      bucket_index.reserve(target_buckets);
+      for (const StoredPoint& point : points_) {
+        const CellKey key{cell_index(point.x - origin_x_), cell_index(point.y - origin_y_)};
+        const auto existing = bucket_index.find(key);
+        if (existing != bucket_index.end()) {
+          buckets_[existing->second].points.push_back(point);
+          continue;
+        }
+        if (buckets_.size() >= static_cast<std::size_t>(std::numeric_limits<uint32_t>::max()))
+          continue;
+        const std::size_t bucket = buckets_.size();
+        buckets_.push_back(Bucket{});
+        buckets_.back().points.push_back(point);
+        bucket_index.emplace(key, bucket);
+        const uint32_t payload = static_cast<uint32_t>(bucket);
+        const double low_x = origin_x_ + static_cast<double>(key.x) * cell_size_;
+        const double low_y = origin_y_ + static_cast<double>(key.y) * cell_size_;
+        double high_x = low_x + cell_size_;
+        double high_y = low_y + cell_size_;
+        if (!(high_x > low_x))
+          high_x = expanded_high(low_x);
+        if (!(high_y > low_y))
+          high_y = expanded_high(low_y);
+        const double low[2] = {low_x, low_y};
+        const double high[2] = {high_x, high_y};
+        const sidx::Region region(low, high, 2);
+        tree_->insertData(static_cast<uint32_t>(sizeof(payload)),
+                          reinterpret_cast<const uint8_t*>(&payload), region, next_key_);
+        ++next_key_;
+      }
+      dirty_ = false;
+    } catch (const std::exception&) {
+      release_index();
+      dirty_ = true;
+    }
+  }
+
   std::vector<int> within_radius(const Vec2& query, Scalar radius) const override {
     std::vector<int> out;
-    if (tree_ == nullptr || radius < 0.0)
+    if (points_.empty() || radius < 0.0)
       return out;
     try {
       const double qx = static_cast<double>(query.x);
@@ -452,7 +507,7 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
 
   std::vector<int> within_bbox(const Vec2& min, const Vec2& max) const override {
     std::vector<int> out;
-    if (tree_ == nullptr || min.x > max.x || min.y > max.y)
+    if (points_.empty() || min.x > max.x || min.y > max.y)
       return out;
     try {
       const double min_x = static_cast<double>(min.x);
@@ -472,7 +527,10 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
   }
 
   int nearest(const Vec2& query, Scalar* distance) const override {
-    if (tree_ == nullptr || size_ == 0)
+    if (points_.empty())
+      return -1;
+    ensure_built();
+    if (tree_ == nullptr)
       return -1;
     try {
       const double qx = static_cast<double>(query.x);
@@ -523,7 +581,10 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
   }
 
  private:
-  static constexpr double kCellSize = 1.0;
+  static constexpr double kTargetPointsPerBucket = 32.0;
+  static constexpr double kRTreeFillFactor = 0.7;
+  static constexpr uint32_t kRTreeIndexCapacity = 16;
+  static constexpr uint32_t kRTreeLeafCapacity = 16;
 
   struct CellKey {
     long long x;
@@ -543,16 +604,37 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
     std::vector<StoredPoint> points;
   };
 
-  static long long cell_index(double value) {
-    const double floored = std::floor(value / kCellSize);
+  static double choose_cell_size(double range_x, double range_y, std::size_t point_count,
+                                 double max_abs) {
+    const double target =
+        std::max(1.0, std::ceil(static_cast<double>(point_count) / kTargetPointsPerBucket));
+    double cell = 0.0;
+    const double area = range_x * range_y;
+    if (area > 0.0 && std::isfinite(area)) {
+      cell = std::sqrt(area / target);
+    } else {
+      const double span = std::max(range_x, range_y);
+      if (span > 0.0 && std::isfinite(span))
+        cell = span / std::sqrt(target);
+    }
+    if (!(cell > 0.0) || !std::isfinite(cell)) {
+      const double span = std::max(range_x, range_y);
+      cell = (span > 0.0 && std::isfinite(span)) ? span : 1.0;
+    }
+    const double floor_scale = std::max(1.0, max_abs) * 1e-12;
+    if (cell < floor_scale)
+      cell = floor_scale;
+    return cell;
+  }
+
+  long long cell_index(double delta) const {
+    const double floored = std::floor(delta / cell_size_);
     if (floored <= static_cast<double>(std::numeric_limits<long long>::min()))
       return std::numeric_limits<long long>::min();
     if (floored >= static_cast<double>(std::numeric_limits<long long>::max()))
       return std::numeric_limits<long long>::max();
     return static_cast<long long>(floored);
   }
-
-  static double cell_min(long long index) { return static_cast<double>(index) * kCellSize; }
 
   static double expanded_low(double value) {
     return std::nextafter(value, -std::numeric_limits<double>::infinity());
@@ -561,9 +643,17 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
     return std::nextafter(value, std::numeric_limits<double>::infinity());
   }
 
+  void ensure_built() const {
+    if (dirty_)
+      const_cast<RStarTreeSpatialIndex*>(this)->build();
+  }
+
   template <typename Predicate>
   void range_scan(double min_x, double min_y, double max_x, double max_y, Predicate accept,
                   std::vector<int>& out) const {
+    ensure_built();
+    if (tree_ == nullptr)
+      return;
     const double low[2] = {expanded_low(min_x), expanded_low(min_y)};
     const double high[2] = {expanded_high(max_x), expanded_high(max_y)};
     const sidx::Region region(low, high, 2);
@@ -580,36 +670,34 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
     }
   }
 
-  void release() {
+  void release_index() {
     delete tree_;
     tree_ = nullptr;
     delete storage_;
     storage_ = nullptr;
-    bucket_index_.clear();
     buckets_.clear();
   }
 
   void reset() {
-    release();
-    size_ = 0;
+    release_index();
+    points_.clear();
+    dirty_ = false;
+    origin_x_ = 0.0;
+    origin_y_ = 0.0;
+    cell_size_ = 1.0;
     next_key_ = 1;
-    try {
-      storage_ = sidx::StorageManager::createNewMemoryStorageManager();
-      tree_ = sidx::RTree::createNewRTree(*storage_, /*fillFactor=*/0.7,
-                                          /*indexCapacity=*/16, /*leafCapacity=*/16,
-                                          /*dimension=*/2, sidx::RTree::RV_RSTAR, root_id_);
-    } catch (const std::exception&) {
-      release();
-    }
   }
 
-  std::unordered_map<CellKey, std::size_t, CellKeyHash> bucket_index_;
+  std::vector<StoredPoint> points_;
   std::vector<Bucket> buckets_;
   sidx::IStorageManager* storage_{nullptr};
   sidx::ISpatialIndex* tree_{nullptr};
   sidx::id_type root_id_{0};
   sidx::id_type next_key_{1};
-  std::size_t size_{0};
+  double origin_x_{0.0};
+  double origin_y_{0.0};
+  double cell_size_{1.0};
+  bool dirty_{false};
 };
 
 #endif  // SPATIALAI_USE_SPATIALINDEX

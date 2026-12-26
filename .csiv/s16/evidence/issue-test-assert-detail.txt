@@ -1,0 +1,1 @@
+S16 先写的 rstar_adaptive_metric_parity 测试在最近邻段断言 `rstar_nearest >= 0` 与 `flat_nearest >= 0`，但测试数据有意包含合法负 id 且查询 (-120.2,-40.3) 最近条目的合法 id 为 -3，断言与 tests/test_gis.cpp 既有契约用例“负 id 合法保留”矛盾。修正：删除 >=0 假设，改为 CHECK(rstar_nearest == flat_nearest) 并始终比较两后端写回的最小距离（容差 1e-9，允许并列）；该修正同时暴露 Flat::nearest 负 id 不写距离的生产缺陷并已修复。

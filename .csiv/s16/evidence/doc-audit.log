@@ -1,0 +1,11 @@
+ledger: sprint=S16-RSTAR-ADAPTIVE-BUILD ISpatialIndex=L2 criterion_met=True PoseGraphSolver=L3
+.csiv/s16/evidence/s16-rstar-tests.log: 137 test(s), 0 failure(s)
+.csiv/s16/evidence/s16-gtsam-tests.log: 137 test(s), 0 failure(s)
+.csiv/s16/evidence/s16-zero-bench-tests.log: 126 test(s), 0 failure(s)
+.csiv/s16/evidence/s16-clang-tests.log: 126 test(s), 0 failure(s)
+.csiv/s16/evidence/s16-asan-tests.log: 126 test(s), 0 failure(s)
+.csiv/s16/evidence/rstar-public.log: parity=ok criterion=ok
+.csiv/s16/evidence/zero-rstar-public.log: parity=ok criterion=ok
+.csiv/s16/evidence/legacy-bench.log: parity=ok criterion=n/a
+report refs checked: 9 files
+DOC AUDIT OK
