@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <limits>
 #include <memory>
 #include <string>
@@ -968,4 +969,148 @@ SPATIALAI_TEST(geonames_parser_handles_empty_and_null_buffers) {
   if (blank.ok())
     CHECK(blank->empty());
   CHECK(blank_stats.total_lines == 0);
+}
+
+SPATIALAI_TEST(postgis_backend_selection) {
+  auto requested = make_spatial_index(SpatialIndexBackend::PostGIS);
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+  const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+  if (dsn != nullptr && dsn[0] != '\0') {
+    CHECK(requested != nullptr);
+    if (requested)
+      CHECK(std::string(requested->name()) == "postgis");
+  } else {
+    CHECK(requested == nullptr);
+  }
+#else
+  CHECK(requested == nullptr);
+#endif
+
+  auto automatic = make_spatial_index();
+  CHECK(automatic != nullptr);
+  if (automatic)
+    CHECK(std::string(automatic->name()) != "postgis");
+}
+
+SPATIALAI_TEST(postgis_matches_reference) {
+  auto postgis = make_spatial_index(SpatialIndexBackend::PostGIS);
+  if (!postgis) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+    const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+    if (dsn != nullptr && dsn[0] != '\0')
+      CHECK(postgis != nullptr);
+#endif
+    return;
+  }
+  CHECK(std::string(postgis->name()) == "postgis");
+
+  SpatialIndex flat;
+  for (const auto& point : index_sample_points()) {
+    flat.insert(point.first, point.second);
+    postgis->insert(point.first, point.second);
+  }
+  CHECK(postgis->size() == flat.size());
+  postgis->build();
+  postgis->build();  // idempotent batch finalize
+  CHECK(postgis->size() == flat.size());
+
+  const std::vector<Vec2> queries{
+      {0.0, 0.0}, {2.0, 2.0}, {1.0, 0.0}, {12.3456789, -7.654321}, {-30.5, 25.25}};
+  for (const Vec2& query : queries) {
+    for (const Scalar radius : {0.0, 1.0, 2.0, 6.5, 25.0, 100.0}) {
+      CHECK(sorted_ids(postgis->within_radius(query, radius)) ==
+            sorted_ids(flat.within_radius(query, radius)));
+    }
+    const std::vector<std::pair<Vec2, Vec2>> boxes{
+        {{0.0, 0.0}, {2.0, 2.0}},
+        {{1.0, 0.0}, {1.0, 0.0}},
+        {{0.0, 0.0}, {0.0, 0.0}},
+        {{query.x - 5.0, query.y - 5.0}, {query.x + 5.0, query.y + 5.0}},
+        {{query.x - 25.0, query.y - 25.0}, {query.x + 25.0, query.y + 25.0}},
+    };
+    for (const auto& box : boxes) {
+      CHECK(sorted_ids(postgis->within_bbox(box.first, box.second)) ==
+            sorted_ids(flat.within_bbox(box.first, box.second)));
+    }
+    Scalar flat_distance = -1.0;
+    Scalar postgis_distance = -1.0;
+    const int flat_nearest = flat.nearest(query, &flat_distance);
+    const int postgis_nearest = postgis->nearest(query, &postgis_distance);
+    CHECK(flat_nearest != -1);
+    CHECK(postgis_nearest != -1);
+    CHECK_NEAR(postgis_distance, flat_distance, 1e-9);
+  }
+
+  // Insert after build must update the GiST-backed table and stay consistent.
+  flat.insert(7777, Vec2{7.25, -3.75});
+  postgis->insert(7777, Vec2{7.25, -3.75});
+  CHECK(postgis->size() == flat.size());
+  CHECK(sorted_ids(postgis->within_radius({7.25, -3.75}, 0.0)) ==
+        sorted_ids(flat.within_radius({7.25, -3.75}, 0.0)));
+  CHECK(sorted_ids(postgis->within_bbox({7.0, -4.0}, {7.5, -3.5})) ==
+        sorted_ids(flat.within_bbox({7.0, -4.0}, {7.5, -3.5})));
+  CHECK(postgis->nearest({7.25, -3.75}) == 7777);
+
+  postgis->clear();
+  CHECK(postgis->size() == 0);
+  CHECK(postgis->nearest({0.0, 0.0}) == -1);
+  CHECK(postgis->within_radius({0.0, 0.0}, 10.0).empty());
+  CHECK(postgis->within_bbox({-1.0, -1.0}, {1.0, 1.0}).empty());
+}
+
+SPATIALAI_TEST(postgis_metric_parity) {
+  auto postgis = make_spatial_index(SpatialIndexBackend::PostGIS);
+  if (!postgis)
+    return;
+  CHECK(std::string(postgis->name()) == "postgis");
+
+  SpatialIndex flat;
+  const auto insert_both = [&](int id, Vec2 point) {
+    flat.insert(id, point);
+    postgis->insert(id, point);
+  };
+  for (int i = 0; i < 64; ++i) {
+    const double x = 500000.0 + static_cast<double>(i % 8) * 1700.0 + 0.11 * i;
+    const double y = 3000000.0 + static_cast<double>(i / 8) * 1300.0 - 0.07 * i;
+    insert_both(1000 + i, Vec2{x, y});
+  }
+  insert_both(-2, Vec2{500000.0, 3000000.0});
+  insert_both(7, Vec2{502345.5, 3002345.5});
+  insert_both(7, Vec2{503345.5, 3003345.5});  // duplicate id at another position
+  CHECK(postgis->size() == flat.size());
+  postgis->build();
+
+  const std::vector<Vec2> queries{
+      {502500.0, 3001500.0}, {510900.0, 3005200.0}, {500000.0, 3000000.0}};
+  for (const Vec2& query : queries) {
+    for (const Scalar radius : {0.0, 12.5, 800.0, 19000.0}) {
+      CHECK(sorted_ids(postgis->within_radius(query, radius)) ==
+            sorted_ids(flat.within_radius(query, radius)));
+    }
+    const std::vector<std::pair<Vec2, Vec2>> boxes{
+        {{500000.0, 3000000.0}, {515000.0, 3010500.0}},
+        {{502000.0, 3001000.0}, {509000.0, 3005000.0}},
+        {{503345.5, 3003345.5}, {503345.5, 3003345.5}},
+    };
+    for (const auto& box : boxes) {
+      CHECK(sorted_ids(postgis->within_bbox(box.first, box.second)) ==
+            sorted_ids(flat.within_bbox(box.first, box.second)));
+    }
+    Scalar flat_distance = -1.0;
+    Scalar postgis_distance = -1.0;
+    CHECK(flat.nearest(query, &flat_distance) != -1);
+    CHECK(postgis->nearest(query, &postgis_distance) != -1);
+    CHECK_NEAR(postgis_distance, flat_distance, 1e-9);
+  }
+}
+
+SPATIALAI_TEST(postgis_invalid_dsn_returns_null) {
+  const char* bad_dsn =
+      "host=127.0.0.1 port=1 user=spatialai password=spatialai "
+      "dbname=spatialai_test connect_timeout=1";
+  CHECK(make_postgis_spatial_index(bad_dsn) == nullptr);
+  auto automatic = make_spatial_index();
+  CHECK(automatic != nullptr);
+  if (automatic)
+    CHECK(std::string(automatic->name()) != "postgis");
 }

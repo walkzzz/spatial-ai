@@ -50,7 +50,7 @@ INIT → DISCOVER → SPECIFY → PLAN → TASK → RED → GREEN → REFACTOR
 5. `.csiv/sXX/执行报告.md` 与 `docs/sXX-*-report.md`：结果、限制与复现命令；
 6. 代码、测试、README、CHANGELOG、ADR、roadmap、sprints、environment-matrix、台账、看板同步更新并提交。
 
-## 3. S0–S16 演进概要
+## 3. S0–S17 演进概要
 
 | Sprint | 主题 | 主要交付与意义 |
 |---|---|---|
@@ -70,8 +70,9 @@ INIT → DISCOVER → SPECIFY → PLAN → TASK → RED → GREEN → REFACTOR
 | S14 | H3 多分辨率快速路径 | `{9,6,3,0}` 多分辨率半径 + 0.25° 纬度带剪枝；10/100/1000 km 与 bbox/nearest 公开基准加速，构建 238.11 ms |
 | S15 | 显式 R*-tree L2 | 新增 `SpatialIndexBackend::RStarTree`（`rstar`，1 坐标单位桶 `RV_RSTAR` 目录 + 桶内精确闭区间过滤），公开平面基准 13.33×/17.17×/10.87×，`ISpatialIndex` 升 L2 |
 | S16 | 自适应分桶 + 延迟收尾 | 为 `ISpatialIndex` 增加可选 `build()`；`RStarTree` 改为延迟收集 + 自适应桶；公开基准同时覆盖经纬度与 ×10,000 米制坐标；修复 `Flat::nearest` 负 id 不写距离的缺陷；构建 70.99 ms → 约 11.64–16.41 ms |
+| S17 | PostGIS 客户端后端 | WSL 安装 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev；`SPATIALAI_WITH_POSTGIS` 探测与显式 `SpatialIndexBackend::PostGIS`（libpq 连接 + 临时表 + `COPY` + GiST）；公开 GeoNames 基准 `postgis_available=1 parity=ok criterion=ok`；CI 新增真实服务作业；`ISpatialIndex` 维持 L2 |
 
-## 4. 单轮设计开发流程（以 S16 为例）
+## 4. 单轮设计开发流程（以 S16 为例，S17 补充见 §4.5）
 
 ### 4.1 预检与选题
 
@@ -104,6 +105,17 @@ INIT → DISCOVER → SPECIFY → PLAN → TASK → RED → GREEN → REFACTOR
 - 查询沿用 S15 的精确闭区间过滤与 nearest“最近桶上界 + ±D 桶精化”逻辑，保证与 `Flat` 一致；
 - 基准 `bench_spatial_index_dataset` 同时跑 degree 与 metric ×10,000 两套 suite，分别输出 `insert_ms`、`finalize_ms`、`build_ms`、命中均值、P50/P85/P95、加速比、parity 与 criterion，任一预登记判据失败即非零退出；零依赖只要求 `rstar_available=0 parity=ok criterion=ok` 退出 0。
 
+## 4.5 S17 补充：外部 PostGIS 依赖从零到对接
+
+1. **预检**：CSIV 私有副本自动从 1.34.0 升级到 1.36.0，重新通读 `SKILL.md`，`doctor.sh` 通过、`成熟度.py` 为 M1；台账 `ISpatialIndex` gap 明确包含「PostGIS 客户端未接」，`revisit trigger` 要求接 PostGIS 时另开 ADR。
+2. **环境供给（先真实装库）**：在 WSL 安装 `postgis`、`postgresql-16-postgis-3`、`libpq-dev` 与 `postgresql-16`；用 root 启动 `16/main` 集群，创建 `spatialai` 角色、`spatialai_test` 库并 `CREATE EXTENSION postgis`，固化为 `scripts/setup_postgis_test_db.sh`；记录版本与 `postgis_version()` 到 `environment-matrix.md` §21。
+3. **规格与预登记**：`C1` 四套构建（零依赖 130、PostGIS+全可选 141、Clang 130、ASan 130）与格式 0；`C2` 与 `Flat` 在 radius/bbox 闭边界、nearest 1e-9、重复/负 id、空索引、build 幂等/后插入、clear 上 parity，缺/非法 DSN 返回 `nullptr`，`Auto` 不自动选 PostGIS；`C3` 公开 GeoNames `postgis_available=1 parity=ok criterion=ok`，不设快于进程内 Flat 的速度阈值；`C4` 真实 PostGIS 版本；`C5` CI 新作业连续两绿；`C6` 文档/台账/verify 全链。
+4. **TDD 先行**：仅改 `tests/test_gis.cpp` 增加 4 个 PostGIS 用例并把 `PostGIS` 加入全后端契约循环，旧构建编译 RED（`'PostGIS' is not a member of 'spatialai::SpatialIndexBackend'`、`'make_postgis_spatial_index' was not declared`），留存 `red-build.log`；再实现。
+5. **实现**：CMake 开关/探测 → `SpatialIndexBackend::PostGIS` 与工厂（DSN 参数或 `SPATIALAI_POSTGIS_DSN`）→ `PostGISSpatialIndex`（独立 libpq 连接、`postgis_version()` 校验、会话临时表 + `COPY FROM STDIN` + GiST、`ST_DWithin`/`&&` 候选 + C++ 闭区间精确过滤、`<->` KNN、`clear()` 清表、错误返回空/`-1`）；`Auto` 与 `ISpatialIndex` 接口语义不变。过程中 `exec_params` 漏标 `const` 导致 const 查询编译失败，改 `const` 后转绿。
+6. **公开基准与矩阵**：`bench_spatial_index_postgis` 在 135,233 城市、100 查询上测 Flat 与 PostGIS 的构建和查询分位数，配置 DSN 时用 `postgis_expected=1` 强制可用性；零依赖/无 DSN 允许 `available=0 parity=ok`。四套构建全绿、clang-format 0；S16 双尺度与旧合成基准回归不回退。
+7. **CI 与收口**：新增不设 `continue-on-error` 的 `postgis-backend` 作业（`postgis/postgis:16-3.4` 服务容器 + `libpq-dev` + `psql` 检查 + 基准 grep 门控）；写 `s17-postgis-backend-report.md`、D19、environment-matrix §21、build/modules 文档，更新 roadmap/sprints/testing-system/README/CHANGELOG/ledger/dashboard/过程概要，跑 `verify.sh`、CSIV 问题/复盘/度量、提交并等 CI 连续两绿。
+8. **诚实结论**：PostGIS 在真实 PostgreSQL/PostGIS 上正确且 parity，但本机 TCP 查询 P50 0.23–0.50 ms，慢于进程内 Flat 约 2.1–4.7×；构建约 747 ms。预登记未设速度阈值，报告如实披露且不宣称相对 Flat 的延迟收益。
+
 ## 5. 验证与发布门禁
 
 每轮收口至少包含：
@@ -115,17 +127,19 @@ INIT → DISCOVER → SPECIFY → PLAN → TASK → RED → GREEN → REFACTOR
 5. **CSIV 复盘与度量**：记录新发现问题、关闭并写明沉淀物、生成复盘报告与 `metrics.json`（数据不足如实写 `insufficient-data`）；
 6. **提交与 CI**：主提交 + 证据/报告提交，推送后等待 CI 连续两次全绿（含 `R*-tree spatial index` 作业公开基准通过）。
 
-## 6. 当前状态与后续路线（S16 收口时）
+## 6. 当前状态与后续路线（S17 收口时）
 
-- **已完成**：`ISpatialIndex` 维持 L2，`RStarTree` 已具备自适应分桶、可选 `build()` 收尾与米制/经纬度双套件支撑；公开基准 `criterion=ok`，构建耗时显著下降；`Flat::nearest` 负 id 距离缺陷修复并有回归用例；
+- **已完成**：`ISpatialIndex` 维持 L2，新增真实可选的 PostGIS 后端（PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev，临时表/COPY/GiST，公开 GeoNames `postgis_available=1 parity=ok criterion=ok`）；`RStarTree` 维持自适应分桶；四套构建全绿（130/141/130/130），CI 新增 `postgis-backend` 作业；
 - **仍保留的 gap**：
-  1. PostGIS 客户端未接；
-  2. 公开平面基准仍仅 GeoNames cities1000 一个数据集（米制套件是同一数据缩放，不冒充第二数据集）；
-  3. `Auto`/`RTree` 仍为点级 `rtree`，不自动切换到 `RStarTree`；
-  4. 未引入 libspatialindex `createAndBulkLoadNewRTree` 外部流式 bulk-load；
-  5. 最近邻并列允许返回任意等距条目（契约如此，基准按最小距离 parity）；
-  6. `RadianceField` / `Generator` / `NavigationPolicy` 的真实后端仍待 Phase 4 继续推进。
-- **下一步候选**：接 PostGIS 客户端或第二公开真实数据集；评估 bulk-load API；继续推进其他接缝的 L1 价值兑现。
+  1. PostGIS 后端仅临时表 + 单连接，无持久化业务表、连接池、事务 API；
+  2. 仅平面 SRID 0，未接 SRID 4326 `geography` 测地距离；
+  3. 查询慢于进程内 Flat 约 2.1–4.7×、构建约 747 ms（如实披露）；
+  4. 公开平面基准仍仅 GeoNames cities1000 一个数据集（米制套件是同一数据缩放，不冒充第二数据集）；
+  5. `Auto`/`RTree` 仍为点级 `rtree`，不自动切换到 `RStarTree` 或 PostGIS；
+  6. 未引入 libspatialindex `createAndBulkLoadNewRTree` 外部流式 bulk-load；
+  7. 最近邻并列允许返回任意等距条目（契约如此，基准按最小距离 parity）；
+  8. `RadianceField` / `Generator` / `NavigationPolicy` 的真实后端仍待 Phase 4 继续推进。
+- **下一步候选**：第二公开真实数据集（如 OSM POI）；PostGIS SRID 4326 测地/持久化扩展选项；评估 bulk-load API；继续推进其他接缝的 L1 价值兑现。
 
 ## 7. 复现入口
 
@@ -146,6 +160,18 @@ cmake --build build/s16-rstar -j
 
 # 零依赖回退
 ./build/s16-zero-bench/benchmarks/bench_spatial_index_dataset benchmarks/data/cities1000.txt 100
+
+# S17 PostGIS：安装数据库、构建、测试与公开基准
+wsl.exe -u root -e bash scripts/setup_postgis_test_db.sh
+export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3"
+cmake -S . -B build/s17-postgis -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_WITH_SPATIALINDEX=ON \
+  -DSPATIALAI_WITH_CERES=ON -DSPATIALAI_WITH_GTSAM=ON \
+  -DSPATIALAI_WITH_H3=OFF -DSPATIALAI_WITH_OPENCV=OFF -DSPATIALAI_WITH_OPEN3D=OFF
+cmake --build build/s17-postgis -j
+./build/s17-postgis/tests/spatialai_tests
+./build/s17-postgis/benchmarks/bench_spatial_index_postgis benchmarks/data/cities1000.txt 100
 ```
 
-相关文档：`docs/s16-rstar-adaptive-report.md`、`docs/s15-rstar-l2-report.md`、`docs/decisions.md`（D17/D18）、`.csiv/s16/规格卡.md`、`.csiv/s16/执行报告.md`。
+相关文档：`docs/s17-postgis-backend-report.md`、`docs/s16-rstar-adaptive-report.md`、`docs/s15-rstar-l2-report.md`、`docs/decisions.md`（D17–D19）、`.csiv/s17/规格卡.md`、`.csiv/s17/执行报告.md`。

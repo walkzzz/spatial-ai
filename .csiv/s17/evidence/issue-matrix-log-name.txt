@@ -1,0 +1,7 @@
+.csiv/s17/matrix-builds.sh 的 run_build 使用 local tag="$1"（传入值已是 s17-zero-bench、s17-clang 等），却把测试日志写到 "$EV/s17-$tag-tests.log"，产生重复前缀文件：
+- .csiv/s17/evidence/s17-s17-zero-bench-tests.log
+- .csiv/s17/evidence/s17-s17-clang-tests.log
+- .csiv/s17/evidence/s17-s17-asan-tests.log
+- .csiv/s17/evidence/s17-s17-postgis-tests.log
+而文档审计与报告引用的是 s17-zero-bench-tests.log / s17-clang-tests.log / s17-asan-tests.log / s17-postgis-tests.log，导致首次 verify doc-audit 报 3 个日志 MISSING。
+修复：matrix-builds.sh 改为 "$EV/$tag-tests.log"；把现有矩阵日志复制到规范文件名（内容均为 130/141 全绿）；verify.sh 复跑 doc-audit OK。

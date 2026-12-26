@@ -697,6 +697,61 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D19 — PostGIS 客户端后端与真实 PostgreSQL/PostGIS 对接（S17，2026-12-26）
+
+- **背景**: 用户明确要求「PostGIS 需要下载 安装 对接上 PostGIS」。S15/S16 的 `ISpatialIndex`
+  已达到 L2（显式 `RStarTree`），但 D17/D18 与台账均登记「PostGIS 客户端未接」；S17 预登记
+  判据：WSL 安装 PostgreSQL 16 + PostGIS 3.4.2 + libpq-dev；`SPATIALAI_WITH_POSTGIS` 探测
+  libpq；`SpatialIndexBackend::PostGIS`/`make_postgis_spatial_index(dsn)` 真实连接 PostgreSQL，
+  在公开 GeoNames cities1000（135,233 城市、100 查询）上 `postgis_available=1 parity=ok
+  criterion=ok`；零依赖/无 DSN 回退 `nullptr` 且不改变 `Auto`；不设快于进程内 Flat 的速度阈值。
+- **Decision**:
+  1. **环境与可复现供给**：WSL 安装 `postgis 3.4.2+dfsg-1ubuntu3.1`、
+     `postgresql-16-postgis-3 3.4.2+dfsg-1ubuntu3.1`、`libpq-dev 16.16-0ubuntu0.24.04.1`；
+     `scripts/setup_postgis_test_db.sh` 启动 `16/main` 集群、创建 `spatialai` 角色与
+     `spatialai_test` 库并启用 PostGIS 扩展。数据库连接串通过 `SPATIALAI_POSTGIS_DSN` 注入。
+  2. **编译开关与接口**：`SPATIALAI_WITH_POSTGIS`（默认 ON）→ `find_package(PostgreSQL QUIET)`；
+     发现 libpq 时定义 `SPATIALAI_HAS_POSTGIS=ON` 并链接 `SpatialAI::postgis`
+     （`SPATIALAI_USE_POSTGIS=1`）。新增 `SpatialIndexBackend::PostGIS` 与
+     `make_postgis_spatial_index(const char* dsn = nullptr)`；空 DSN 读取
+     `SPATIALAI_POSTGIS_DSN`；未编译/缺 DSN/连接失败/缺 PostGIS 扩展一律返回 `nullptr`。
+     `Auto` 仍优先 `rtree` 否则 `flat`，不自动选 PostGIS。
+  3. **真实后端**：每个实例独立 libpq 连接与会话临时表
+     `spatialai_points(entry_id,x,y,geom geometry(Point,0))`；`insert` 缓冲、`build()` 用
+     `COPY FROM STDIN` 批量导入并建 GiST 索引（幂等；查询前惰性触发；build 后插入继续写入
+     并自动维护索引）；radius 用 `ST_DWithin` 取候选、bbox 用 `&&`+`ST_MakeEnvelope` 取候选，
+     随后均以 C++ 闭区间精过滤；nearest 用 `<->` GiST KNN 并回写精确欧氏距离；`clear()` 清空
+     临时表；连接错误返回空结果/`-1`，不抛异常。
+  4. **基准与 CI**：新增 `bench_spatial_index_postgis`（固定 GeoNames cities1000，100 查询），
+     成对报告构建与查询分位数、parity、available/criterion；配置 DSN 时必须
+     `postgis_available=1`。CI 新增 `postgis-backend` 作业（`postgis/postgis:16-3.4` service
+     + `libpq-dev`，不设 `continue-on-error`），本地 4 套构建矩阵 130/141/130/130。
+  5. **边界**：仅平面 SRID 0 点索引与临时表/单连接，不实现持久化表迁移、连接池、事务 API、
+     SRID 4326 球面距离或完整 PostGIS SQL 功能面；不新增第二公开数据集；不做版本 bump；
+     `ISpatialIndex` 维持 **L2**（「R*-tree / PostGIS 客户端」两支补齐）。
+- **Alternatives**: (a) 只安装 PostgreSQL/PostGIS 不改代码——不满足「对接上 PostGIS」，否决；
+  (b) 把 PostGIS 设为 `Auto` 默认后端——改变既有行为且引入外部服务强依赖，否决；
+  (c) 做持久化表/连接池/事务 API——超出本轮 M 档范围且预登记未要求，否决；
+  (d) 为追上进程内 Flat 速度虚报或降低阈值——预登记明确不设速度阈值、如实披露 TCP 开销，
+  否决；(e) 把后端逻辑塞进 libspatialindex 分支伪称 PostGIS——不是真正 SQL 空间库，否决。
+- **Consequences**: 环境中 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev 16.16 就绪，
+  `postgis_version()=3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1`。公开基准
+  （`build/s17-postgis`，cities=135233 queries=100）`postgis_available=1 parity=ok
+  criterion=ok`：Flat 构建 1.735 ms vs PostGIS 746.992 ms（insert 0.959 + finalize
+  746.032）；PostGIS 半径 P50 0.495 ms（Flat 0.104 ms）、bbox 0.406 ms（Flat 0.118 ms）、
+  nearest 0.231 ms（Flat 0.110 ms），命中均值 252.56 / 310.72 一致。零依赖基准
+  `postgis_available=0 parity=ok criterion=ok`；S16 双尺度 RStarTree 回归与旧合成基准
+  `Auto`/`RTree` 仍 `rtree` 均不回退；测试零依赖 126→130、双后端 137→141；报告
+  [s17-postgis-backend-report.md](s17-postgis-backend-report.md)。限制：临时表/单连接、
+  SRID 4326 测地未接、查询慢于进程内 Flat 约 2.1–4.7×、构建约 747 ms、仍仅 GeoNames 一个
+  公开平面数据集。
+- **Revisit trigger**: 引入持久化业务表/连接池、切换到 SRID 4326 `geography` 测地距离、
+  扩展第二公开真实数据集（OSM POI）或评估 `Auto` 自动选择 PostGIS 时，必须另开 ADR 并重跑
+  `bench_spatial_index_postgis` 保持 parity 判据不下降；若 libpq/PostGIS 主版本或 CI 服务镜像
+  升级，复跑本地环境证据与 CI 作业。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

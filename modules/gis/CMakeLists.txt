@@ -7,6 +7,11 @@ if(SPATIALAI_HAS_SPATIALINDEX)
   target_link_libraries(spatialai_gis PRIVATE SpatialAI::spatialindex)
 endif()
 
+# Compile the PostGIS adapter only when PostgreSQL/libpq was discovered.
+if(SPATIALAI_HAS_POSTGIS)
+  target_link_libraries(spatialai_gis PRIVATE SpatialAI::postgis)
+endif()
+
 # Compile the H3 spherical-index adapter only when libh3 was discovered; the
 # geohash-grid spherical index stays available in every configuration.
 if(SPATIALAI_HAS_H3)

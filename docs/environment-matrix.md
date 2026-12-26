@@ -571,3 +571,28 @@ Phase 2 余项（详见 [s4-radiance-field-report.md](s4-radiance-field-report.m
 **结论与边界**：S16 为 `ISpatialIndex` 增加可选 `build()` 收尾，`RStarTree` 改为延迟收集 + 自适应分桶（每桶目标 32 点）+ `RV_RSTAR` 桶目录；度制与米制 ×10,000 两套公开基准均 `parity=ok criterion=ok`，总构建从 S15 的 70.99 ms 降至约 11.64–16.41 ms，查询 P50 仍保持 10.00–16.14× 加速；同时修复 `Flat::nearest` 负 id 不写距离的缺陷。限制：未接 PostGIS、未新增第二公开真实数据集（metric 套件是同一数据缩放）、未引入外部流式 bulk-load、`Auto`/`RTree` 保持点级兼容语义、`ISpatialIndex` 维持 **L2**（见 [s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md)、D18）。
 
 > 注：S16 结束后双后端测试总数为 137 项、默认零依赖构建为 126 项（S12 的 127/122、S13 的 133/122、S14 的 134/123、S15 的 136/125 及更早计数为当时历史记录）。
+
+## 21. S17 实测结果：PostgreSQL 16 + PostGIS 3.4 客户端后端（2026-12-26）
+- 环境：WSL2 Ubuntu 24.04（g++ 13.3.0、Clang 18.1.3、CMake 3.28.3、Ninja）；Ceres 2.2.0、GTSAM 4.2.0、Eigen 3.4.0、libspatialindex 1.9.3-3build1；**PostgreSQL 16.16-0ubuntu0.24.04.1**、**PostGIS 3.4.2+dfsg-1ubuntu3.1**、**libpq-dev 16.16-0ubuntu0.24.04.1**；`SELECT postgis_version()` → `3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1`；H3/OpenCV/Open3D 均 OFF；CSIV 私有副本 1.34.0 → **1.36.0**（`sync_publish --mode auto` 升级后重读 `SKILL.md`）。
+- 数据库：`scripts/setup_postgis_test_db.sh` 启动 `16/main` 集群并创建角色 `spatialai`、库 `spatialai_test`、扩展 `postgis`；测试连接串经 `SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3"` 注入；WSL 会话结束时 PostgreSQL 随发行版停止，本地运行前需在同一 WSL 会话启动集群（`verify.sh` 已做）。
+- 构建配置：`build/s17-postgis`（PostGIS+libspatialindex+Ceres+GTSAM，`/WX`，BENCHMARKS=ON）；`build/s17-zero-bench`（PostGIS=OFF，零依赖+BENCHMARKS=ON）；`build/s17-clang`（Clang 18 + PostGIS，`/WX`）；`build/s17-asan`（Debug ASan/UBSan + PostGIS）。
+- 公开数据：`scripts/fetch_geonames_global.sh --verify-only`（cities1000.txt 135,233 城市，23,121,235 bytes，SHA-256 `2da58594…`，不入库）。
+- 基准口径：`bench_spatial_index_postgis benchmarks/data/cities1000.txt 100`（80 真实城市 + 20 全球均匀）；预登记判据：配置 DSN 时必须 `postgis_available=1 parity=ok criterion=ok`；未编译/无 DSN 允许 `postgis_available=0 parity=ok criterion=ok`；不设快于进程内 Flat 的速度阈值，构建与查询分位数如实报告。
+
+| 检查 | 实测 |
+|---|---|
+| 环境证据 | `.csiv/s17/evidence/env-versions.log`：Ubuntu 24.04.1 LTS；PostgreSQL 16.16、PostGIS 3.4.2、libpq-dev 16.16、libpq5 16.16；`postgis_version()=3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1` |
+| 零依赖构建（`build/s17-zero-bench`，PostGIS=OFF） | `/WX` 通过；**130/130**（126 既有 + 4 项 S17 PostGIS 用例）；配置摘要 `PostGIS=OFF`；全仓格式 0；`--check` 0 |
+| PostGIS + 既有后端（`build/s17-postgis`，`/WX`） | 通过；**141/141**（130 零依赖 + 5 S10 IMU + 6 S13 ISAM2）；`PostGIS=ON`、`SpatialIndex=ON`、`Ceres=ON`、`GTSAM=ON`；4 项 PostGIS 用例明确 `[PASS]` |
+| Clang 18 + PostGIS（`build/s17-clang`） | 通过；**130/130**，`/WX`，`PostGIS=ON` |
+| ASan/UBSan + PostGIS（`build/s17-asan`） | 通过；**130/130**，无 ASan/泄漏报错，`PostGIS=ON` |
+| 公开 PostGIS 基准（`build/s17-postgis`，DSN 已设） | `cities=135233 accepted=135233 skipped=0 queries=100 postgis_dsn=configured`；`postgis_available=1 postgis_expected=1 parity=ok criterion=ok`，退出 0；构建 Flat 1.735 ms / PostGIS **746.992 ms**（insert 0.959 + finalize 746.032）；1° 半径 P50 Flat 0.104451 / PostGIS **0.495086 ms**（P85 0.124419 / 1.1074592，P95 0.1399801 / 1.4799668，命中均值 252.56）；2° bbox P50 0.1184255 / **0.406184 ms**（P85 0.16764365 / 0.76770075，P95 0.20529585 / 0.95090355，命中均值 310.72）；nearest P50 0.110231 / **0.23071 ms**（P85 0.13777655 / 0.2708496，P95 0.19605245 / 0.33244945） |
+| 零依赖 PostGIS 基准（无 DSN） | `postgis_dsn=none postgis_available=0 postgis_expected=0 parity=ok criterion=ok`，退出 0 |
+| S16 公开基准回归（`build/s17-postgis`，SpatialIndex=ON） | degree/metric ×10,000 均 `parity=ok criterion=ok`；degree 构建 15.189 ms、半径 18.00×、bbox 12.04×、nearest 12.60×；metric 构建 16.404 ms、半径 16.12×、bbox 15.84×、nearest 13.07×；零依赖回归 `rstar_available=0 parity=ok criterion=ok` |
+| 旧合成基准（`bench_spatial_index`，PostGIS 构建） | `points=100000 queries=200 parity=ok`，退出 0；`Auto`/`RTree` 仍为 `backend=rtree`；R-tree 构建 4013.05 ms（Flat 3.11 ms） |
+| 价值看板 | `ISpatialIndex=L2`；`seams=5 l1_plus=3 l2_plus=2 seam_coverage=0.60 value_realization_rate=0.60 criterion_registration_rate=1.00`，`--check` rc=0 |
+| 复现命令 | `wsl.exe -u root -e bash scripts/setup_postgis_test_db.sh && export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3" && ./build/s17-postgis/tests/spatialai_tests && ./build/s17-postgis/benchmarks/bench_spatial_index_postgis benchmarks/data/cities1000.txt 100` |
+
+**结论与边界**：S17 在 WSL 真实安装 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev 并新增可选 `SpatialIndexBackend::PostGIS`（`name()=="postgis"`，libpq 连接 + 会话临时表 + `COPY` 批量导入 + GiST 索引，radius/bbox 用 `ST_DWithin`/`&&` 取候选后 C++ 闭区间精过滤，nearest 用 `<->` KNN）；公开 GeoNames 基准 `postgis_available=1 parity=ok criterion=ok`，但本机 TCP 下查询 P50 0.23–0.50 ms（慢于进程内 Flat 2.1–4.7×）、构建 746.99 ms，均如实披露；`Auto` 不自动选 PostGIS，零依赖/无 DSN 返回 `nullptr`。限制：临时表/单连接、未接 SRID 4326 测地距离与持久化/连接池、仍仅 GeoNames 一个公开平面数据集、`ISpatialIndex` 维持 **L2**（见 [s17-postgis-backend-report.md](s17-postgis-backend-report.md)、D19）。
+
+> 注：S17 结束后双后端测试总数为 141 项、默认零依赖构建为 130 项（S12 的 127/122、S13 的 133/122、S14 的 134/123、S15 的 136/125、S16 的 137/126 及更早计数为当时历史记录）。

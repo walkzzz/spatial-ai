@@ -26,17 +26,17 @@
 用有判据、有期限、小步试验的低频闭环。两环周期差 2–3 个数量级，严禁用快环手法
 （两周冲刺）去验证需要数据集与基准的慢环价值假设。
 
-## 1. 现状基线（Baseline，2026-12-26 S16 复核）
+## 1. 现状基线（Baseline，2026-12-26 S17 复核）
 
 | 维度 | 状态 | 证据 |
 |---|---|---|
-| 骨架 | C++17 + CMake，9 模块，零强制依赖；8 个 `SPATIALAI_WITH_*` 可选开关 + Auto 工厂回退 | `modules/`，`CMakeLists.txt`，`cmake/SpatialAIOptions.cmake` |
-| 接缝 | 五处抽象 + 球面接缝 `ISphericalIndex` 就位，均可注入 mock 并契约测试 | `tests/` 契约/后端/parity 用例，`docs/decisions.md` D4–D18 |
-| 测试 | **137 项**用例全绿（双后端 137 = 零依赖 126 + 5 项 GTSAM IMU 守卫 + 6 项 S13 ISAM2 条件用例；零依赖构建 126 项 = 125 项（含 S14 H3 条件用例计数与 S15 RStarTree 用例）+ 1 项 S16 自适应/米制 parity 用例），`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（S8 审计时最近 15 次成功 run P50 75 s / P85 89 s / P95 93 s；S16 收口见 `.csiv/s16/evidence/`） | `tests/`，CI，`.csiv/s16/evidence/s16-rstar-tests.log` |
+| 骨架 | C++17 + CMake，9 模块，零强制依赖；9 个 `SPATIALAI_WITH_*` 可选开关 + Auto 工厂回退 | `modules/`，`CMakeLists.txt`，`cmake/SpatialAIOptions.cmake` |
+| 接缝 | 五处抽象 + 球面接缝 `ISphericalIndex` 就位，均可注入 mock 并契约测试 | `tests/` 契约/后端/parity 用例，`docs/decisions.md` D4–D19 |
+| 测试 | **141 项**用例全绿（双后端 141 = 零依赖 130 + 5 项 GTSAM IMU 守卫 + 6 项 S13 ISAM2 条件用例；零依赖构建 130 项 = 126 项既有 + 4 项 S17 PostGIS 用例），`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（S8 审计时最近 15 次成功 run P50 75 s / P85 89 s / P95 93 s；S17 收口见 `.csiv/s17/evidence/`） | `tests/`，CI，`.csiv/s17/evidence/s17-postgis-tests.log` |
 | 质量度量 | S(t) + H + **分级阻断门禁**（`enforce=true` 仅 `min_pass_rate`/`min_health`，其余告警 + 豁免台账） | `scripts/quality_metrics.py`、`quality_gates.json`、`gate_exemptions.json`、[s8-dual-loop-audit.md](s8-dual-loop-audit.md) |
-| 依赖接线 | Ceres/GTSAM/libspatialindex/H3 真库均在 WSL 跑通；S1–S16 见 sprints 记录；GTSAM IMU 因子图后端与 ISAM2 增量后端（`SPATIALAI_USE_GTSAM`）已接入；S12 公开 GeoNames 全球基准、S13 ISAM2 流式基准、S14 H3 快速路径、S15 显式 `RStarTree` 公开全球平面基准与 S16 自适应分桶/延迟 `build()` 双尺度基准默认零依赖、H3/空间索引可选 | `docs/environment-matrix.md` §8–§20、`docs/sprints.md` S1–S16 |
-| 文档注释 | 五处接缝 + 球面接缝 + IMU 因子图 + 语言策略 + GeoNames 解析器 + ISAM2 后端 + `RStarTree` 自适应后端按三级中英规范迁移完成 | 各模块头文件 |
-| 慢环 | 价值判据 D4–D9 逐接缝登记（登记率 5/5）；**价值兑现率 60%（3/5）、接缝覆盖率 60%（3/5）、达 L2+ 为 2/5**（`NavigationPolicy` 于 S11 升 L1，`PoseGraphSolver` 于 S10 升 L2、S13 升 **L3**；`ISpatialIndex` 于 S15 升 **L2**，S16 自适应分桶/延迟 `build()` 补强 L2 证据；S12 补 G5 公开全球基准证据、S14 落地 H3 快速路径，见 [value-dashboard.md](value-dashboard.md)） | `docs/value-ledger.json`、`docs/s15-rstar-l2-report.md`、`docs/s16-rstar-adaptive-report.md` |
+| 依赖接线 | Ceres/GTSAM/libspatialindex/H3/PostgreSQL+PostGIS 真库均在 WSL 跑通；S1–S17 见 sprints 记录；GTSAM IMU 因子图与 ISAM2 后端（`SPATIALAI_USE_GTSAM`）已接入；S12 公开 GeoNames 全球基准、S13 ISAM2 流式基准、S14 H3 快速路径、S15 显式 `RStarTree` 公开基准、S16 自适应分桶/延迟 `build()` 双尺度基准、S17 PostGIS 客户端后端与公开基准落地；默认零依赖、H3/空间索引/PostGIS 可选 | `docs/environment-matrix.md` §8–§21、`docs/sprints.md` S1–S17 |
+| 文档注释 | 五处接缝 + 球面接缝 + IMU 因子图 + 语言策略 + GeoNames 解析器 + ISAM2 后端 + `RStarTree` 自适应后端 + PostGIS 后端按三级中英规范迁移完成 | 各模块头文件 |
+| 慢环 | 价值判据 D4–D9 逐接缝登记（登记率 5/5）；**价值兑现率 60%（3/5）、接缝覆盖率 60%（3/5）、达 L2+ 为 2/5**（`NavigationPolicy` 于 S11 升 L1，`PoseGraphSolver` 于 S10 升 L2、S13 升 **L3**；`ISpatialIndex` 于 S15 升 **L2**，S16 补强 RStarTree、S17 补齐 PostGIS 客户端分支；见 [value-dashboard.md](value-dashboard.md)） | `docs/value-ledger.json`、`docs/s16-rstar-adaptive-report.md`、`docs/s17-postgis-backend-report.md` |
 
 基线判级（2026-12-25 S8 审计）：快环 ≈ 测试系统 **M3+**（阻断门禁已启用 p/H 两门，逃逸率数据未接入）；
 双环成熟度 **L3（双环解耦）**；Phase 3 退出条件**未满足**（Phase 3 保留在册）。
@@ -47,6 +47,7 @@ S12（2026-12-25）：G5 公开全球基准闭环——固定 commit+SHA-256 的
 S13（2026-12-25）：`PoseGraphSolver` 升 **L3**——显式 `GtsamIsam2` 增量后端（追加/重建规则、固定零漂移、孤立节点、非有限边、异常转 Status）+ `bench_pose_graph_isam2`；公开 `parking-garage.g2o` 上流式增量相对每块冷启动批量 GTSAM 全图重优化终值相对差 `3.04×10⁻⁹`、固定漂移 `0`、P50 加速 `15.39×`、累计加速 `7.50×`（判据 ≥5×），`parity=ok criterion=ok`；接缝等级 **3/5 ≥L1、1/5 ≥L2/L3**，价值兑现率 60%（见 [s13-isam2-incremental-report.md](s13-isam2-incremental-report.md)）。
 S15（2026-12-25）：`ISpatialIndex` 升 **L2**——新增显式 `SpatialIndexBackend::RStarTree`（`rstar`），以 libspatialindex `RV_RSTAR` 目录索引 1 坐标单位桶并做桶内精确闭区间过滤；公开 GeoNames cities1000（135,233 城市、100 查询）平面基准 `parity=ok criterion=ok`，1° 半径 P50 加速 `13.33×`、2° bbox `17.17×`、nearest `10.87×`，构建 70.99 ms vs Flat 1.58 ms（如实披露）；旧 `Auto`/`RTree` 兼容语义与零依赖回退不变；接缝等级 **3/5 ≥L1、2/5 ≥L2/L3**（见 [s15-rstar-l2-report.md](s15-rstar-l2-report.md)）。
 S16（2026-12-26）：`ISpatialIndex` 维持 **L2**（证据补强）——新增可选 `ISpatialIndex::build()`，`RStarTree` 改为延迟收集 + 自适应分桶 + `RV_RSTAR` 桶目录；公开基准新增整体 ×10,000 的 metric 套件，degree 与 metric 均 `parity=ok criterion=ok`，总构建降至 **16.41 / 11.64 ms**（≤50 ms），半径 P50 14.00× / 13.94×、bbox 16.14× / 10.60×、nearest 12.20× / 10.00×；修复 `Flat::nearest` 负 id 距离写回；文档新增 [s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md) 与 [design-development-process-overview.md](design-development-process-overview.md)。
+S17（2026-12-26）：`ISpatialIndex` 维持 **L2**（补齐 PostGIS 客户端分支）——WSL 安装 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev；新增 `SPATIALAI_WITH_POSTGIS` 与 `SpatialIndexBackend::PostGIS`（`postgis`，libpq 临时表 + `COPY` + GiST，radius/bbox 候选 + 精确闭区间过滤，nearest KNN）；公开 GeoNames 基准 `postgis_available=1 parity=ok criterion=ok`（半径 0.495 ms、bbox 0.406 ms、nearest 0.231 ms，慢于进程内 Flat 约 2.1–4.7×，构建 747 ms，如实披露）；零依赖/无 DSN 回退 `nullptr` 且 `Auto` 不变；CI 新增 `postgis-backend` 作业；文档新增 [s17-postgis-backend-report.md](s17-postgis-backend-report.md) 与 D19。
 Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承诺）。
 
 ## 2. 愿景与终态（North Star）
@@ -70,7 +71,7 @@ Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承�
 | `Generator` | ProceduralBoxGenerator | 点扩散/简单 LRM | TRELLIS 结构化 latent | 可编辑 3D 生成 |
 | `NavigationPolicy` | 启发式 A* 策略接口 | 规则+语言 token ✅ S11 | OpenVLA / RT-2 风格策略 | 多模态端到端 |
 | `PoseGraphSolver` | 内置松弛优化 | Ceres 后端 | GTSAM 因子图（含 IMU）✅ S10 | 增量平滑 ISAM2 ✅ S13 |
-| `ISpatialIndex` | 暴力遍历 | R-tree（S3；H3 球面后端 S7，S14 快速路径） | R*-tree ✅ S15（显式 `RStarTree` 分桶目录；S16 自适应分桶 + 可选 `build()`；PostGIS 未接） | H3 球面索引 |
+| `ISpatialIndex` | 暴力遍历 | R-tree（S3；H3 球面后端 S7，S14 快速路径） | R*-tree ✅ S15（显式 `RStarTree` 分桶目录；S16 自适应分桶 + 可选 `build()`）；PostGIS 客户端 ✅ S17（libpq 临时表 + GiST，显式 `PostGIS`） | H3 球面索引 |
 
 **完成定义**：某接缝达到 L1 需满足（a）真实后端通过 `/WX` 构建与全部测试；（b）至少一个
 公开数据集/基准的对照报告；（c）默认零依赖构建不受影响；（d）三级文档注释齐备。
@@ -133,7 +134,8 @@ Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承�
 - **S13 进度（2026-12-25，[s13-isam2-incremental-report.md](s13-isam2-incremental-report.md)）**：`PoseGraphSolver` L3「增量平滑 ISAM2」完成——新增 `PoseGraphBackend::GtsamIsam2` / `GtsamIsam2PoseGraphSolver`（const optimize 复用 Bayes 树、追加/重建规则、固定零漂移、孤立节点、非有限边、异常转 Status；6 项 GTSAM 条件测试）+ `bench_pose_graph_isam2`；公开 parking-garage.g2o（1661 节点/6275 边/1 固定）上一次性对照相对差 2.82×10⁻⁹、流式最终相对差 3.04×10⁻⁹、固定漂移 0，流式 P50 加速 15.39×、累计加速 7.50×（预登记判据 ≥5×），`parity=ok criterion=ok`；`PoseGraphSolver` 升 **L3**（保留 D4 L1/L2 判据），接缝等级 **3/5 ≥L1、1/5 ≥L2/L3**；Phase 3 仍因 G1/G2/G3 后半未满足而保留。
 - **S14 进度（2026-12-25，[s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)）**：D9/D14 revisit trigger 兑现——H3 后端加入 `{9,6,3,0}` 多分辨率半径（`gridDisk` 候选 + 向量点积预筛 + 大圆精确过滤）与 0.25° 纬度带剪枝（bbox/nearest）；公开 GeoNames cities1000（135,233 城市、100 查询）上 `parity=ok criterion=ok`，H3 构建 238.11 ms（S12 基线 1.43×），10/100/1000 km 半径 P50 9.42/194.98/501.27 µs（对暴力 581.8×/28.0×/11.0×）、2° bbox 30.18 µs（4.2×）、nearest 41.12 µs（137.2×）；`ISpatialIndex` 维持 **L1**（无 R*-tree/PostGIS 真后端），Phase 3 仍因 G1/G2/G3 后半未满足而保留。
 - **S15 进度（2026-12-25，[s15-rstar-l2-report.md](s15-rstar-l2-report.md)）**：`ISpatialIndex` L1→**L2**——新增显式 `SpatialIndexBackend::RStarTree`（名称 `rstar`，libspatialindex `RV_RSTAR` 目录 + 1 坐标单位桶 + 桶内精确过滤）；公开 GeoNames cities1000（135,233 城市、100 查询）平面基准 `parity=ok criterion=ok`，1° 半径 P50 13.33×、2° bbox 17.17×、nearest 10.87×，构建 70.99 ms（Flat 1.58 ms，44.9×）；`Auto`/`RTree` 兼容语义与零依赖回退不变，PostGIS 客户端与第二公开数据集仍为 gap；接缝等级 **3/5 ≥L1、2/5 ≥L2/L3**，Phase 3 仍因 G1/G2/G3 后半未满足而保留。
-- **S16 进度（2026-12-26，[s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md)）**：`ISpatialIndex` 维持 **L2**（证据补强）——`ISpatialIndex` 新增可选 `build()`，`RStarTree` 改为延迟收集 + 自适应分桶 + `RV_RSTAR` 桶目录，同一实现覆盖经纬度与米制 ×10,000；公开基准两套均 `parity=ok criterion=ok`，总构建降至 16.41 ms（degree）/ 11.64 ms（metric）≤50 ms，半径 14.00×/13.94×、bbox 16.14×/10.60×、nearest 12.20×/10.00×；修复 `Flat::nearest` 负 id 距离写回；PostGIS、第二公开数据集、外部 bulk-load 与 `Auto` 切换仍为 gap；接缝等级 **3/5 ≥L1、2/5 ≥L2/L3**，Phase 3 仍因 G1/G2/G3 后半未满足而保留。
+- **S16 进度（2026-12-26，[s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md)）**：`ISpatialIndex` 维持 **L2**（证据补强）——`ISpatialIndex` 新增可选 `build()`，`RStarTree` 改为延迟收集 + 自适应分桶 + `RV_RSTAR` 桶目录，同一实现覆盖经纬度与米制 ×10,000；公开基准两套均 `parity=ok criterion=ok`，总构建降至 16.41 ms（degree）/ 11.64 ms（metric）≤50 ms，半径 14.00×/13.94×、bbox 16.14×/10.60×、nearest 12.20×/10.00×；修复 `Flat::nearest` 负 id 距离写回；第二公开数据集、外部 bulk-load 与 `Auto` 切换仍为 gap；接缝等级 **3/5 ≥L1、2/5 ≥L2/L3**，Phase 3 仍因 G1/G2/G3 后半未满足而保留。
+- **S17 进度（2026-12-26，[s17-postgis-backend-report.md](s17-postgis-backend-report.md)）**：`ISpatialIndex` 维持 **L2**——WSL 安装 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev；新增 `SPATIALAI_WITH_POSTGIS` 探测与显式 `SpatialIndexBackend::PostGIS` / `make_postgis_spatial_index(dsn)`；libpq 临时表 + `COPY` + GiST，radius/bbox 候选 + C++ 精确闭区间过滤，nearest `<->` KNN；公开 GeoNames 基准 `postgis_available=1 parity=ok criterion=ok`（查询 P50 0.23–0.50 ms，慢于进程内 Flat 2.1–4.7×；构建 747 ms，如实披露）；零依赖/无 DSN 返回 `nullptr`，`Auto` 不自动选 PostGIS；CI 新增 `postgis-backend` 真实服务作业；剩余 gap：第二公开数据集、临时表/连接池、SRID 4326 测地距离、外部 bulk-load 与 `Auto` 切换。
 
 ## 5. 慢环门禁（防止设定点漂移）
 
@@ -187,7 +189,7 @@ P50/P85/P95，不报均值。
 
 升级路径：L1 → L2 靠「补价值判据登记 + 下传/上传耦合格式」（Phase 1）；
 L2 → L3 靠「开关解耦 + 契约测试 + WIP 限制」（Phase 1–2）；L3 → L4 需元观测，不在本 roadmap 承诺。
-**当前判级（S16）：双环成熟度 L3；接缝能力 3/5 ≥L1、2/5 ≥L2/L3（`NavigationPolicy` L1、`PoseGraphSolver` L3、`ISpatialIndex` L2；Phase 3 未退出；G5 公开全球基准已由 S12 闭环，ISAM2 增量平滑由 S13 闭环，H3 多分辨率/纬度带快速路径由 S14 落地，`ISpatialIndex` L2 由 S15 显式 R*-tree 公开平面基准闭环、S16 自适应分桶与双尺度基准补强证据）。**
+**当前判级（S17）：双环成熟度 L3；接缝能力 3/5 ≥L1、2/5 ≥L2/L3（`NavigationPolicy` L1、`PoseGraphSolver` L3、`ISpatialIndex` L2；Phase 3 未退出；G5 公开全球基准已由 S12 闭环，ISAM2 增量平滑由 S13 闭环，H3 多分辨率/纬度带快速路径由 S14 落地，`ISpatialIndex` L2 由 S15 显式 R*-tree 公开平面基准闭环、S16 自适应分桶与双尺度基准补强、S17 PostGIS 客户端分支补齐）。**
 
 ## 9. 边界声明
 

@@ -1,0 +1,12 @@
+ledger: sprint=S17-POSTGIS-BACKEND ISpatialIndex=L2 criterion_met=True PoseGraphSolver=L3
+.csiv/s17/evidence/s17-postgis-tests.log: 141 test(s), 0 failure(s)
+.csiv/s17/evidence/s17-zero-bench-tests.log: 130 test(s), 0 failure(s)
+.csiv/s17/evidence/s17-clang-tests.log: 130 test(s), 0 failure(s)
+.csiv/s17/evidence/s17-asan-tests.log: 130 test(s), 0 failure(s)
+.csiv/s17/evidence/postgis-public.log: parity=ok criterion=ok
+.csiv/s17/evidence/zero-postgis-public.log: parity=ok criterion=ok
+.csiv/s17/evidence/rstar-public-postgis.log: parity=ok criterion=ok
+.csiv/s17/evidence/rstar-public-regression.log: parity=ok criterion=ok
+.csiv/s17/evidence/legacy-bench.log: parity=ok criterion=n/a
+report refs checked: 9 files
+DOC AUDIT OK

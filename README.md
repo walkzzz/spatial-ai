@@ -53,14 +53,17 @@ Ceres, GTSAM, libspatialindex, libh3, Open3D, pybind11) are auto-detected with
 links it and the pose-graph backend is selected automatically (GTSAM first, then
 Ceres, then the bundled solver); when libspatialindex is found, `SpatialAI::gis`
 links the R-tree backend and `make_spatial_index()` prefers it over the flat
-scan; when libh3 is found, `SpatialAI::gis` links the H3 backend and
+scan; when PostgreSQL/libpq is found, `SPATIALAI_WITH_POSTGIS` enables the
+optional `PostGIS` backend (explicit request or `make_postgis_spatial_index()`,
+DSN from `SPATIALAI_POSTGIS_DSN`; `Auto` never selects it); when libh3 is found,
+`SpatialAI::gis` links the H3 backend and
 `make_spherical_index()` prefers it over the dependency-free geohash grid. Use
 `make_pose_graph_solver(PoseGraphBackend::Ceres/Gtsam)`,
-`make_spatial_index(SpatialIndexBackend::Flat/RTree)` or
+`make_spatial_index(SpatialIndexBackend::Flat/RTree/RStarTree/PostGIS)` or
 `make_spherical_index(SphericalIndexBackend::Geohash/H3)` for explicit tests, or
 `cmake --preset ceres` / `cmake --preset gtsam` / `cmake --preset spatialindex`
 for reproducible real-library builds (automatic policies and benchmark evidence
-are recorded in `docs/decisions.md` D4/D5/D9).
+are recorded in `docs/decisions.md` D4/D5/D9/D19).
 
 ## Repository layout
 
@@ -111,7 +114,8 @@ spatial-ai/
 - [S14 H3 fast-path report](docs/s14-h3-fastpath-report.md) — H3 multi-resolution radius (`{9,6,3,0}`) and 0.25-degree latitude-band pruning for radius/bbox/nearest on the 135,233-city GeoNames benchmark (parity=ok criterion=ok; P50 speedups 582x/28x/11x for 10/100/1000 km, bbox 4.2x, nearest 137x; H3 build 238 ms; `ISpatialIndex` L1)
 - [S15 R*-tree L2 report](docs/s15-rstar-l2-report.md) — explicit `SpatialIndexBackend::RStarTree` (bucketized libspatialindex `RV_RSTAR` directory with exact in-bucket filtering and nearest refinement); public 135,233-city GeoNames planar benchmark parity=ok criterion=ok (1° radius P50 13.33x, 2° bbox 17.17x, nearest 10.87x; build 70.99 ms vs Flat 1.58 ms; zero-dependency `rstar_available=0 parity=ok criterion=ok`; `ISpatialIndex` L2)
 - [S16 R*-tree adaptive report](docs/s16-rstar-adaptive-report.md) — optional `ISpatialIndex::build()` finalization, lazy adaptive bucketing for `RStarTree` (degree + metric ×10,000 public GeoNames suites both parity=ok criterion=ok; radius P50 14.00x/13.94x, bbox 16.14x/10.60x, nearest 12.20x/10.00x; build 16.41/11.64 ms ≤50 ms; `Flat::nearest` negative-id distance fix)
-- [Design & development process overview](docs/design-development-process-overview.md) — CSIV dual-loop workflow, architecture seams, S0–S16 evolution, gates, evidence and reproduction entry points
+- [S17 PostGIS backend report](docs/s17-postgis-backend-report.md) — WSL PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev setup, optional `SpatialIndexBackend::PostGIS` (`postgis`; libpq connection, session temp table + `COPY FROM STDIN` + GiST, exact closed-interval filtering, `<->` KNN), 4 new tests (zero 130 / dual 141), public GeoNames benchmark `postgis_available=1 parity=ok criterion=ok` (build 746.99 ms vs Flat 1.74 ms; radius/bbox/nearest P50 0.495/0.406/0.231 ms, honestly slower than in-process Flat 2.1–4.7x), blocking CI `postgis-backend` job; `ISpatialIndex` stays L2
+- [Design & development process overview](docs/design-development-process-overview.md) — CSIV dual-loop workflow, architecture seams, S0–S17 evolution, gates, evidence and reproduction entry points
 - [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
 - [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
 - [Decisions](docs/decisions.md) — ADRs: S0-first / L3 / incremental comments / GTSAM-first / R-tree-first

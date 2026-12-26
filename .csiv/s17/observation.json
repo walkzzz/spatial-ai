@@ -1,0 +1,6 @@
+{
+  "sprint": "S17-POSTGIS-BACKEND",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s17/evidence/s17-postgis-tests.log 141/141; s17-zero-bench-tests.log 130/130; s17-clang-tests.log 130/130; s17-asan-tests.log 130/130; ci-tests.log 130/130; verify-postgis-tests.log 141/141",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

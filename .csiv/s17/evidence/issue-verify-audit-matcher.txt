@@ -1,0 +1,4 @@
+S17 首次 verify.sh 的 doc-audit 失败（doc_audit=1），实际其他步骤全部通过：
+1) 文档审计用 `f.endswith('postgis-public.log')` 判断权威 PostGIS 基准，误匹配 `.csiv/s17/evidence/zero-postgis-public.log`，对零依赖日志错误要求 postgis_dsn=configured/postgis_available=1/postgis_expected=1；
+2) 台账判据审计要求 criterion 含字面 'PostGIS 客户端'，实际 S17 判据写的是 'S17 附加（预登记未下调）：WSL 安装 PostgreSQL 16 + PostGIS 3 ... make_spatial_index(PostGIS) ... postgis_available=1'。
+修复：改为精确文件名比较（f == '.csiv/s17/evidence/postgis-public.log' 等）并保留零依赖单独分支；判据检查改为必须含 'S17 附加'、'postgis_available=1' 与 'PostGIS'。复跑 verify.sh 全链 rc=0（DOC AUDIT OK）。

@@ -60,6 +60,8 @@ and find the CLI at `build/apps/spatialai_cli/Release/spatialai_cli`.
 | `SPATIALAI_WITH_CERES` | ON | enable Ceres optimisation |
 | `SPATIALAI_WITH_GTSAM` | ON | enable GTSAM factor graphs |
 | `SPATIALAI_WITH_SPATIALINDEX` | ON | enable libspatialindex R-tree backend |
+| `SPATIALAI_WITH_POSTGIS` | ON | enable PostgreSQL/PostGIS spatial-index backend (libpq) |
+| `SPATIALAI_WITH_H3` | ON | enable H3 spherical-index backend (libh3) |
 | `SPATIALAI_WITH_OPEN3D` | ON | enable Open3D point-cloud IO |
 | `SPATIALAI_WITH_PYBIND11` | OFF | build Python bindings |
 | `SPATIALAI_ENABLE_WARNINGS` | ON | `-Wall -Wextra -Wpedantic ...` |
@@ -162,6 +164,42 @@ construction is ~2000x slower than the flat vector (5.9 s vs 3 ms). R-tree is
 the `Auto` preference for query-bound workloads; explicit `Flat` remains the
 rollback for rebuild-heavy workloads (D5). CI runs the optional path as a
 non-blocking `spatialindex-backend` job.
+
+## PostGIS spatial index backend (S17)
+
+Install PostgreSQL 16, the PostGIS server extension and `libpq-dev` (versions in
+[environment-matrix.md](environment-matrix.md) §21), start the cluster and create a
+test database with `CREATE EXTENSION postgis`:
+
+```bash
+# WSL example; root is needed to create a role/database without a password prompt
+wsl.exe -u root -e bash scripts/setup_postgis_test_db.sh
+export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3"
+
+cmake -S . -B build/postgis -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON -DSPATIALAI_WITH_CERES=OFF \
+  -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_SPATIALINDEX=OFF
+cmake --build build/postgis -j
+./build/postgis/tests/spatialai_tests
+./build/postgis/benchmarks/bench_spatial_index_postgis benchmarks/data/cities1000.txt 100
+```
+
+`SPATIALAI_WITH_POSTGIS` (default ON) runs `find_package(PostgreSQL QUIET)` and
+links `SpatialAI::postgis` when `libpq` is found. The explicit
+`SpatialIndexBackend::PostGIS` request and `make_postgis_spatial_index(dsn)` use
+one libpq connection plus a connection-local temporary table `spatialai_points`
+with a GiST index; inserts buffer until `build()` (or a lazy query) performs
+`COPY FROM STDIN`, range queries use GiST-assisted `ST_DWithin`/`&&` with exact
+C++ closed-interval filtering, and nearest uses the `<->` KNN operator. A
+missing DSN, unreachable server or missing PostGIS extension returns `nullptr`;
+`Auto` still prefers `rtree` and never selects PostGIS automatically. The
+benchmark enforces `postgis_available=1 parity=ok criterion=ok` when a DSN is
+configured and prints `postgis_available=0 parity=ok criterion=ok` on
+zero-dependency builds. Do not expect the local-TCP backend to beat the
+in-process Flat scan; S17 reports latency honestly (see
+[s17-postgis-backend-report.md](s17-postgis-backend-report.md)). CI runs a
+blocking `postgis-backend` job with the `postgis/postgis:16-3.4` service.
 
 ## Radiance field / 3DGS PLY (S4)
 

@@ -110,6 +110,8 @@ SpatialIndex idx; idx.insert(1, {0, 0}); idx.within_radius(query, 2.0);
 auto index = make_spatial_index();  // Auto: R-tree when compiled, else flat
 auto flat = make_spatial_index(SpatialIndexBackend::Flat);   // explicit rollback
 auto rtree = make_spatial_index(SpatialIndexBackend::RTree);  // nullptr if unavailable
-ISpatialIndex& backend = *index;  // H3 / PostGIS implementation drops in here
+auto rstar = make_spatial_index(SpatialIndexBackend::RStarTree);  // nullptr if unavailable
+auto postgis = make_spatial_index(SpatialIndexBackend::PostGIS);  // DSN in SPATIALAI_POSTGIS_DSN
+ISpatialIndex& backend = *index;  // H3 uses its own spherical seam; PostGIS is explicit
 auto cities = load_geonames_cities("benchmarks/data/cities1000.txt");  // S12: GeoNames TSV parser
 ```

@@ -1,0 +1,4 @@
+WSL 发行版在无会话时停止 PostgreSQL 16/main 集群：
+1) .csiv/s17/env-evidence.sh 运行时 pg_lsclusters 显示 16 main down，psql 连接 127.0.0.1:5432 被拒绝，日志 .csiv/s17/evidence/env-versions.log 无效，需重采；
+2) 首次运行 verify.sh 时开头 pg_isready 无响应（随后才启动成功）。
+处置：以 wsl.exe -u root 运行 .csiv/s17/setup-postgis.sh 启动集群并重采 env-versions.log（online + postgis_version=3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1）；verify.sh 开头增加 pg_ctlcluster/wsl root 启动 + 20 秒 pg_isready 等待循环，失败即记 postgres_ready 非 0；CI 使用 postgis/postgis:16-3.4 service 容器不受影响。

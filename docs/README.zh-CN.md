@@ -26,7 +26,7 @@ Open3D / PCL / GTSAM 等成熟 CMake 项目的工程约定组织构建系统。
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-ctest --test-dir build --output-on-failure   # 默认零依赖构建 125 个单元测试
+ctest --test-dir build --output-on-failure   # 默认零依赖构建 130 个单元测试
 ./build/apps/spatialai_cli/spatialai_cli demo # 端到端演示
 ```
 
@@ -37,8 +37,10 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 125 个单�
 可选依赖（自动探测）。探测到 Ceres/GTSAM 时 `SpatialAI::slam` 会实际链接并切换位姿图后端
 （优先 GTSAM，其次 Ceres，否则回退内置松弛求解器）；探测到 libspatialindex 时
 `SpatialAI::gis` 链接 R-tree 后端，`make_spatial_index()` 优先 R-tree，否则回退扁平实现；
+探测到 PostgreSQL/libpq 时 `SPATIALAI_WITH_POSTGIS` 启用可选 `PostGIS` 后端（显式选择或
+`make_postgis_spatial_index()`，DSN 取自 `SPATIALAI_POSTGIS_DSN`；`Auto` 不会自动选它）；
 可用 `cmake --preset ceres` / `cmake --preset gtsam` / `cmake --preset spatialindex`
-做单后端真库复现，选择依据见 [decisions.md](decisions.md) D4/D5。S4 的辐射场接缝零依赖可用
+做单后端真库复现，选择依据见 [decisions.md](decisions.md) D4/D5/D19。S4 的辐射场接缝零依赖可用
 `tests/data/mini_scene_3dgs.ply` 跑 `bench_radiance_field`（见下方 S4 报告）。
 
 ## 工程约定（借鉴来源）
@@ -67,7 +69,8 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 125 个单�
 [s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)（S14：H3 多分辨率 `{9,6,3,0}` 半径与 0.25° 纬度带剪枝；GeoNames 135,233 城市公开基准 parity=ok criterion=ok，10/100/1000 km P50 加速 582×/28×/11×、bbox 4.2×、nearest 137×，H3 构建 238 ms；`ISpatialIndex` 维持 L1）、
 [s15-rstar-l2-report.md](s15-rstar-l2-report.md)（S15：显式 `SpatialIndexBackend::RStarTree` 分桶 R*-tree 目录 + 桶内精确过滤； GeoNames 135,233 城市平面基准 parity=ok criterion=ok，1° 半径/2° bbox/nearest P50 加速 13.33×/17.17×/10.87×，构建 70.99 ms；零依赖回退不变；`ISpatialIndex` 升 L2）、
 [s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md)（S16：`ISpatialIndex` 新增可选 `build()`，`RStarTree` 延迟收集 + 自适应分桶；degree 与 metric ×10,000 双套件公开基准 parity=ok criterion=ok，半径 14.00×/13.94×、bbox 16.14×/10.60×、nearest 12.20×/10.00×，构建 16.41/11.64 ms ≤50 ms；修复 `Flat::nearest` 负 id 距离写回；`ISpatialIndex` 维持 L2）、
-[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S16 演进、门禁与证据体系、复现入口）。
+[s17-postgis-backend-report.md](s17-postgis-backend-report.md)（S17：WSL 安装 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev，新增可选 `SpatialIndexBackend::PostGIS`（libpq + 会话临时表 + `COPY FROM STDIN` + GiST，radius/bbox 精确闭区间过滤，nearest `<->` KNN）；公开 GeoNames 135,233 城市基准 `postgis_available=1 parity=ok criterion=ok`，构建 746.99 ms vs Flat 1.74 ms，查询 P50 0.495/0.406/0.231 ms、如实披露慢于进程内 Flat 2.1–4.7×；零依赖 130/双后端 141，CI 新增 `postgis-backend` 作业；`ISpatialIndex` 维持 L2）、
+[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S17 演进、门禁与证据体系、复现入口）。
 
 ## 如何接入真实模型（扩展点）
 
@@ -77,7 +80,7 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 125 个单�
 | `Generator` | generation | DreamFusion / LRM / TRELLIS | 抽象类 + `GenerationResult`（latent/结构化输出） |
 | `NavigationPolicy` | embodied | RT-2 / OpenVLA / VLN | 抽象类 + `NavigationObservation`（图像/位姿/历史）+ `LanguageTokenVLAPolicy` 语言 token 规则策略与红/蓝双信标 VLN 套件（S11，L1，见 [s11-language-token-vln-report.md](s11-language-token-vln-report.md)） |
 | `PoseGraphSolver` | slam | Ceres / GTSAM | 抽象类 + 工厂；探测到依赖时自动链接并切换；零依赖 g2o 读取器（SE2 / SE3:QUAT、隐式顶点、FIX）+ 公开数据集基准（S9）+ 零依赖 IMU 预积分与 GTSAM IMU 因子图（S10，L2）+ GTSAM ISAM2 增量平滑后端与流式基准（S13，L3，见 [s13-isam2-incremental-report.md](s13-isam2-incremental-report.md)） |
-| `ISpatialIndex` | gis | R-tree / H3 / PostGIS | 抽象类 + 工厂；`libspatialindex` R-tree 后端（`spatial_index_backends.cpp`）、零依赖扁平参考实现与球面 geohash/H3 接缝；探测到依赖时 Auto 优先 R-tree（D5）；S12 公开 GeoNames 135,233 城市基准 parity=ok（见 [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)）；S14 H3 多分辨率半径 + 纬度带剪枝快速路径公开基准加速 4.2–582×、parity=ok（见 [s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)，`ISpatialIndex` 当时维持 L1）；S15 显式 `RStarTree` 分桶 R*-tree 目录公开平面基准加速 10.87–17.17×、parity=ok criterion=ok，构建 70.99 ms（见 [s15-rstar-l2-report.md](s15-rstar-l2-report.md)，`ISpatialIndex` 升 **L2**）；S16 新增可选 `build()` 与自适应分桶，degree/metric ×10,000 双套件 parity=ok criterion=ok，构建 16.41/11.64 ms、加速 10.00–16.14×（见 [s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md)，`ISpatialIndex` 维持 **L2**） |
+| `ISpatialIndex` | gis | R-tree / H3 / PostGIS | 抽象类 + 工厂；`libspatialindex` R-tree 后端（`spatial_index_backends.cpp`）、零依赖扁平参考实现与球面 geohash/H3 接缝；探测到依赖时 Auto 优先 R-tree（D5）；S12 公开 GeoNames 135,233 城市基准 parity=ok（见 [s12-global-index-benchmark-report.md](s12-global-index-benchmark-report.md)）；S14 H3 多分辨率半径 + 纬度带剪枝快速路径公开基准加速 4.2–582×、parity=ok（见 [s14-h3-fastpath-report.md](s14-h3-fastpath-report.md)，`ISpatialIndex` 当时维持 L1）；S15 显式 `RStarTree` 分桶 R*-tree 目录公开平面基准加速 10.87–17.17×、parity=ok criterion=ok，构建 70.99 ms（见 [s15-rstar-l2-report.md](s15-rstar-l2-report.md)，`ISpatialIndex` 升 **L2**）；S16 新增可选 `build()` 与自适应分桶，degree/metric ×10,000 双套件 parity=ok criterion=ok，构建 16.41/11.64 ms、加速 10.00–16.14×（见 [s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md)，`ISpatialIndex` 维持 **L2**）；S17 补齐 PostGIS 客户端（`SPATIALAI_WITH_POSTGIS` + 显式 `PostGIS`/`make_postgis_spatial_index`，libpq 临时表 + `COPY` + GiST），公开 GeoNames 基准 `postgis_available=1 parity=ok criterion=ok`，查询 P50 0.23–0.50 ms、构建 747 ms，如实披露慢于进程内 Flat 2.1–4.7×（见 [s17-postgis-backend-report.md](s17-postgis-backend-report.md)，`ISpatialIndex` 维持 **L2**） |
 
 > 建议按摸底报告 §6.8 的三阶段路线逐步把「参考算法」替换为「真实后端」：
 > 入门（点云/相机）→ 进阶（重建/SLAM/检测）→ 前沿（前馈重建 VGGT、3DGS、VLA/世界模型）。

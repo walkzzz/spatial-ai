@@ -1,0 +1,4 @@
+S17 GREEN 编译 build/s17-postgis 时出现：
+modules/gis/src/spatial_index_backends.cpp:838/882/916: error: passing 'const spatialai::(anonymous namespace)::PostGISSpatialIndex' as 'this' argument discards qualifiers [-fpermissive]
+原因：PostGISSpatialIndex 的查询方法 within_radius/within_bbox/nearest 均为 const（契约），其内部调用 exec_params 未标 const。
+修复：把 exec_params 声明与定义改为 const 成员（仅使用 PQexecParams，不修改对象状态）；重新构建 /WX 通过，141/141 测试全绿，PostGIS 公开基准 parity=ok criterion=ok。

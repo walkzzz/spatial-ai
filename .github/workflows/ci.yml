@@ -256,6 +256,94 @@ jobs:
             spatial-index-dataset-benchmark.txt
           if-no-files-found: ignore
 
+  postgis-backend:
+    name: PostGIS spatial index backend (real PostgreSQL + PostGIS)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: spatialai
+          POSTGRES_PASSWORD: spatialai
+          POSTGRES_DB: spatialai_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U spatialai -d spatialai_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SPATIALAI_POSTGIS_DSN: "host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=5"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install libpq and Ninja
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libpq-dev postgresql-client
+
+      - name: Enable PostGIS extension
+        run: >
+          PGPASSWORD=spatialai psql -h 127.0.0.1 -p 5432 -U spatialai -d spatialai_test
+          -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS postgis;"
+
+      - name: Configure PostGIS build
+        run: >
+          cmake -S . -B build-postgis -G Ninja
+          -DCMAKE_BUILD_TYPE=Release
+          -DSPATIALAI_WITH_POSTGIS=ON
+          -DSPATIALAI_WITH_SPATIALINDEX=OFF
+          -DSPATIALAI_WITH_CERES=OFF
+          -DSPATIALAI_WITH_GTSAM=OFF
+          -DSPATIALAI_WITH_H3=OFF
+          -DSPATIALAI_WITH_OPENCV=OFF
+          -DSPATIALAI_WITH_OPEN3D=OFF
+          -DSPATIALAI_BUILD_BENCHMARKS=ON
+          -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build build-postgis -j
+
+      - name: Test with JUnit report
+        run: ctest --test-dir build-postgis --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-postgis/ctest-junit.xml"
+
+      - name: Health gates (warn mode)
+        run: >
+          python3 scripts/quality_metrics.py
+          --junit "$GITHUB_WORKSPACE/build-postgis/ctest-junit.xml"
+          --gates scripts/quality_gates.json
+          --output postgis-quality-report.json
+
+      - name: Fetch public GeoNames cities1000 dataset
+        run: bash scripts/fetch_geonames_global.sh
+
+      - name: PostGIS spatial-index benchmark
+        run: |
+          set -o pipefail
+          ./build-postgis/benchmarks/bench_spatial_index_postgis | tee postgis-benchmark.txt
+          grep -qx 'postgis_available=1' postgis-benchmark.txt
+          grep -qx 'parity=ok' postgis-benchmark.txt
+          grep -qx 'criterion=ok' postgis-benchmark.txt
+          {
+            echo "### PostGIS spatial-index backend benchmark"
+            cat postgis-benchmark.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload PostGIS artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postgis-backend
+          path: |
+            build-postgis/ctest-junit.xml
+            postgis-quality-report.json
+            postgis-benchmark.txt
+          if-no-files-found: ignore
+
   h3-backend:
     name: H3 spherical index (optional, warn mode)
     runs-on: ubuntu-latest

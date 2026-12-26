@@ -259,6 +259,39 @@ All notable changes to this project are documented here. The format follows
   `docs/design-development-process-overview.md`, ADR D18, environment-matrix section 20; evidence
   in `.csiv/s16/`.
 
+- S17: PostgreSQL/PostGIS spatial-index backend and real database integration
+  (`ISpatialIndex` stays **L2**, PostGIS client branch filled) — WSL installed PostgreSQL 16.16
+  (`16.16-0ubuntu0.24.04.1`), `postgis`/`postgresql-16-postgis-3` 3.4.2 (`3.4.2+dfsg-1ubuntu3.1`,
+  `postgis_version()=3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1`) and `libpq-dev` 16.16;
+  `scripts/setup_postgis_test_db.sh` starts the cluster and creates role `spatialai`, database
+  `spatialai_test` and the `postgis` extension. New `SPATIALAI_WITH_POSTGIS` option (default ON)
+  probes `find_package(PostgreSQL QUIET)`, exports `SPATIALAI_HAS_POSTGIS` and links
+  `SpatialAI::postgis` (`SPATIALAI_USE_POSTGIS=1`), build summary prints `PostGIS=ON/OFF`. New
+  public `SpatialIndexBackend::PostGIS` and `make_postgis_spatial_index(const char* dsn=nullptr)`
+  (falls back to `SPATIALAI_POSTGIS_DSN`; returns `nullptr` when not compiled, DSN missing,
+  connection fails or PostGIS extension missing); `Auto` still prefers `rtree` then `flat` and
+  never selects PostGIS. `PostGISSpatialIndex` (`name()=="postgis"`) owns one libpq connection,
+  validates `postgis_version()`, buffers inserts, lazily creates the session temp table
+  `spatialai_points(entry_id,x,y,geom geometry(Point,0))`, bulk-loads via `COPY FROM STDIN` and
+  builds a GiST index in one transaction (idempotent `build()`, inserts after build, `clear()`
+  truncates); radius uses `ST_DWithin`, bbox uses `&&` + `ST_MakeEnvelope` candidates with exact
+  C++ closed-interval filtering, nearest uses the `<->` KNN operator and returns exact Euclidean
+  distance. 4 new tests (`postgis_backend_selection`, `postgis_matches_reference`,
+  `postgis_metric_parity`, `postgis_invalid_dsn_returns_null`) plus `PostGIS` in the all-backends
+  contract loop; builds: zero-dependency 130/130 (`PostGIS=OFF`), PostGIS+Ceres+GTSAM+
+  libspatialindex `/WX` 141/141, Clang 18+PostGIS 130/130, ASan/UBSan+PostGIS 130/130;
+  clang-format clean. New `bench_spatial_index_postgis` on pinned GeoNames cities1000 (135,233
+  cities, 100 queries): `postgis_available=1 postgis_expected=1 parity=ok criterion=ok`, build Flat
+  1.735 ms vs PostGIS 746.992 ms (insert 0.959 + finalize 746.032), radius P50 0.495 ms vs Flat
+  0.104 ms, bbox 0.406 ms vs 0.118 ms, nearest 0.231 ms vs 0.110 ms (hits 252.56 / 310.72
+  identical); honestly slower than in-process Flat by 2.1–4.7x over local TCP and no speed claim is
+  made. Zero-dependency/no-DSN run prints `postgis_available=0 parity=ok criterion=ok`; S16 public
+  benchmarks and legacy synthetic `bench_spatial_index` do not regress (`Auto`/`RTree` remain
+  `rtree`). Blocking CI job `postgis-backend` uses the `postgis/postgis:16-3.4` service and greps
+  benchmark output. Report `docs/s17-postgis-backend-report.md`, ADR D19, environment-matrix
+  section 21, build/modules/roadmap/sprints/testing-system/README/CHANGELOG/ledger/dashboard and
+  process overview updated; evidence in `.csiv/s17/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

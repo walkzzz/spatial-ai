@@ -1,8 +1,8 @@
 {
-  "task_id": "S16-RSTAR-ADAPTIVE-BUILD",
+  "task_id": "S17-POSTGIS-BACKEND",
   "level": "M",
   "project": "/mnt/d/forWorkbuddy/spatial-ai",
-  "finished_at": "2026-12-26T04:05:45Z",
+  "finished_at": "2026-12-26T07:19:30Z",
   "counts": {
     "blocker": 0,
     "major": 0,
@@ -10,14 +10,14 @@
     "nit": 0
   },
   "total": 0,
-  "closed": 82,
+  "closed": 86,
   "closed_counts": {
     "blocker": 0,
     "major": 23,
-    "minor": 45,
+    "minor": 49,
     "nit": 14
   },
-  "total_all": 82,
+  "total_all": 86,
   "blocking": false,
   "issues": [
     {
@@ -291,7 +291,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀 RED 回归检查器：.csiv/s14/red.sh 备份新源码→恢复 HEAD 旧源码→重建/运行→trap 恢复，旧加速比 0.33x 与 criterion=fail 留证；验证矩阵 VM-1402 钉住 RED 门禁。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-517e9690",
@@ -304,7 +304,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀回归用例与基准检查器：0.25° 720 纬度带剪枝落地，tests/test_gis.cpp h3_multilevel_large_radius_and_nearest_parity 与 bench_spherical_index_dataset 判据钉住 bbox>=3x/nearest>=5x/parity=ok；实测 bbox 4.2x、nearest 137.2x，回归全绿。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-2aa8bbfb",
@@ -317,7 +317,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修并沉淀回归用例与门禁检查器：新增独立 RStarTreeSpatialIndex（RV_RSTAR 目录索引 1 坐标单位桶 + 桶内精确闭区间过滤 + nearest 桶概览/±D 精化）；tests/test_gis.cpp 新增 rstar_tree_matches_reference 与 spatial_index_rstar_backend_selection 用例钉住 parity/回退；bench_spatial_index_dataset 预登记阈值 radius>=2x、bbox>=5x 未下调，公开基准 parity=ok criterion=ok（13.33x/17.17x/10.87x）；verify.sh doc-audit 检查器校验通过。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-82392973",
@@ -395,7 +395,7 @@
       "fix_hint": "所有尺寸乘法使用 uint64 溢出前检查，与 validate_navigation_observation 保持一致",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：render 以 uint64 溢出前比较后再分配；render 相关测试锁定",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-df12ed11",
@@ -408,7 +408,7 @@
       "fix_hint": "对外部可配数值参数统一做 finite+range 校验",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：VLA 策略与 episode 配置校验有限正步长/方向参数；embodied 测试锁定",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-24bd8919",
@@ -798,7 +798,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀构建规则与检查器：.csiv/s14/h3-iterate.sh 与 full-builds.sh 显式传 -DCMAKE_PREFIX_PATH=/home/dev/h3-local/usr，重配后 H3=ON；公开基准 h3_available=1 parity=ok criterion=ok，回归纳入 S14 验证矩阵 VM-1408。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-1d4df581",
@@ -811,7 +811,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀脚本规则：所有 rc 采集落盘 .sh 后用 tr -d '\\r' | bash 执行，禁止内联 $?；.csiv/s14/*.sh 与 verify-summary.txt 为检查器，回归 dual_bench_rc=0、verify 各项 rc 全 0。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-885087dd",
@@ -824,7 +824,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀构建规则：h3-iterate.sh、full-builds.sh、verify.sh、red.sh 统一 mkdir -p $HOME/tmp; export TMPDIR=$HOME/tmp；探针与五套构建回归均通过。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-ab3056b0",
@@ -837,7 +837,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀阈值余量规则与几何检查器：h3-ring-probe 探测 9 档×k 安全覆盖，采用 k=ceil(radius/(1.3*edge))+2（+2 环）；公开基准 1000 km 加速 11.0–13.1x、criterion=ok；D16 规则规定改 pitch/档位必须复跑探针与基准。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-b2bdecbb",
@@ -850,7 +850,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀文档编辑规则：中文 docs 一律 Read/Edit（UTF-8）或 WSL python3 读写，禁止依据 PowerShell 乱码判断；verify.sh doc-audit 检查 123/134/D16/§18/报告链接全部命中。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-dd245a00",
@@ -863,7 +863,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修并固化门禁检查器：docs/value-ledger.json sprint 更新为 S15-RSTAR-L2-PUBLIC，ISpatialIndex 升 L2 并追加 S15 判据/实测/evidence；重生成 docs/value-dashboard.md；scripts/value_dashboard.py --check 退出 0，verify.sh doc-audit 检查器校验 sprint/level/报告链接通过。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-d45bd619",
@@ -876,7 +876,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已处置并固化流程规则：每个转后台的 Bash 任务在 TaskOutput 等待完成后立即 TaskStop 回收；复杂命令落盘 .csiv/s15/*.sh 单次执行；S15 verify 全链复跑与收口任务均及时回收，配额恢复正常。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-860398a2",
@@ -889,7 +889,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀回归用例：Flat::nearest 改用 bool found 判定，找到即写回 *distance；tests/test_gis.cpp 的 rstar_adaptive_metric_parity 回归用例覆盖负 id/重复 id 并与 RStarTree 做 id/距离 parity；verify.sh doc-audit 门禁检查器校验测试与基准日志。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-dc62e22f",
@@ -902,7 +902,59 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀回归用例：tests/test_gis.cpp 删除 nearest >= 0 的错误假设，改为两后端 id 相等且最小距离在 1e-9 容差内（允许并列），由 rstar_adaptive_metric_parity 回归用例与 verify.sh 检查器持续校验。",
-      "at": "2026-12-26T04:05:45Z"
+      "at": "2026-12-26T07:19:30Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-c3221356",
+      "severity": "minor",
+      "stage": "GREEN",
+      "summary": "PostGISSpatialIndex 查询方法为 const 但 exec_params 未标 const 导致 GREEN 编译失败",
+      "detail": "S17 GREEN 编译 build/s17-postgis 时出现：\nmodules/gis/src/spatial_index_backends.cpp:838/882/916: error: passing 'const spatialai::(anonymous namespace)::PostGISSpatialIndex' as 'this' argument discards qualifiers [-fpermissive]\n原因：PostGISSpatialIndex 的查询方法 within_radius/within_bbox/nearest 均为 const（契约），其内部调用 exec_params 未标 const。\n修复：把 exec_params 声明与定义改为 const 成员（仅使用 PQexecParams，不修改对象状态）；重新构建 /WX 通过，141/141 测试全绿，PostGIS 公开基准 parity=ok criterion=ok。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已修复并沉淀回归用例：exec_params 改为 const 成员；tests/test_gis.cpp 的 postgis_matches_reference / postgis_metric_parity 两个回归用例在 const ISpatialIndex 接口上执行查询并钉住与 Flat parity；verify.sh doc-audit 门禁检查器校验 141/141 测试日志与 PostGIS 公开基准日志。",
+      "at": "2026-12-26T07:19:30Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-aaf0f0db",
+      "severity": "minor",
+      "stage": "VERIFY",
+      "summary": "WSL 会话结束后 PostgreSQL 集群停止，env 证据与 verify 首查连接失败",
+      "detail": "WSL 发行版在无会话时停止 PostgreSQL 16/main 集群：\n1) .csiv/s17/env-evidence.sh 运行时 pg_lsclusters 显示 16 main down，psql 连接 127.0.0.1:5432 被拒绝，日志 .csiv/s17/evidence/env-versions.log 无效，需重采；\n2) 首次运行 verify.sh 时开头 pg_isready 无响应（随后才启动成功）。\n处置：以 wsl.exe -u root 运行 .csiv/s17/setup-postgis.sh 启动集群并重采 env-versions.log（online + postgis_version=3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1）；verify.sh 开头增加 pg_ctlcluster/wsl root 启动 + 20 秒 pg_isready 等待循环，失败即记 postgres_ready 非 0；CI 使用 postgis/postgis:16-3.4 service 容器不受影响。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已修复并沉淀规则与检查器：verify.sh 开头通过 pg_ctlcluster/wsl root 启动集群并等待 20 秒 pg_isready，结果记入 verify-summary.txt 的 postgres_ready 检查项，非 0 则门禁失败；scripts/setup_postgis_test_db.sh 可重复执行；env-versions.log 重采为 online + PostGIS 3.4 实测；CI 使用 postgis/postgis:16-3.4 service 容器。",
+      "at": "2026-12-26T07:19:30Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-fe22646a",
+      "severity": "minor",
+      "stage": "VERIFY",
+      "summary": "verify.sh 文档审计用后缀匹配误判零依赖 PostGIS 日志并错误要求台账判据字面量",
+      "detail": "S17 首次 verify.sh 的 doc-audit 失败（doc_audit=1），实际其他步骤全部通过：\n1) 文档审计用 `f.endswith('postgis-public.log')` 判断权威 PostGIS 基准，误匹配 `.csiv/s17/evidence/zero-postgis-public.log`，对零依赖日志错误要求 postgis_dsn=configured/postgis_available=1/postgis_expected=1；\n2) 台账判据审计要求 criterion 含字面 'PostGIS 客户端'，实际 S17 判据写的是 'S17 附加（预登记未下调）：WSL 安装 PostgreSQL 16 + PostGIS 3 ... make_spatial_index(PostGIS) ... postgis_available=1'。\n修复：改为精确文件名比较（f == '.csiv/s17/evidence/postgis-public.log' 等）并保留零依赖单独分支；判据检查改为必须含 'S17 附加'、'postgis_available=1' 与 'PostGIS'。复跑 verify.sh 全链 rc=0（DOC AUDIT OK）。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已修复并沉淀门禁检查器：verify.sh doc-audit 改为精确文件名比较并分别校验权威 PostGIS 与零依赖日志 token，台账判据检查改为 S17 附加/postgis_available=1/PostGIS；对应 issue-verify-audit-matcher.txt 记录复跑结果，verify.sh 全链 rc=0 通过、verify-summary.txt 中 doc_audit=0。",
+      "at": "2026-12-26T07:19:30Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-86bb4d0a",
+      "severity": "minor",
+      "stage": "TEST",
+      "summary": "matrix-builds.sh 日志文件名重复前缀导致规范矩阵测试日志缺失",
+      "detail": ".csiv/s17/matrix-builds.sh 的 run_build 使用 local tag=\"$1\"（传入值已是 s17-zero-bench、s17-clang 等），却把测试日志写到 \"$EV/s17-$tag-tests.log\"，产生重复前缀文件：\n- .csiv/s17/evidence/s17-s17-zero-bench-tests.log\n- .csiv/s17/evidence/s17-s17-clang-tests.log\n- .csiv/s17/evidence/s17-s17-asan-tests.log\n- .csiv/s17/evidence/s17-s17-postgis-tests.log\n而文档审计与报告引用的是 s17-zero-bench-tests.log / s17-clang-tests.log / s17-asan-tests.log / s17-postgis-tests.log，导致首次 verify doc-audit 报 3 个日志 MISSING。\n修复：matrix-builds.sh 改为 \"$EV/$tag-tests.log\"；把现有矩阵日志复制到规范文件名（内容均为 130/141 全绿）；verify.sh 复跑 doc-audit OK。",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已修复并沉淀规则与检查器：matrix-builds.sh 改为写 $EV/$tag-tests.log；重命名/补齐 s17-zero-bench/clang/asan/postgis 测试日志；verify.sh doc-audit 门禁检查器逐个读取四份日志并断言末尾 130/130 或 141/141 与 0 failure。",
+      "at": "2026-12-26T07:19:30Z"
     },
     {
       "id": "ISS-issuesjsonl-c71be85b",

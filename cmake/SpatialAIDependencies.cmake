@@ -90,6 +90,27 @@ else()
   set(SPATIALAI_HAS_SPATIALINDEX OFF CACHE INTERNAL "")
 endif()
 
+if(SPATIALAI_WITH_POSTGIS)
+  # PostGIS itself is a server-side extension; the client only needs libpq.
+  # Tests/benchmarks connect through SPATIALAI_POSTGIS_DSN when enabled.
+  find_package(PostgreSQL QUIET)
+  if(PostgreSQL_FOUND)
+    set(SPATIALAI_HAS_POSTGIS ON CACHE INTERNAL "")
+    add_library(SpatialAI::postgis INTERFACE IMPORTED)
+    if(TARGET PostgreSQL::PostgreSQL)
+      target_link_libraries(SpatialAI::postgis INTERFACE PostgreSQL::PostgreSQL)
+    else()
+      target_include_directories(SpatialAI::postgis INTERFACE ${PostgreSQL_INCLUDE_DIRS})
+      target_link_libraries(SpatialAI::postgis INTERFACE ${PostgreSQL_LIBRARIES})
+    endif()
+    target_compile_definitions(SpatialAI::postgis INTERFACE SPATIALAI_USE_POSTGIS=1)
+  else()
+    set(SPATIALAI_HAS_POSTGIS OFF CACHE INTERNAL "")
+  endif()
+else()
+  set(SPATIALAI_HAS_POSTGIS OFF CACHE INTERNAL "")
+endif()
+
 if(SPATIALAI_WITH_H3)
   # libh3 installs h3api.h either at the include root (distro package) or under
   # h3/ (source build); accept both layouts.
@@ -147,7 +168,7 @@ function(spatialai_print_summary)
   message(STATUS "  Tests / Benchmarks  : ${SPATIALAI_BUILD_TESTS} / ${SPATIALAI_BUILD_BENCHMARKS}")
   message(STATUS "  Optional deps       : Eigen=${SPATIALAI_HAS_EIGEN} OpenCV=${SPATIALAI_HAS_OPENCV} "
                   "Ceres=${SPATIALAI_HAS_CERES} GTSAM=${SPATIALAI_HAS_GTSAM} "
-                  "SpatialIndex=${SPATIALAI_HAS_SPATIALINDEX} H3=${SPATIALAI_HAS_H3} "
-                  "Open3D=${SPATIALAI_HAS_OPEN3D}")
+                  "SpatialIndex=${SPATIALAI_HAS_SPATIALINDEX} PostGIS=${SPATIALAI_HAS_POSTGIS} "
+                  "H3=${SPATIALAI_HAS_H3} Open3D=${SPATIALAI_HAS_OPEN3D}")
   message(STATUS "")
 endfunction()

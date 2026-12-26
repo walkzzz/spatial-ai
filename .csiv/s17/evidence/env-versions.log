@@ -1,0 +1,16 @@
+=== OS ===
+Ubuntu 24.04.1 LTS
+=== packages ===
+libpq-dev 16.16-0ubuntu0.24.04.1
+libpq5 16.16-0ubuntu0.24.04.1
+postgis 3.4.2+dfsg-1ubuntu3.1
+postgresql-16 16.16-0ubuntu0.24.04.1
+postgresql-16-postgis-3 3.4.2+dfsg-1ubuntu3.1
+=== cluster ===
+Ver Cluster Port Status Owner    Data directory              Log file
+16  main    5432 online postgres /var/lib/postgresql/16/main /var/log/postgresql/postgresql-16-main.log
+=== postgis ===
+3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+=== libpq pkg-config ===
+16.16

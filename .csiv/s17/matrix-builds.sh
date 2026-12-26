@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# S17 build matrix: zero-dependency (PostGIS OFF), PostGIS + optional backends /WX,
+# Clang 18 + PostGIS, ASan/UBSan + PostGIS.
+set -o pipefail
+cd /mnt/d/forWorkbuddy/spatial-ai || exit 1
+mkdir -p "$HOME/tmp" .csiv/s17/evidence
+export TMPDIR="$HOME/tmp"
+export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3"
+EV=.csiv/s17/evidence
+OVERALL=0
+
+run_build() {
+  local tag="$1"
+  shift
+  local bdir="build/$tag"
+  echo "=== $tag configure ==="
+  cmake -S . -B "$bdir" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_C_COMPILER="${CC_CMD:-cc}" -DCMAKE_CXX_COMPILER="${CXX_CMD:-c++}" "$@" \
+    > "$EV/s17-$tag-configure.log" 2>&1
+  local rc=$?
+  echo "${tag}_configure=$rc"
+  grep -E "Optional deps" "$EV/s17-$tag-configure.log" | tail -1
+  if [ "$rc" -ne 0 ]; then tail -20 "$EV/s17-$tag-configure.log"; OVERALL=1; return; fi
+
+  cmake --build "$bdir" -j > "$EV/s17-$tag-build.log" 2>&1
+  rc=$?
+  echo "${tag}_build=$rc"
+  if [ "$rc" -ne 0 ]; then grep -E "error:|FAILED:" "$EV/s17-$tag-build.log" | head -25; OVERALL=1; return; fi
+
+  "./$bdir/tests/spatialai_tests" > "$EV/$tag-tests.log" 2>&1
+  rc=$?
+  echo "${tag}_tests=$rc"
+  tail -1 "$EV/$tag-tests.log"
+  if [ "$rc" -ne 0 ]; then grep -E "FAIL|failure" "$EV/$tag-tests.log" | head -20; OVERALL=1; fi
+}
+
+# 1. Zero dependency, PostGIS OFF, benchmarks ON (includes S16 RStarTree regression).
+CC_CMD=gcc CXX_CMD=g++ run_build s17-zero-bench \
+  -DSPATIALAI_WITH_POSTGIS=OFF \
+  -DSPATIALAI_WITH_SPATIALINDEX=OFF \
+  -DSPATIALAI_WITH_CERES=OFF \
+  -DSPATIALAI_WITH_GTSAM=OFF \
+  -DSPATIALAI_WITH_H3=OFF \
+  -DSPATIALAI_WITH_OPENCV=OFF \
+  -DSPATIALAI_WITH_OPEN3D=OFF \
+  -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+if [ -x build/s17-zero-bench/benchmarks/bench_spatial_index_postgis ]; then
+  ./build/s17-zero-bench/benchmarks/bench_spatial_index_postgis benchmarks/data/cities1000.txt 100 \
+    > "$EV/zero-postgis-public.log" 2>&1
+  echo "zero_postgis_bench=$?"
+  ./build/s17-zero-bench/benchmarks/bench_spatial_index_dataset benchmarks/data/cities1000.txt 100 \
+    > "$EV/rstar-public-regression.log" 2>&1
+  echo "rstar_regression_bench=$?"
+  ./build/s17-zero-bench/benchmarks/bench_spatial_index > "$EV/legacy-bench.log" 2>&1
+  echo "legacy_bench=$?"
+fi
+
+# 2. PostGIS ON plus Ceres/GTSAM/libspatialindex /WX, benchmarks ON, DSN set.
+CC_CMD=gcc CXX_CMD=g++ run_build s17-postgis \
+  -DSPATIALAI_WITH_POSTGIS=ON \
+  -DSPATIALAI_WITH_SPATIALINDEX=ON \
+  -DSPATIALAI_WITH_CERES=ON \
+  -DSPATIALAI_WITH_GTSAM=ON \
+  -DSPATIALAI_WITH_H3=OFF \
+  -DSPATIALAI_WITH_OPENCV=OFF \
+  -DSPATIALAI_WITH_OPEN3D=OFF \
+  -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+if [ -x build/s17-postgis/benchmarks/bench_spatial_index_postgis ]; then
+  ./build/s17-postgis/benchmarks/bench_spatial_index_postgis benchmarks/data/cities1000.txt 100 \
+    > "$EV/postgis-public.log" 2>&1
+  echo "postgis_bench=$?"
+  ./build/s17-postgis/benchmarks/bench_spatial_index_dataset benchmarks/data/cities1000.txt 100 \
+    > "$EV/rstar-public-postgis.log" 2>&1
+  echo "rstar_postgis_bench=$?"
+fi
+
+# 3. Clang 18 with PostGIS ON /WX.
+CC_CMD=clang CXX_CMD=clang++ run_build s17-clang \
+  -DSPATIALAI_WITH_POSTGIS=ON \
+  -DSPATIALAI_WITH_SPATIALINDEX=OFF \
+  -DSPATIALAI_WITH_CERES=OFF \
+  -DSPATIALAI_WITH_GTSAM=OFF \
+  -DSPATIALAI_WITH_H3=OFF \
+  -DSPATIALAI_WITH_OPENCV=OFF \
+  -DSPATIALAI_WITH_OPEN3D=OFF \
+  -DSPATIALAI_BUILD_BENCHMARKS=OFF \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+
+# 4. ASan/UBSan Debug with PostGIS ON.
+run_build_asan() {
+  local tag=s17-asan
+  local bdir="build/$tag"
+  echo "=== $tag configure ==="
+  cmake -S . -B "$bdir" -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+    -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
+    -DSPATIALAI_WITH_POSTGIS=ON \
+    -DSPATIALAI_WITH_SPATIALINDEX=OFF \
+    -DSPATIALAI_WITH_CERES=OFF \
+    -DSPATIALAI_WITH_GTSAM=OFF \
+    -DSPATIALAI_WITH_H3=OFF \
+    -DSPATIALAI_WITH_OPENCV=OFF \
+    -DSPATIALAI_WITH_OPEN3D=OFF \
+    -DSPATIALAI_BUILD_BENCHMARKS=OFF \
+    -DSPATIALAI_ENABLE_SANITIZERS=ON \
+    -DSPATIALAI_WARNINGS_AS_ERRORS=ON \
+    > "$EV/s17-$tag-configure.log" 2>&1
+  local rc=$?
+  echo "${tag}_configure=$rc"
+  grep -E "Optional deps" "$EV/s17-$tag-configure.log" | tail -1
+  if [ "$rc" -ne 0 ]; then tail -20 "$EV/s17-$tag-configure.log"; OVERALL=1; return; fi
+
+  cmake --build "$bdir" -j > "$EV/s17-$tag-build.log" 2>&1
+  rc=$?
+  echo "${tag}_build=$rc"
+  if [ "$rc" -ne 0 ]; then grep -E "error:|FAILED:" "$EV/s17-$tag-build.log" | head -25; OVERALL=1; return; fi
+
+  ASAN_OPTIONS=detect_leaks=1 "./$bdir/tests/spatialai_tests" > "$EV/$tag-tests.log" 2>&1
+  rc=$?
+  echo "${tag}_tests=$rc"
+  tail -1 "$EV/$tag-tests.log"
+  if [ "$rc" -ne 0 ]; then tail -30 "$EV/$tag-tests.log"; OVERALL=1; fi
+}
+run_build_asan
+
+echo "matrix_overall=$OVERALL"
+exit "$OVERALL"
