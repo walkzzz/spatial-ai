@@ -112,7 +112,8 @@ auto flat = make_spatial_index(SpatialIndexBackend::Flat);   // explicit rollbac
 auto rtree = make_spatial_index(SpatialIndexBackend::RTree);  // nullptr if unavailable
 auto rstar = make_spatial_index(SpatialIndexBackend::RStarTree);  // nullptr if unavailable
 auto postgis = make_spatial_index(SpatialIndexBackend::PostGIS);  // DSN in SPATIALAI_POSTGIS_DSN
-auto geog = make_spatial_index(SpatialIndexBackend::PostGISGeography);  // lon/lat degrees, metre radius/nearest (S18)
-ISpatialIndex& backend = *index;  // H3 uses its own spherical seam; PostGIS/PostGISGeography are explicit
+auto geog = make_spatial_index(SpatialIndexBackend::PostGISGeography);  // lon/lat degrees, metre spherical radius/nearest (S18)
+auto spheroid = make_spatial_index(SpatialIndexBackend::PostGISGeographySpheroid);  // WGS84 ellipsoid use_spheroid=true metre radius/nearest (S19)
+ISpatialIndex& backend = *index;  // H3 uses its own spherical seam; PostGIS/PostGISGeography/PostGISGeographySpheroid are explicit
 auto cities = load_geonames_cities("benchmarks/data/cities1000.txt");  // S12: GeoNames TSV parser
 ```

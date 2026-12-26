@@ -1,0 +1,6 @@
+{
+  "sprint": "S19-POSTGIS-GEOGRAPHY-SPHEROID",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s19/evidence/s19-postgis-tests.log 149/149; s19-zero-bench-tests.log 138/138; s19-clang-tests.log 138/138; s19-asan-tests.log 138/138; ci-tests.log 138/138; verify-postgis-tests.log 149/149",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

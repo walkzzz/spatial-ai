@@ -1,0 +1,17 @@
+ledger: sprint=S19-POSTGIS-GEOGRAPHY-SPHEROID ISpatialIndex=L2 criterion_met=True PoseGraphSolver=L3
+.csiv/s19/evidence/s19-postgis-tests.log: 149 test(s), 0 failure(s)
+.csiv/s19/evidence/s19-zero-bench-tests.log: 138 test(s), 0 failure(s)
+.csiv/s19/evidence/s19-clang-tests.log: 138 test(s), 0 failure(s)
+.csiv/s19/evidence/s19-asan-tests.log: 138 test(s), 0 failure(s)
+.csiv/s19/evidence/spheroid-public.log: parity=ok criterion=ok
+.csiv/s19/evidence/zero-spheroid-public.log: parity=ok criterion=ok
+.csiv/s19/evidence/geography-public.log: parity=ok criterion=ok
+.csiv/s19/evidence/zero-geography-public.log: parity=ok criterion=ok
+.csiv/s19/evidence/postgis-public.log: parity=ok criterion=ok
+.csiv/s19/evidence/zero-postgis-public.log: parity=ok criterion=ok
+.csiv/s19/evidence/rstar-public-postgis.log: parity=ok criterion=ok
+.csiv/s19/evidence/rstar-regression.log: parity=ok criterion=ok
+.csiv/s19/evidence/legacy-bench.log: parity=ok criterion=n/a
+.csiv/s19/evidence/legacy-zero.log: parity=BAD criterion=n/a
+report refs checked: 11 files
+DOC AUDIT OK

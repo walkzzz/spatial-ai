@@ -1,0 +1,6 @@
+S19 process issue: WSL commands exceeding the foreground wait were auto-backgrounded; after
+reading output with TaskOutput (including a failed run), the next Bash call failed with
+`Native execution failed`. Root cause: the auto-backgrounded task id was not stopped via
+TaskStop. Fix: call TaskStop on the auto-backgrounded task id before issuing the next Bash
+command; this was applied twice during S19 verify and subsequent `git status` / commands
+succeeded. Operational discipline recorded for subsequent sprints.

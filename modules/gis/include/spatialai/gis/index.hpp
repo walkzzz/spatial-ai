@@ -6,20 +6,23 @@
 ///          提供兼容请求 `RTree`（点级 R*-tree，名称 `rtree`）与显式 L2 请求 `RStarTree`
 ///          （自适应分桶 + 批式收尾的 R*-tree 目录，名称 `rstar`）；PostGIS 后端在
 ///          `SPATIALAI_WITH_POSTGIS=ON` 且找到 libpq 时编译，提供显式 `PostGIS` 请求
-///          （平面 SRID 0，名称 `postgis`）与显式 `PostGISGeography` 请求（经纬度
-///          geography(Point,4326)，米制球面距离，名称 `postgis_geography`），连接串来自参数或
-///          环境变量 `SPATIALAI_POSTGIS_DSN`。自动工厂优先选择 `rtree`，显式请求未编译或
-///          连接不可用时返回 nullptr。
+///          （平面 SRID 0，名称 `postgis`）、显式 `PostGISGeography` 请求（经纬度
+///          geography(Point,4326)，米制球面距离，名称 `postgis_geography`）与显式
+///          `PostGISGeographySpheroid` 请求（WGS84 椭球 `use_spheroid=true` 距离，名称
+///          `postgis_geography_spheroid`），连接串来自参数或环境变量
+///          `SPATIALAI_POSTGIS_DSN`。自动工厂优先选择 `rtree`，显式请求未编译或连接不可用时
+///          返回 nullptr。
 ///          【EN】The default build ships only the flat scan; a libspatialindex R*-tree backend
 ///          is compiled when discovered. It exposes the compatibility request `RTree` (point
 ///          R*-tree, name `rtree`) and the explicit L2 request `RStarTree` (adaptive buckets
 ///          with a batch-finalized R*-tree directory, name `rstar`). The PostGIS backends compile
 ///          when `SPATIALAI_WITH_POSTGIS=ON` and libpq is found, exposing the explicit `PostGIS`
-///          request (planar SRID 0, name `postgis`) and the explicit `PostGISGeography` request
+///          request (planar SRID 0, name `postgis`), the explicit `PostGISGeography` request
 ///          (lon/lat geography(Point,4326), metre spherical distances, name `postgis_geography`)
-///          with connection strings from the argument or `SPATIALAI_POSTGIS_DSN`. Auto prefers
-///          `rtree`; explicit requests return nullptr when the backend was not compiled or cannot
-///          connect.
+///          and the explicit `PostGISGeographySpheroid` request (WGS84 ellipsoid
+///          `use_spheroid=true` distances, name `postgis_geography_spheroid`), with connection
+///          strings from the argument or `SPATIALAI_POSTGIS_DSN`. Auto prefers `rtree`; explicit
+///          requests return nullptr when the backend was not compiled or cannot connect.
 
 #include "spatialai/core/types.hpp"
 
@@ -40,7 +43,9 @@ namespace spatialai {
 ///          平面客户端后端请求（名称 `postgis`），连接串来自 `SPATIALAI_POSTGIS_DSN`；
 ///          PostGISGeography 为 S18 显式 SRID 4326 geography 测地后端请求（名称
 ///          `postgis_geography`，半径与 nearest 距离单位为米），未编译、缺连接串或连接/扩展
-///          不可用时返回 nullptr。
+///          不可用时返回 nullptr；PostGISGeographySpheroid 为 S19 显式 WGS84 椭球
+///          `use_spheroid=true` 后端请求（名称 `postgis_geography_spheroid`，半径与 nearest
+///          距离单位为米），同样在不可用时返回 nullptr。
 ///          【EN】Auto preserves historical behavior and prefers `rtree`, falling back to flat
 ///          when it was not compiled. Flat is always available (name `flat`). RTree is the S3
 ///          compatibility request (point R*-tree, name `rtree`). RStarTree is the explicit S15
@@ -49,7 +54,9 @@ namespace spatialai {
 ///          both return nullptr when the optional backend was not compiled. PostGIS is the S17
 ///          explicit PostgreSQL/PostGIS planar client request (name `postgis`), configured through
 ///          `SPATIALAI_POSTGIS_DSN`; PostGISGeography is the S18 explicit SRID 4326 geography
-///          geodesic request (name `postgis_geography`, radius/nearest distances in metres). They
+///          geodesic request (name `postgis_geography`, radius/nearest distances in metres), and
+///          PostGISGeographySpheroid is the S19 explicit WGS84 ellipsoid `use_spheroid=true`
+///          request (name `postgis_geography_spheroid`, radius/nearest distances in metres). They
 ///          return nullptr when not compiled, missing a DSN, or when the connection or PostGIS
 ///          extension is unavailable.
 enum class SpatialIndexBackend {
@@ -63,9 +70,15 @@ enum class SpatialIndexBackend {
   PostGIS,  ///< 【中】显式 PostGIS 平面客户端后端（SRID 0 临时表 + GiST，名称 "postgis"）；
             ///< 【EN】explicit PostGIS planar client backend (SRID 0 temp table + GiST, name
             ///< "postgis").
-  PostGISGeography,  ///< 【中】显式 PostGIS geography 测地后端（SRID 4326，半径/最近邻米制，
+  PostGISGeography,  ///< 【中】显式 PostGIS geography 测地后端（SRID 4326，球面半径/最近邻米制，
                      ///< 名称 "postgis_geography"）；【EN】explicit PostGIS geography geodesic
-                     ///< backend (SRID 4326, metre radius/nearest, name "postgis_geography").
+                     ///< backend (SRID 4326, spherical metre radius/nearest, name
+                     ///< "postgis_geography").
+  PostGISGeographySpheroid,  ///< 【中】显式 PostGIS geography WGS84 椭球后端（SRID 4326，
+                             ///< `use_spheroid=true` 米制半径/最近邻，名称
+                             ///< "postgis_geography_spheroid"）；【EN】explicit PostGIS geography
+                             ///< WGS84 ellipsoid backend (SRID 4326, `use_spheroid=true` metre
+                             ///< radius/nearest, name "postgis_geography_spheroid").
 };
 
 /// @brief 【中】空间索引抽象：按 id 维护 2D 点，支持半径、包围盒与最近邻查询。
@@ -155,10 +168,11 @@ class SpatialIndex : public ISpatialIndex {
 /// @brief 【中】空间索引工厂：按请求返回可用后端。
 /// @brief 【EN】Spatial-index factory returning an available backend for the request.
 /// @param backend 【中】Auto（默认）优先 `rtree` 否则 `flat`；Flat 始终可用；RTree、
-///                RStarTree、PostGIS 与 PostGISGeography 未编译或不可用时返回 nullptr。
+///                RStarTree、PostGIS、PostGISGeography 与 PostGISGeographySpheroid 未编译或
+///                不可用时返回 nullptr。
 /// @return 【中】新索引实例；仅显式后端且未编译或不可用时为 nullptr。
-/// @note 【中】调用方若传 RTree/RStarTree/PostGIS/PostGISGeography 应检查 nullptr 并回退
-///       `SpatialIndex`（或直接用 Auto）。
+/// @note 【中】调用方若传 RTree/RStarTree/PostGIS/PostGISGeography/PostGISGeographySpheroid
+///       应检查 nullptr 并回退 `SpatialIndex`（或直接用 Auto）。
 std::unique_ptr<ISpatialIndex> make_spatial_index(
     SpatialIndexBackend backend = SpatialIndexBackend::Auto);
 
@@ -196,5 +210,32 @@ std::unique_ptr<ISpatialIndex> make_postgis_spatial_index(const char* dsn = null
 ///          with COPY and indexed by GiST. Closing the object drops the connection and temporary
 ///          table. Not thread-safe.
 std::unique_ptr<ISpatialIndex> make_postgis_geography_spatial_index(const char* dsn = nullptr);
+
+/// @brief 【中】创建显式 PostGIS geography WGS84 椭球（`use_spheroid=true`）空间索引后端；
+///        【EN】Create an explicit PostGIS geography WGS84 ellipsoid (`use_spheroid=true`)
+///        spatial-index backend.
+/// @param dsn 【中】libpq 连接串；nullptr 或空串时读取环境变量 `SPATIALAI_POSTGIS_DSN`。
+/// @return 【中】成功连接且数据库已安装 PostGIS 时返回
+///         `name()=="postgis_geography_spheroid"` 的索引；未编译、缺少连接串、连接失败或
+///         缺少 PostGIS 扩展时返回 nullptr。
+/// @details 【中】坐标约定：`Vec2{x=经度(度), y=纬度(度)}`，合法域 `lon∈[-180,180]`、
+///          `lat∈[-90,90]`，越界或非有限插入被忽略。`within_radius` 的 `radius` 与 `nearest`
+///          回写的距离单位均为**米**，采用 WGS84 椭球（长半轴 6378137 m，扁率
+///          1/298.257223563）的测地距离（PostGIS `use_spheroid=true`），半径闭区间；内部以
+///          独立 Vincenty 反解做 C++ 闭区间精过滤，`within_bbox` 仍为经纬度度制闭区间。每个
+///          实例持有独立 libpq 连接与临时表 `spatialai_geo_points`，写入经 COPY 批量导入并建立
+///          geom/geog 双 GiST 索引；析构时连接关闭、临时表自动清理。不承诺线程安全。
+///          【EN】Coordinates are `Vec2{x=longitude degrees, y=latitude degrees}` in
+///          `lon∈[-180,180]`, `lat∈[-90,90]`; out-of-range or non-finite inserts are ignored.
+///          `within_radius` radii and distances written by `nearest` are in metres using WGS84
+///          ellipsoidal geodesic distances (semi-major axis 6378137 m, flattening
+///          1/298.257223563; PostGIS `use_spheroid=true`), with an inclusive radius; internal
+///          exact closed-interval filtering uses an independent C++ Vincenty inverse solution,
+///          and `within_bbox` remains an inclusive lon/lat degree box. Each instance owns a
+///          dedicated libpq connection and temporary table `spatialai_geo_points`; inserts are
+///          batch-loaded with COPY and indexed by geom/geog GiST indexes. Closing the object drops
+///          the connection and temporary table. Not thread-safe.
+std::unique_ptr<ISpatialIndex> make_postgis_geography_spheroid_spatial_index(
+    const char* dsn = nullptr);
 
 }  // namespace spatialai

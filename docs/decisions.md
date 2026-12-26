@@ -810,6 +810,72 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D21 — PostGIS geography WGS84 椭球 `use_spheroid=true` 后端（S19，2026-12-26）
+
+- **背景**: S18 的 `PostGISGeography` 明确固定球面半径 `6371008.8 m`（`use_spheroid=false`），
+  `value-ledger.json` 中 `ISpatialIndex` gap 将「WGS84 椭球 `use_spheroid=true` 默认语义」列为
+  下一步首项候选。本机 PostGIS 3.4.2 实测（`.csiv/s19/evidence/env-versions.log`）：赤道 1° 经度
+  球面 `111195.07973463 m` / 椭球 `111319.49079327 m`，赤道 1° 纬度椭球 `110574.3885578 m`，
+  60°N 经度 1° 椭球 `55799.47039326 m`；`geography <->` 仍返回球面距离
+  （60°N 0.5° 经度 = `27798.703777411058 m`）；`ST_DWithin(..., true)` 的 `EXPLAIN` 使用
+  `geog && _st_expand(...)` GiST 索引条件（`.csiv/s19/evidence/env-explain.log`）。S19 预登记判据：
+  零依赖 138/138、全后端 `/WX` 149/149、Clang 138/138、ASan 138/138、全仓格式 0；显式
+  `PostGISGeographySpheroid` 与 `make_postgis_geography_spheroid_spatial_index(dsn)`；公开 GeoNames
+  cities1000（135,233 城市、100 查询）上 `postgis_geography_spheroid_available=1
+  postgis_geography_spheroid_expected=1 availability_criterion=ok parity=ok criterion=ok`，不设速度阈值；
+  `Auto` 与 S17/S18 既有后端行为不变。
+- **Decision**:
+  1. **公开 API**：`SpatialIndexBackend` 在 `PostGISGeography` 后新增 `PostGISGeographySpheroid`
+     （名称 `postgis_geography_spheroid`），新增
+     `make_postgis_geography_spheroid_spatial_index(const char* dsn = nullptr)`；空/`nullptr` DSN
+     读取 `SPATIALAI_POSTGIS_DSN`；未编译、缺 DSN、连接失败、缺 PostGIS 扩展返回 `nullptr`；
+     `make_spatial_index(PostGISGeographySpheroid)` 调用该工厂；`Auto` 仍优先 `rtree` 否则 `flat`，
+     不自动选任一 PostGIS 分支；S18 `PostGISGeography` 名称与球面语义保持不变。
+  2. **语义**：坐标约定 `Vec2{x=经度(度), y=纬度(度)}`，合法域 `lon∈[-180,180]`、`lat∈[-90,90]`；
+     `within_radius` 半径单位为**米**，采用 WGS84 椭球（长半轴 6378137 m、扁率
+     1/298.257223563，PostGIS `use_spheroid=true`）闭区间；`within_bbox` 保持经纬度度闭区间；
+     `nearest` 回写米制椭球测地距离；越界/非有限插入忽略，非法查询返回空或 `-1` 且不改写距离。
+  3. **真实后端**：复用 `PostGISGeographySpatialIndex` 增加 `spheroid_` 模式（独立 libpq 连接 +
+     会话临时表 `spatialai_geo_points(entry_id, lon, lat, geom geometry(Point,4326), geog geography(Point,4326))`
+     + geom/geog 双 GiST）；radius 用 `ST_DWithin(geog, query, expanded, true)` 取 GiST 候选 +
+     C++ Vincenty 同椭球参数闭区间精过滤（`expanded = r + max(1e-3, r*1e-9)`）；bbox 与 S18 相同用
+     `geom && ST_MakeEnvelope` 候选 + C++ 度闭区间；nearest 因 `<->` 仅球面，先取其最近点作为距离
+     上界，再用 `ST_DWithin(..., true)` 收集上界内全部候选并由 C++ Vincenty 取最小；Vincenty 在
+     近似对跖不收敛时回退 SQL `ST_Distance(..., true)`；`build()` 幂等、查询前惰性触发、build 后
+     插入继续追加、`clear()` TRUNCATE。
+  4. **基准与 CI**：新增 `bench_spatial_index_postgis_spheroid`（GeoNames cities1000、100 查询：
+     80 城市 + 20 均匀），对独立 Vincenty 暴力参考比较 100 km / 500 km 半径、2° bbox、nearest
+     （距离容差 `max(1e-2, 1e-9*max)` 容许 Vincenty 与 PROJ 亚毫米差异），门控
+     `postgis_geography_spheroid_available`、`parity`、`availability_criterion`、`criterion`；
+     CI `postgis-backend` 作业新增 S19 椭球基准步骤与 `postgis-spheroid-benchmark.txt` artifact，
+     作业总数维持 12。
+  5. **边界**：不实现持久化业务表/连接池/事务 API；不实现完整 geography 函数面；不改变
+     S17 平面 `PostGIS`、S18 球面 `PostGISGeography` 或 `Auto`；不新增第二公开真实数据集；不做
+     版本 bump；`ISpatialIndex` 维持 **L2**。
+- **Alternatives**: (a) 把 `PostGISGeography` 默认改为 `use_spheroid=true`——破坏 S18 球面调用方与
+  既有基准，否决；(b) 新增配置结构体/布尔参数到原工厂——改变已有函数签名/语义面，否决；
+  (c) nearest 直接 `ORDER BY ST_Distance(..., true)` 全表扫描——准确但 135k×100 次椭球距离过慢，
+  优于仅用 `<->` 但不如「上界 + `ST_DWithin(...,true)` 候选 + C++ Vincenty」精确且可索引，否决；
+  (d) 纯 C++ 全表扫描不建 PostGIS 索引——伪称 PostGIS 后端，否决；(e) 引入 GeographicLib 新依赖——
+  超出零强制依赖约束，否决；(f) 为椭球构建/查询设速度阈值——构建约 1.8 s 且受本机 TCP 影响，
+  预登记明确不设速度阈值、如实披露，否决。
+- **Consequences**: 零依赖 134→138、全后端 145→149（新增 4 项椭球用例）；四套构建
+  138/138、149/149、138/138、138/138，全仓格式 0。公开 GeoNames 椭球基准
+  `postgis_geography_spheroid_available=1 parity=ok criterion=ok`
+  （`.csiv/s19/evidence/spheroid-public.log`）：build 1819.110 ms（insert 0.870 + finalize 1818.240），
+  独立 Vincenty 参考 100 查询总扫描 4322.317 ms；100 km 命中均值 247.01、P50 0.8939 ms；500 km
+  命中均值 4086.15、P50 4.5669 ms；2° bbox 命中均值 263.82、P50 0.4094 ms；nearest P50 0.6596 ms；
+  零依赖/无 DSN `available=0 expected=0 parity=ok criterion=ok`。S18 球面 geography、S17 平面
+  PostGIS、S16 RStarTree 与旧合成 `bench_spatial_index`（Auto/RTree 仍 `rtree`）均不回退；报告
+  [s19-postgis-geography-spheroid-report.md](s19-postgis-geography-spheroid-report.md)。限制：单连接/
+  临时表、无持久化/连接池/第二公开数据集、椭球构建约 1.8 s 且查询走本机 TCP。
+- **Revisit trigger**: 引入持久化业务表/连接池/事务 API、扩展第二公开真实数据集（OSM POI）、
+  评估 `Auto` 自动选择 PostGIS 分支或 libspatialindex 外部 bulk-load 时，必须另开 ADR 并复跑
+  `bench_spatial_index_postgis_spheroid` 与 S18/S17 回归保持 parity 判据不下降；若
+  libpq/PostGIS/PROJ 主版本或 CI 服务镜像升级，复跑本地环境证据与 CI 作业。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

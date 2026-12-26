@@ -1,0 +1,6 @@
+S19 process issue: creating `.csiv/s19/probe-explain.sh` with PowerShell
+`Set-Content -Encoding UTF8` added a UTF-8 BOM; inside WSL bash reported the shebang was broken
+and the script did not start. Fix: overwrite the helper script via the Write tool with UTF-8
+without BOM (and invoke it via `wsl.exe -e bash -lc "bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s19/probe-explain.sh"`).
+`.csiv/s19/evidence/env-explain.log` was produced successfully after the rewrite. Operational
+discipline: do not use Windows PowerShell Set-Content UTF8 for WSL bash scripts.

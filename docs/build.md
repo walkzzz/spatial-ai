@@ -241,6 +241,47 @@ availability_criterion=ok criterion=ok` when a DSN is configured (and prints
 pre-registered; S18 reports build (~1.63 s) and query latencies honestly (see
 [s18-postgis-geography-report.md](s18-postgis-geography-report.md)).
 
+## PostGIS SRID 4326 geography WGS84 spheroid backend (S19)
+
+The explicit `SpatialIndexBackend::PostGISGeographySpheroid` request and
+`make_postgis_geography_spheroid_spatial_index(dsn)` add WGS84 ellipsoidal
+(`use_spheroid=true`) metre distances while keeping S18's spherical
+`PostGISGeography` unchanged. It uses the same PostgreSQL/PostGIS setup
+(`scripts/setup_postgis_test_db.sh`, `SPATIALAI_POSTGIS_DSN`, §23 of
+[environment-matrix.md](environment-matrix.md)) and the same lon/lat degree
+coordinate convention (`Vec2{x=lon, y=lat}`, `lon∈[-180,180]`, `lat∈[-90,90]`):
+
+```bash
+export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3"
+cmake -S . -B build/postgis -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON -DSPATIALAI_WITH_CERES=OFF \
+  -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_SPATIALINDEX=OFF
+cmake --build build/postgis -j
+./build/postgis/tests/spatialai_tests
+./build/postgis/benchmarks/bench_spatial_index_postgis_spheroid benchmarks/data/cities1000.txt 100
+```
+
+Each instance owns a libpq connection and session temp table
+`spatialai_geo_points` with GiST indexes on `geom` and `geog`; inserts
+validate lon/lat, `build()` (or a lazy query) bulk-loads via `COPY FROM STDIN`
+in one transaction, inserts after build keep appending, and `clear()`
+truncates. Radius queries use `ST_DWithin(geog, query, expanded, true)`
+candidates plus an exact C++ Vincenty inverse filter (WGS84 semi-major axis
+6378137 m, flattening 1/298.257223563); bbox queries use the same
+`geom && ST_MakeEnvelope(...,4326)` candidate path with exact degree filtering;
+nearest uses geography `<->` only as a sphere-distance upper bound, collects
+candidates with `ST_DWithin(..., true)`, and selects the exact minimum with
+C++ Vincenty (falling back to PostGIS `ST_Distance(..., true)` when Vincenty
+does not converge near antipodes). Missing DSN, unreachable server or missing
+PostGIS extension returns `nullptr`; `Auto` never selects it. The benchmark
+enforces `postgis_geography_spheroid_available=1
+postgis_geography_spheroid_expected=1 parity=ok availability_criterion=ok
+criterion=ok` when a DSN is configured (and prints `available=0 expected=0` on
+zero-dependency builds). No speed criterion is pre-registered; S19 reports
+build (~1.82 s) and query latencies honestly (see
+[s19-postgis-geography-spheroid-report.md](s19-postgis-geography-spheroid-report.md)).
+
 ## Radiance field / 3DGS PLY (S4)
 
 S4 needs no third-party dependency; the benchmark reads the bundled deterministic

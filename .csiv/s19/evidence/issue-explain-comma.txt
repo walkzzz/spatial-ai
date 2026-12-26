@@ -1,0 +1,6 @@
+S19 process issue: initial `.csiv/s19/probe-explain.sh` used
+`EXPLAIN (ANALYZE BUFFERS) SELECT ...` without the comma between options, so psql failed with
+`ERROR: syntax error at or near "BUFFERS"`. Fix: use `EXPLAIN (ANALYZE, BUFFERS)` in
+`.csiv/s19/probe-explain.sh`; `.csiv/s19/evidence/env-explain.log` now shows
+`Bitmap Index Scan ... Index Cond: (geog && _st_expand(...))`, confirming `ST_DWithin(..., true)`
+still uses the geography GiST index. No production code change; probe script fixed.

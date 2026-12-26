@@ -1051,14 +1051,91 @@ double spherical_distance_meters(double lon1, double lat1, double lon2, double l
   return 2.0 * kGeographySphereRadiusMeters * std::asin(std::sqrt(h));
 }
 
-// S18 explicit PostGIS geography backend: lon/lat WGS84 points in a session
-// temporary table with a geography(Point,4326) GiST index. Radius queries use
-// ST_DWithin(..., use_spheroid=false) for candidates and an exact C++ haversine
-// filter on the same sphere radius; bbox stays in lon/lat degrees; nearest uses
-// the geography <-> KNN operator and writes the exact metre distance.
+// S19 WGS84 ellipsoidal inverse geodesic (Vincenty) in metres. Returns false
+// only for near-antipodal pairs where the fixed-point iteration does not
+// converge; callers fall back to PostGIS ST_Distance(..., true) in that case.
+constexpr double kWgs84SemiMajorMeters = 6378137.0;
+constexpr double kWgs84Flattening = 1.0 / 298.257223563;
+
+bool wgs84_vincenty_distance_meters(double lon1, double lat1, double lon2, double lat2,
+                                    double* distance) {
+  if (distance == nullptr)
+    return false;
+  const double a = kWgs84SemiMajorMeters;
+  const double f = kWgs84Flattening;
+  const double b = a * (1.0 - f);
+  const double phi1 = lat1 * kGeographyPi / 180.0;
+  const double phi2 = lat2 * kGeographyPi / 180.0;
+  const double L = std::remainder((lon2 - lon1) * kGeographyPi / 180.0, 2.0 * kGeographyPi);
+  const double sin_phi1 = std::sin(phi1);
+  const double cos_phi1 = std::cos(phi1);
+  const double sin_phi2 = std::sin(phi2);
+  const double cos_phi2 = std::cos(phi2);
+  const double U1 = std::atan2((1.0 - f) * sin_phi1, cos_phi1);
+  const double U2 = std::atan2((1.0 - f) * sin_phi2, cos_phi2);
+  const double sin_U1 = std::sin(U1);
+  const double cos_U1 = std::cos(U1);
+  const double sin_U2 = std::sin(U2);
+  const double cos_U2 = std::cos(U2);
+  double lambda = L;
+  double lambda_prev = 0.0;
+  double sin_sigma = 0.0;
+  double cos_sigma = 1.0;
+  double sigma = 0.0;
+  double sin_alpha = 0.0;
+  double cos_sq_alpha = 1.0;
+  double cos2_sigma_m = 0.0;
+  int iterations = 0;
+  do {
+    const double sin_lambda = std::sin(lambda);
+    const double cos_lambda = std::cos(lambda);
+    const double t1 = cos_U2 * sin_lambda;
+    const double t2 = cos_U1 * sin_U2 - sin_U1 * cos_U2 * cos_lambda;
+    sin_sigma = std::sqrt(t1 * t1 + t2 * t2);
+    if (sin_sigma == 0.0) {
+      *distance = 0.0;
+      return true;
+    }
+    cos_sigma = sin_U1 * sin_U2 + cos_U1 * cos_U2 * cos_lambda;
+    sigma = std::atan2(sin_sigma, cos_sigma);
+    sin_alpha = cos_U1 * cos_U2 * sin_lambda / sin_sigma;
+    cos_sq_alpha = 1.0 - sin_alpha * sin_alpha;
+    cos2_sigma_m = cos_sq_alpha != 0.0 ? cos_sigma - 2.0 * sin_U1 * sin_U2 / cos_sq_alpha : 0.0;
+    const double c = f / 16.0 * cos_sq_alpha * (4.0 + f * (4.0 - 3.0 * cos_sq_alpha));
+    lambda_prev = lambda;
+    lambda = L + (1.0 - c) * f * sin_alpha *
+                     (sigma + c * sin_sigma *
+                                  (cos2_sigma_m +
+                                   c * cos_sigma * (-1.0 + 2.0 * cos2_sigma_m * cos2_sigma_m)));
+  } while (std::fabs(lambda - lambda_prev) > 1e-12 && ++iterations < 100);
+  if (iterations >= 100)
+    return false;
+  const double u_sq = cos_sq_alpha * (a * a - b * b) / (b * b);
+  const double A =
+      1.0 + u_sq / 16384.0 * (4096.0 + u_sq * (-768.0 + u_sq * (320.0 - 175.0 * u_sq)));
+  const double B = u_sq / 1024.0 * (256.0 + u_sq * (-128.0 + u_sq * (74.0 - 47.0 * u_sq)));
+  const double cos2_sigma_m_sq = cos2_sigma_m * cos2_sigma_m;
+  const double delta_sigma =
+      B * sin_sigma *
+      (cos2_sigma_m + B / 4.0 *
+                          (cos_sigma * (-1.0 + 2.0 * cos2_sigma_m_sq) -
+                           B / 6.0 * cos2_sigma_m * (-3.0 + 4.0 * sin_sigma * sin_sigma) *
+                               (-3.0 + 4.0 * cos2_sigma_m_sq)));
+  *distance = b * A * (sigma - delta_sigma);
+  return true;
+}
+
+// S18/S19 explicit PostGIS geography backend: lon/lat WGS84 points in a session
+// temporary table with geometry and geography GiST indexes. S18 (spheroid_ ==
+// false) uses the fixed 6371008.8 m sphere (ST_DWithin(..., false), exact C++
+// haversine); S19 (spheroid_ == true) uses WGS84 ellipsoidal distances
+// (ST_DWithin(..., true), exact C++ Vincenty with PostGIS ST_Distance fallback).
+// Bbox stays in lon/lat degrees in both modes; nearest writes the exact metre
+// distance.
 class PostGISGeographySpatialIndex : public ISpatialIndex {
  public:
-  explicit PostGISGeographySpatialIndex(const std::string& dsn) {
+  explicit PostGISGeographySpatialIndex(const std::string& dsn, bool spheroid = false)
+      : spheroid_(spheroid) {
     std::string effective = dsn;
     if (effective.find("connect_timeout") == std::string::npos)
       effective += " connect_timeout=3";
@@ -1079,7 +1156,9 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
   ~PostGISGeographySpatialIndex() override { release_connection(); }
 
   bool valid() const { return valid_; }
-  const char* name() const override { return "postgis_geography"; }
+  const char* name() const override {
+    return spheroid_ ? "postgis_geography_spheroid" : "postgis_geography";
+  }
 
   void insert(int id, const Vec2& position) override {
     const double lon = static_cast<double>(position.x);
@@ -1155,8 +1234,8 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
     if (failed_ || !table_ready_)
       return out;
     // Widen the SQL candidate radius slightly; the inclusive boundary is
-    // decided by the identical haversine formula in C++.
-    const double expanded = r + std::max(1e-5, r * 1e-9);
+    // decided by the identical formula in C++ (haversine or WGS84 Vincenty).
+    const double expanded = r + (spheroid_ ? std::max(1e-3, r * 1e-9) : std::max(1e-5, r * 1e-9));
     char qx_buf[64];
     char qy_buf[64];
     char r_buf[64];
@@ -1164,11 +1243,22 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
         !format_double(expanded, r_buf, sizeof(r_buf)))
       return out;
     const char* params[3] = {qx_buf, qy_buf, r_buf};
-    PgResult result(
-        exec_params("SELECT entry_id, lon, lat FROM spatialai_geo_points WHERE ST_DWithin("
-                    "geog, ST_SetSRID(ST_MakePoint($1::double precision, "
-                    "$2::double precision), 4326)::geography, $3::double precision, false)",
-                    3, params));
+    PgResult result;
+    if (spheroid_) {
+      result.reset(
+          exec_params("SELECT entry_id, lon, lat, ST_Distance(geog, ST_SetSRID(ST_MakePoint("
+                      "$1::double precision, $2::double precision), 4326)::geography, true) "
+                      "FROM spatialai_geo_points WHERE ST_DWithin(geog, ST_SetSRID(ST_MakePoint("
+                      "$1::double precision, $2::double precision), 4326)::geography, "
+                      "$3::double precision, true)",
+                      3, params));
+    } else {
+      result.reset(
+          exec_params("SELECT entry_id, lon, lat FROM spatialai_geo_points WHERE ST_DWithin("
+                      "geog, ST_SetSRID(ST_MakePoint($1::double precision, "
+                      "$2::double precision), 4326)::geography, $3::double precision, false)",
+                      3, params));
+    }
     if (!result || PQresultStatus(result.get()) != PGRES_TUPLES_OK)
       return out;
     const int rows = PQntuples(result.get());
@@ -1176,7 +1266,16 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
       PostgisGeoPoint point{};
       if (!read_geo_point(result.get(), row, point))
         continue;
-      if (spherical_distance_meters(qx, qy, point.lon, point.lat) <= r)
+      if (!spheroid_) {
+        if (spherical_distance_meters(qx, qy, point.lon, point.lat) <= r)
+          out.push_back(point.id);
+        continue;
+      }
+      double distance = 0.0;
+      if (!wgs84_vincenty_distance_meters(qx, qy, point.lon, point.lat, &distance) &&
+          !read_double_column(result.get(), row, 3, distance))
+        continue;
+      if (distance <= r)
         out.push_back(point.id);
     }
     return out;
@@ -1248,19 +1347,82 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
     if (!format_double(qx, qx_buf, sizeof(qx_buf)) || !format_double(qy, qy_buf, sizeof(qy_buf)))
       return -1;
     const char* params[2] = {qx_buf, qy_buf};
-    PgResult result(
-        exec_params("SELECT entry_id, lon, lat FROM spatialai_geo_points ORDER BY geog <-> "
-                    "ST_SetSRID(ST_MakePoint($1::double precision, $2::double precision), "
-                    "4326)::geography LIMIT 1",
+    if (!spheroid_) {
+      PgResult result(
+          exec_params("SELECT entry_id, lon, lat FROM spatialai_geo_points ORDER BY geog <-> "
+                      "ST_SetSRID(ST_MakePoint($1::double precision, $2::double precision), "
+                      "4326)::geography LIMIT 1",
+                      2, params));
+      if (!result || PQresultStatus(result.get()) != PGRES_TUPLES_OK || PQntuples(result.get()) < 1)
+        return -1;
+      PostgisGeoPoint point{};
+      if (!read_geo_point(result.get(), 0, point))
+        return -1;
+      if (distance != nullptr)
+        *distance = spherical_distance_meters(qx, qy, point.lon, point.lat);
+      return point.id;
+    }
+
+    // S19 WGS84 nearest: geography <-> KNN uses the sphere, so its winner is
+    // used only as a distance upper bound. Retrieve every point within that
+    // ellipsoidal upper bound via ST_DWithin(..., true) and choose the exact
+    // minimum with C++ Vincenty (falling back to PostGIS ST_Distance for
+    // near-antipodal non-convergence).
+    PgResult seed(
+        exec_params("SELECT entry_id, lon, lat, ST_Distance(geog, ST_SetSRID(ST_MakePoint("
+                    "$1::double precision, $2::double precision), 4326)::geography, true) "
+                    "FROM spatialai_geo_points ORDER BY geog <-> ST_SetSRID(ST_MakePoint("
+                    "$1::double precision, $2::double precision), 4326)::geography LIMIT 1",
                     2, params));
-    if (!result || PQresultStatus(result.get()) != PGRES_TUPLES_OK || PQntuples(result.get()) < 1)
+    if (!seed || PQresultStatus(seed.get()) != PGRES_TUPLES_OK || PQntuples(seed.get()) < 1)
       return -1;
-    PostgisGeoPoint point{};
-    if (!read_geo_point(result.get(), 0, point))
+    PostgisGeoPoint seed_point{};
+    if (!read_geo_point(seed.get(), 0, seed_point))
+      return -1;
+    double seed_distance = 0.0;
+    if (!wgs84_vincenty_distance_meters(qx, qy, seed_point.lon, seed_point.lat, &seed_distance) &&
+        !read_double_column(seed.get(), 0, 3, seed_distance))
+      return -1;
+    const double threshold = seed_distance + std::max(1e-3, seed_distance * 1e-9);
+    char threshold_buf[64];
+    if (!format_double(threshold, threshold_buf, sizeof(threshold_buf)))
+      return -1;
+    const char* range_params[3] = {qx_buf, qy_buf, threshold_buf};
+    PgResult candidates(
+        exec_params("SELECT entry_id, lon, lat, ST_Distance(geog, ST_SetSRID(ST_MakePoint("
+                    "$1::double precision, $2::double precision), 4326)::geography, true) "
+                    "FROM spatialai_geo_points WHERE ST_DWithin(geog, ST_SetSRID(ST_MakePoint("
+                    "$1::double precision, $2::double precision), 4326)::geography, "
+                    "$3::double precision, true) ORDER BY entry_id",
+                    3, range_params));
+    if (!candidates || PQresultStatus(candidates.get()) != PGRES_TUPLES_OK)
+      return -1;
+    const int rows = PQntuples(candidates.get());
+    if (rows < 1) {
+      if (distance != nullptr)
+        *distance = seed_distance;
+      return seed_point.id;
+    }
+    int best_id = -1;
+    double best_distance = std::numeric_limits<double>::infinity();
+    for (int row = 0; row < rows; ++row) {
+      PostgisGeoPoint point{};
+      if (!read_geo_point(candidates.get(), row, point))
+        continue;
+      double exact = 0.0;
+      if (!wgs84_vincenty_distance_meters(qx, qy, point.lon, point.lat, &exact) &&
+          !read_double_column(candidates.get(), row, 3, exact))
+        continue;
+      if (exact < best_distance) {
+        best_distance = exact;
+        best_id = point.id;
+      }
+    }
+    if (best_id == -1)
       return -1;
     if (distance != nullptr)
-      *distance = spherical_distance_meters(qx, qy, point.lon, point.lat);
-    return point.id;
+      *distance = best_distance;
+    return best_id;
   }
 
  private:
@@ -1287,6 +1449,19 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
         lat_end == lat_text || *lat_end != '\0')
       return false;
     out = PostgisGeoPoint{static_cast<int>(id), lon, lat};
+    return true;
+  }
+
+  static bool read_double_column(const PGresult* result, int row, int column, double& out) {
+    if (result == nullptr || row < 0 || row >= PQntuples(result) || column < 0 ||
+        column >= PQnfields(result) || PQgetisnull(result, row, column))
+      return false;
+    const char* text = PQgetvalue(result, row, column);
+    char* end = nullptr;
+    const double value = std::strtod(text, &end);
+    if (end == text || *end != '\0' || !std::isfinite(value))
+      return false;
+    out = value;
     return true;
   }
 
@@ -1360,6 +1535,7 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
   bool failed_{false};
   bool table_ready_{false};
   bool index_ready_{false};
+  bool spheroid_{false};
 };
 
 #endif  // SPATIALAI_USE_POSTGIS
@@ -1386,6 +1562,8 @@ std::unique_ptr<ISpatialIndex> make_spatial_index(SpatialIndexBackend backend) {
       return make_postgis_spatial_index();
     case SpatialIndexBackend::PostGISGeography:
       return make_postgis_geography_spatial_index();
+    case SpatialIndexBackend::PostGISGeographySpheroid:
+      return make_postgis_geography_spheroid_spatial_index();
     case SpatialIndexBackend::Auto:
     default:
 #if defined(SPATIALAI_USE_SPATIALINDEX)
@@ -1431,6 +1609,29 @@ std::unique_ptr<ISpatialIndex> make_postgis_geography_spatial_index(const char* 
   if (resolved.empty())
     return nullptr;
   std::unique_ptr<PostGISGeographySpatialIndex> index(new PostGISGeographySpatialIndex(resolved));
+  if (!index->valid())
+    return nullptr;
+  return index;
+#else
+  (void)dsn;
+  return nullptr;
+#endif
+}
+
+std::unique_ptr<ISpatialIndex> make_postgis_geography_spheroid_spatial_index(const char* dsn) {
+#if defined(SPATIALAI_USE_POSTGIS)
+  std::string resolved;
+  if (dsn != nullptr && dsn[0] != '\0') {
+    resolved = dsn;
+  } else {
+    const char* env = std::getenv("SPATIALAI_POSTGIS_DSN");
+    if (env != nullptr)
+      resolved = env;
+  }
+  if (resolved.empty())
+    return nullptr;
+  std::unique_ptr<PostGISGeographySpatialIndex> index(
+      new PostGISGeographySpatialIndex(resolved, true));
   if (!index->valid())
     return nullptr;
   return index;

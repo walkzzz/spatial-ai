@@ -26,17 +26,17 @@
 用有判据、有期限、小步试验的低频闭环。两环周期差 2–3 个数量级，严禁用快环手法
 （两周冲刺）去验证需要数据集与基准的慢环价值假设。
 
-## 1. 现状基线（Baseline，2026-12-26 S18 复核）
+## 1. 现状基线（Baseline，2026-12-26 S19 复核）
 
 | 维度 | 状态 | 证据 |
 |---|---|---|
 | 骨架 | C++17 + CMake，9 模块，零强制依赖；9 个 `SPATIALAI_WITH_*` 可选开关 + Auto 工厂回退 | `modules/`，`CMakeLists.txt`，`cmake/SpatialAIOptions.cmake` |
-| 接缝 | 五处抽象 + 球面接缝 `ISphericalIndex` 就位，均可注入 mock 并契约测试 | `tests/` 契约/后端/parity 用例，`docs/decisions.md` D4–D20 |
-| 测试 | **145 项**用例全绿（双后端 145 = 零依赖 134 + 5 项 GTSAM IMU 守卫 + 6 项 S13 ISAM2 条件用例；零依赖构建 134 项 = 130 项既有 + 4 项 S18 PostGISGeography 用例），`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（S8 审计时最近 15 次成功 run P50 75 s / P85 89 s / P95 93 s；S18 收口见 `.csiv/s18/evidence/`） | `tests/`，CI，`.csiv/s18/evidence/s18-postgis-tests.log` |
+| 接缝 | 五处抽象 + 球面接缝 `ISphericalIndex` 就位，均可注入 mock 并契约测试 | `tests/` 契约/后端/parity 用例，`docs/decisions.md` D4–D21 |
+| 测试 | **149 项**用例全绿（双后端 149 = 零依赖 138 + 5 项 GTSAM IMU 守卫 + 6 项 S13 ISAM2 条件用例；零依赖构建 138 项 = 134 项既有 + 4 项 S19 PostGISGeographySpheroid 用例），`/WX` 通过；全仓 clang-format 零违规；主 CI 稳定全绿（S8 审计时最近 15 次成功 run P50 75 s / P85 89 s / P95 93 s；S19 收口见 `.csiv/s19/evidence/`） | `tests/`，CI，`.csiv/s19/evidence/s19-postgis-tests.log` |
 | 质量度量 | S(t) + H + **分级阻断门禁**（`enforce=true` 仅 `min_pass_rate`/`min_health`，其余告警 + 豁免台账） | `scripts/quality_metrics.py`、`quality_gates.json`、`gate_exemptions.json`、[s8-dual-loop-audit.md](s8-dual-loop-audit.md) |
-| 依赖接线 | Ceres/GTSAM/libspatialindex/H3/PostgreSQL+PostGIS 真库均在 WSL 跑通；S1–S18 见 sprints 记录；GTSAM IMU 因子图与 ISAM2 后端（`SPATIALAI_USE_GTSAM`）已接入；S12 公开 GeoNames 全球基准、S13 ISAM2 流式基准、S14 H3 快速路径、S15 显式 `RStarTree` 公开基准、S16 自适应分桶/延迟 `build()` 双尺度基准、S17 PostGIS 客户端后端、S18 PostGISGeography 测地后端与公开基准落地；默认零依赖、H3/空间索引/PostGIS 可选 | `docs/environment-matrix.md` §8–§22、`docs/sprints.md` S1–S18 |
-| 文档注释 | 五处接缝 + 球面接缝 + IMU 因子图 + 语言策略 + GeoNames 解析器 + ISAM2 后端 + `RStarTree` 自适应后端 + PostGIS/PostGISGeography 后端按三级中英规范迁移完成 | 各模块头文件 |
-| 慢环 | 价值判据 D4–D9 逐接缝登记（登记率 5/5）；**价值兑现率 60%（3/5）、接缝覆盖率 60%（3/5）、达 L2+ 为 2/5**（`NavigationPolicy` 于 S11 升 L1，`PoseGraphSolver` 于 S10 升 L2、S13 升 **L3**；`ISpatialIndex` 于 S15 升 **L2**，S16 补强 RStarTree、S17 补齐 PostGIS 客户端分支、S18 关闭 SRID 4326 geography 测地 gap；见 [value-dashboard.md](value-dashboard.md)） | `docs/value-ledger.json`、`docs/s16-rstar-adaptive-report.md`、`docs/s17-postgis-backend-report.md`、`docs/s18-postgis-geography-report.md` |
+| 依赖接线 | Ceres/GTSAM/libspatialindex/H3/PostgreSQL+PostGIS 真库均在 WSL 跑通；S1–S19 见 sprints 记录；GTSAM IMU 因子图与 ISAM2 后端（`SPATIALAI_USE_GTSAM`）已接入；S12 公开 GeoNames 全球基准、S13 ISAM2 流式基准、S14 H3 快速路径、S15 显式 `RStarTree` 公开基准、S16 自适应分桶/延迟 `build()` 双尺度基准、S17 PostGIS 客户端后端、S18 PostGISGeography 测地后端、S19 PostGISGeographySpheroid WGS84 椭球后端与公开基准落地；默认零依赖、H3/空间索引/PostGIS 可选 | `docs/environment-matrix.md` §8–§23、`docs/sprints.md` S1–S19 |
+| 文档注释 | 五处接缝 + 球面接缝 + IMU 因子图 + 语言策略 + GeoNames 解析器 + ISAM2 后端 + `RStarTree` 自适应后端 + PostGIS/PostGISGeography/PostGISGeographySpheroid 后端按三级中英规范迁移完成 | 各模块头文件 |
+| 慢环 | 价值判据 D4–D9 逐接缝登记（登记率 5/5）；**价值兑现率 60%（3/5）、接缝覆盖率 60%（3/5）、达 L2+ 为 2/5**（`NavigationPolicy` 于 S11 升 L1，`PoseGraphSolver` 于 S10 升 L2、S13 升 **L3**；`ISpatialIndex` 于 S15 升 **L2**，S16 补强 RStarTree、S17 补齐 PostGIS 客户端分支、S18 关闭 SRID 4326 geography 测地 gap、S19 补齐 WGS84 椭球 `use_spheroid=true` 距离口径；见 [value-dashboard.md](value-dashboard.md)） | `docs/value-ledger.json`、`docs/s16-rstar-adaptive-report.md`、`docs/s17-postgis-backend-report.md`、`docs/s18-postgis-geography-report.md`、`docs/s19-postgis-geography-spheroid-report.md` |
 
 基线判级（2026-12-25 S8 审计）：快环 ≈ 测试系统 **M3+**（阻断门禁已启用 p/H 两门，逃逸率数据未接入）；
 双环成熟度 **L3（双环解耦）**；Phase 3 退出条件**未满足**（Phase 3 保留在册）。
@@ -49,6 +49,7 @@ S15（2026-12-25）：`ISpatialIndex` 升 **L2**——新增显式 `SpatialIndex
 S16（2026-12-26）：`ISpatialIndex` 维持 **L2**（证据补强）——新增可选 `ISpatialIndex::build()`，`RStarTree` 改为延迟收集 + 自适应分桶 + `RV_RSTAR` 桶目录；公开基准新增整体 ×10,000 的 metric 套件，degree 与 metric 均 `parity=ok criterion=ok`，总构建降至 **16.41 / 11.64 ms**（≤50 ms），半径 P50 14.00× / 13.94×、bbox 16.14× / 10.60×、nearest 12.20× / 10.00×；修复 `Flat::nearest` 负 id 距离写回；文档新增 [s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md) 与 [design-development-process-overview.md](design-development-process-overview.md)。
 S17（2026-12-26）：`ISpatialIndex` 维持 **L2**（补齐 PostGIS 客户端分支）——WSL 安装 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev；新增 `SPATIALAI_WITH_POSTGIS` 与 `SpatialIndexBackend::PostGIS`（`postgis`，libpq 临时表 + `COPY` + GiST，radius/bbox 候选 + 精确闭区间过滤，nearest KNN）；公开 GeoNames 基准 `postgis_available=1 parity=ok criterion=ok`（半径 0.495 ms、bbox 0.406 ms、nearest 0.231 ms，慢于进程内 Flat 约 2.1–4.7×，构建 747 ms，如实披露）；零依赖/无 DSN 回退 `nullptr` 且 `Auto` 不变；CI 新增 `postgis-backend` 作业；文档新增 [s17-postgis-backend-report.md](s17-postgis-backend-report.md) 与 D19。
 S18（2026-12-26）：`ISpatialIndex` 维持 **L2**（关闭 SRID 4326 geography 测地 gap）——新增显式 `SpatialIndexBackend::PostGISGeography` / `make_postgis_geography_spatial_index(dsn)`（`postgis_geography`，libpq 临时表 `spatialai_geo_points` + `geom`/`geog` 双 GiST，radius 米制球面 `R=6371008.8 m` `ST_DWithin(...,false)` 候选 + C++ Haversine 闭区间，bbox 度制 `geom && ST_MakeEnvelope` 候选 + C++ 闭区间，nearest geography `<->` KNN + C++ Haversine 距离）；公开 GeoNames 测地基准 `postgis_geography_available=1 parity=ok criterion=ok`（100 km P50 0.620 ms、500 km 2.451 ms、bbox 0.477 ms、nearest 0.376 ms，构建 1632 ms，不设速度阈值、如实披露）；零依赖/无 DSN 回退 `nullptr` 且 `Auto` 不变；测试 134/145；文档新增 [s18-postgis-geography-report.md](s18-postgis-geography-report.md) 与 D20。
+S19（2026-12-26）：`ISpatialIndex` 维持 **L2**（补齐 WGS84 椭球 `use_spheroid=true` 距离口径）——新增显式 `SpatialIndexBackend::PostGISGeographySpheroid` / `make_postgis_geography_spheroid_spatial_index(dsn)`（`postgis_geography_spheroid`，复用 libpq 临时表 `spatialai_geo_points` + `geom`/`geog` 双 GiST；radius 米制椭球 `ST_DWithin(...,true)` 候选 + C++ Vincenty 闭区间，bbox 与 S18 相同，nearest 以 `<->` 球面上界 + `ST_DWithin(...,true)` 收集候选 + C++ Vincenty 取最小）；公开 GeoNames 椭球基准 `postgis_geography_spheroid_available=1 parity=ok criterion=ok`（100 km P50 0.894 ms、500 km 4.567 ms、bbox 0.409 ms、nearest 0.660 ms，构建 1819 ms，不设速度阈值、如实披露）；零依赖/无 DSN 回退 `nullptr` 且 `Auto` 不变；测试 138/149；文档新增 [s19-postgis-geography-spheroid-report.md](s19-postgis-geography-spheroid-report.md) 与 D21。
 Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承诺）。
 
 ## 2. 愿景与终态（North Star）
@@ -72,7 +73,7 @@ Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承�
 | `Generator` | ProceduralBoxGenerator | 点扩散/简单 LRM | TRELLIS 结构化 latent | 可编辑 3D 生成 |
 | `NavigationPolicy` | 启发式 A* 策略接口 | 规则+语言 token ✅ S11 | OpenVLA / RT-2 风格策略 | 多模态端到端 |
 | `PoseGraphSolver` | 内置松弛优化 | Ceres 后端 | GTSAM 因子图（含 IMU）✅ S10 | 增量平滑 ISAM2 ✅ S13 |
-| `ISpatialIndex` | 暴力遍历 | R-tree（S3；H3 球面后端 S7，S14 快速路径） | R*-tree ✅ S15（显式 `RStarTree` 分桶目录；S16 自适应分桶 + 可选 `build()`）；PostGIS 客户端 ✅ S17（libpq 临时表 + GiST，显式 `PostGIS`；S18 显式 `PostGISGeography` SRID 4326 测地距离，geom/geog 双 GiST） | H3 球面索引 |
+| `ISpatialIndex` | 暴力遍历 | R-tree（S3；H3 球面后端 S7，S14 快速路径） | R*-tree ✅ S15（显式 `RStarTree` 分桶目录；S16 自适应分桶 + 可选 `build()`）；PostGIS 客户端 ✅ S17（libpq 临时表 + GiST，显式 `PostGIS`；S18 显式 `PostGISGeography` SRID 4326 球面测地距离；S19 显式 `PostGISGeographySpheroid` WGS84 椭球 `use_spheroid=true` 距离，geom/geog 双 GiST） | H3 球面索引 |
 
 **完成定义**：某接缝达到 L1 需满足（a）真实后端通过 `/WX` 构建与全部测试；（b）至少一个
 公开数据集/基准的对照报告；（c）默认零依赖构建不受影响；（d）三级文档注释齐备。
@@ -138,6 +139,7 @@ Roadmap 目标维持 **L3**，不贪 L4（自适应需要元观测，先不承�
 - **S16 进度（2026-12-26，[s16-rstar-adaptive-report.md](s16-rstar-adaptive-report.md)）**：`ISpatialIndex` 维持 **L2**（证据补强）——`ISpatialIndex` 新增可选 `build()`，`RStarTree` 改为延迟收集 + 自适应分桶 + `RV_RSTAR` 桶目录，同一实现覆盖经纬度与米制 ×10,000；公开基准两套均 `parity=ok criterion=ok`，总构建降至 16.41 ms（degree）/ 11.64 ms（metric）≤50 ms，半径 14.00×/13.94×、bbox 16.14×/10.60×、nearest 12.20×/10.00×；修复 `Flat::nearest` 负 id 距离写回；第二公开数据集、外部 bulk-load 与 `Auto` 切换仍为 gap；接缝等级 **3/5 ≥L1、2/5 ≥L2/L3**，Phase 3 仍因 G1/G2/G3 后半未满足而保留。
 - **S17 进度（2026-12-26，[s17-postgis-backend-report.md](s17-postgis-backend-report.md)）**：`ISpatialIndex` 维持 **L2**——WSL 安装 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev；新增 `SPATIALAI_WITH_POSTGIS` 探测与显式 `SpatialIndexBackend::PostGIS` / `make_postgis_spatial_index(dsn)`；libpq 临时表 + `COPY` + GiST，radius/bbox 候选 + C++ 精确闭区间过滤，nearest `<->` KNN；公开 GeoNames 基准 `postgis_available=1 parity=ok criterion=ok`（查询 P50 0.23–0.50 ms，慢于进程内 Flat 2.1–4.7×；构建 747 ms，如实披露）；零依赖/无 DSN 返回 `nullptr`，`Auto` 不自动选 PostGIS；CI 新增 `postgis-backend` 真实服务作业；剩余 gap：第二公开数据集、临时表/连接池、SRID 4326 测地距离、外部 bulk-load 与 `Auto` 切换。
 - **S18 进度（2026-12-26，[s18-postgis-geography-report.md](s18-postgis-geography-report.md)）**：`ISpatialIndex` 维持 **L2**——新增显式 `SpatialIndexBackend::PostGISGeography` / `make_postgis_geography_spatial_index(dsn)`；libpq 临时表 `spatialai_geo_points` + `geom geometry(Point,4326)` / `geog geography(Point,4326)` 双 GiST；radius 米制球面 `R=6371008.8 m`（`ST_DWithin(...,false)` 候选 + C++ Haversine 闭区间），bbox 度制（`geom && ST_MakeEnvelope` 候选 + C++ 闭区间），nearest geography `<->` KNN + C++ Haversine 距离；公开 GeoNames 测地基准 `postgis_geography_available=1 parity=ok criterion=ok`（100 km P50 0.620 ms、500 km 2.451 ms、bbox 0.477 ms、nearest 0.376 ms，构建 1632 ms，不设速度阈值、如实披露）；零依赖/无 DSN 返回 `nullptr`、`Auto` 不自动选 PostGISGeography；测试 134/145；剩余 gap：单连接/临时表、固定球面半径（无椭球模式）、持久化/连接池、第二公开数据集与 `Auto` 切换。
+- **S19 进度（2026-12-26，[s19-postgis-geography-spheroid-report.md](s19-postgis-geography-spheroid-report.md)）**：`ISpatialIndex` 维持 **L2**——新增显式 `SpatialIndexBackend::PostGISGeographySpheroid` / `make_postgis_geography_spheroid_spatial_index(dsn)`；WGS84 椭球（长半轴 6378137 m、扁率 1/298.257223563）`use_spheroid=true` radius 用 `ST_DWithin(...,true)` 候选 + C++ Vincenty 闭区间，bbox 与 S18 相同，nearest 以 `<->` 球面上界 + `ST_DWithin(...,true)` 收集候选 + C++ Vincenty 取最小（近似对跖回退 PostGIS `ST_Distance(...,true)`）；公开 GeoNames 椭球基准 `postgis_geography_spheroid_available=1 parity=ok criterion=ok`（100 km P50 0.894 ms、500 km 4.567 ms、bbox 0.409 ms、nearest 0.660 ms，构建 1819 ms，不设速度阈值、如实披露）；零依赖/无 DSN 返回 `nullptr`、`Auto` 不回退选择；测试 138/149；剩余 gap：单连接/持久化业务表/连接池/事务 API、完整 geography 函数面、第二公开数据集与 `Auto` 切换。
 
 ## 5. 慢环门禁（防止设定点漂移）
 
@@ -191,7 +193,7 @@ P50/P85/P95，不报均值。
 
 升级路径：L1 → L2 靠「补价值判据登记 + 下传/上传耦合格式」（Phase 1）；
 L2 → L3 靠「开关解耦 + 契约测试 + WIP 限制」（Phase 1–2）；L3 → L4 需元观测，不在本 roadmap 承诺。
-**当前判级（S18）：双环成熟度 L3；接缝能力 3/5 ≥L1、2/5 ≥L2/L3（`NavigationPolicy` L1、`PoseGraphSolver` L3、`ISpatialIndex` L2；Phase 3 未退出；G5 公开全球基准已由 S12 闭环，ISAM2 增量平滑由 S13 闭环，H3 多分辨率/纬度带快速路径由 S14 落地，`ISpatialIndex` L2 由 S15 显式 R*-tree 公开平面基准闭环、S16 自适应分桶与双尺度基准补强、S17 PostGIS 客户端分支补齐、S18 显式 PostGISGeography SRID 4326 测地后端与公开基准落地）。**
+**当前判级（S19）：双环成熟度 L3；接缝能力 3/5 ≥L1、2/5 ≥L2/L3（`NavigationPolicy` L1、`PoseGraphSolver` L3、`ISpatialIndex` L2；Phase 3 未退出；G5 公开全球基准已由 S12 闭环，ISAM2 增量平滑由 S13 闭环，H3 多分辨率/纬度带快速路径由 S14 落地，`ISpatialIndex` L2 由 S15 显式 R*-tree 公开平面基准闭环、S16 自适应分桶与双尺度基准补强、S17 PostGIS 客户端分支补齐、S18 显式 PostGISGeography SRID 4326 球面测地后端与公开基准落地、S19 显式 PostGISGeographySpheroid WGS84 椭球后端与公开基准落地）。**
 
 ## 9. 边界声明
 

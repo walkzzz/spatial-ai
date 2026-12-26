@@ -325,6 +325,45 @@ All notable changes to this project are documented here. The format follows
   build/modules/roadmap/sprints/testing-system/README/CHANGELOG/ledger/dashboard and process
   overview updated; evidence in `.csiv/s18/`.
 
+- S19: PostGIS SRID 4326 `geography` WGS84 spheroid backend (`ISpatialIndex` stays **L2**,
+  ellipsoidal `use_spheroid=true` distance gap closed) — new explicit
+  `SpatialIndexBackend::PostGISGeographySpheroid` (`name()=="postgis_geography_spheroid"`) and
+  `make_postgis_geography_spheroid_spatial_index(const char* dsn=nullptr)` (falls back to
+  `SPATIALAI_POSTGIS_DSN`; returns `nullptr` when not compiled, DSN missing, connection fails or
+  PostGIS extension missing); `Auto` still prefers `rtree` then `flat` and never selects
+  PostGIS/PostGISGeography/PostGISGeographySpheroid. The backend reuses the S18 libpq connection
+  and session temp table `spatialai_geo_points` with `geom` and `geog` GiST indexes (validated
+  lon/lat inserts, `COPY FROM STDIN` + both GiST indexes in one transaction, idempotent `build()`,
+  inserts after build, `clear()` truncates). `within_radius` takes WGS84 ellipsoidal metres
+  (PostGIS `use_spheroid=true`, closed interval): `ST_DWithin(geog, query, expanded, true)`
+  candidates + exact C++ Vincenty inverse filter (a=6378137 m, f=1/298.257223563; non-convergence
+  falls back to the SQL `ST_Distance(..., true)` column); `within_bbox` shares S18's degree
+  `geom && ST_MakeEnvelope(...,4326)` candidates + exact C++ closed-interval path; `nearest`
+  uses geography `<->` only as a sphere-distance upper bound, takes `ST_Distance(..., true)` of
+  that seed, collects `ST_DWithin(..., true)` candidates within `seed_distance +
+  max(1e-3, seed_distance*1e-9)`, and selects the minimum with C++ Vincenty (fallback to SQL
+  distance when Vincenty does not converge). 4 new tests
+  (`postgis_geography_spheroid_backend_selection`, `postgis_geography_spheroid_matches_reference`,
+  `postgis_geography_spheroid_metric_semantics`, `postgis_geography_spheroid_invalid_inputs`) plus
+  independent Vincenty test helpers; builds: zero-dependency 138/138 (`PostGIS=OFF`, benchmarks
+  ON), PostGIS+Ceres+GTSAM+libspatialindex `/WX` 149/149 (DSN set), Clang 18+PostGIS 138/138,
+  ASan/UBSan+PostGIS 138/138; clang-format clean. New
+  `bench_spatial_index_postgis_spheroid` on pinned GeoNames cities1000 (135,233 cities, 100
+  queries): `postgis_geography_spheroid_available=1 postgis_geography_spheroid_expected=1
+  parity=ok availability_criterion=ok criterion=ok`, build 1819.110 ms (insert 0.870 + finalize
+  1818.240), 100 km / 500 km radius P50 0.8939335 / 4.5668565 ms (hits 247.01 / 4086.15), 2° bbox
+  P50 0.4094255 ms (263.82), nearest P50 0.6595785 ms (P85 0.8426502 / P95 1.07513095), against an
+  independent brute-force WGS84 Vincenty reference (4322.317 ms total scan); no speed criterion was
+  pre-registered and no speed claim is made. Zero-dependency/no-DSN run prints
+  `postgis_geography_spheroid_available=0 postgis_geography_spheroid_expected=0 parity=ok
+  availability_criterion=ok criterion=ok`; S18 spherical geography, S17 planar PostGIS, S16
+  RStarTree public benchmarks and legacy synthetic `bench_spatial_index` (`Auto`/`RTree` remain
+  `rtree`) do not regress. CI `postgis-backend` job adds the spheroid benchmark step and
+  `postgis-spheroid-benchmark.txt` artifact (12 jobs total). Report
+  `docs/s19-postgis-geography-spheroid-report.md`, ADR D21, environment-matrix section 23,
+  build/modules/roadmap/sprints/testing-system/README/CHANGELOG/ledger/dashboard and process
+  overview updated; evidence in `.csiv/s19/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

@@ -1,0 +1,36 @@
+PostGIS test database ready
+=== version ===
+                                                                 version                                                                  
+------------------------------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+(1 row)
+
+                                                                                                                                       postgis_full_version                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ POSTGIS="3.4.2 c19ce56" [EXTENSION] PGSQL="160" GEOS="3.12.1-CAPI-1.18.1" PROJ="9.4.0 NETWORK_ENABLED=OFF URL_ENDPOINT=https://cdn.proj.org USER_WRITABLE_DIRECTORY=/tmp/proj DATABASE_PATH=/usr/share/proj/proj.db" LIBXML="2.9.14" LIBJSON="0.17" LIBPROTOBUF="1.4.1" WAGYU="0.5.0 (Internal)"
+(1 row)
+
+=== spheroid vs sphere ===
+    eq_sphere    |   eq_spheroid   |   hi_sphere    |  hi_spheroid   
+-----------------+-----------------+----------------+----------------
+ 111195.07973463 | 111319.49079327 | 55597.01061545 | 55799.47039326
+(1 row)
+
+=== knn operator semantics ===
+     sphere     |    spheroid    |        knn         
+----------------+----------------+--------------------
+ 27798.70377741 | 27899.93438906 | 27798.703777411058
+(1 row)
+
+=== dwithin spheroid behavior ===
+ spheroid_111000 | spheroid_111320 | sphere_111196 
+-----------------+-----------------+---------------
+ f               | t               | t
+(1 row)
+
+=== explain with 50k random points ===
+CREATE TABLE
+INSERT 0 50000
+CREATE INDEX
+ANALYZE
+ERROR:  analyze requires a Boolean value
