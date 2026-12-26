@@ -1,8 +1,8 @@
 {
-  "task_id": "S20-POSTGIS-PERSISTENT-TXN",
+  "task_id": "S21-POSTGIS-CONNECTION-POOL",
   "level": "M",
   "project": "/mnt/d/forWorkbuddy/spatial-ai",
-  "finished_at": "2026-12-26T15:13:47Z",
+  "finished_at": "2026-12-26T16:32:21Z",
   "counts": {
     "blocker": 0,
     "major": 0,
@@ -10,14 +10,14 @@
     "nit": 0
   },
   "total": 0,
-  "closed": 95,
+  "closed": 98,
   "closed_counts": {
     "blocker": 0,
     "major": 23,
-    "minor": 56,
-    "nit": 16
+    "minor": 58,
+    "nit": 17
   },
-  "total_all": 95,
+  "total_all": 98,
   "blocking": false,
   "issues": [
     {
@@ -291,7 +291,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀 RED 回归检查器：.csiv/s14/red.sh 备份新源码→恢复 HEAD 旧源码→重建/运行→trap 恢复，旧加速比 0.33x 与 criterion=fail 留证；验证矩阵 VM-1402 钉住 RED 门禁。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-517e9690",
@@ -304,7 +304,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀回归用例与基准检查器：0.25° 720 纬度带剪枝落地，tests/test_gis.cpp h3_multilevel_large_radius_and_nearest_parity 与 bench_spherical_index_dataset 判据钉住 bbox>=3x/nearest>=5x/parity=ok；实测 bbox 4.2x、nearest 137.2x，回归全绿。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-2aa8bbfb",
@@ -317,7 +317,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修并沉淀回归用例与门禁检查器：新增独立 RStarTreeSpatialIndex（RV_RSTAR 目录索引 1 坐标单位桶 + 桶内精确闭区间过滤 + nearest 桶概览/±D 精化）；tests/test_gis.cpp 新增 rstar_tree_matches_reference 与 spatial_index_rstar_backend_selection 用例钉住 parity/回退；bench_spatial_index_dataset 预登记阈值 radius>=2x、bbox>=5x 未下调，公开基准 parity=ok criterion=ok（13.33x/17.17x/10.87x）；verify.sh doc-audit 检查器校验通过。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-82392973",
@@ -395,7 +395,7 @@
       "fix_hint": "所有尺寸乘法使用 uint64 溢出前检查，与 validate_navigation_observation 保持一致",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：render 以 uint64 溢出前比较后再分配；render 相关测试锁定",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-df12ed11",
@@ -408,7 +408,7 @@
       "fix_hint": "对外部可配数值参数统一做 finite+range 校验",
       "status": "closed",
       "resolution": "S6-HARDEN ef80bf0：VLA 策略与 episode 配置校验有限正步长/方向参数；embodied 测试锁定",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-24bd8919",
@@ -798,7 +798,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀构建规则与检查器：.csiv/s14/h3-iterate.sh 与 full-builds.sh 显式传 -DCMAKE_PREFIX_PATH=/home/dev/h3-local/usr，重配后 H3=ON；公开基准 h3_available=1 parity=ok criterion=ok，回归纳入 S14 验证矩阵 VM-1408。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-1d4df581",
@@ -811,7 +811,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀脚本规则：所有 rc 采集落盘 .sh 后用 tr -d '\\r' | bash 执行，禁止内联 $?；.csiv/s14/*.sh 与 verify-summary.txt 为检查器，回归 dual_bench_rc=0、verify 各项 rc 全 0。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-885087dd",
@@ -824,7 +824,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀构建规则：h3-iterate.sh、full-builds.sh、verify.sh、red.sh 统一 mkdir -p $HOME/tmp; export TMPDIR=$HOME/tmp；探针与五套构建回归均通过。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-ab3056b0",
@@ -837,7 +837,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀阈值余量规则与几何检查器：h3-ring-probe 探测 9 档×k 安全覆盖，采用 k=ceil(radius/(1.3*edge))+2（+2 环）；公开基准 1000 km 加速 11.0–13.1x、criterion=ok；D16 规则规定改 pitch/档位必须复跑探针与基准。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-b2bdecbb",
@@ -850,7 +850,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已沉淀文档编辑规则：中文 docs 一律 Read/Edit（UTF-8）或 WSL python3 读写，禁止依据 PowerShell 乱码判断；verify.sh doc-audit 检查 123/134/D16/§18/报告链接全部命中。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-dd245a00",
@@ -863,7 +863,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修并固化门禁检查器：docs/value-ledger.json sprint 更新为 S15-RSTAR-L2-PUBLIC，ISpatialIndex 升 L2 并追加 S15 判据/实测/evidence；重生成 docs/value-dashboard.md；scripts/value_dashboard.py --check 退出 0，verify.sh doc-audit 检查器校验 sprint/level/报告链接通过。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-d45bd619",
@@ -876,7 +876,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已处置并固化流程规则：每个转后台的 Bash 任务在 TaskOutput 等待完成后立即 TaskStop 回收；复杂命令落盘 .csiv/s15/*.sh 单次执行；S15 verify 全链复跑与收口任务均及时回收，配额恢复正常。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-860398a2",
@@ -889,7 +889,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀回归用例：Flat::nearest 改用 bool found 判定，找到即写回 *distance；tests/test_gis.cpp 的 rstar_adaptive_metric_parity 回归用例覆盖负 id/重复 id 并与 RStarTree 做 id/距离 parity；verify.sh doc-audit 门禁检查器校验测试与基准日志。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-dc62e22f",
@@ -902,7 +902,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀回归用例：tests/test_gis.cpp 删除 nearest >= 0 的错误假设，改为两后端 id 相等且最小距离在 1e-9 容差内（允许并列），由 rstar_adaptive_metric_parity 回归用例与 verify.sh 检查器持续校验。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-c3221356",
@@ -915,7 +915,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀回归用例：exec_params 改为 const 成员；tests/test_gis.cpp 的 postgis_matches_reference / postgis_metric_parity 两个回归用例在 const ISpatialIndex 接口上执行查询并钉住与 Flat parity；verify.sh doc-audit 门禁检查器校验 141/141 测试日志与 PostGIS 公开基准日志。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-aaf0f0db",
@@ -928,7 +928,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀规则与检查器：verify.sh 开头通过 pg_ctlcluster/wsl root 启动集群并等待 20 秒 pg_isready，结果记入 verify-summary.txt 的 postgres_ready 检查项，非 0 则门禁失败；scripts/setup_postgis_test_db.sh 可重复执行；env-versions.log 重采为 online + PostGIS 3.4 实测；CI 使用 postgis/postgis:16-3.4 service 容器。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-fe22646a",
@@ -941,7 +941,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀门禁检查器：verify.sh doc-audit 改为精确文件名比较并分别校验权威 PostGIS 与零依赖日志 token，台账判据检查改为 S17 附加/postgis_available=1/PostGIS；对应 issue-verify-audit-matcher.txt 记录复跑结果，verify.sh 全链 rc=0 通过、verify-summary.txt 中 doc_audit=0。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-86bb4d0a",
@@ -954,7 +954,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀规则与检查器：matrix-builds.sh 改为写 $EV/$tag-tests.log；重命名/补齐 s17-zero-bench/clang/asan/postgis 测试日志；verify.sh doc-audit 门禁检查器逐个读取四份日志并断言末尾 130/130 或 141/141 与 0 failure。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-b600948e",
@@ -967,7 +967,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀回归用例与检查器：postgis_geography_metric_semantics 改用同纬度 {60,60}/{61,60} 验证 60°N 经度 1° 约 55.6 km（55 km 排除、56 km 包含），tests/test_gis.cpp 行 1348-1358 钉住；s18-postgis/zero/clang/asan 四套日志均为 0 failure，verify.sh doc-audit 检查器断言 4 项 postgis_geography 用例 PASS 与 145/134 计数。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-c050174e",
@@ -980,7 +980,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀回归用例与检查器：临时表增加 geom geometry(Point,4326) 与两把 GiST 索引，bbox 候选改用 geom && ST_MakeEnvelope 后 C++ 闭区间精过滤；tests/test_gis.cpp postgis_geography_matches_reference 覆盖 bbox parity，benchmarks/bench_spatial_index_postgis_geography.cpp 门控 parity=ok criterion=ok，verify.sh doc-audit 检查器校验 geography-public.log token。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-1c9ed74e",
@@ -993,7 +993,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀检查器：probe-explain.sh 改为 EXPLAIN (ANALYZE, BUFFERS)，env-explain.log 证明 ST_DWithin(..., true) 使用 geog && _st_expand GiST 索引；verify.sh doc-audit 检查器校验 env-explain.log 含 _st_expand，S19 椭球基准与 149/138 测试回归全绿。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-fa6dfe63",
@@ -1006,7 +1006,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀规则：S19 .sh 辅助脚本统一由 Write 以无 BOM UTF-8 写入，经 wsl bash -lc 执行产出 env-explain.log；verify.sh 文档检查器校验 env-explain.log 证据，执行报告记录该规则。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-c80b58e0",
@@ -1019,7 +1019,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀门禁检查器：verify.sh 在 doc-audit 前增加全仓 clang-format --dry-run --Werror 预检查生成 format-check.log；复跑 verify-summary 全部 =0、format_lines=0、doc_audit=0，149/138 回归通过。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-206e6912",
@@ -1032,7 +1032,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀门禁检查器：S20 四个 C++ 文件经 clang-format -i 格式化，四套构建矩阵重建复测（143/154/143/143）全绿；verify.sh 在 doc-audit 前跑全仓 clang-format 并校验 format-check.log 为空，复跑 verify-summary 全部 =0、format_lines=0、doc_audit=0。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-b2eca079",
@@ -1045,7 +1045,33 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀门禁检查器：verify.sh 对同行 token（dropped=1、backend=flat、backend=rtree）改用 grep -q、独立行 token 保持 grep -qx；复跑 verify-summary 全部 =0（persistent_bench=0、legacy_bench=0），基准判据与 5 项 postgis_persistent 用例回归全绿。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-1f1ce286",
+      "severity": "minor",
+      "stage": "VERIFY",
+      "summary": "S21 verify.sh 对同行 token pool_created=1 误用 grep -qx 导致池基准 rc 假红",
+      "detail": "S21 verify.sh first run (exit 1) excerpts:\n=== fresh S21 connection-pool public benchmark (DSN set) ===\npool_bench_rc=1\ndataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured\npool_backend=postgis_persistent table=spatialai_bench_pool_8767544771825 available=1 queries=100 built_rows=135233 reopened_rows=135233 ... dropped=1 ...\npool_config_max=4 pool_checkout_timeout_ms=3000 pool_idle_timeout_ms=60000 pool_max_lifetime_ms=300000\npool_created=1 pool_reused=3 pool_closed=0 pool_discarded=0 pool_timed_out=0 pool_in_use=0 pool_idle=1\ntemp_isolation_ok=ok\nreopen_count_ok=ok\npool_reuse_ok=ok\npostgis_pool_available=1\npostgis_pool_expected=1\nparity=ok\navailability_criterion=ok\ncriterion=ok\n\nRoot cause: verify.sh used grep -qx (whole-line equality) for pool_created=1 even though the\nbenchmark prints pool_created=1 on the same line as pool_reused=3/pool_closed=0/etc.\nFix: switched the S21 pool token checks to grep -q (substring match on the benchmark log) while\nkeeping the grep -q 'pool_reused=3' and grep -q 'dropped=1' assertions.\nSecond full verify run: pool_bench=0 and verify-summary.txt all =0.",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已修复并沉淀门禁检查器：verify.sh 将连接池基准同行 token（pool_created=1、temp_isolation_ok=ok、reopen_count_ok=ok、pool_reuse_ok=ok、postgis_pool_available=1 等）统一改为 grep -q，保留 pool_reused=3 与 dropped=1 断言；复跑 verify-summary 全部 =0（pool_bench=0），新增 5 项 postgis_connection_pool_* 用例与基准判据 criterion=ok 作为回归门禁。",
+      "at": "2026-12-26T16:32:21Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-2c627703",
+      "severity": "minor",
+      "stage": "GREEN",
+      "summary": "S21 池化改造后 normalize_postgis_dsn 未复用触发 /WX unused-function 编译失败",
+      "detail": "S21 implementation first compile with warnings-as-errors (/WX) failed:\nerror: 'std::string normalize_postgis_dsn(const std::string&)' defined but not used [-Werror=unused-function]\n(or equivalent unused function diagnostic from GCC 13.3 under SPATIALAI_WARNINGS_AS_ERRORS=ON).\n\nCause: after replacing direct PQconnectdb calls in PostGISSpatialIndex and\nPostGISGeographySpatialIndex with pooled lease acquisition, the helper normalize_postgis_dsn\nwas only used inside the PostGIS guard by acquire_postgis_connection-style code paths but the\nconstructors still passed raw DSNs, leaving the function unused in that translation configuration.\nFix: both backend constructors now pass normalize_postgis_dsn(dsn) into\nacquire_postgis_connection, so every entry path shares the same normalization rule\n(adds connect_timeout=3 when missing). Rebuilt build/s21-postgis: tests 159/159 pass;\nsubsequent zero-dependency 148/148, Clang 18 148/148, ASan/UBSan 148/148 all pass.",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已修复并沉淀编译门禁：两个 PostGIS 后端构造函数统一调用 normalize_postgis_dsn 后入池，消除 /WX unused-function；四套构建 148/148、159/159、148/148、148/148 全通过，5 项 postgis_connection_pool_* 用例回归钉住。",
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-c71be85b",
@@ -1240,7 +1266,7 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀操作规则：WSL 长命令经 TaskOutput 完成后必须 TaskStop 对应 task id，S19 verify 两轮复跑后 git status 与后续命令正常；verify.sh 全链 rc=0 与执行报告记录该检查规则。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
     },
     {
       "id": "ISS-issuesjsonl-ee4e2b68",
@@ -1253,7 +1279,20 @@
       "fix_hint": "",
       "status": "closed",
       "resolution": "已修复并沉淀规则：新增 .csiv/s20/refresh-numbers.py 将文档与 value-ledger 数值同步到最新权威矩阵日志并重渲染 value-dashboard（--check rc=0）；verify.sh doc-audit 检查报告/台账链接与计数并对零依赖 143/全后端 154 回归日志校验，复跑 doc_audit=0。",
-      "at": "2026-12-26T15:13:47Z"
+      "at": "2026-12-26T16:32:21Z"
+    },
+    {
+      "id": "ISS-issuesjsonl-dc083afa",
+      "severity": "nit",
+      "stage": "VERIFY",
+      "summary": "S21 doc_audit 探针 token 与台账措辞假设过严导致首跑 doc_audit 失败",
+      "detail": "S21 verify.sh first run (exit 1) doc audit excerpts:\n=== doc audit ===\nledger: sprint=S21-POSTGIS-CONNECTION-POOL ISpatialIndex=L2 criterion_met=True PoseGraphSolver=L3\n...\n.csiv/s21/evidence/env-versions.log missing: select_one_healthcheck=1\nDOC AUDIT FAILED:\n - ISpatialIndex ledger next_action missing geography persistence\n - env-versions.log missing: select_one_healthcheck=1\n\nRoot cause:\n- env-versions.log records the psql probe output as a table column header\n  \" select_one_healthcheck\" followed by a row \" 1\", so the contiguous token\n  \"select_one_healthcheck=1\" never appears in the evidence log.\n- value-ledger next_action said \"将持久化业务表/事务 API 扩展到 PostGISGeography/...\" which does\n  not contain the literal phrase \"geography 持久化\".\nFix:\n- doc_audit.py now checks the actual probe header token \"select_one_healthcheck\" plus \"DISCARD TEMP\".\n- update_ledger.py rewrote next_action to \"补齐 geography 持久化与事务（将持久化业务表/事务 API 扩展到\n  PostGISGeography/PostGISGeographySpheroid）...\", then scripts/value_dashboard.py regenerated dashboard.\nRe-run: doc_audit.py exit 0 (DOC AUDIT OK); full verify run 2 doc_audit=0 and all summary entries 0.",
+      "source": "issues.jsonl",
+      "target": "project",
+      "fix_hint": "",
+      "status": "closed",
+      "resolution": "已修复并沉淀检查器与规则：doc_audit.py 改为校验 env-versions 实际探针列名 select_one_healthcheck 与 DISCARD TEMP；update_ledger.py 将 next_action 明确为补齐 geography 持久化与事务并同步 value-dashboard --check；复跑 DOC AUDIT OK、doc_audit=0。",
+      "at": "2026-12-26T16:32:21Z"
     }
   ]
 }
