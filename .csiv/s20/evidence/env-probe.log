@@ -1,0 +1,32 @@
+            postgis_version            
+---------------------------------------
+ 3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1
+(1 row)
+
+NOTICE:  table "s20_probe_isolation" does not exist, skipping
+DROP TABLE
+CREATE TABLE
+CREATE INDEX
+BEGIN
+INSERT 0 1
+INSERT 0 1
+ in_tx_rows 
+------------
+          2
+(1 row)
+
+ROLLBACK
+ after_rollback_rows 
+---------------------
+                   0
+(1 row)
+
+BEGIN
+INSERT 0 1
+COMMIT
+ after_commit_rows 
+-------------------
+                 1
+(1 row)
+
+DROP TABLE

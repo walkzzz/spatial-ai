@@ -1,0 +1,19 @@
+ledger: sprint=S20-POSTGIS-PERSISTENT-TXN ISpatialIndex=L2 criterion_met=True PoseGraphSolver=L3
+.csiv/s20/evidence/s20-postgis-tests.log: 154 test(s), 0 failure(s)
+.csiv/s20/evidence/s20-zero-bench-tests.log: 143 test(s), 0 failure(s)
+.csiv/s20/evidence/s20-clang-tests.log: 143 test(s), 0 failure(s)
+.csiv/s20/evidence/s20-asan-tests.log: 143 test(s), 0 failure(s)
+.csiv/s20/evidence/persistent-public.log: parity=ok criterion=ok
+.csiv/s20/evidence/zero-persistent-public.log: parity=ok criterion=ok
+.csiv/s20/evidence/spheroid-public.log: parity=ok criterion=ok
+.csiv/s20/evidence/geography-public.log: parity=ok criterion=ok
+.csiv/s20/evidence/postgis-public.log: parity=ok criterion=ok
+.csiv/s20/evidence/zero-spheroid-public.log: parity=ok criterion=ok
+.csiv/s20/evidence/zero-geography-public.log: parity=ok criterion=ok
+.csiv/s20/evidence/zero-postgis-public.log: parity=ok criterion=ok
+.csiv/s20/evidence/rstar-public-postgis.log: parity=ok criterion=ok
+.csiv/s20/evidence/rstar-regression.log: parity=ok criterion=ok
+.csiv/s20/evidence/legacy-bench.log: parity=ok criterion=n/a
+.csiv/s20/evidence/legacy-zero.log: parity=BAD criterion=n/a
+report refs checked: 11 files
+DOC AUDIT OK

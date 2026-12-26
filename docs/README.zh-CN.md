@@ -26,7 +26,7 @@ Open3D / PCL / GTSAM 等成熟 CMake 项目的工程约定组织构建系统。
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-ctest --test-dir build --output-on-failure   # 默认零依赖构建 138 个单元测试
+ctest --test-dir build --output-on-failure   # 默认零依赖构建 143 个单元测试
 ./build/apps/spatialai_cli/spatialai_cli demo # 端到端演示
 ```
 
@@ -37,8 +37,8 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 138 个单�
 可选依赖（自动探测）。探测到 Ceres/GTSAM 时 `SpatialAI::slam` 会实际链接并切换位姿图后端
 （优先 GTSAM，其次 Ceres，否则回退内置松弛求解器）；探测到 libspatialindex 时
 `SpatialAI::gis` 链接 R-tree 后端，`make_spatial_index()` 优先 R-tree，否则回退扁平实现；
-探测到 PostgreSQL/libpq 时 `SPATIALAI_WITH_POSTGIS` 启用可选 `PostGIS` 与 `PostGISGeography` 后端（显式选择或
-`make_postgis_spatial_index()` / `make_postgis_geography_spatial_index()`，DSN 取自 `SPATIALAI_POSTGIS_DSN`；`Auto` 不会自动选它们）；
+探测到 PostgreSQL/libpq 时 `SPATIALAI_WITH_POSTGIS` 启用可选 `PostGIS`、`PostGISGeography`、`PostGISGeographySpheroid` 与 `PostGISPersistent` 后端（显式选择或
+`make_postgis_spatial_index()` / `make_postgis_geography_spatial_index()` / `make_postgis_geography_spheroid_spatial_index()` / `make_postgis_persistent_spatial_index(dsn, table)`，DSN 取自 `SPATIALAI_POSTGIS_DSN`；`Auto` 不会自动选它们）；
 可用 `cmake --preset ceres` / `cmake --preset gtsam` / `cmake --preset spatialindex`
 做单后端真库复现，选择依据见 [decisions.md](decisions.md) D4/D5/D19/D20。S4 的辐射场接缝零依赖可用
 `tests/data/mini_scene_3dgs.ply` 跑 `bench_radiance_field`（见下方 S4 报告）。
@@ -72,7 +72,8 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 138 个单�
 [s17-postgis-backend-report.md](s17-postgis-backend-report.md)（S17：WSL 安装 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev，新增可选 `SpatialIndexBackend::PostGIS`（libpq + 会话临时表 + `COPY FROM STDIN` + GiST，radius/bbox 精确闭区间过滤，nearest `<->` KNN）；公开 GeoNames 135,233 城市基准 `postgis_available=1 parity=ok criterion=ok`，构建 746.99 ms vs Flat 1.74 ms，查询 P50 0.495/0.406/0.231 ms、如实披露慢于进程内 Flat 2.1–4.7×；零依赖 130/双后端 141，CI 新增 `postgis-backend` 作业；`ISpatialIndex` 维持 L2）、
 [s18-postgis-geography-report.md](s18-postgis-geography-report.md)（S18：新增显式 `SpatialIndexBackend::PostGISGeography`/`make_postgis_geography_spatial_index`（`postgis_geography`，临时表 `spatialai_geo_points` + `geom`/`geog` 双 GiST；radius 米制球面 `R=6371008.8 m` `ST_DWithin(...,false)` 候选 + C++ Haversine 闭区间，bbox 度制 `geom && ST_MakeEnvelope` 候选 + C++ 闭区间，nearest geography `<->` KNN + Haversine 距离）；公开 GeoNames 测地基准 `postgis_geography_available=1 parity=ok criterion=ok`，100 km/500 km/bbox/nearest P50 0.620/2.451/0.477/0.376 ms、构建 1632 ms、不设速度阈值；零依赖 134/双后端 145；`ISpatialIndex` 维持 L2）、
 [s19-postgis-geography-spheroid-report.md](s19-postgis-geography-spheroid-report.md)（S19：新增显式 `SpatialIndexBackend::PostGISGeographySpheroid`/`make_postgis_geography_spheroid_spatial_index`（`postgis_geography_spheroid`，复用 `spatialai_geo_points` + `geom`/`geog` 双 GiST；radius 用 `ST_DWithin(...,true)` 候选 + C++ Vincenty 闭区间，bbox 沿用 `geom && ST_MakeEnvelope`，nearest 以 `<->` 球面上界 + `ST_DWithin(...,true)` 候选 + C++ Vincenty 取最小）；公开 GeoNames 椭球基准 `postgis_geography_spheroid_available=1 parity=ok criterion=ok`，100 km/500 km/bbox/nearest P50 0.894/4.567/0.409/0.660 ms、构建 1819 ms、不设速度阈值；零依赖 138/双后端 149；`ISpatialIndex` 维持 L2）、
-[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S19 演进、门禁与证据体系、复现入口）。
+[s20-postgis-persistent-txn-report.md](s20-postgis-persistent-txn-report.md)（S20：新增显式 `SpatialIndexBackend::PostGISPersistent`/`make_postgis_persistent_spatial_index(dsn, table)` 与 `IPostGISPersistentIndex`（`postgis_persistent`，普通表 + `<table>_gist` GiST、ASCII 表名白名单、析构保留/同名重开、`begin/commit/rollback` 事务状态机、`pending_inserts`/`clear`/`drop_table`，`Auto` 与 S17/S18/S19 不变）；公开 GeoNames 持久化基准 `postgis_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok`，构建 3485 ms、重开 25.6 ms、1° 半径/2° bbox/nearest P50 0.393/0.349/0.219 ms 对 Flat 0.104/0.117/0.107 ms、不设速度阈值；零依赖 143/双后端 154；`ISpatialIndex` 维持 L2）、
+[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S20 演进、门禁与证据体系、复现入口）。
 
 ## 如何接入真实模型（扩展点）
 

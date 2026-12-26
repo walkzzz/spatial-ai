@@ -733,9 +733,41 @@ using PgResult = std::unique_ptr<PGresult, PgResultDeleter>;
 // (or a lazy query), then a single COPY loads the batch and a GiST index backs
 // range/KNN candidate lookup. Final exact filtering runs in C++ so closed
 // boundaries and duplicate/negative ids match the Flat reference exactly.
-class PostGISSpatialIndex : public ISpatialIndex {
+bool is_valid_persistent_table_name(const std::string& name) {
+  if (name.empty() || name.size() > 58)
+    return false;
+  if (name.rfind("pg_", 0) == 0)
+    return false;
+  const char first = name[0];
+  if (!((first >= 'a' && first <= 'z') || first == '_'))
+    return false;
+  for (std::size_t i = 1; i < name.size(); ++i) {
+    const char c = name[i];
+    if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'))
+      return false;
+  }
+  return true;
+}
+
+// S17/S20 explicit PostGIS backend: one libpq connection per instance. With an empty
+// persistent table argument it owns a connection-local temporary table (S17 name
+// `postgis`); with a validated persistent table name it owns a regular table that
+// survives destruction and can be reopened by another instance (S20 name
+// `postgis_persistent`). Inserts stay in a local buffer until build() (or a lazy
+// query), then a single COPY loads the batch and a GiST index backs range/KNN
+// candidate lookup. Final exact filtering runs in C++ so closed boundaries and
+// duplicate/negative ids match the Flat reference exactly. S20 adds explicit
+// begin/commit/rollback transaction control around COPY/TRUNCATE.
+class PostGISSpatialIndex : public IPostGISPersistentIndex {
  public:
-  explicit PostGISSpatialIndex(const std::string& dsn) {
+  explicit PostGISSpatialIndex(const std::string& dsn, const std::string& persistent_table = {}) {
+    if (!persistent_table.empty()) {
+      if (!is_valid_persistent_table_name(persistent_table))
+        return;
+      persistent_ = true;
+      table_ = persistent_table;
+      index_name_ = persistent_table + "_gist";
+    }
     std::string effective = dsn;
     if (effective.find("connect_timeout") == std::string::npos)
       effective += " connect_timeout=3";
@@ -750,18 +782,23 @@ class PostGISSpatialIndex : public ISpatialIndex {
       release_connection();
       return;
     }
+    if (persistent_ && !ensure_table()) {
+      release_connection();
+      return;
+    }
     valid_ = true;
   }
 
   ~PostGISSpatialIndex() override { release_connection(); }
 
   bool valid() const { return valid_; }
-  const char* name() const override { return "postgis"; }
+  const char* name() const override { return persistent_ ? "postgis_persistent" : "postgis"; }
+  const char* table_name() const override { return table_.c_str(); }
 
   void insert(int id, const Vec2& position) override {
     const double x = static_cast<double>(position.x);
     const double y = static_cast<double>(position.y);
-    if (!valid_ || !std::isfinite(x) || !std::isfinite(y))
+    if (!valid_ || failed_ || !std::isfinite(x) || !std::isfinite(y))
       return;
     try {
       pending_.push_back(PostgisPoint{id, x, y});
@@ -772,22 +809,86 @@ class PostGISSpatialIndex : public ISpatialIndex {
   }
 
   std::size_t size() const override { return size_; }
+  std::size_t pending_inserts() const override { return pending_.size(); }
+  bool in_transaction() const override { return tx_active_; }
+
+  bool begin_transaction() override {
+    if (!valid_ || failed_ || tx_active_)
+      return false;
+    if (!table_ready_ && !ensure_table()) {
+      failed_ = true;
+      return false;
+    }
+    if (!exec_command("BEGIN")) {
+      failed_ = true;
+      return false;
+    }
+    tx_active_ = true;
+    tx_saved_size_ = size_;
+    return true;
+  }
+
+  bool commit_transaction() override {
+    if (!valid_ || failed_ || !tx_active_)
+      return false;
+    bool ok = true;
+    if (!pending_.empty())
+      ok = flush_pending();
+    if (ok)
+      ok = exec_command("COMMIT");
+    if (!ok) {
+      rollback_after_failure();
+      failed_ = true;
+      return false;
+    }
+    tx_active_ = false;
+    tx_saved_size_ = 0;
+    return true;
+  }
+
+  bool rollback_transaction() override {
+    if (!valid_ || !tx_active_)
+      return false;
+    return rollback_after_failure();
+  }
+
+  bool drop_table() override {
+    if (!valid_ || tx_active_ || !persistent_)
+      return false;
+    const std::string sql = "DROP TABLE IF EXISTS " + table_;
+    if (!exec_command(sql.c_str()))
+      return false;
+    pending_.clear();
+    size_ = 0;
+    table_ready_ = false;
+    index_ready_ = false;
+    release_connection();
+    return true;
+  }
 
   void clear() override {
     pending_.clear();
     size_ = 0;
-    if (!valid_ || !table_ready_ || failed_)
+    if (!valid_ || failed_ || !table_ready_)
       return;
-    if (!exec_command("TRUNCATE TABLE spatialai_points"))
+    const std::string sql = "TRUNCATE TABLE " + table_;
+    if (!exec_command(sql.c_str()))
       failed_ = true;
   }
 
   void build() override {
     if (!valid_ || failed_ || pending_.empty())
       return;
-    if (!ensure_table()) {
+    if (!table_ready_ && !ensure_table()) {
       failed_ = true;
       pending_.clear();
+      return;
+    }
+    if (tx_active_) {
+      if (!flush_pending()) {
+        rollback_after_failure();
+        failed_ = true;
+      }
       return;
     }
     if (!exec_command("BEGIN")) {
@@ -795,23 +896,16 @@ class PostGISSpatialIndex : public ISpatialIndex {
       pending_.clear();
       return;
     }
-    bool ok = copy_pending();
-    if (ok && !index_ready_) {
-      ok = exec_command(
-          "CREATE INDEX IF NOT EXISTS spatialai_points_gist "
-          "ON spatialai_points USING GIST (geom)");
-    }
+    bool ok = flush_pending();
     if (ok)
       ok = exec_command("COMMIT");
-    else
-      (void)exec_command("ROLLBACK");
     if (!ok) {
+      (void)exec_command("ROLLBACK");
       failed_ = true;
       pending_.clear();
       return;
     }
     pending_.clear();
-    index_ready_ = true;
   }
 
   std::vector<int> within_radius(const Vec2& query, Scalar radius) const override {
@@ -834,11 +928,10 @@ class PostGISSpatialIndex : public ISpatialIndex {
         !format_double(expanded, r_buf, sizeof(r_buf)))
       return out;
     const char* params[3] = {qx_buf, qy_buf, r_buf};
-    PgResult result(
-        exec_params("SELECT entry_id, x, y FROM spatialai_points WHERE ST_DWithin("
-                    "geom, ST_SetSRID(ST_MakePoint($1::double precision, "
-                    "$2::double precision), 0), $3::double precision)",
-                    3, params));
+    const std::string sql = "SELECT entry_id, x, y FROM " + table_ +
+                            " WHERE ST_DWithin(geom, ST_SetSRID(ST_MakePoint($1::double precision, "
+                            "$2::double precision), 0), $3::double precision)";
+    PgResult result(exec_params(sql.c_str(), 3, params));
     if (!result || PQresultStatus(result.get()) != PGRES_TUPLES_OK)
       return out;
     const int rows = PQntuples(result.get());
@@ -878,11 +971,10 @@ class PostGISSpatialIndex : public ISpatialIndex {
         !format_double(max_y + eps, buf[3], sizeof(buf[3])))
       return out;
     const char* params[4] = {buf[0], buf[1], buf[2], buf[3]};
-    PgResult result(
-        exec_params("SELECT entry_id, x, y FROM spatialai_points WHERE geom && "
-                    "ST_MakeEnvelope($1::double precision, $2::double precision, "
-                    "$3::double precision, $4::double precision, 0)",
-                    4, params));
+    const std::string sql = "SELECT entry_id, x, y FROM " + table_ + " WHERE geom && " +
+                            "ST_MakeEnvelope($1::double precision, $2::double precision, "
+                            "$3::double precision, $4::double precision, 0)";
+    PgResult result(exec_params(sql.c_str(), 4, params));
     if (!result || PQresultStatus(result.get()) != PGRES_TUPLES_OK)
       return out;
     const int rows = PQntuples(result.get());
@@ -911,11 +1003,10 @@ class PostGISSpatialIndex : public ISpatialIndex {
     if (!format_double(qx, qx_buf, sizeof(qx_buf)) || !format_double(qy, qy_buf, sizeof(qy_buf)))
       return -1;
     const char* params[2] = {qx_buf, qy_buf};
-    PgResult result(
-        exec_params("SELECT entry_id, x, y FROM spatialai_points ORDER BY geom <-> "
-                    "ST_SetSRID(ST_MakePoint($1::double precision, $2::double precision), 0) "
-                    "LIMIT 1",
-                    2, params));
+    const std::string sql = "SELECT entry_id, x, y FROM " + table_ +
+                            " ORDER BY geom <-> ST_SetSRID(ST_MakePoint($1::double precision, "
+                            "$2::double precision), 0) LIMIT 1";
+    PgResult result(exec_params(sql.c_str(), 2, params));
     if (!result || PQresultStatus(result.get()) != PGRES_TUPLES_OK || PQntuples(result.get()) < 1)
       return -1;
     PostgisPoint point{};
@@ -969,6 +1060,38 @@ class PostGISSpatialIndex : public ISpatialIndex {
   bool ensure_table() {
     if (table_ready_)
       return true;
+    if (persistent_) {
+      const std::string create = "CREATE TABLE IF NOT EXISTS " + table_ +
+                                 " (entry_id integer NOT NULL, x double precision NOT NULL, "
+                                 "y double precision NOT NULL, geom geometry(Point, 0) NOT NULL)";
+      if (!exec_command(create.c_str()))
+        return false;
+      const std::string probe =
+          "SELECT entry_id::integer, x::double precision, "
+          "y::double precision, geom::geometry(Point, 0) FROM " +
+          table_ + " LIMIT 0";
+      PgResult check(PQexec(conn_, probe.c_str()));
+      if (!check || PQresultStatus(check.get()) != PGRES_TUPLES_OK)
+        return false;
+      const std::string index_sql =
+          "CREATE INDEX IF NOT EXISTS " + index_name_ + " ON " + table_ + " USING GIST (geom)";
+      if (!exec_command(index_sql.c_str()))
+        return false;
+      const std::string count_sql = "SELECT count(*) FROM " + table_;
+      PgResult count(PQexec(conn_, count_sql.c_str()));
+      if (!count || PQresultStatus(count.get()) != PGRES_TUPLES_OK || PQntuples(count.get()) < 1 ||
+          PQgetisnull(count.get(), 0, 0))
+        return false;
+      const char* text = PQgetvalue(count.get(), 0, 0);
+      char* end = nullptr;
+      const unsigned long long rows = std::strtoull(text, &end, 10);
+      if (end == text || *end != '\0')
+        return false;
+      size_ = static_cast<std::size_t>(rows);
+      table_ready_ = true;
+      index_ready_ = true;
+      return true;
+    }
     if (!exec_command("CREATE TEMP TABLE IF NOT EXISTS spatialai_points ("
                       "entry_id integer NOT NULL, x double precision NOT NULL, "
                       "y double precision NOT NULL, geom geometry(Point, 0) NOT NULL)"))
@@ -978,8 +1101,9 @@ class PostGISSpatialIndex : public ISpatialIndex {
   }
 
   bool copy_pending() {
-    PgResult begin(PQexec(
-        conn_, "COPY spatialai_points (entry_id, x, y, geom) FROM STDIN WITH (FORMAT text)"));
+    const std::string copy_sql =
+        "COPY " + table_ + " (entry_id, x, y, geom) FROM STDIN WITH (FORMAT text)";
+    PgResult begin(PQexec(conn_, copy_sql.c_str()));
     if (!begin || PQresultStatus(begin.get()) != PGRES_COPY_IN)
       return false;
     begin.reset();
@@ -1005,6 +1129,31 @@ class PostGISSpatialIndex : public ISpatialIndex {
     return ok;
   }
 
+  bool flush_pending() {
+    if (!table_ready_ && !ensure_table())
+      return false;
+    if (!copy_pending())
+      return false;
+    if (!index_ready_) {
+      const std::string index_sql =
+          "CREATE INDEX IF NOT EXISTS " + index_name_ + " ON " + table_ + " USING GIST (geom)";
+      if (!exec_command(index_sql.c_str()))
+        return false;
+      index_ready_ = true;
+    }
+    pending_.clear();
+    return true;
+  }
+
+  bool rollback_after_failure() {
+    const bool ok = exec_command("ROLLBACK");
+    tx_active_ = false;
+    pending_.clear();
+    size_ = tx_saved_size_;
+    tx_saved_size_ = 0;
+    return ok;
+  }
+
   void release_connection() {
     if (conn_ != nullptr) {
       PQfinish(conn_);
@@ -1016,10 +1165,15 @@ class PostGISSpatialIndex : public ISpatialIndex {
   PGconn* conn_{nullptr};
   std::vector<PostgisPoint> pending_;
   std::size_t size_{0};
+  std::size_t tx_saved_size_{0};
+  std::string table_{"spatialai_points"};
+  std::string index_name_{"spatialai_points_gist"};
   bool valid_{false};
   bool failed_{false};
   bool table_ready_{false};
   bool index_ready_{false};
+  bool persistent_{false};
+  bool tx_active_{false};
 };
 
 struct PostgisGeoPoint {
@@ -1564,6 +1718,8 @@ std::unique_ptr<ISpatialIndex> make_spatial_index(SpatialIndexBackend backend) {
       return make_postgis_geography_spatial_index();
     case SpatialIndexBackend::PostGISGeographySpheroid:
       return make_postgis_geography_spheroid_spatial_index();
+    case SpatialIndexBackend::PostGISPersistent:
+      return make_postgis_persistent_spatial_index();
     case SpatialIndexBackend::Auto:
     default:
 #if defined(SPATIALAI_USE_SPATIALINDEX)
@@ -1637,6 +1793,42 @@ std::unique_ptr<ISpatialIndex> make_postgis_geography_spheroid_spatial_index(con
   return index;
 #else
   (void)dsn;
+  return nullptr;
+#endif
+}
+
+std::unique_ptr<IPostGISPersistentIndex> make_postgis_persistent_spatial_index(const char* dsn,
+                                                                               const char* table) {
+#if defined(SPATIALAI_USE_POSTGIS)
+  std::string resolved_dsn;
+  if (dsn != nullptr && dsn[0] != '\0') {
+    resolved_dsn = dsn;
+  } else {
+    const char* env = std::getenv("SPATIALAI_POSTGIS_DSN");
+    if (env != nullptr)
+      resolved_dsn = env;
+  }
+  if (resolved_dsn.empty())
+    return nullptr;
+  std::string resolved_table;
+  if (table != nullptr) {
+    resolved_table = table;
+  } else {
+    const char* env = std::getenv("SPATIALAI_POSTGIS_TABLE");
+    if (env != nullptr && env[0] != '\0')
+      resolved_table = env;
+    else
+      resolved_table = "spatialai_persistent_points";
+  }
+  if (!is_valid_persistent_table_name(resolved_table))
+    return nullptr;
+  std::unique_ptr<PostGISSpatialIndex> index(new PostGISSpatialIndex(resolved_dsn, resolved_table));
+  if (!index->valid())
+    return nullptr;
+  return index;
+#else
+  (void)dsn;
+  (void)table;
   return nullptr;
 #endif
 }

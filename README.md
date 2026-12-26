@@ -54,12 +54,12 @@ links it and the pose-graph backend is selected automatically (GTSAM first, then
 Ceres, then the bundled solver); when libspatialindex is found, `SpatialAI::gis`
 links the R-tree backend and `make_spatial_index()` prefers it over the flat
 scan; when PostgreSQL/libpq is found, `SPATIALAI_WITH_POSTGIS` enables the
-optional `PostGIS` backend (explicit request or `make_postgis_spatial_index()`,
+optional `PostGIS`/`PostGISGeography`/`PostGISGeographySpheroid`/`PostGISPersistent` backends (explicit request or `make_postgis_spatial_index()` / `make_postgis_persistent_spatial_index()`,
 DSN from `SPATIALAI_POSTGIS_DSN`; `Auto` never selects it); when libh3 is found,
 `SpatialAI::gis` links the H3 backend and
 `make_spherical_index()` prefers it over the dependency-free geohash grid. Use
 `make_pose_graph_solver(PoseGraphBackend::Ceres/Gtsam)`,
-`make_spatial_index(SpatialIndexBackend::Flat/RTree/RStarTree/PostGIS)` or
+`make_spatial_index(SpatialIndexBackend::Flat/RTree/RStarTree/PostGIS/PostGISPersistent)` or
 `make_spherical_index(SphericalIndexBackend::Geohash/H3)` for explicit tests, or
 `cmake --preset ceres` / `cmake --preset gtsam` / `cmake --preset spatialindex`
 for reproducible real-library builds (automatic policies and benchmark evidence
@@ -117,7 +117,8 @@ spatial-ai/
 - [S17 PostGIS backend report](docs/s17-postgis-backend-report.md) — WSL PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev setup, optional `SpatialIndexBackend::PostGIS` (`postgis`; libpq connection, session temp table + `COPY FROM STDIN` + GiST, exact closed-interval filtering, `<->` KNN), 4 new tests (zero 130 / dual 141), public GeoNames benchmark `postgis_available=1 parity=ok criterion=ok` (build 746.99 ms vs Flat 1.74 ms; radius/bbox/nearest P50 0.495/0.406/0.231 ms, honestly slower than in-process Flat 2.1–4.7x), blocking CI `postgis-backend` job; `ISpatialIndex` stays L2
 - [S18 PostGIS geography report](docs/s18-postgis-geography-report.md) — explicit `SpatialIndexBackend::PostGISGeography` / `make_postgis_geography_spatial_index(dsn)` (`postgis_geography`; session temp table with `geom geometry(Point,4326)` + `geog geography(Point,4326)` GiST indexes, metre radius on the 6371008.8 m sphere with `ST_DWithin(..., false)` candidates + Haversine exact filter, degree bbox via `geom && ST_MakeEnvelope`, geography `<->` KNN nearest), 4 new tests (zero 134 / dual 145), public GeoNames geodesic benchmark `postgis_geography_available=1 parity=ok criterion=ok` (100 km / 500 km / bbox / nearest P50 0.620 / 2.451 / 0.477 / 0.376 ms; build 1632 ms, no speed claim), `Auto` unchanged, `ISpatialIndex` stays L2
 - [S19 PostGIS geography WGS84 spheroid report](docs/s19-postgis-geography-spheroid-report.md) — explicit `SpatialIndexBackend::PostGISGeographySpheroid` / `make_postgis_geography_spheroid_spatial_index(dsn)` (`postgis_geography_spheroid`; WGS84 ellipsoid `use_spheroid=true` metre radius via `ST_DWithin(..., true)` candidates + C++ Vincenty exact filter, degree bbox unchanged, nearest via `<->` upper bound + `ST_DWithin(..., true)` candidates + C++ Vincenty minimum), 4 new tests (zero 138 / dual 149), public GeoNames ellipsoid benchmark `postgis_geography_spheroid_available=1 parity=ok criterion=ok` (100 km / 500 km / bbox / nearest P50 0.894 / 4.567 / 0.409 / 0.660 ms; build 1819 ms, no speed claim), `Auto` and S18/S17 paths unchanged, `ISpatialIndex` stays L2
-- [Design & development process overview](docs/design-development-process-overview.md) — CSIV dual-loop workflow, architecture seams, S0–S19 evolution, gates, evidence and reproduction entry points
+- [S20 PostGIS persistent table report](docs/s20-postgis-persistent-txn-report.md) — explicit `SpatialIndexBackend::PostGISPersistent` / `make_postgis_persistent_spatial_index(dsn, table)` and `IPostGISPersistentIndex` (durable ordinary table + `<table>_gist`, lowercase ASCII table-name whitelist, reopened table restores `size_` via `count(*)`, explicit `begin/commit/rollback` transaction state machine with buffered inserts, `pending_inserts()`, `clear()`/`drop_table()`, `Auto` and S17/S18/S19 unchanged), 5 new tests (zero 143 / dual 154), public GeoNames benchmark `postgis_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok` (build 3485 ms, reopen 25.6 ms, 1° radius / 2° bbox / nearest P50 0.393 / 0.349 / 0.219 ms vs Flat 0.104 / 0.117 / 0.107 ms; no speed claim), `ISpatialIndex` stays L2
+- [Design & development process overview](docs/design-development-process-overview.md) — CSIV dual-loop workflow, architecture seams, S0–S20 evolution, gates, evidence and reproduction entry points
 - [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
 - [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
 - [Decisions](docs/decisions.md) — ADRs: S0-first / L3 / incremental comments / GTSAM-first / R-tree-first

@@ -282,6 +282,52 @@ zero-dependency builds). No speed criterion is pre-registered; S19 reports
 build (~1.82 s) and query latencies honestly (see
 [s19-postgis-geography-spheroid-report.md](s19-postgis-geography-spheroid-report.md)).
 
+## PostGIS persistent business-table backend and explicit transactions (S20)
+
+`SpatialIndexBackend::PostGISPersistent` (`"postgis_persistent"`) and
+`make_postgis_persistent_spatial_index(dsn, table)` add a durable ordinary table
+backend on top of the same PostgreSQL 16.16 + PostGIS 3.4.2 + libpq setup used by
+S17–S19 (`scripts/setup_postgis_test_db.sh`, `SPATIALAI_POSTGIS_DSN`, §24 of
+[environment-matrix.md](environment-matrix.md)).  Unlike the session temp tables
+of `PostGIS`/`PostGISGeography`/`PostGISGeographySpheroid`, rows survive object
+destruction and process exit; reopening with the same table name restores
+`size_` with `SELECT count(*)` and queries the existing rows directly.
+
+```bash
+export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3"
+cmake -S . -B build/postgis -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON -DSPATIALAI_WITH_CERES=OFF \
+  -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_SPATIALINDEX=OFF
+cmake --build build/postgis -j
+./build/postgis/tests/spatialai_tests
+./build/postgis/benchmarks/bench_spatial_index_postgis_persistent benchmarks/data/cities1000.txt 100
+```
+
+`IPostGISPersistentIndex` exposes `table_name()`, `begin_transaction()`,
+`commit_transaction()`, `rollback_transaction()`, `in_transaction()`,
+`pending_inserts()` and `drop_table()`.  Table names are restricted to lowercase
+ASCII `[a-z_][a-z0-9_]{0,57}` (max 58 bytes so `<table>_gist` fits PostgreSQL's
+63-byte identifier limit) and may not start with `pg_`; when `table == nullptr`
+the factory reads `SPATIALAI_POSTGIS_TABLE` (if non-empty) or defaults to
+`spatialai_persistent_points`.  The table schema is
+`(entry_id integer NOT NULL, x double precision NOT NULL, y double precision NOT NULL, geom geometry(Point,0) NOT NULL)`
+with `<table>_gist` GiST index.  Inserts stay buffered until `build()` (explicit or
+lazy) bulk-loads via `COPY FROM STDIN`; inside a transaction the COPY and index
+creation are not committed, so the rows are visible only to that transaction, and
+`rollback_transaction()` restores rows and `size_` to the `begin_transaction()`
+snapshot.  `clear()` truncates the table (participating in the active transaction),
+`drop_table()` drops it and invalidates the object, and plain `build()` without an
+explicit transaction commits in one BEGIN/COPY/index/COMMIT transaction.  Missing
+DSN, invalid table name, unreachable server, missing PostGIS extension or an
+incompatible existing table returns `nullptr`; `Auto` never selects it and S17/S18/S19
+temporary-table semantics are unchanged.  The benchmark enforces
+`postgis_persistent_available=1 postgis_persistent_expected=1 reopen_count_ok=ok parity=ok availability_criterion=ok criterion=ok`
+when a DSN is configured (zero-dependency builds print `available=0 expected=0
+reopen_count_ok=ok parity=ok`).  No speed criterion is pre-registered; S20 reports
+build (~2.02 s), reopen (~22.8 ms) and query latencies honestly
+(see [s20-postgis-persistent-txn-report.md](s20-postgis-persistent-txn-report.md)).
+
 ## Radiance field / 3DGS PLY (S4)
 
 S4 needs no third-party dependency; the benchmark reads the bundled deterministic

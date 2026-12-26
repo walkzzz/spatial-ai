@@ -1,0 +1,819 @@
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+FAILED: tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o 
+/usr/bin/g++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_REGEX_DYN_LINK -DBOOST_REGEX_NO_LIB -DBOOST_SERIALIZATION_DYN_LINK -DBOOST_SERIALIZATION_NO_LIB -DBOOST_SYSTEM_DYN_LINK -DBOOST_SYSTEM_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DBOOST_TIMER_DYN_LINK -DBOOST_TIMER_NO_LIB -DSPATIALAI_TEST_DATA_DIR=\"/mnt/d/forWorkbuddy/spatial-ai/tests/data\" -DSPATIALAI_TEST_HAS_CERES=1 -DSPATIALAI_TEST_HAS_GTSAM=1 -DSPATIALAI_TEST_HAS_POSTGIS=1 -DSPATIALAI_TEST_HAS_SPATIALINDEX=1 -DSPATIALAI_USE_GTSAM=1 -I/mnt/d/forWorkbuddy/spatial-ai/modules/core/include -I/mnt/d/forWorkbuddy/spatial-ai/build/s19-postgis/generated -I/mnt/d/forWorkbuddy/spatial-ai/modules/geometry/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/perception/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reasoning/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/generation/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reconstruction/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/slam/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/embodied/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/gis/include -I/mnt/d/forWorkbuddy/spatial-ai/tests -isystem /usr/include/eigen3 -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -Werror -MD -MT tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o -MF tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o.d -o tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o -c /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1711:17: error: ‘IPostGISPersistentIndex’ was not declared in this scope
+ 1711 | std::unique_ptr<IPostGISPersistentIndex> make_fresh_persistent_table(const char* table) {
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1711:40: error: template argument 1 is invalid
+ 1711 | std::unique_ptr<IPostGISPersistentIndex> make_fresh_persistent_table(const char* table) {
+      |                                        ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1711:40: error: template argument 2 is invalid
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘int {anonymous}::make_fresh_persistent_table(const char*)’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1712:16: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 1712 |   auto probe = make_postgis_persistent_spatial_index(nullptr, table);
+      |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_persistent_backend_selection()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1733:60: error: ‘PostGISPersistent’ is not a member of ‘spatialai::SpatialIndexBackend’
+ 1733 |   auto requested = make_spatial_index(SpatialIndexBackend::PostGISPersistent);
+      |                                                            ^~~~~~~~~~~~~~~~~
+In file included from /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:16:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1737:26: error: invalid operands of types ‘int’ and ‘std::nullptr_t’ to binary ‘operator!=’
+ 1737 |     CHECK(explicit_index != nullptr);
+      |           ~~~~~~~~~~~~~~~^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1740:26: error: invalid operands of types ‘int’ and ‘std::nullptr_t’ to binary ‘operator==’
+ 1740 |     CHECK(explicit_index == nullptr);
+      |           ~~~~~~~~~~~~~~~^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1744:37: error: base operand of ‘->’ is not a pointer
+ 1744 |     CHECK(std::string(explicit_index->name()) == "postgis_persistent");
+      |                                     ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1745:37: error: base operand of ‘->’ is not a pointer
+ 1745 |     CHECK(std::string(explicit_index->table_name()) == "spatialai_s20_sel");
+      |                                     ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1746:26: error: base operand of ‘->’ is not a pointer
+ 1746 |     CHECK(!explicit_index->in_transaction());
+      |                          ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1747:25: error: base operand of ‘->’ is not a pointer
+ 1747 |     CHECK(explicit_index->pending_inserts() == 0);
+      |                         ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1748:25: error: base operand of ‘->’ is not a pointer
+ 1748 |     CHECK(explicit_index->drop_table());
+      |                         ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1749:26: error: base operand of ‘->’ is not a pointer
+ 1749 |     CHECK(!explicit_index->drop_table());
+      |                          ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1753:37: error: ‘IPostGISPersistentIndex’ does not name a type
+ 1753 |     auto* persistent = dynamic_cast<IPostGISPersistentIndex*>(requested.get());
+      |                                     ^~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1753:60: error: expected ‘>’ before ‘*’ token
+ 1753 |     auto* persistent = dynamic_cast<IPostGISPersistentIndex*>(requested.get());
+      |                                                            ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1753:60: error: expected ‘(’ before ‘*’ token
+ 1753 |     auto* persistent = dynamic_cast<IPostGISPersistentIndex*>(requested.get());
+      |                                                            ^
+      |                                                            (
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1753:61: error: expected primary-expression before ‘>’ token
+ 1753 |     auto* persistent = dynamic_cast<IPostGISPersistentIndex*>(requested.get());
+      |                                                             ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1753:79: error: expected ‘)’ before ‘;’ token
+ 1753 |     auto* persistent = dynamic_cast<IPostGISPersistentIndex*>(requested.get());
+      |                                                                               ^
+      |                                                                               )
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_persistent_matches_reference()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1775:35: error: invalid operands of types ‘int’ and ‘std::nullptr_t’ to binary ‘operator!=’
+ 1775 |     if (has_dsn) CHECK(persistent != nullptr);
+      |                        ~~~~~~~~~~~^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1778:31: error: base operand of ‘->’ is not a pointer
+ 1778 |   CHECK(std::string(persistent->name()) == "postgis_persistent");
+      |                               ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1779:31: error: base operand of ‘->’ is not a pointer
+ 1779 |   CHECK(std::string(persistent->table_name()) == "spatialai_s20_ref");
+      |                               ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1784:15: error: base operand of ‘->’ is not a pointer
+ 1784 |     persistent->insert(point.first, point.second);
+      |               ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1786:19: error: base operand of ‘->’ is not a pointer
+ 1786 |   CHECK(persistent->size() == flat.size());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1787:13: error: base operand of ‘->’ is not a pointer
+ 1787 |   persistent->build();
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1788:13: error: base operand of ‘->’ is not a pointer
+ 1788 |   persistent->build();
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1789:19: error: base operand of ‘->’ is not a pointer
+ 1789 |   CHECK(persistent->size() == flat.size());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1795:34: error: base operand of ‘->’ is not a pointer
+ 1795 |       CHECK(sorted_ids(persistent->within_radius(query, radius)) ==
+      |                                  ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1806:34: error: base operand of ‘->’ is not a pointer
+ 1806 |       CHECK(sorted_ids(persistent->within_bbox(box.first, box.second)) ==
+      |                                  ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1812:46: error: base operand of ‘->’ is not a pointer
+ 1812 |     const int persistent_nearest = persistent->nearest(query, &persistent_distance);
+      |                                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1819:13: error: base operand of ‘->’ is not a pointer
+ 1819 |   persistent->insert(7777, Vec2{7.25, -3.75});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1820:19: error: base operand of ‘->’ is not a pointer
+ 1820 |   CHECK(persistent->size() == flat.size());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1821:30: error: base operand of ‘->’ is not a pointer
+ 1821 |   CHECK(sorted_ids(persistent->within_radius({7.25, -3.75}, 0.0)) ==
+      |                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1823:30: error: base operand of ‘->’ is not a pointer
+ 1823 |   CHECK(sorted_ids(persistent->within_bbox({7.0, -4.0}, {7.5, -3.5})) ==
+      |                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1825:19: error: base operand of ‘->’ is not a pointer
+ 1825 |   CHECK(persistent->nearest({7.25, -3.75}) == 7777);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1827:13: error: base operand of ‘->’ is not a pointer
+ 1827 |   persistent->clear();
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1828:19: error: base operand of ‘->’ is not a pointer
+ 1828 |   CHECK(persistent->size() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1829:19: error: base operand of ‘->’ is not a pointer
+ 1829 |   CHECK(persistent->nearest({0.0, 0.0}) == -1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1830:19: error: base operand of ‘->’ is not a pointer
+ 1830 |   CHECK(persistent->within_radius({0.0, 0.0}, 10.0).empty());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1831:19: error: base operand of ‘->’ is not a pointer
+ 1831 |   CHECK(persistent->within_bbox({-1.0, -1.0}, {1.0, 1.0}).empty());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1832:19: error: base operand of ‘->’ is not a pointer
+ 1832 |   CHECK(persistent->drop_table());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1833:14: error: request for member ‘reset’ in ‘persistent’, which is of non-class type ‘int’
+ 1833 |   persistent.reset();
+      |              ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_persistent_survives_reopen()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1845:30: error: invalid operands of types ‘int’ and ‘std::nullptr_t’ to binary ‘operator!=’
+ 1845 |     if (has_dsn) CHECK(first != nullptr);
+      |                        ~~~~~~^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1853:10: error: base operand of ‘->’ is not a pointer
+ 1853 |     first->insert(point.first, point.second);
+      |          ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1855:8: error: base operand of ‘->’ is not a pointer
+ 1855 |   first->build();
+      |        ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1856:14: error: base operand of ‘->’ is not a pointer
+ 1856 |   CHECK(first->size() == flat.size());
+      |              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1859:15: error: invalid operands of types ‘int’ and ‘std::nullptr_t’ to binary ‘operator!=’
+ 1859 |   CHECK(other != nullptr);
+      |         ~~~~~~^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1861:10: error: base operand of ‘->’ is not a pointer
+ 1861 |     other->insert(9000, Vec2{5.0, 5.0});
+      |          ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1862:10: error: base operand of ‘->’ is not a pointer
+ 1862 |     other->build();
+      |          ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1863:16: error: base operand of ‘->’ is not a pointer
+ 1863 |     CHECK(other->size() == 1);
+      |                ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1865:9: error: request for member ‘reset’ in ‘first’, which is of non-class type ‘int’
+ 1865 |   first.reset();
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1867:17: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 1867 |   auto second = make_postgis_persistent_spatial_index(nullptr, "spatialai_s20_reopen");
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1892:16: error: base operand of ‘->’ is not a pointer
+ 1892 |     CHECK(other->drop_table());
+      |                ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1894:9: error: request for member ‘reset’ in ‘other’, which is of non-class type ‘int’
+ 1894 |   other.reset();
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_persistent_transactions()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1933:35: error: invalid operands of types ‘int’ and ‘std::nullptr_t’ to binary ‘operator!=’
+ 1933 |     if (has_dsn) CHECK(persistent != nullptr);
+      |                        ~~~~~~~~~~~^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1936:20: error: base operand of ‘->’ is not a pointer
+ 1936 |   CHECK(!persistent->in_transaction());
+      |                    ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1937:20: error: base operand of ‘->’ is not a pointer
+ 1937 |   CHECK(!persistent->commit_transaction());
+      |                    ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1938:20: error: base operand of ‘->’ is not a pointer
+ 1938 |   CHECK(!persistent->rollback_transaction());
+      |                    ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1940:13: error: base operand of ‘->’ is not a pointer
+ 1940 |   persistent->insert(1, Vec2{0.0, 0.0});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1941:19: error: base operand of ‘->’ is not a pointer
+ 1941 |   CHECK(persistent->pending_inserts() == 1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1942:13: error: base operand of ‘->’ is not a pointer
+ 1942 |   persistent->build();
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1943:19: error: base operand of ‘->’ is not a pointer
+ 1943 |   CHECK(persistent->pending_inserts() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1944:19: error: base operand of ‘->’ is not a pointer
+ 1944 |   CHECK(persistent->size() == 1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1945:30: error: base operand of ‘->’ is not a pointer
+ 1945 |   CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 0.0)) == std::vector<int>{1});
+      |                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1948:19: error: base operand of ‘->’ is not a pointer
+ 1948 |   CHECK(persistent->begin_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1949:19: error: base operand of ‘->’ is not a pointer
+ 1949 |   CHECK(persistent->in_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1950:20: error: base operand of ‘->’ is not a pointer
+ 1950 |   CHECK(!persistent->begin_transaction());
+      |                    ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1951:13: error: base operand of ‘->’ is not a pointer
+ 1951 |   persistent->insert(2, Vec2{1.0, 0.0});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1952:19: error: base operand of ‘->’ is not a pointer
+ 1952 |   CHECK(persistent->size() == 2);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1953:19: error: base operand of ‘->’ is not a pointer
+ 1953 |   CHECK(persistent->pending_inserts() == 1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1954:30: error: base operand of ‘->’ is not a pointer
+ 1954 |   CHECK(sorted_ids(persistent->within_radius({0.5, 0.0}, 0.6)) == (std::vector<int>{1, 2}));
+      |                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1955:19: error: base operand of ‘->’ is not a pointer
+ 1955 |   CHECK(persistent->in_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1956:19: error: base operand of ‘->’ is not a pointer
+ 1956 |   CHECK(persistent->rollback_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1957:20: error: base operand of ‘->’ is not a pointer
+ 1957 |   CHECK(!persistent->in_transaction());
+      |                    ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1958:19: error: base operand of ‘->’ is not a pointer
+ 1958 |   CHECK(persistent->size() == 1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1959:19: error: base operand of ‘->’ is not a pointer
+ 1959 |   CHECK(persistent->pending_inserts() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1960:30: error: base operand of ‘->’ is not a pointer
+ 1960 |   CHECK(sorted_ids(persistent->within_radius({0.5, 0.0}, 2.0)) == std::vector<int>{1});
+      |                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1961:19: error: base operand of ‘->’ is not a pointer
+ 1961 |   CHECK(persistent->nearest({1.0, 0.0}) == 1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1964:19: error: base operand of ‘->’ is not a pointer
+ 1964 |   CHECK(persistent->begin_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1965:13: error: base operand of ‘->’ is not a pointer
+ 1965 |   persistent->insert(3, Vec2{2.0, 0.0});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1966:13: error: base operand of ‘->’ is not a pointer
+ 1966 |   persistent->build();
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1967:19: error: base operand of ‘->’ is not a pointer
+ 1967 |   CHECK(persistent->in_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1968:19: error: base operand of ‘->’ is not a pointer
+ 1968 |   CHECK(persistent->pending_inserts() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1969:19: error: base operand of ‘->’ is not a pointer
+ 1969 |   CHECK(persistent->size() == 2);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1970:30: error: base operand of ‘->’ is not a pointer
+ 1970 |   CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 2.0)) == (std::vector<int>{1, 3}));
+      |                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1971:19: error: base operand of ‘->’ is not a pointer
+ 1971 |   CHECK(persistent->commit_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1972:20: error: base operand of ‘->’ is not a pointer
+ 1972 |   CHECK(!persistent->in_transaction());
+      |                    ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1973:20: error: base operand of ‘->’ is not a pointer
+ 1973 |   CHECK(!persistent->commit_transaction());
+      |                    ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1974:20: error: base operand of ‘->’ is not a pointer
+ 1974 |   CHECK(!persistent->rollback_transaction());
+      |                    ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1975:19: error: base operand of ‘->’ is not a pointer
+ 1975 |   CHECK(persistent->size() == 2);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1976:30: error: base operand of ‘->’ is not a pointer
+ 1976 |   CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 2.0)) == (std::vector<int>{1, 3}));
+      |                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1979:19: error: base operand of ‘->’ is not a pointer
+ 1979 |   CHECK(persistent->begin_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1980:13: error: base operand of ‘->’ is not a pointer
+ 1980 |   persistent->insert(4, Vec2{3.0, 0.0});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1981:19: error: base operand of ‘->’ is not a pointer
+ 1981 |   CHECK(persistent->pending_inserts() == 1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1982:19: error: base operand of ‘->’ is not a pointer
+ 1982 |   CHECK(persistent->commit_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1983:20: error: base operand of ‘->’ is not a pointer
+ 1983 |   CHECK(!persistent->in_transaction());
+      |                    ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1984:19: error: base operand of ‘->’ is not a pointer
+ 1984 |   CHECK(persistent->pending_inserts() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1985:19: error: base operand of ‘->’ is not a pointer
+ 1985 |   CHECK(persistent->size() == 3);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1986:30: error: base operand of ‘->’ is not a pointer
+ 1986 |   CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 3.0)) ==
+      |                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1990:19: error: base operand of ‘->’ is not a pointer
+ 1990 |   CHECK(persistent->begin_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1991:13: error: base operand of ‘->’ is not a pointer
+ 1991 |   persistent->clear();
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1992:19: error: base operand of ‘->’ is not a pointer
+ 1992 |   CHECK(persistent->size() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1993:19: error: base operand of ‘->’ is not a pointer
+ 1993 |   CHECK(persistent->within_radius({0.0, 0.0}, 10.0).empty());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1994:19: error: base operand of ‘->’ is not a pointer
+ 1994 |   CHECK(persistent->rollback_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1995:19: error: base operand of ‘->’ is not a pointer
+ 1995 |   CHECK(persistent->size() == 3);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1996:30: error: base operand of ‘->’ is not a pointer
+ 1996 |   CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 10.0)) ==
+      |                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2000:19: error: base operand of ‘->’ is not a pointer
+ 2000 |   CHECK(persistent->begin_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2001:13: error: base operand of ‘->’ is not a pointer
+ 2001 |   persistent->insert(5, Vec2{5.0, 0.0});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2002:19: error: base operand of ‘->’ is not a pointer
+ 2002 |   CHECK(persistent->pending_inserts() == 1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2003:19: error: base operand of ‘->’ is not a pointer
+ 2003 |   CHECK(persistent->size() == 4);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2004:19: error: base operand of ‘->’ is not a pointer
+ 2004 |   CHECK(persistent->rollback_transaction());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2005:19: error: base operand of ‘->’ is not a pointer
+ 2005 |   CHECK(persistent->pending_inserts() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2006:19: error: base operand of ‘->’ is not a pointer
+ 2006 |   CHECK(persistent->size() == 3);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2007:19: error: base operand of ‘->’ is not a pointer
+ 2007 |   CHECK(persistent->nearest({5.0, 0.0}) != 5);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2010:13: error: base operand of ‘->’ is not a pointer
+ 2010 |   persistent->clear();
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2011:19: error: base operand of ‘->’ is not a pointer
+ 2011 |   CHECK(persistent->size() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2012:19: error: base operand of ‘->’ is not a pointer
+ 2012 |   CHECK(persistent->nearest({0.0, 0.0}) == -1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2013:19: error: base operand of ‘->’ is not a pointer
+ 2013 |   CHECK(persistent->drop_table());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_persistent_invalid_inputs()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2026:9: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 2026 |   CHECK(make_postgis_persistent_spatial_index(bad_dsn, "spatialai_s20_bad") == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2027:9: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 2027 |   CHECK(make_postgis_persistent_spatial_index(nullptr, "") == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2028:9: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 2028 |   CHECK(make_postgis_persistent_spatial_index(nullptr, "bad-name") == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2029:9: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 2029 |   CHECK(make_postgis_persistent_spatial_index(nullptr, "bad;drop") == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2030:9: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 2030 |   CHECK(make_postgis_persistent_spatial_index(nullptr, "Bad") == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2031:9: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 2031 |   CHECK(make_postgis_persistent_spatial_index(nullptr, "1abc") == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2032:9: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 2032 |   CHECK(make_postgis_persistent_spatial_index(nullptr, "pg_class") == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2033:9: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 2033 |   CHECK(make_postgis_persistent_spatial_index(nullptr, "pg_temp_1") == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2035:9: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 2035 |   CHECK(make_postgis_persistent_spatial_index(nullptr, too_long.c_str()) == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2041:63: error: ‘PostGISPersistent’ is not a member of ‘spatialai::SpatialIndexBackend’
+ 2041 |   auto invalid_enum = make_spatial_index(SpatialIndexBackend::PostGISPersistent);
+      |                                                               ^~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2048:20: error: invalid operands of types ‘int’ and ‘std::nullptr_t’ to binary ‘operator!=’
+ 2048 |     CHECK(boundary != nullptr);
+      |           ~~~~~~~~~^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2050:33: error: base operand of ‘->’ is not a pointer
+ 2050 |       CHECK(std::string(boundary->table_name()) == max_length);
+      |                                 ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2051:21: error: base operand of ‘->’ is not a pointer
+ 2051 |       CHECK(boundary->drop_table());
+      |                     ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2054:20: error: invalid operands of types ‘int’ and ‘std::nullptr_t’ to binary ‘operator==’
+ 2054 |     CHECK(boundary == nullptr);
+      |           ~~~~~~~~~^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2059:35: error: invalid operands of types ‘int’ and ‘std::nullptr_t’ to binary ‘operator!=’
+ 2059 |     if (has_dsn) CHECK(persistent != nullptr);
+      |                        ~~~~~~~~~~~^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2064:13: error: base operand of ‘->’ is not a pointer
+ 2064 |   persistent->insert(1, Vec2{nan, 0.0});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2065:13: error: base operand of ‘->’ is not a pointer
+ 2065 |   persistent->insert(2, Vec2{0.0, nan});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2066:13: error: base operand of ‘->’ is not a pointer
+ 2066 |   persistent->insert(3, Vec2{inf, 0.0});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2067:13: error: base operand of ‘->’ is not a pointer
+ 2067 |   persistent->insert(4, Vec2{-inf, 0.0});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2068:19: error: base operand of ‘->’ is not a pointer
+ 2068 |   CHECK(persistent->size() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2069:19: error: base operand of ‘->’ is not a pointer
+ 2069 |   CHECK(persistent->pending_inserts() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2070:13: error: base operand of ‘->’ is not a pointer
+ 2070 |   persistent->build();
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2071:19: error: base operand of ‘->’ is not a pointer
+ 2071 |   CHECK(persistent->size() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2072:19: error: base operand of ‘->’ is not a pointer
+ 2072 |   CHECK(persistent->within_radius({nan, 0.0}, 1.0).empty());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2073:19: error: base operand of ‘->’ is not a pointer
+ 2073 |   CHECK(persistent->within_radius({0.0, 0.0}, nan).empty());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2074:19: error: base operand of ‘->’ is not a pointer
+ 2074 |   CHECK(persistent->within_bbox({nan, 0.0}, {1.0, 1.0}).empty());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2075:19: error: base operand of ‘->’ is not a pointer
+ 2075 |   CHECK(persistent->within_bbox({2.0, 0.0}, {1.0, 0.0}).empty());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2077:19: error: base operand of ‘->’ is not a pointer
+ 2077 |   CHECK(persistent->nearest({nan, 0.0}, &untouched) == -1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2080:13: error: base operand of ‘->’ is not a pointer
+ 2080 |   persistent->insert(7, Vec2{0.0, 0.0});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2081:13: error: base operand of ‘->’ is not a pointer
+ 2081 |   persistent->insert(7, Vec2{0.0, 0.0});
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2082:19: error: base operand of ‘->’ is not a pointer
+ 2082 |   CHECK(persistent->size() == 2);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2083:13: error: base operand of ‘->’ is not a pointer
+ 2083 |   persistent->build();
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2084:30: error: base operand of ‘->’ is not a pointer
+ 2084 |   CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 0.0)) == (std::vector<int>{7, 7}));
+      |                              ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2085:19: error: base operand of ‘->’ is not a pointer
+ 2085 |   CHECK(persistent->nearest({0.0, 0.0}) == 7);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2086:13: error: base operand of ‘->’ is not a pointer
+ 2086 |   persistent->clear();
+      |             ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2087:19: error: base operand of ‘->’ is not a pointer
+ 2087 |   CHECK(persistent->size() == 0);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2089:19: error: base operand of ‘->’ is not a pointer
+ 2089 |   CHECK(persistent->nearest({0.0, 0.0}, &untouched_after_clear) == -1);
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2091:19: error: base operand of ‘->’ is not a pointer
+ 2091 |   CHECK(persistent->drop_table());
+      |                   ^~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2092:14: error: request for member ‘reset’ in ‘persistent’, which is of non-class type ‘int’
+ 2092 |   persistent.reset();
+      |              ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2094:19: error: ‘make_postgis_persistent_spatial_index’ was not declared in this scope
+ 2094 |   auto reopened = make_postgis_persistent_spatial_index(nullptr, "spatialai_s20_invalid");
+      |                   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ninja: build stopped: subcommand failed.

@@ -56,7 +56,10 @@ namespace spatialai {
 ///          `SPATIALAI_POSTGIS_DSN`; PostGISGeography is the S18 explicit SRID 4326 geography
 ///          geodesic request (name `postgis_geography`, radius/nearest distances in metres), and
 ///          PostGISGeographySpheroid is the S19 explicit WGS84 ellipsoid `use_spheroid=true`
-///          request (name `postgis_geography_spheroid`, radius/nearest distances in metres). They
+///          request (name `postgis_geography_spheroid`, radius/nearest distances in metres), and
+///          PostGISPersistent is the S20 explicit persistent business-table request with an
+///          explicit transaction API (name `postgis_persistent`, default table
+///          `spatialai_persistent_points`, overridable through `SPATIALAI_POSTGIS_TABLE`). They
 ///          return nullptr when not compiled, missing a DSN, or when the connection or PostGIS
 ///          extension is unavailable.
 enum class SpatialIndexBackend {
@@ -79,6 +82,10 @@ enum class SpatialIndexBackend {
                              ///< "postgis_geography_spheroid"）；【EN】explicit PostGIS geography
                              ///< WGS84 ellipsoid backend (SRID 4326, `use_spheroid=true` metre
                              ///< radius/nearest, name "postgis_geography_spheroid").
+  PostGISPersistent,  ///< 【中】S20 显式 PostGIS 持久化业务表后端（SRID 0 普通表 + GiST + 显式
+                      ///< 事务，名称 "postgis_persistent"）；【EN】S20 explicit PostGIS persistent
+                      ///< business-table backend (SRID 0 regular table + GiST + explicit
+                      ///< transactions, name "postgis_persistent").
 };
 
 /// @brief 【中】空间索引抽象：按 id 维护 2D 点，支持半径、包围盒与最近邻查询。
@@ -140,6 +147,55 @@ class ISpatialIndex {
   virtual int nearest(const Vec2& query, Scalar* distance = nullptr) const = 0;
 };
 
+/// @brief 【中】S20 持久化 PostGIS 索引接口：在 `ISpatialIndex` 之上暴露持久化业务表生命周期与
+///        显式事务控制；【EN】S20 persistent PostGIS index interface extending `ISpatialIndex`
+///        with persistent business-table lifecycle and explicit transaction control.
+/// @details 【中】表为 SRID 0 普通表 `(entry_id integer, x double precision, y double precision,
+///          geom geometry(Point,0))` 并建 GiST
+///          索引，对象析构后数据保留，可由同名表的新实例重开复用。 `begin_transaction()` 后在事务内
+///          `insert`/`build`/`clear` 参与该事务，直到 `commit_transaction()` 或
+///          `rollback_transaction()`；回滚会撤销数据库行并把 `size()`
+///          恢复到开始事务前的快照并清空待写入缓冲。方法失败不抛异常，以 `false` 表示。
+///          【EN】The table is a regular SRID 0 table `(entry_id integer, x double precision, y
+///          double precision, geom geometry(Point,0))` with a GiST index; rows survive object
+///          destruction and a new instance reopening the same table name sees them. After
+///          `begin_transaction()`, `insert`/`build`/`clear` participate in that transaction until
+///          `commit_transaction()` or `rollback_transaction()`; rollback undoes database rows,
+///          restores `size()` to the pre-transaction snapshot and clears pending rows. Failures
+///          return `false` instead of throwing.
+/// @thread_safety 【中】未承诺线程安全；【EN】Not thread-safe.
+class IPostGISPersistentIndex : public ISpatialIndex {
+ public:
+  /// @brief 【中】受校验的持久化表名；【EN】Validated persistent table name.
+  virtual const char* table_name() const = 0;
+
+  /// @brief 【中】开启显式事务；【EN】Begin an explicit transaction.
+  /// @return 【中】已在事务中、对象失效或 SQL BEGIN 失败时返回 false。
+  virtual bool begin_transaction() = 0;
+
+  /// @brief 【中】提交显式事务（剩余待写入行先刷入表）；【EN】Commit the explicit transaction
+  ///        (staged pending rows are flushed first).
+  /// @return 【中】无活动事务或提交失败（失败时安全回滚并恢复 size）返回 false。
+  virtual bool commit_transaction() = 0;
+
+  /// @brief 【中】回滚显式事务（撤销行、清空 pending、恢复 begin 前 size）；【EN】Roll back the
+  ///        explicit transaction (undo rows, clear pending, restore pre-begin size).
+  /// @return 【中】无活动事务或 SQL ROLLBACK 失败返回 false。
+  virtual bool rollback_transaction() = 0;
+
+  /// @brief 【中】是否处于显式事务中；【EN】Whether an explicit transaction is active.
+  virtual bool in_transaction() const = 0;
+
+  /// @brief 【中】尚未刷入数据库的缓冲行数；【EN】Number of buffered rows not yet flushed.
+  virtual std::size_t pending_inserts() const = 0;
+
+  /// @brief 【中】删除持久化表并使本对象失效；【EN】Drop the persistent table and invalidate this
+  ///        object.
+  /// @return 【中】事务中、对象已失效或 DROP 失败返回 false；【EN】False when in a transaction,
+  ///         already invalid, or DROP fails.
+  virtual bool drop_table() = 0;
+};
+
 /// @brief 【中】零依赖暴力遍历参考实现，作为回退后端与正确性基线。
 /// @brief 【EN】Dependency-free brute-force reference implementation and fallback backend.
 /// @details 【中】按插入顺序线性扫描，查询复杂度 O(n)；不依赖任何第三方库，
@@ -168,11 +224,11 @@ class SpatialIndex : public ISpatialIndex {
 /// @brief 【中】空间索引工厂：按请求返回可用后端。
 /// @brief 【EN】Spatial-index factory returning an available backend for the request.
 /// @param backend 【中】Auto（默认）优先 `rtree` 否则 `flat`；Flat 始终可用；RTree、
-///                RStarTree、PostGIS、PostGISGeography 与 PostGISGeographySpheroid 未编译或
-///                不可用时返回 nullptr。
+///                RStarTree、PostGIS、PostGISGeography、PostGISGeographySpheroid 与
+///                PostGISPersistent 未编译或不可用时返回 nullptr。
 /// @return 【中】新索引实例；仅显式后端且未编译或不可用时为 nullptr。
-/// @note 【中】调用方若传 RTree/RStarTree/PostGIS/PostGISGeography/PostGISGeographySpheroid
-///       应检查 nullptr 并回退 `SpatialIndex`（或直接用 Auto）。
+/// @note 【中】调用方若传 RTree/RStarTree/PostGIS/PostGISGeography/PostGISGeographySpheroid/
+///       PostGISPersistent 应检查 nullptr 并回退 `SpatialIndex`（或直接用 Auto）。
 std::unique_ptr<ISpatialIndex> make_spatial_index(
     SpatialIndexBackend backend = SpatialIndexBackend::Auto);
 
@@ -237,5 +293,28 @@ std::unique_ptr<ISpatialIndex> make_postgis_geography_spatial_index(const char* 
 ///          the connection and temporary table. Not thread-safe.
 std::unique_ptr<ISpatialIndex> make_postgis_geography_spheroid_spatial_index(
     const char* dsn = nullptr);
+
+/// @brief 【中】创建 S20 显式 PostGIS 持久化业务表空间索引后端；【EN】Create the S20 explicit
+///        PostGIS persistent business-table spatial-index backend.
+/// @param dsn 【中】libpq 连接串；nullptr 或空串时读取环境变量 `SPATIALAI_POSTGIS_DSN`。
+/// @param table 【中】持久化表名；nullptr 时读取环境变量 `SPATIALAI_POSTGIS_TABLE`（非空）
+///              否则使用默认 `spatialai_persistent_points`；非 nullptr 值必须是小写 ASCII
+///              标识符 `[a-z_][a-z0-9_]{0,57}`（最长 58，避免 `<table>_gist` 超 63 字节）且
+///              不能以 `pg_` 开头。非法表名直接返回 nullptr，不拼接未校验 SQL。
+/// @return 【中】成功建表/校验且数据库已安装 PostGIS 时返回 `name()=="postgis_persistent"`、
+///         `table_name()==table` 的持久化接口；未编译、缺少 DSN、连接失败、缺 PostGIS、表名
+///         非法或已有同名不兼容表时返回 nullptr。
+/// @details 【中】普通表结构 `(entry_id integer NOT NULL, x double precision NOT NULL, y double
+///          precision NOT NULL, geom geometry(Point, 0) NOT NULL)` + GiST 索引 `<table>_gist`；
+///          对象析构后表和行保留，同名重开读取现有行数并直接查询；`clear()` 只 TRUNCATE 行；
+///          `drop_table()` 显式删表并令对象失效。平面 SRID 0 查询语义与 `SpatialIndex` 一致。
+///          【EN】Regular table schema `(entry_id integer NOT NULL, x double precision NOT NULL, y
+///          double precision NOT NULL, geom geometry(Point, 0) NOT NULL)` plus a GiST index
+///          `<table>_gist`; rows survive destruction and reopening the same table reads the
+///          existing count and queries directly; `clear()` only TRUNCATEs rows; `drop_table()`
+///          explicitly drops the table and invalidates the object. Planar SRID 0 query semantics
+///          match `SpatialIndex`.
+std::unique_ptr<IPostGISPersistentIndex> make_postgis_persistent_spatial_index(
+    const char* dsn = nullptr, const char* table = nullptr);
 
 }  // namespace spatialai

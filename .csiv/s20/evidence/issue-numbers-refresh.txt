@@ -1,0 +1,9 @@
+After clang-format fix, the authoritative four-build matrix (.csiv/s20/run-matrix.sh) was rerun.
+Because it re-executes benchmarks, archived logs changed values, e.g. persistent-public.log:
+build_ms 2021.007411 -> 3485.143757, reopen_ms 22.758549 -> 25.638447,
+1deg P50 0.3552455 -> 0.39276, bbox P50 0.324323 -> 0.3487475, nearest P50 0.214694 -> 0.218548,
+while docs/ledger still cited the earlier matrix run.
+Fix: .csiv/s20/refresh-numbers.py refreshed all S20 docs + docs/value-ledger.json to the latest
+archived matrix logs, then scripts/value_dashboard.py regenerated docs/value-dashboard.md and
+--check passed (seams=5 l1_plus=3 l2_plus=2 seam_coverage=0.60 value_realization_rate=0.60
+criterion_registration_rate=1.00); final verify doc_audit=0.

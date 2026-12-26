@@ -874,6 +874,73 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
   `bench_spatial_index_postgis_spheroid` 与 S18/S17 回归保持 parity 判据不下降；若
   libpq/PostGIS/PROJ 主版本或 CI 服务镜像升级，复跑本地环境证据与 CI 作业。
 
+## D22 — PostGIS 持久化业务表后端与显式事务 API（S20，2026-12-26）
+
+- **背景**: S17/S18/S19 的 PostGIS 分支均为单连接 + 会话临时表（连接断开或进程退出即丢失），
+  `value-ledger.json` 中 `ISpatialIndex` gap 将「无持久化业务表/连接池/事务 API」列为下一步首项候选。
+  S20 预检实测（`.csiv/s20/evidence/env-versions.log`、`env-probe.log`、`env-explain.log`）：
+  PostgreSQL 16.16 + PostGIS 3.4.2 在线，普通表 `CREATE TABLE`/GiST/`BEGIN`/`ROLLBACK`/`COMMIT`
+  行为符合预期，持久化普通表 `s20_probe`（50,000 点）上 `ST_DWithin` 走
+  `Bitmap Index Scan on s20_probe_gist` + `geom && st_expand(...)`，KNN 走 `Index Scan using s20_probe_gist`。
+  S20 预登记判据：零依赖 143/143、全后端 `/WX` 154/154、Clang 143/143、ASan 143/143、全仓格式 0；
+  显式 `PostGISPersistent` 与 `make_postgis_persistent_spatial_index(dsn, table)`；公开 GeoNames
+  cities1000（135,233 城市、100 查询）上 `postgis_persistent_available=1
+  postgis_persistent_expected=1 reopen_count_ok=ok parity=ok availability_criterion=ok criterion=ok`，
+  不设速度阈值；`Auto` 与 S17/S18/S19 既有后端行为不变。
+- **Decision**:
+  1. **公开 API**：`SpatialIndexBackend` 新增 `PostGISPersistent`（名称 `postgis_persistent`）；新增
+     接口 `IPostGISPersistentIndex : public ISpatialIndex`（`table_name()`、`begin_transaction()`、
+     `commit_transaction()`、`rollback_transaction()`、`in_transaction()`、`pending_inserts()`、
+     `drop_table()`）与工厂 `make_postgis_persistent_spatial_index(const char* dsn = nullptr,
+     const char* table = nullptr)`；`dsn` 为空/`nullptr` 读 `SPATIALAI_POSTGIS_DSN`；`table` 为
+     `nullptr` 时读 `SPATIALAI_POSTGIS_TABLE`（非空）否则默认 `spatialai_persistent_points`；
+     `make_spatial_index(PostGISPersistent)` 调用该工厂；未编译、缺 DSN、非法表名、连接失败、
+     缺 PostGIS 扩展、同名表不兼容返回 `nullptr`；`Auto` 仍优先 `rtree` 否则 `flat`。
+  2. **表名校验**：仅允许小写 ASCII `[a-z_][a-z0-9_]{0,57}`（最长 58 字节，保证 `<table>_gist`
+     不超过 PostgreSQL 63 字节标识符上限），拒绝 `pg_` 前缀、空串、大写、数字开头、连字符、分号
+     等任何非白名单字符；非法表名直接返回 `nullptr`，不使用未经校验的 SQL 标识符。
+  3. **持久化语义**：普通表 `(entry_id integer NOT NULL, x double precision NOT NULL,
+     y double precision NOT NULL, geom geometry(Point,0) NOT NULL)` + `<table>_gist` GiST；
+     构造时 `CREATE TABLE IF NOT EXISTS`、列类型探测、`CREATE INDEX IF NOT EXISTS`、
+     `SELECT count(*)` 恢复 `size_`；析构保留表与行，同名重开直接查询/最近邻；`clear()` 仅
+     `TRUNCATE`；`drop_table()` `DROP TABLE IF EXISTS` 并释放连接失效。平面 SRID 0 查询语义与
+     `Flat` 一致（`ST_DWithin`/`ST_MakeEnvelope` GiST 候选 + C++ 闭区间精确过滤、`<->` KNN）。
+  4. **事务状态机**：`begin_transaction()` 执行 `BEGIN` 并快照 `size_`；事务内 `insert()` 缓冲，
+     显式/惰性 `build()` 通过 `COPY FROM STDIN` 写表并建 GiST 但不提交（事务内可见）；`commit_transaction()`
+     先刷 pending 再 `COMMIT`；`rollback_transaction()` 回滚、清 pending、恢复 `size_`；事务内
+     `clear()` 参与事务；无事务 `build()` 以单事务 `BEGIN`/`COPY`/GiST/`COMMIT` 自动提交；
+     失败安全回滚并保护后续查询，不抛异常。
+  5. **基准与 CI**：新增 `bench_spatial_index_postgis_persistent`（GeoNames cities1000、100 查询），
+     每次使用合法唯一表名并在结束 `drop_table()`；输出 `built_rows`、`insert_ms`、`finalize_ms`、
+     `build_ms`、`reopen_ms`、`reopened_rows`、`dropped` 与各查询 P50/P85/P95，门控
+     `postgis_persistent_available`、`reopen_count_ok`、`parity`、`availability_criterion`、`criterion`；
+     CI `postgis-backend` 作业新增持久化基准步骤与 `postgis-persistent-benchmark.txt` artifact，
+     作业总数维持 12。
+  6. **边界**：不实现连接池；不将持久化/事务扩展到 `PostGISGeography`/`PostGISGeographySpheroid`
+     （二者及 S17 `PostGIS` 保持临时表语义）；不实现 geography 持久化/完整函数面；不新增第二公开
+     真实数据集；不改 `Auto`；不做版本 bump；`ISpatialIndex` 维持 **L2**。
+- **Alternatives**: (a) 直接复用 `PostGIS` 并把临时表改为普通表——破坏 S17 会话隔离语义与既有基准，
+  否决；(b) 只提供表名参数不做白名单校验——存在 SQL 标识符注入风险，否决；(c) 增加连接池——超出本轮
+  非目标且带来生命周期/线程安全复杂度，否决；(d) 事务内 `insert()` 立即逐行 INSERT——失去批处理
+  COPY 收益且回滚语义复杂，否决（保留本地缓冲 + `build()` 刷表）；(e) 无事务 `build()` 不包事务——
+  中途失败留下半表状态，否决；(f) 为持久化基准设速度阈值——普通表 WAL 写与 TCP 开销受本机负载影响，
+  预登记明确不设速度阈值、如实披露，否决。
+- **Consequences**: 零依赖 138→143、全后端 149→154（新增 5 项持久化/事务用例）；四套构建
+  143/143、154/154、143/143、143/143，全仓格式 0。公开 GeoNames 持久化基准
+  `postgis_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok`
+  （`.csiv/s20/evidence/persistent-public.log`）：build 3485.144 ms（insert 0.856 + finalize 2020.151），
+  销毁后同名重开 `reopen_ms=25.638`、`reopened_rows=135233`、`dropped=1`；1° 半径 P50 0.3552 ms、
+  2° bbox P50 0.3243 ms、nearest P50 0.2147 ms（命中均值 217.65 / 263.82，parity=ok）；对照 Flat
+  0.1026 / 0.1144 / 0.0998 ms，如实披露慢于进程内 Flat 约 2.0–3.8×；零依赖/无 DSN `available=0
+  expected=0 reopen_count_ok=ok parity=ok criterion=ok`。S18 球面、S19 椭球、S17 平面、S16 RStarTree
+  与旧合成 `bench_spatial_index`（Auto/RTree 仍 `rtree`）均不回退；报告
+  [s20-postgis-persistent-txn-report.md](s20-postgis-persistent-txn-report.md)。限制：单连接、无连接池、
+  持久化/事务仅覆盖平面 `PostGISPersistent`、geography 仍为临时表、仍仅 GeoNames 一个公开数据集。
+- **Revisit trigger**: 引入连接池、把持久化/事务扩展到 geography 两后端、扩展第二公开真实数据集
+  （OSM POI）、改变 `Auto` 或评估 libspatialindex 外部 bulk-load 时，必须另开 ADR 并复跑
+  `bench_spatial_index_postgis_persistent` 与 S19/S18/S17 回归保持 parity 判据不下降；若
+  libpq/PostgreSQL/PostGIS 主版本或 CI 服务镜像升级，复跑本地环境证据与 CI 作业。
+
 ---
 
 ## 决断对现有计划的影响

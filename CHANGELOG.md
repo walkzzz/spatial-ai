@@ -364,6 +364,47 @@ All notable changes to this project are documented here. The format follows
   build/modules/roadmap/sprints/testing-system/README/CHANGELOG/ledger/dashboard and process
   overview updated; evidence in `.csiv/s19/`.
 
+- S20: PostGIS persistent business-table backend with explicit transactions (`ISpatialIndex` stays
+  **L2**, planar durable table / reopen / transaction-API gap closed for `PostGISPersistent`) — new
+  explicit `SpatialIndexBackend::PostGISPersistent` (`name()=="postgis_persistent"`) and
+  `make_postgis_persistent_spatial_index(const char* dsn=nullptr, const char* table=nullptr)`
+  (empty `dsn` reads `SPATIALAI_POSTGIS_DSN`; `table==nullptr` reads `SPATIALAI_POSTGIS_TABLE` else
+  defaults to `spatialai_persistent_points`; table names restricted to lowercase ASCII
+  `[a-z_][a-z0-9_]{0,57}` max 58 bytes and never `pg_`-prefixed; invalid/missing DSN, zero-dependency
+  builds and incompatible existing tables return `nullptr`; `Auto` still never selects any PostGIS
+  branch). New `IPostGISPersistentIndex : public ISpatialIndex` with `table_name()`,
+  `begin_transaction()`, `commit_transaction()`, `rollback_transaction()`, `in_transaction()`,
+  `pending_inserts()` and `drop_table()`. `PostGISSpatialIndex` now supports a durable ordinary table
+  `(entry_id integer, x double precision, y double precision, geom geometry(Point,0))` plus
+  `<table>_gist` GiST index: construction creates/validates the table and index and restores `size_`
+  with `SELECT count(*)`; destruction keeps the table and rows, so reopening the same name queries
+  existing data directly (`clear()` truncates, `drop_table()` drops and invalidates). Explicit
+  transaction state machine: `begin_transaction()` snapshots `size_`; inserts stay buffered,
+  `build()` (explicit or lazy) COPYs and indexes inside the open transaction without committing,
+  `commit_transaction()` flushes pending then commits, `rollback_transaction()` restores rows and
+  `size_`, `clear()` participates in the active transaction, plain `build()` commits in one
+  BEGIN/COPY/index/COMMIT transaction, and failures roll back safely without throwing. 5 new tests
+  (`postgis_persistent_backend_selection`, `postgis_persistent_matches_reference`,
+  `postgis_persistent_survives_reopen`, `postgis_persistent_transactions`,
+  `postgis_persistent_invalid_inputs`); builds: zero-dependency 143/143 (`PostGIS=OFF`, benchmarks
+  ON), PostGIS+Ceres+GTSAM+libspatialindex `/WX` 154/154 (DSN set), Clang 18+PostGIS 143/143,
+  ASan/UBSan+PostGIS 143/143; clang-format clean. New `bench_spatial_index_postgis_persistent` on
+  pinned GeoNames cities1000 (135,233 cities, 100 queries) with unique legal tables and final
+  `drop_table()`: `postgis_persistent_available=1 postgis_persistent_expected=1 reopen_count_ok=ok
+  parity=ok availability_criterion=ok criterion=ok`, build 3485.144 ms (insert 0.856 + finalize
+  2020.151), reopen `reopen_ms=25.638` with `reopened_rows=135233`, 1° radius P50 0.39276 ms (hits
+  217.65), 2° bbox P50 0.3487475 ms (hits 263.82), nearest P50 0.218548 ms vs Flat 0.1039595 /
+  0.116592 / 0.10724 ms (honestly ~2.0–3.8× slower over local TCP + WAL; no speed criterion
+  pre-registered and no speed claim). Zero-dependency/no-DSN run prints
+  `postgis_persistent_available=0 postgis_persistent_expected=0 reopen_count_ok=ok parity=ok
+  availability_criterion=ok criterion=ok`; S19 spheroid, S18 spherical geography, S17 planar PostGIS,
+  S16 RStarTree public benchmarks and legacy synthetic `bench_spatial_index` (`Auto`/`RTree` remain
+  `rtree`) do not regress. CI `postgis-backend` job adds the persistent benchmark step and
+  `postgis-persistent-benchmark.txt` artifact (12 jobs total). Report
+  `docs/s20-postgis-persistent-txn-report.md`, ADR D22, environment-matrix section 24,
+  build/modules/roadmap/sprints/testing-system/README/README.zh-CN/ledger/dashboard and process
+  overview updated; evidence in `.csiv/s20/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

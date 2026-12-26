@@ -114,6 +114,16 @@ auto rstar = make_spatial_index(SpatialIndexBackend::RStarTree);  // nullptr if 
 auto postgis = make_spatial_index(SpatialIndexBackend::PostGIS);  // DSN in SPATIALAI_POSTGIS_DSN
 auto geog = make_spatial_index(SpatialIndexBackend::PostGISGeography);  // lon/lat degrees, metre spherical radius/nearest (S18)
 auto spheroid = make_spatial_index(SpatialIndexBackend::PostGISGeographySpheroid);  // WGS84 ellipsoid use_spheroid=true metre radius/nearest (S19)
-ISpatialIndex& backend = *index;  // H3 uses its own spherical seam; PostGIS/PostGISGeography/PostGISGeographySpheroid are explicit
+// S20: durable ordinary table + explicit transactions; table name ASCII whitelist, default spatialai_persistent_points
+std::unique_ptr<IPostGISPersistentIndex> persisted =
+    make_postgis_persistent_spatial_index(dsn, "my_points");
+if (persisted) {
+  persisted->begin_transaction();
+  persisted->insert(1, {116.4, 39.9});
+  persisted->build();          // COPY inside the open transaction, not committed yet
+  persisted->commit_transaction();  // or rollback_transaction() restores rows and size
+  // after destruction, reopening the same table name queries existing rows; drop_table() cleans up
+}
+ISpatialIndex& backend = *index;  // H3 uses its own spherical seam; PostGIS/PostGISGeography/PostGISGeographySpheroid/PostGISPersistent are explicit
 auto cities = load_geonames_cities("benchmarks/data/cities1000.txt");  // S12: GeoNames TSV parser
 ```

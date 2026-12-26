@@ -1,0 +1,9 @@
+health=1.0 completeness=0.15 classification=healthy
+mode=enforce policy=listed verdict=pass enforce_gates=['min_health', 'min_pass_rate']
+failed=[] blocking=[] exempted=[] unknown=['min_diff_coverage', 'max_escape_rate', 'max_feedback_minutes', 'max_flaky_rate']
+  min_pass_rate          actual=1.0    op=>= th=1.0   status=pass    enforced=True
+  min_diff_coverage      actual=None   op=>= th=0.8   status=unknown enforced=False
+  max_escape_rate        actual=None   op=<= th=0.08  status=unknown enforced=False
+  max_feedback_minutes   actual=None   op=<= th=10    status=unknown enforced=False
+  max_flaky_rate         actual=None   op=<= th=0.02  status=unknown enforced=False
+  min_health             actual=1.0    op=>= th=0.18  status=pass    enforced=True

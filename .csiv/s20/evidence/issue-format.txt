@@ -1,0 +1,12 @@
+S20 VERIFY run 1 (exit 1) excerpts:
+format_lines=151
+=== doc audit ===
+report refs checked: 11 files
+DOC AUDIT FAILED:
+ - format-check.log missing or non-empty
+verify-summary.txt: format=1 doc_audit=1
+Root cause: modules/gis/include/spatialai/gis/index.hpp, modules/gis/src/spatial_index_backends.cpp,
+tests/test_gis.cpp and benchmarks/bench_spatial_index_postgis_persistent.cpp were not passed through
+clang-format after S20 edits.
+Fix: clang-format -i on the four S20 C++ files; full four-build matrix rebuilt/retested; verify run 2
+reported format_lines=0, doc_audit=0, format=0.

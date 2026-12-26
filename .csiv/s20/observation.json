@@ -1,0 +1,6 @@
+{
+  "sprint": "S20-POSTGIS-PERSISTENT-TXN",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s20/evidence/s20-postgis-tests.log 154/154; s20-zero-bench-tests.log 143/143; s20-clang-tests.log 143/143; s20-asan-tests.log 143/143; ci-tests.log 143/143; verify-postgis-tests.log 154/154",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

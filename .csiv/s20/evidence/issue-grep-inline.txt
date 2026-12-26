@@ -1,0 +1,13 @@
+S20 VERIFY run 1 (exit 1) excerpts:
+=== fresh S20 PostGISPersistent public benchmark (DSN set) ===
+persistent_bench_rc=1
+... persistent_backend=postgis_persistent ... dropped=1 ... criterion=ok
+=== fresh legacy synthetic benchmark (PostGIS build, Auto/RTree) ===
+legacy_bench_rc=1
+backend=flat points=100000 queries=200 build_ms=2.17891 ...
+backend=rtree points=100000 queries=200 build_ms=4228.99 ...
+parity=ok
+Root cause: verify.sh used grep -qx (whole-line equality) for tokens that appear inline on lines with
+other fields: dropped=1 on persistent_backend line, backend=flat / backend=rtree on backend lines.
+Fix: use grep -q for those inline tokens while keeping grep -qx for standalone tokens; verify run 2
+reported persistent_bench=0 legacy_bench=0 and all verify-summary entries 0.

@@ -1,0 +1,39 @@
+== CSIV doctor v1.20 skill=/mnt/d/forWorkbuddy/spatial-ai/.csiv/tools/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering root=/mnt/d/forWorkbuddy/spatial-ai ==
+-- Python 可用
+Python 3.12.3
+   ok
+-- bash 可用
+   ok
+-- Python 探测: /usr/bin/python3
+Python 3.12.3
+-- 平台: Linux
+-- SKILL.md 存在
+   ok
+-- gate.sh 存在
+   ok
+-- doctor.sh 存在
+   ok
+-- heal.sh 存在
+   ok
+-- 自愈引擎存在
+   ok
+-- 自愈基线存在
+   ok
+-- 自愈基线副本齐全
+   ok
+-- check_traceability.py
+   ok
+-- check_state_commands.py
+   ok
+-- collect_evidence.sh
+   ok
+-- state.json 模板存在
+   ok
+-- references 目录非空
+   ok
+-- state.json 可解析
+   ok
+-- 基线与文件一致性
+   ok
+-- 项目 assets/state.json 未初始化（告警，不阻断）
+DOCTOR PASS

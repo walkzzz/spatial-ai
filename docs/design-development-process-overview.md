@@ -1,8 +1,8 @@
 # SpatialAI 设计开发过程概要
 
 - 仓库：`spatial-ai`（C++17 空间智能框架，`walkzzz/spatial-ai`）
-- 维护方式：按 CSIV（受控规格—实现—验证工程）以 Sprint 为单位小步闭环，S0–S16 连续演进
-- 更新日期：2026-12-26（S16 收口）
+- 维护方式：按 CSIV（受控规格—实现—验证工程）以 Sprint 为单位小步闭环，S0–S20 连续演进
+- 更新日期：2026-12-26（S20 收口）
 
 ## 1. 项目定位与总体架构
 
@@ -17,7 +17,7 @@ SpatialAI 将空间智能拆成可替换的“接缝（seam）”，用同一套
 - **模块**：`core`、`geometry`、`perception`、`reasoning`、`reconstruction`、`generation`、`slam`、`gis`、`embodied`，共 9 个核心模块与 5 个主接缝；应用、示例、测试、基准与绑定位于仓库根级 `apps/`、`examples/`、`tests/`、`benchmarks/`、`bindings/`；
 - **五接缝**：`RadianceField`、`Generator`、`NavigationPolicy`、`PoseGraphSolver`、`ISpatialIndex`，另有球面接缝 `ISphericalIndex`；
 - **可选依赖**：`SPATIALAI_WITH_CERES`、`GTSAM`、`SPATIALINDEX`、`H3`、`Eigen`、`OpenCV`、`Open3D`、`pybind11`，由工厂在运行时按能力选择，未编译时显式后端返回 `nullptr`、`Auto` 回退到零依赖实现；
-- **文档规范**：公开 API 采用中英双语三级注释，设计决策写入 `docs/decisions.md`（D0–D18），每轮验证与环境版本写入 `docs/environment-matrix.md`。
+- **文档规范**：公开 API 采用中英双语三级注释，设计决策写入 `docs/decisions.md`（D0–D22），每轮验证与环境版本写入 `docs/environment-matrix.md`。
 
 ## 2. 工程控制方法：双环 + CSIV 五反馈环
 
@@ -50,7 +50,7 @@ INIT → DISCOVER → SPECIFY → PLAN → TASK → RED → GREEN → REFACTOR
 5. `.csiv/sXX/执行报告.md` 与 `docs/sXX-*-report.md`：结果、限制与复现命令；
 6. 代码、测试、README、CHANGELOG、ADR、roadmap、sprints、environment-matrix、台账、看板同步更新并提交。
 
-## 3. S0–S19 演进概要
+## 3. S0–S20 演进概要
 
 | Sprint | 主题 | 主要交付与意义 |
 |---|---|---|
@@ -73,8 +73,9 @@ INIT → DISCOVER → SPECIFY → PLAN → TASK → RED → GREEN → REFACTOR
 | S17 | PostGIS 客户端后端 | WSL 安装 PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev；`SPATIALAI_WITH_POSTGIS` 探测与显式 `SpatialIndexBackend::PostGIS`（libpq 连接 + 临时表 + `COPY` + GiST）；公开 GeoNames 基准 `postgis_available=1 parity=ok criterion=ok`；CI 新增真实服务作业；`ISpatialIndex` 维持 L2 |
 | S18 | PostGIS geography 测地后端 | 显式 `PostGISGeography`/`make_postgis_geography_spatial_index`（`spatialai_geo_points`，`geom`/`geog` 双 GiST；radius 米制球面 `R=6371008.8 m`，bbox 用 `geom && ST_MakeEnvelope`，nearest geography `<->` + Haversine）；公开 GeoNames 测地基准 `postgis_geography_available=1 parity=ok criterion=ok`；测试 134/145；`ISpatialIndex` 维持 L2 |
 | S19 | PostGIS geography WGS84 椭球后端 | 显式 `PostGISGeographySpheroid`/`make_postgis_geography_spheroid_spatial_index`（复用 `spatialai_geo_points`；radius 用 `ST_DWithin(...,true)` 候选 + C++ Vincenty 闭区间，bbox 沿用 geom 路径，nearest 用 `<->` 球面上界 + `ST_DWithin(...,true)` 候选 + C++ Vincenty 取最小）；公开 GeoNames 椭球基准 `postgis_geography_spheroid_available=1 parity=ok criterion=ok`；测试 138/149；`ISpatialIndex` 维持 L2 |
+| S20 | PostGIS 持久化业务表 + 显式事务 | 显式 `PostGISPersistent` 与 `IPostGISPersistentIndex`（`postgis_persistent`，普通表 + GiST、ASCII 表名白名单、析构保留/同名重开、`begin/commit/rollback`、`pending_inserts`/`drop_table`）；公开 GeoNames 持久化基准 `postgis_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok`（build 3485 ms、reopen 25.6 ms、P50 0.393/0.349/0.219 ms）；测试 143/154；`ISpatialIndex` 维持 L2 |
 
-## 4. 单轮设计开发流程（以 S16 为例，S17/S18/S19 补充见 §4.5/§4.6/§4.7）
+## 4. 单轮设计开发流程（以 S16 为例，S17/S18/S19/S20 补充见 §4.5/§4.6/§4.7/§4.8）
 
 ### 4.1 预检与选题
 
@@ -138,30 +139,40 @@ INIT → DISCOVER → SPECIFY → PLAN → TASK → RED → GREEN → REFACTOR
 6. **CI 与收口**：在现有 `postgis-backend` 作业增加椭球基准步骤（grep `postgis_geography_spheroid_available=1`、`parity=ok`、`criterion=ok`）与 `postgis-spheroid-benchmark.txt` artifact（作业总数维持 12）；写 `s19-postgis-geography-spheroid-report.md`、D21、environment-matrix §23、build/过程概要文档，更新 roadmap/sprints/testing-system/README/CHANGELOG/ledger/dashboard，跑 `verify.sh`、CSIV 问题/复盘/度量，提交并等 CI 连续两绿。
 7. **诚实结论**：公开椭球基准 `postgis_geography_spheroid_available=1 parity=ok criterion=ok`，构建约 1.82 s（insert 0.870 + finalize 1818.240 ms），查询 P50：100 km 0.894 ms、500 km 4.567 ms、bbox 0.409 ms、nearest 0.660 ms；预登记未设速度阈值，与进程内 Flat 的对照不在本基准范围，不宣称速度优势。
 
+## 4.8 S20 补充：在平面 PostGIS 上接持久化业务表与显式事务
+
+1. **预检与选题**：同步并复检 CSIV 私有副本（自动升级 1.36.0 → 1.38.0，完整重读 456 行 `SKILL.md`，doctor PASS，成熟度 M1）；从 value-ledger `ISpatialIndex.next_action` 首项「持久化业务表/连接池/事务 API」选题；用 `psql` 实测普通表 DDL/GiST、事务内插入与回滚、`ST_DWithin`/KNN 的 `EXPLAIN`（`s20_probe_gist` + `st_expand`），先确认真实库语义再实现。
+2. **规格与预登记**：`C1` 零依赖 143、全后端 `/WX` 154、Clang 143、ASan 143 与全仓格式 0；`C2` 表名白名单 `[a-z_][a-z0-9_]{0,57}` 拒绝 `pg_` 前缀/大写/分号/空串/数字开头/超长，非法/缺 DSN/零依赖返回 `nullptr`；`C3` 持久化表结构 + GiST、析构保留、同名重开恢复 `size_`、`clear()` TRUNCATE、`drop_table()` DROP；`C4` 事务 `begin/commit/rollback` 状态机、事务内 `insert` 缓冲/`build` 不提交、回滚恢复行与 `size_`、事务内 `clear` 参与事务、无事务 `build()` 单事务提交、失败不抛异常；`C5` 公开 GeoNames 持久化基准 `postgis_persistent_available=1 postgis_persistent_expected=1 reopen_count_ok=ok parity=ok availability_criterion=ok criterion=ok`，不设速度阈值；零依赖/无 DSN `available=0 expected=0 reopen_count_ok=ok parity=ok criterion=ok`；`C6` S18/S19/S17/S16/旧合成基准回归不回退；`C7` CI 连续两绿与文档/台账/verify 全链。
+3. **TDD 先行**：先向 `tests/test_gis.cpp` 追加 5 个持久化用例（选择/参考 parity/重开存活/事务/非法输入）与 `make_fresh_persistent_table`、`set_gis_test_env` 辅助；旧构建 RED（`PostGISPersistent` 不是 `SpatialIndexBackend` 成员、`IPostGISPersistentIndex`/`make_postgis_persistent_spatial_index` 未声明，`red-build.log`）；实现后同构建 154/154 转绿。
+4. **实现**：`index.hpp` 增加枚举、`IPostGISPersistentIndex` 接口与工厂（三级注释）；`PostGISSpatialIndex` 参数化为临时/持久化两种模式：`is_valid_persistent_table_name` 白名单校验、持久化 `ensure_table`（`CREATE TABLE/INDEX IF NOT EXISTS` + 列类型探测 + `count(*)` 恢复 `size_`）、`build()` 在事务内 COPY 但延迟提交、事务快照 `tx_saved_size_` 与 `pending_` 缓冲、`commit/rollback` 失败安全回滚、`clear`/`drop_table` 语义；`Auto` 与 S17/S18/S19 不变。
+5. **公开基准与矩阵**：`bench_spatial_index_postgis_persistent` 在 GeoNames cities1000（135,233 城市、100 查询）上测首次 insert/build、销毁后同名重开 `reopen_ms` 与 `reopened_rows`、1° 半径/2° bbox/nearest 对 Flat parity，结束 `drop_table()`；四套构建全绿（143/154/143/143），全仓格式 0；S18 球面、S19 椭球、S17 平面、S16 RStarTree、旧合成基准均回归 `ok`。
+6. **CI 与收口**：在 `postgis-backend` 作业新增持久化基准步骤（grep `postgis_persistent_available=1`、`reopen_count_ok=ok`、`parity=ok`、`criterion=ok`）与 `postgis-persistent-benchmark.txt` artifact（作业总数维持 12）；写 `s20-postgis-persistent-txn-report.md`、D22、environment-matrix §24、build/modules/过程概要，更新 roadmap/sprints/testing-system/README/README.zh/CHANGELOG/ledger/dashboard，跑 `verify.sh`、CSIV 问题/复盘/度量，提交并等 CI 连续两绿。
+7. **诚实结论**：公开持久化基准 `postgis_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok`，构建约 3.49 s（insert 0.856 + finalize 2020.151 ms）、重开 25.638 ms、`reopened_rows=135233`；1° 半径 P50 0.393 ms、2° bbox 0.349 ms、nearest 0.219 ms（Flat 0.104/0.117/0.107 ms），如实披露慢于进程内 Flat 约 2.0–3.8×；普通表 WAL 写使构建慢于临时表（约 0.82 s），不设速度阈值、不宣称速度优势。
+
 ## 5. 验证与发布门禁
 
 每轮收口至少包含：
 
-1. **五套本地构建与测试**：双后端（Ceres+GTSAM+libspatialindex，`/WX`）、GTSAM-only、零依赖+bench、Clang 18 零依赖+bench、ASan/UBSan；
+1. **本地构建与测试矩阵**：PostGIS+全可选（Ceres+GTSAM+libspatialindex，`/WX`）、零依赖+bench（`/WX`）、Clang 18+PostGIS（`/WX`）、ASan/UBSan+PostGIS；
 2. **真实公开基准复跑**：固定 SHA-256 的 GeoNames cities1000（`scripts/fetch_geonames_global.sh --verify-only`），权威日志与 `verify.sh` 复跑记录并披露波动；
-3. **`verify.sh` 全链**：质量度量自检 → ci preset 配置/构建/ctest/测试 → 真实 JUnit 质量报告 → 价值看板 `--check` → 文档审计 → 全仓 clang-format → 数据集校验 → 双后端与零依赖基准；
-4. **文档同步与审计**：本报告、D21、roadmap/sprints/testing-system/environment-matrix/README/CHANGELOG/ledger/dashboard 同步，文档审计脚本检查残留旧计数与链接；
+3. **`verify.sh` 全链**：质量度量自检 → ci preset 配置/构建/ctest/测试 → PostGIS 全量测试 → 真实 JUnit 质量报告 → 价值看板 `--check` → 全仓 clang-format → 文档审计 → 数据集校验 → 新鲜持久化/零依赖持久化/S18/S17/S16/旧合成基准复跑；
+4. **文档同步与审计**：本报告、D22、roadmap/sprints/testing-system/environment-matrix/README/CHANGELOG/ledger/dashboard 同步，文档审计脚本检查残留旧计数与链接；
 5. **CSIV 复盘与度量**：记录新发现问题、关闭并写明沉淀物、生成复盘报告与 `metrics.json`（数据不足如实写 `insufficient-data`）；
-6. **提交与 CI**：主提交 + 证据/报告提交，推送后等待 CI 连续两次全绿（含 `postgis-backend` 作业的椭球基准通过）。
+6. **提交与 CI**：主提交 + 证据/报告提交，推送后等待 CI 连续两次全绿（含 `postgis-backend` 作业的持久化基准通过）。
 
-## 6. 当前状态与后续路线（S19 收口时）
+## 6. 当前状态与后续路线（S20 收口时）
 
-- **已完成**：`ISpatialIndex` 维持 L2，S17 接入真实 PostGIS 平面后端，S18 新增显式 `PostGISGeography` SRID 4326 球面测地后端，S19 新增显式 `PostGISGeographySpheroid` WGS84 椭球 `use_spheroid=true` 后端（复用 `spatialai_geo_points` 双 GiST 临时表，radius `ST_DWithin(...,true)` 候选 + C++ Vincenty 闭区间，bbox 沿用 geom 路径，nearest `<->` 球面上界 + `ST_DWithin(...,true)` 候选 + C++ Vincenty 取最小；公开 GeoNames 椭球基准 `postgis_geography_spheroid_available=1 parity=ok criterion=ok`）；`RStarTree` 维持自适应分桶；四套构建全绿（138/149/138/138），CI `postgis-backend` 作业覆盖平面、球面与椭球基准；
+- **已完成**：`ISpatialIndex` 维持 L2；S17 接入真实 PostGIS 平面后端，S18 新增显式 `PostGISGeography` SRID 4326 球面测地后端，S19 新增显式 `PostGISGeographySpheroid` WGS84 椭球 `use_spheroid=true` 后端，S20 新增显式 `PostGISPersistent` 持久化普通表后端与 `IPostGISPersistentIndex` 显式事务/批处理 API（表名 ASCII 白名单、析构保留/同名重开、`begin/commit/rollback`、`pending_inserts`/`drop_table`；公开 GeoNames 持久化基准 `postgis_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok`）；`RStarTree` 维持自适应分桶；四套构建全绿（143/154/143/143），CI `postgis-backend` 作业覆盖平面、球面、椭球与持久化基准；
 - **仍保留的 gap**：
-  1. PostGIS/PostGISGeography/PostGISGeographySpheroid 后端仅临时表 + 单连接，无持久化业务表、连接池、事务 API；
+  1. 连接池未实现；`PostGIS`/`PostGISGeography`/`PostGISGeographySpheroid` 仍为会话临时表 + 单连接（持久化/事务仅覆盖平面 `PostGISPersistent`）；
   2. geography 未实现完整 PostGIS 函数面；椭球模式仅覆盖 `within_radius` 与 `nearest` 的 `use_spheroid=true` 距离口径；
-  3. PostGIS 平面查询慢于进程内 Flat 约 2.1–4.7×、构建约 0.73–0.97 s；球面 geography 构建约 1.58–1.63 s、椭球约 1.82 s（均如实披露）；
+  3. PostGIS 平面查询慢于进程内 Flat 约 2.1–4.7×、构建约 0.73–0.97 s；持久化普通表构建约 3.49 s、重开约 25.6 ms、查询慢于 Flat 约 2.0–3.8×；球面 geography 构建约 1.58–1.63 s、椭球约 1.82 s（均如实披露）；
   4. 公开真实数据集仍仅 GeoNames cities1000 一个（米制 ×10,000 套件是同一数据缩放，不冒充第二数据集）；
-  5. `Auto`/`RTree` 仍为点级 `rtree`，不自动切换到 `RStarTree` 或 PostGIS/PostGISGeography/PostGISGeographySpheroid；
+  5. `Auto`/`RTree` 仍为点级 `rtree`，不自动切换到 `RStarTree` 或 PostGIS/PostGISGeography/PostGISGeographySpheroid/PostGISPersistent；
   6. 未引入 libspatialindex `createAndBulkLoadNewRTree` 外部流式 bulk-load；
   7. 最近邻并列允许返回任意等距条目（契约如此，基准按最小距离/距离容差 parity）；
   8. `RadianceField` / `Generator` / `NavigationPolicy` 的真实后端仍待 Phase 4 继续推进。
-- **下一步候选**：持久化业务表/连接池/事务 API；第二公开真实数据集（如 OSM POI）；评估完整 geography 函数面；评估 bulk-load API；继续推进其他接缝的 L1 价值兑现。
+- **下一步候选**：连接池与生命周期管理；将持久化/事务扩展到 geography 两后端；第二公开真实数据集（如 OSM POI）；评估完整 geography 函数面；评估 bulk-load API；继续推进其他接缝的 L1 价值兑现。
 
 ## 7. 复现入口
 
@@ -214,6 +225,15 @@ cmake -S . -B build/s19-postgis -G Ninja -DCMAKE_BUILD_TYPE=Release \
 cmake --build build/s19-postgis -j
 ./build/s19-postgis/tests/spatialai_tests
 ./build/s19-postgis/benchmarks/bench_spatial_index_postgis_spheroid benchmarks/data/cities1000.txt 100
+# S20 PostGISPersistent：同一数据库，构建、测试与公开持久化基准
+cmake -S . -B build/s20-postgis -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_WITH_SPATIALINDEX=ON \
+  -DSPATIALAI_WITH_CERES=ON -DSPATIALAI_WITH_GTSAM=ON \
+  -DSPATIALAI_WITH_H3=OFF -DSPATIALAI_WITH_OPENCV=OFF -DSPATIALAI_WITH_OPEN3D=OFF
+cmake --build build/s20-postgis -j
+./build/s20-postgis/tests/spatialai_tests
+./build/s20-postgis/benchmarks/bench_spatial_index_postgis_persistent benchmarks/data/cities1000.txt 100
 ```
 
-相关文档：`docs/s19-postgis-geography-spheroid-report.md`、`docs/s18-postgis-geography-report.md`、`docs/s17-postgis-backend-report.md`、`docs/s16-rstar-adaptive-report.md`、`docs/s15-rstar-l2-report.md`、`docs/decisions.md`（D17–D21）、`.csiv/s19/规格卡.md`、`.csiv/s19/执行报告.md`。
+相关文档：`docs/s20-postgis-persistent-txn-report.md`、`docs/s19-postgis-geography-spheroid-report.md`、`docs/s18-postgis-geography-report.md`、`docs/s17-postgis-backend-report.md`、`docs/s16-rstar-adaptive-report.md`、`docs/s15-rstar-l2-report.md`、`docs/decisions.md`（D17–D22）、`.csiv/s20/规格卡.md`、`.csiv/s20/执行报告.md`。

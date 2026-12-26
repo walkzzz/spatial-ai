@@ -1,0 +1,20 @@
+[0/2] Re-checking globbed directories...
+[1/19] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/index.cpp.o
+[2/19] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o
+[3/19] Linking CXX static library modules/gis/libspatialai_gis.a
+[4/19] Building CXX object benchmarks/CMakeFiles/bench_spatial_index.dir/bench_spatial_index.cpp.o
+[5/19] Linking CXX executable benchmarks/bench_spherical_index_dataset
+[6/19] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis.dir/bench_spatial_index_postgis.cpp.o
+[7/19] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_dataset.dir/bench_spatial_index_dataset.cpp.o
+[8/19] Linking CXX executable apps/spatialai_cli/spatialai_cli
+[9/19] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_geography.dir/bench_spatial_index_postgis_geography.cpp.o
+[10/19] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_persistent.dir/bench_spatial_index_postgis_persistent.cpp.o
+[11/19] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_spheroid.dir/bench_spatial_index_postgis_spheroid.cpp.o
+[12/19] Linking CXX executable benchmarks/bench_spatial_index
+[13/19] Linking CXX executable benchmarks/bench_spatial_index_postgis
+[14/19] Linking CXX executable benchmarks/bench_spatial_index_dataset
+[15/19] Linking CXX executable benchmarks/bench_spatial_index_postgis_persistent
+[16/19] Linking CXX executable benchmarks/bench_spatial_index_postgis_geography
+[17/19] Linking CXX executable benchmarks/bench_spatial_index_postgis_spheroid
+[18/19] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+[19/19] Linking CXX executable tests/spatialai_tests
