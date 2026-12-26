@@ -11,7 +11,7 @@ new_history = [{
     "task_id": "S21-POSTGIS-CONNECTION-POOL",
     "commit": commit,
     "report": ".csiv/s21/执行报告.md",
-    "counts": {"blocker": 0, "major": 0, "minor": 2, "nit": 1},
+    "counts": {"blocker": 0, "major": 1, "minor": 2, "nit": 1},
 }] + prev_history
 
 st.update({
@@ -239,9 +239,9 @@ st.update({
             "p": 1.0,
             "h": None,
             "missing": ["c", "d", "e", "tau", "tfb", "f"],
-            "loop_value_rate": 0.4286,
-            "loop_value_closed": 98,
-            "loop_value_asseted": 42,
+            "loop_value_rate": 0.4343,
+            "loop_value_closed": 99,
+            "loop_value_asseted": 43,
             "note": "只采集到通过率 p=1.0；diff coverage / defect density / escape rate / MTTR / feedback / flaky 未采集，不填 0 不估造",
         },
         "summary": ".csiv/s21/evidence/verify-summary.txt",
@@ -255,13 +255,13 @@ st.update({
         "note": "CI 结果待提交推送后回填",
     },
     "retro": {
-        "issues_total": 98,
+        "issues_total": 99,
         "issues_open": 0,
-        "issues_closed": 98,
-        "counts": {"blocker": 0, "major": 23, "minor": 58, "nit": 17},
-        "round_new": {"blocker": 0, "major": 0, "minor": 2, "nit": 1},
+        "issues_closed": 99,
+        "counts": {"blocker": 0, "major": 24, "minor": 58, "nit": 17},
+        "round_new": {"blocker": 0, "major": 1, "minor": 2, "nit": 1},
         "blocking": False,
-        "iterations_proposals": 29,
+        "iterations_proposals": 30,
         "applied": 0,
     },
     "retrospective": {

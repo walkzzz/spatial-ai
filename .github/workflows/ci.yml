@@ -375,7 +375,7 @@ jobs:
           set -o pipefail
           ./build-postgis/benchmarks/bench_spatial_index_postgis_pool | tee postgis-pool-benchmark.txt
           grep -qx 'postgis_pool_available=1' postgis-pool-benchmark.txt
-          grep -qx 'pool_created=1' postgis-pool-benchmark.txt
+          grep -q 'pool_created=1' postgis-pool-benchmark.txt
           grep -qx 'temp_isolation_ok=ok' postgis-pool-benchmark.txt
           grep -qx 'pool_reuse_ok=ok' postgis-pool-benchmark.txt
           grep -qx 'parity=ok' postgis-pool-benchmark.txt

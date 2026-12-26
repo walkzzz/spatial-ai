@@ -254,9 +254,9 @@
         "tfb",
         "f"
       ],
-      "loop_value_rate": 0.4286,
-      "loop_value_closed": 98,
-      "loop_value_asseted": 42,
+      "loop_value_rate": 0.4343,
+      "loop_value_closed": 99,
+      "loop_value_asseted": 43,
       "note": "只采集到通过率 p=1.0；diff coverage / defect density / escape rate / MTTR / feedback / flaky 未采集，不填 0 不估造"
     },
     "summary": ".csiv/s21/evidence/verify-summary.txt",
@@ -270,23 +270,23 @@
     "note": "CI 结果待提交推送后回填"
   },
   "retro": {
-    "issues_total": 98,
+    "issues_total": 99,
     "issues_open": 0,
-    "issues_closed": 98,
+    "issues_closed": 99,
     "counts": {
       "blocker": 0,
-      "major": 23,
+      "major": 24,
       "minor": 58,
       "nit": 17
     },
     "round_new": {
       "blocker": 0,
-      "major": 0,
+      "major": 1,
       "minor": 2,
       "nit": 1
     },
     "blocking": false,
-    "iterations_proposals": 29,
+    "iterations_proposals": 30,
     "applied": 0
   },
   "history": [
@@ -296,7 +296,7 @@
       "report": ".csiv/s21/执行报告.md",
       "counts": {
         "blocker": 0,
-        "major": 0,
+        "major": 1,
         "minor": 2,
         "nit": 1
       }

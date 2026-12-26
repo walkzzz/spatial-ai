@@ -110,6 +110,10 @@ for token in ('bench_spatial_index_postgis_pool', 'postgis-pool-benchmark.txt',
               'reopen_count_ok=ok', 'pool_reuse_ok=ok'):
     if token not in ci_yml:
         errors.append('ci.yml missing S21 token: ' + token)
+if "grep -qx 'pool_created=1'" in ci_yml:
+    errors.append('ci.yml uses whole-line grep -qx on inline pool_created=1 token')
+if "grep -q 'pool_created=1'" not in ci_yml:
+    errors.append('ci.yml missing substring grep -q pool_created=1 check')
 for f, expected in [
     (f'{EV}/s21-postgis-tests.log', '159 test(s), 0 failure(s)'),
     (f'{EV}/s21-zero-bench-tests.log', '148 test(s), 0 failure(s)'),
