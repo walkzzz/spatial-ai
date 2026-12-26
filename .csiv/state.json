@@ -220,8 +220,8 @@
     "clang": "143/143 (Clang 18.1.3 + PostGIS, /WX; local reproduction of CI clang++ gate)"
   },
   "remote_ci": {
-    "status": "first-green-awaiting-second",
-    "two_green": false,
+    "status": "two-consecutive-green",
+    "two_green": true,
     "runs": [
       {
         "run_id": "51967406155",
@@ -234,9 +234,21 @@
         "summary": ".csiv/s20/evidence/ci-jobs-summary.txt",
         "benchmark_extract": ".csiv/s20/evidence/ci-persistent-benchmark-extract.txt",
         "note": "postgis-backend persistent step passed; CI build 682.966 ms, reopen 18.924 ms, radius P50 0.2439 ms, bbox 0.2415 ms, nearest 0.1868 ms, parity=ok criterion=ok"
+      },
+      {
+        "run_id": "51968441798",
+        "head": "39f48c04b427f663b362197ff612e396b4cf6c39",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs_total": 12,
+        "jobs_success": 12,
+        "artifact": "postgis-persistent-benchmark.txt",
+        "summary": ".csiv/s20/evidence/ci-jobs-summary-2.txt",
+        "benchmark_extract": ".csiv/s20/evidence/ci-persistent-benchmark-extract-2.txt",
+        "note": "postgis-backend persistent step passed; CI build 970.891 ms, reopen 26.722 ms, radius P50 0.3804 ms, bbox 0.3342 ms, nearest 0.2808 ms, parity=ok criterion=ok"
       }
     ],
-    "note": "first CI run on state commit 57159d9 succeeded 12/12; second run after docs/evidence commit pending"
+    "note": "consecutive runs 51967406155 (57159d9) and 51968441798 (39f48c0) both 12/12 jobs success; persistent benchmark artifact uploaded in both"
   },
   "retro": {
     "issues_total": 95,

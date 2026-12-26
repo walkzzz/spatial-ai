@@ -1,0 +1,9 @@
+dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+flat_backend=flat available=1 queries=100 insert_ms=1.444184 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.12897 radius1deg_ms_p85=0.137516 radius1deg_ms_p95=0.1406246 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.123124 bbox2deg_ms_p85=0.1708302 bbox2deg_ms_p95=0.2041719 nearest_ms_p50=0.108607 nearest_ms_p85=0.11234565 nearest_ms_p95=0.1185121
+persistent_backend=postgis_persistent table=spatialai_bench_persist_93355348755 available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=1.635189 finalize_ms=969.256081 build_ms=970.89127 reopen_ms=26.722481 dropped=1 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.3803615 radius1deg_ms_p85=0.96414965 radius1deg_ms_p95=1.2919347 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.3341765 bbox2deg_ms_p85=0.8191214 bbox2deg_ms_p95=1.12416875 nearest_ms_p50=0.280837 nearest_ms_p85=0.3470389 nearest_ms_p95=0.37080665
+postgis_persistent_available=1
+postgis_persistent_expected=1
+reopen_count_ok=ok
+parity=ok
+availability_criterion=ok
+criterion=ok
