@@ -119,7 +119,8 @@
 ### 4.5 CI 实测（GitHub Actions）
 
 - 推送 `main`（`09bc5e4`）触发 run `51915975059`：**12/12 作业 success**（含新增 `PostGIS spatial index backend (real PostgreSQL + PostGIS)`，耗时 59 s，非 `continue-on-error`）。
-- 作业日志证据（`.csiv/s17/evidence/ci-postgis-benchmark-extract.txt`、`ci-jobs-summary.txt`）：服务容器 `postgis/postgis:16-3.4` 启动；`cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured`；`postgis_available=1`、`postgis_expected=1`、`parity=ok`、`availability_criterion=ok`、`criterion=ok`；随后按约定推送补提交验证连续两次全绿。
+- 作业日志证据（`.csiv/s17/evidence/ci-postgis-benchmark-extract.txt`、`ci-jobs-summary.txt`、`ci-jobs-summary-2.txt`）：服务容器 `postgis/postgis:16-3.4` 启动；`cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured`；`postgis_available=1`、`postgis_expected=1`、`parity=ok`、`availability_criterion=ok`、`criterion=ok`。
+- 连续两次全绿：run `51915975059`（12/12 success）与 run `51916231922` attempt 2（12/12 success；attempt 1 的 GTSAM 作业在 `apt-get install` 阶段停滞 14 分钟，取消后同 run 重跑通过，PostGIS 作业未受影响）。
 
 ## 5. 等级结论与限制
 

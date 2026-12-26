@@ -1,0 +1,13 @@
+﻿run=51916231922 attempt=2 total=12 success=12
+success Radiance field / 3DGS PLY (S4)
+success H3 spherical index (optional, warn mode)
+success Ceres backend (optional, warn mode)
+success Generation / structured latent (S5)
+success GTSAM backend (optional, warn mode)
+success R*-tree spatial index (optional, warn mode)
+success ubuntu-latest / clang++
+success VLA navigation / VLN success rate (S6)
+success PostGIS spatial index backend (real PostgreSQL + PostGIS)
+success clang-format
+success coverage + health score (warn mode)
+success ubuntu-latest / g++
