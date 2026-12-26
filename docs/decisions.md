@@ -928,10 +928,11 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 - **Consequences**: 零依赖 138→143、全后端 149→154（新增 5 项持久化/事务用例）；四套构建
   143/143、154/154、143/143、143/143，全仓格式 0。公开 GeoNames 持久化基准
   `postgis_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok`
-  （`.csiv/s20/evidence/persistent-public.log`）：build 3485.144 ms（insert 0.856 + finalize 2020.151），
-  销毁后同名重开 `reopen_ms=25.638`、`reopened_rows=135233`、`dropped=1`；1° 半径 P50 0.3552 ms、
-  2° bbox P50 0.3243 ms、nearest P50 0.2147 ms（命中均值 217.65 / 263.82，parity=ok）；对照 Flat
-  0.1026 / 0.1144 / 0.0998 ms，如实披露慢于进程内 Flat 约 2.0–3.8×；零依赖/无 DSN `available=0
+  （`.csiv/s20/evidence/persistent-public.log`）：build 3485.144 ms（insert 1.106598 + finalize
+  3484.037159），销毁后同名重开 `reopen_ms=25.638`、`reopened_rows=135233`、`dropped=1`；
+  1° 半径 P50 0.39276 ms、2° bbox P50 0.3487475 ms、nearest P50 0.218548 ms（命中均值
+  217.65 / 263.82，parity=ok）；对照 Flat 0.1039595 / 0.116592 / 0.10724 ms，如实披露慢于进程内
+  Flat 约 2.0–3.8×；零依赖/无 DSN `available=0
   expected=0 reopen_count_ok=ok parity=ok criterion=ok`。S18 球面、S19 椭球、S17 平面、S16 RStarTree
   与旧合成 `bench_spatial_index`（Auto/RTree 仍 `rtree`）均不回退；报告
   [s20-postgis-persistent-txn-report.md](s20-postgis-persistent-txn-report.md)。限制：单连接、无连接池、

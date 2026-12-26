@@ -391,8 +391,8 @@ All notable changes to this project are documented here. The format follows
   ASan/UBSan+PostGIS 143/143; clang-format clean. New `bench_spatial_index_postgis_persistent` on
   pinned GeoNames cities1000 (135,233 cities, 100 queries) with unique legal tables and final
   `drop_table()`: `postgis_persistent_available=1 postgis_persistent_expected=1 reopen_count_ok=ok
-  parity=ok availability_criterion=ok criterion=ok`, build 3485.144 ms (insert 0.856 + finalize
-  2020.151), reopen `reopen_ms=25.638` with `reopened_rows=135233`, 1° radius P50 0.39276 ms (hits
+  parity=ok availability_criterion=ok criterion=ok`, build 3485.144 ms (insert 1.106598 + finalize
+  3484.037159), reopen `reopen_ms=25.638` with `reopened_rows=135233`, 1° radius P50 0.39276 ms (hits
   217.65), 2° bbox P50 0.3487475 ms (hits 263.82), nearest P50 0.218548 ms vs Flat 0.1039595 /
   0.116592 / 0.10724 ms (honestly ~2.0–3.8× slower over local TCP + WAL; no speed criterion
   pre-registered and no speed claim). Zero-dependency/no-DSN run prints

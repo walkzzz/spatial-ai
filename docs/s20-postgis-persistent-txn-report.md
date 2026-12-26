@@ -115,7 +115,7 @@
 
 ## 6. 文档、CI 与收口
 
-- 新增本报告、ADR **D22**（PostGIS 持久化业务表后端与显式事务接口）、`environment-matrix.md` §24、`sprints.md` S20 小节、`build.md` S20 构建节、`design-development-process-overview.md` S0–S20 与 §4.8、`roadmap.md` S20 复核基线、`testing-system.md` 计数与 M3+ 位置、`modules.md`、`README.md`、`docs/README.zh-CN.md`、`CHANGELOG.md`、`docs/value-ledger.json`、`docs/value-dashboard.md`。
+- 新增本报告、ADR **D22**（PostGIS 持久化业务表后端与显式事务接口）、`environment-matrix.md` §24、`sprints.md` S20 小节、`build.md` S20 构建节、`design-development-process-overview.md` S0–S20 与 §4.22、`roadmap.md` S20 复核基线、`testing-system.md` 计数与 M3+ 位置、`modules.md`、`README.md`、`docs/README.zh-CN.md`、`CHANGELOG.md`、`docs/value-ledger.json`、`docs/value-dashboard.md`。
 - CI：`.github/workflows/ci.yml` 的 `postgis-backend` 作业新增 `PostGIS persistent business-table spatial-index benchmark` 步骤（grep `postgis_persistent_available=1`、`reopen_count_ok=ok`、`parity=ok`、`criterion=ok`），artifact 增加 `postgis-persistent-benchmark.txt`；作业总数维持 12。
 - 验证门禁：`.csiv/s20/verify.sh` 覆盖质量自检、零依赖 ci preset 配置/构建/ctest/测试、PostGIS 全量测试（154）、JUnit 质量门禁、价值看板 `--check`、先全仓 clang-format、doc-audit（S20 token/计数/链接/header/台账/日志/证据）、fetch verify-only、新鲜持久化/零依赖持久化/S18/S17/S16/旧合成基准复跑；所有 summary 项必须 `=0`。
 - CSIV：问题记录/关闭、事后复盘、度量（`insufficient-data` 如实）、自我迭代提案、state/ledger 回写，提交并推送后等待 CI 连续两绿。
