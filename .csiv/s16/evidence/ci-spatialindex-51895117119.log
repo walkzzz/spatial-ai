@@ -1,0 +1,611 @@
+﻿R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	﻿2026-12-26T04:13:04.8739048Z Current runner version: '2.338.2'
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8756311Z ##[group]Runner Image Provisioner
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8756964Z Hosted Compute Agent
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8757466Z Version: 20261207.648
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8757912Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8758432Z Build Date: 2026-12-07T12:11:09Z
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8758918Z Worker ID: {362ce54d-d9b1-4988-a0df-d927a8e08edb}
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8759416Z Region: us-west-2
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8759833Z Cloud: AWS
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8760206Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8761051Z ##[group]Operating System
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8761764Z Ubuntu
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8762134Z 26.04.1
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8762549Z LTS
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8762902Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8763265Z ##[group]Runner Image
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8763711Z Image: ubuntu-26.04
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8764100Z Version: 20261214.36.1
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8765074Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8766097Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8766977Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8767832Z ##[group]GITHUB_TOKEN Permissions
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8769438Z Contents: read
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8769838Z Metadata: read
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8770230Z Packages: read
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8770622Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8772363Z Secret source: Actions
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8773035Z Cache mode: write
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8773518Z Prepare workflow directory
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.8996119Z Prepare all required actions
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:04.9046094Z Getting action download info
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:05.3015117Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:05.9287449Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.0808636Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.3905554Z Complete job name: R*-tree spatial index (optional, warn mode)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4725467Z ##[group]Run actions/checkout@v4
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4726562Z with:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4727275Z   repository: walkzzz/spatial-ai
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4734226Z   token: ***
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4735142Z   ssh-strict: true
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4735912Z   ssh-user: git
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4736664Z   persist-credentials: true
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4737464Z   clean: true
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4738218Z   sparse-checkout-cone-mode: true
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4739100Z   fetch-depth: 1
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4739817Z   fetch-tags: false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4740568Z   show-progress: true
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4741513Z   lfs: false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4742255Z   submodules: false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4743017Z   set-safe-directory: true
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4743879Z   allow-unsafe-pr-checkout: false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.4744922Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.5534999Z Syncing repository: walkzzz/spatial-ai
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.5538229Z ##[group]Getting Git version info
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.5540013Z Working directory is '/home/runner/work/spatial-ai/spatial-ai'
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.5542641Z [command]/usr/bin/git version
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.5543862Z git version 2.56.1
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.5547692Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.5553684Z Temporarily overriding HOME='/home/runner/work/_temp/aa7b8459-57df-446b-88f5-c925d5d16080' before making global git config changes
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.5555956Z Adding repository directory to the temporary git global config as a safe directory
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.5558437Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6003542Z Deleting the contents of '/home/runner/work/spatial-ai/spatial-ai'
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6015716Z ##[group]Initializing the repository
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6018459Z [command]/usr/bin/git init /home/runner/work/spatial-ai/spatial-ai
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6533217Z hint: Using 'master' as the name for the initial branch. This default branch name
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6534894Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6536350Z hint: to use in all of your new repositories, which will suppress this warning,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6537500Z hint: call:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6538447Z hint:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6539349Z hint: 	git config --global init.defaultBranch <name>
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6540277Z hint:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6541241Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6542835Z hint: 'development'. The just-created branch can be renamed via this command:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6544005Z hint:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6544686Z hint: 	git branch -m <name>
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6545428Z hint:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6546417Z hint: Disable this message with "git config set advice.defaultBranchName false"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6559751Z Initialized empty Git repository in /home/runner/work/spatial-ai/spatial-ai/.git/
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6567550Z [command]/usr/bin/git remote add origin https://github.com/walkzzz/spatial-ai
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6635761Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6637134Z ##[group]Disabling automatic garbage collection
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6638244Z [command]/usr/bin/git config --local gc.auto 0
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6662048Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6663235Z ##[group]Setting up auth
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6666969Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.6688212Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.8305076Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.8336985Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.8516582Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.8541869Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.8713547Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.8738330Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.8739921Z ##[group]Fetching the repository
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:06.8746170Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +f11b070ddb2671ad7641251b3e116154caa4fcc6:refs/remotes/origin/main
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.3726837Z From https://github.com/walkzzz/spatial-ai
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.3727624Z  * [new ref]         f11b070ddb2671ad7641251b3e116154caa4fcc6 -> origin/main
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.3729439Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.3730039Z ##[group]Determining the checkout info
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.3731896Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.3763535Z [command]/usr/bin/git sparse-checkout disable
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.4502486Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.4543864Z ##[group]Checking out the ref
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.4547384Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5028595Z Switched to a new branch 'main'
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5036586Z branch 'main' set up to track 'origin/main'.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5042191Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5086012Z [command]/usr/bin/git log -1 --format=%H
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5104149Z f11b070ddb2671ad7641251b3e116154caa4fcc6
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5318951Z ##[group]Run actions/setup-python@v5
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5319324Z with:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5319608Z   python-version: 3.12
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5319956Z   check-latest: false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5322669Z   token: ***
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5323036Z   update-environment: true
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5323375Z   allow-prereleases: false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5323692Z   freethreaded: false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.5324023Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.6274237Z ##[group]Installed versions
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.9833488Z (node:2299) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.9835143Z (Use `node --trace-deprecation ...` to show where the warning was created)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.9835879Z Successfully set up CPython (3.12.16)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.9837017Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.9933992Z ##[group]Run sudo apt-get update && sudo apt-get install -y ninja-build libspatialindex-dev
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:07.9934675Z ^[[36;1msudo apt-get update && sudo apt-get install -y ninja-build libspatialindex-dev^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.3355661Z shell: /usr/bin/bash -e {0}
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.3356042Z env:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.3356408Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.3356858Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.3357263Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.3357695Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.3358085Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.3358506Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.3358840Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.4694092Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.5229556Z Hit:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute InRelease
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.5265885Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates InRelease [137 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.5680593Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-backports InRelease [137 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.5959810Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security InRelease [137 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.5978937Z Get:6 https://packages.microsoft.com/ubuntu/26.04/prod resolute InRelease [3964 B]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.6407076Z Get:7 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main amd64v3 Packages [1091 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.6608499Z Get:8 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/main Translation-en [238 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.6655053Z Get:9 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe amd64v3 Packages [818 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.6757242Z Get:10 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/universe Translation-en [186 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.6801125Z Get:11 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted amd64v3 Packages [790 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.6806964Z Get:23 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main amd64 Packages [247 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.6882101Z Get:12 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/restricted Translation-en [167 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.6931192Z Get:13 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/multiverse amd64v3 Packages [34.5 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.6951094Z Get:14 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-updates/multiverse Translation-en [6780 B]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.6976445Z Get:15 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/main amd64v3 Packages [873 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.7075782Z Get:16 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/main Translation-en [192 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.7124120Z Get:17 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/universe amd64v3 Packages [628 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.7201531Z Get:18 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/universe Translation-en [127 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.7243442Z Get:19 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted amd64v3 Packages [692 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.7304806Z Get:20 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/restricted Translation-en [148 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.7344926Z Get:21 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/multiverse amd64v3 Packages [44.6 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.7364799Z Get:22 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute-security/multiverse Translation-en [8320 B]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:08.7440769Z Get:24 https://packages.microsoft.com/ubuntu/26.04/prod resolute/main arm64 Packages [234 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:17.7293185Z Fetched 6940 kB in 1s (11.9 MB/s)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.3230613Z Reading package lists...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.3482633Z Reading package lists...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.4710659Z Building dependency tree...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.4717877Z Reading state information...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.5440431Z Solving dependencies...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.6279336Z The following additional packages will be installed:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.6280567Z   libspatialindex-c8 libspatialindex8
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.7174351Z The following NEW packages will be installed:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.7175650Z   libspatialindex-c8 libspatialindex-dev libspatialindex8 ninja-build
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.7336204Z 0 upgraded, 4 newly installed, 0 to remove and 98 not upgraded.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.7336872Z Need to get 545 kB of archives.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.7337326Z After this operation, 1981 kB of additional disk space will be used.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.7337844Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [152 B]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.7485560Z Get:2 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libspatialindex8 amd64 2.1.0-1build1 [287 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.7548719Z Get:3 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libspatialindex-c8 amd64 2.1.0-1build1 [65.0 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.7588154Z Get:4 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 ninja-build amd64 1.13.2-1 [173 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:18.7638471Z Get:5 http://us-west-2.ec2.archive.ubuntu.com/ubuntu resolute/universe amd64v3 libspatialindex-dev amd64 2.1.0-1build1 [19.5 kB]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:19.5610056Z Fetched 545 kB in 0s (14.0 MB/s)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:19.6529530Z Selecting previously unselected package libspatialindex8:amd64.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1449821Z (Reading database ... 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1451938Z (Reading database ... 5%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1452395Z (Reading database ... 10%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1452922Z (Reading database ... 15%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1453299Z (Reading database ... 20%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1453619Z (Reading database ... 25%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1453926Z (Reading database ... 30%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1454289Z (Reading database ... 35%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1454567Z (Reading database ... 40%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1455020Z (Reading database ... 45%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.1455390Z (Reading database ... 50%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.6135093Z (Reading database ... 55%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.7106854Z (Reading database ... 60%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.7807715Z (Reading database ... 65%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:20.9453176Z (Reading database ... 70%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:21.0495856Z (Reading database ... 75%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:22.2126574Z (Reading database ... 80%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:23.3304171Z (Reading database ... 85%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:23.9136124Z (Reading database ... 90%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.5341913Z (Reading database ... 95%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.5343227Z (Reading database ... 100%
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.5343794Z (Reading database ... 214573 files and directories currently installed.)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.5383254Z Preparing to unpack .../libspatialindex8_2.1.0-1build1_amd64v3.deb ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.5787902Z Unpacking libspatialindex8:amd64 (2.1.0-1build1) ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.6392678Z Selecting previously unselected package libspatialindex-c8:amd64.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.6492223Z Preparing to unpack .../libspatialindex-c8_2.1.0-1build1_amd64v3.deb ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.6498391Z Unpacking libspatialindex-c8:amd64 (2.1.0-1build1) ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.7085895Z Selecting previously unselected package ninja-build.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.7186178Z Preparing to unpack .../ninja-build_1.13.2-1_amd64v3.deb ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.7189921Z Unpacking ninja-build (1.13.2-1) ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.7840510Z Selecting previously unselected package libspatialindex-dev:amd64.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.7939744Z Preparing to unpack .../libspatialindex-dev_2.1.0-1build1_amd64v3.deb ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.7944455Z Unpacking libspatialindex-dev:amd64 (2.1.0-1build1) ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.8240267Z Setting up ninja-build (1.13.2-1) ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.8254732Z Setting up libspatialindex8:amd64 (2.1.0-1build1) ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.8260360Z Setting up libspatialindex-c8:amd64 (2.1.0-1build1) ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.8270959Z Setting up libspatialindex-dev:amd64 (2.1.0-1build1) ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:24.8285876Z Processing triggers for libc-bin (2.43-2ubuntu2.8) ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:28.9386241Z Processing triggers for man-db (2.13.1-1build1) ...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:28.9737520Z Not building database; man-db/auto-update is not 'true'.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7637928Z 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7638768Z Running kernel seems to be up-to-date.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7639231Z 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7639413Z Restarting services...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7700446Z 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7700786Z Service restarts being deferred:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7706177Z  systemctl restart hosted-compute-agent.service
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7706387Z 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7706642Z No containers need to be restarted.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7706815Z 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7706965Z No user sessions are running outdated binaries.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7707170Z 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:29.7707403Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4844594Z ##[group]Run cmake -S . -B build-spatialindex -G Ninja -DCMAKE_BUILD_TYPE=Release -DSPATIALAI_WITH_SPATIALINDEX=ON -DSPATIALAI_WITH_CERES=OFF -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_H3=OFF -DSPATIALAI_WITH_OPENCV=OFF -DSPATIALAI_WITH_OPEN3D=OFF -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4846182Z ^[[36;1mcmake -S . -B build-spatialindex -G Ninja -DCMAKE_BUILD_TYPE=Release -DSPATIALAI_WITH_SPATIALINDEX=ON -DSPATIALAI_WITH_CERES=OFF -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_H3=OFF -DSPATIALAI_WITH_OPENCV=OFF -DSPATIALAI_WITH_OPEN3D=OFF -DSPATIALAI_BUILD_BENCHMARKS=ON -DSPATIALAI_WARNINGS_AS_ERRORS=ON^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4875644Z shell: /usr/bin/bash -e {0}
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4876021Z env:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4876301Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4876674Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4877198Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4877537Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4877904Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4878273Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:30.4878579Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.4340011Z -- The CXX compiler identification is GNU 15.2.0
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.4917259Z -- Detecting CXX compiler ABI info
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.6018611Z -- Detecting CXX compiler ABI info - done
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.6476800Z -- Check for working CXX compiler: /usr/bin/c++ - skipped
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.6485234Z -- Detecting CXX compile features
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.6512709Z -- Detecting CXX compile features - done
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.7964298Z -- 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.7964888Z -- SpatialAI 0.1.0 configuration
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.7965490Z --   Build type          : Release
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.7965884Z --   Compiler            : GNU 15.2.0
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.7966312Z --   Shared libs         : OFF
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.7966713Z --   Apps / Examples     : ON / ON
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.7967101Z --   Tests / Benchmarks  : ON / ON
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.7967666Z --   Optional deps       : Eigen=OFF OpenCV= Ceres=OFF GTSAM=OFF SpatialIndex=ON H3=OFF Open3D=OFF
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.7968249Z -- 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.7971267Z -- Configuring done (2.6s)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8216504Z -- Generating done (0.0s)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8218877Z -- Build files have been written to: /home/runner/work/spatial-ai/spatial-ai/build-spatialindex
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8319906Z ##[group]Run cmake --build build-spatialindex -j
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8320287Z ^[[36;1mcmake --build build-spatialindex -j^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8348375Z shell: /usr/bin/bash -e {0}
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8348658Z env:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8349007Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8349389Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8349786Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8350168Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8350495Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8350867Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8351202Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:33.8438806Z [0/2] Re-checking globbed directories...
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:34.6497533Z [1/81] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/log.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:34.7823626Z [2/81] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/depth.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:34.8149900Z [3/81] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/camera.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:34.8622665Z [4/81] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/se3.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:35.1863470Z [5/81] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/config.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:35.2012487Z [6/81] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/spatial.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:35.2157192Z [7/81] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/pointcloud.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:35.4793237Z [8/81] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/generation.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:35.5213051Z [9/81] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/scene_graph.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:35.9815849Z [10/81] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/representation.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:36.0487052Z [11/81] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/triangulation.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:36.4463308Z [12/81] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/pose_graph_backends.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:36.6066885Z [13/81] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/gaussian_splat_io.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:36.9417546Z [14/81] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/grid_map.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:37.0682833Z [15/81] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:37.0793177Z [16/81] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/structured_latent.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:37.3273304Z [17/81] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/slam.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:37.6887791Z [18/81] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/geo.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:37.9217164Z [19/81] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/g2o.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:37.9327183Z [20/81] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/planner.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:38.0612910Z [21/81] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/geonames.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:38.1652890Z [22/81] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/index.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:38.5461301Z [23/81] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index_h3.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:38.6192862Z [24/81] Building CXX object tests/CMakeFiles/spatialai_test_main.dir/test_main.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:39.1642778Z [25/81] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/vla.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:39.2353213Z [26/81] Building CXX object examples/CMakeFiles/example_camera.dir/camera.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:39.4489943Z [27/81] Building CXX object apps/spatialai_cli/CMakeFiles/spatialai_cli.dir/src/main.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:39.4524954Z [28/81] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:39.4935632Z [29/81] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:39.6535864Z [30/81] Building CXX object examples/CMakeFiles/example_astar.dir/astar.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:39.9446967Z [31/81] Building CXX object examples/CMakeFiles/example_structured_latent.dir/structured_latent.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:39.9802729Z [32/81] Building CXX object examples/CMakeFiles/example_pose_graph.dir/pose_graph.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:40.1302745Z [33/81] Building CXX object examples/CMakeFiles/example_vln_sim.dir/vln_sim.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:40.1352850Z [34/81] Building CXX object benchmarks/CMakeFiles/bench_pointcloud.dir/bench_pointcloud.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:40.5753503Z [35/81] Building CXX object benchmarks/CMakeFiles/bench_pose_graph.dir/bench_pose_graph.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:41.0128292Z [36/81] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_dataset.dir/bench_pose_graph_dataset.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:41.1756474Z [37/81] Building CXX object benchmarks/CMakeFiles/bench_imu_factor_graph.dir/bench_imu_factor_graph.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:41.5163225Z [38/81] Building CXX object benchmarks/CMakeFiles/bench_spatial_index.dir/bench_spatial_index.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:41.8295924Z [39/81] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_isam2.dir/bench_pose_graph_isam2.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:42.1316550Z [40/81] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_dataset.dir/bench_spatial_index_dataset.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:42.4517909Z [41/81] Building CXX object benchmarks/CMakeFiles/bench_radiance_field.dir/bench_radiance_field.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:42.4742915Z [42/81] Building CXX object benchmarks/CMakeFiles/bench_spherical_index_dataset.dir/bench_spherical_index_dataset.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:42.5473131Z [43/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_core.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:42.7168274Z [44/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_geometry.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:42.9743350Z [45/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reasoning.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:43.1647378Z [46/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_perception.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:43.3467730Z [47/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reconstruction.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:43.6927032Z [48/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:44.2670335Z [49/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:44.6055804Z [50/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_imu.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:44.8663957Z [51/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_radiance.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:44.9746582Z [52/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_g2o.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.6941250Z [53/81] Linking CXX static library tests/libspatialai_test_main.a
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.6944909Z [54/81] Linking CXX static library modules/core/libspatialai_core.a
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.7983143Z [55/81] Linking CXX static library modules/embodied/libspatialai_embodied.a
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.8272913Z [56/81] Linking CXX static library modules/generation/libspatialai_generation.a
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.8422888Z [57/81] Linking CXX static library modules/reasoning/libspatialai_reasoning.a
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.8452593Z [58/81] Linking CXX static library modules/geometry/libspatialai_geometry.a
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.8668170Z [59/81] Linking CXX static library modules/gis/libspatialai_gis.a
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.9152999Z [60/81] Linking CXX executable examples/example_astar
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.9373360Z [61/81] Linking CXX static library modules/perception/libspatialai_perception.a
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.9483001Z [62/81] Linking CXX executable examples/example_structured_latent
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:45.9918391Z [63/81] Linking CXX executable examples/example_camera
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.0052650Z [64/81] Linking CXX static library modules/reconstruction/libspatialai_reconstruction.a
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.0593064Z [65/81] Linking CXX executable benchmarks/bench_pointcloud
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.0672736Z [66/81] Linking CXX executable benchmarks/bench_spatial_index
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.0702317Z [67/81] Linking CXX static library modules/slam/libspatialai_slam.a
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.0772639Z [68/81] Linking CXX executable examples/example_vln_sim
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.1763166Z [69/81] Linking CXX executable benchmarks/bench_spherical_index_dataset
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.1822346Z [70/81] Linking CXX executable benchmarks/bench_spatial_index_dataset
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.1859557Z [71/81] Linking CXX executable apps/spatialai_cli/spatialai_cli
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.1902556Z [72/81] Linking CXX executable examples/example_pose_graph
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.2412611Z [73/81] Linking CXX executable benchmarks/bench_pose_graph
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.2472363Z [74/81] Linking CXX executable benchmarks/bench_imu_factor_graph
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.2702539Z [75/81] Linking CXX executable benchmarks/bench_pose_graph_isam2
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.2792088Z [76/81] Linking CXX executable benchmarks/bench_pose_graph_dataset
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.3126996Z [77/81] Linking CXX executable benchmarks/bench_radiance_field
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.3252661Z [78/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.6709396Z [79/81] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7304462Z [80/81] Linking CXX executable tests/spatialai_tests
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7342312Z ##[group]Run ctest --test-dir build-spatialindex --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-spatialindex/ctest-junit.xml"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7343105Z ^[[36;1mctest --test-dir build-spatialindex --output-on-failure --output-junit "$GITHUB_WORKSPACE/build-spatialindex/ctest-junit.xml"^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7372505Z shell: /usr/bin/bash -e {0}
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7372795Z env:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7373061Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7373502Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7373882Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7374225Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7374603Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7374924Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:46.7375581Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.2828096Z Test project /home/runner/work/spatial-ai/spatial-ai/build-spatialindex
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.2919882Z     Start 1: spatialai_unit_tests
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3065765Z 1/1 Test #1: spatialai_unit_tests .............   Passed    0.01 sec
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3076705Z 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3077226Z 100% tests passed out of 1
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3077411Z 
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3077529Z Total Test time (real) =   0.02 sec
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3416026Z ##[group]Run python3 scripts/quality_metrics.py --junit "$GITHUB_WORKSPACE/build-spatialindex/ctest-junit.xml" --gates scripts/quality_gates.json --output spatialindex-quality-report.json
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3417005Z ^[[36;1mpython3 scripts/quality_metrics.py --junit "$GITHUB_WORKSPACE/build-spatialindex/ctest-junit.xml" --gates scripts/quality_gates.json --output spatialindex-quality-report.json^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3446235Z shell: /usr/bin/bash -e {0}
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3446531Z env:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3446862Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3447408Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3447768Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3448143Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3448504Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3448974Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:47.3449283Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7006348Z {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7006902Z   "state_vector": {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7007287Z     "p": 1.0,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7007663Z     "c_delta": null,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7008045Z     "d": null,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7008406Z     "e": null,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7008694Z     "tau": null,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7009020Z     "t_fb": null,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7009310Z     "f": null,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7009625Z     "source": {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7010176Z       "p": "/home/runner/work/spatial-ai/spatial-ai/build-spatialindex/ctest-junit.xml",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7010783Z       "c_delta": "unavailable"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7011059Z     }
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7011282Z   },
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7011723Z   "normalised": {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7012030Z     "p": 1.0
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7012256Z   },
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7012470Z   "health": 1.0,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7012729Z   "classification": "healthy",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7013018Z   "completeness": 0.15,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7013303Z   "collection": {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7013572Z     "ctest": {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7013804Z       "passed": 1,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7014054Z       "failed": 0,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7014297Z       "skipped": 0,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7014562Z       "executed": 1
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7014789Z     },
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7015040Z     "exemptions_file": "scripts/gate_exemptions.json"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7015364Z   },
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7015584Z   "warnings": [
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7015932Z     "component 'c_delta' unavailable; excluded from H (weight redistributed)",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7016412Z     "component 'd' unavailable; excluded from H (weight redistributed)",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7016820Z     "component 'e' unavailable; excluded from H (weight redistributed)",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7017745Z     "component 'tau' unavailable; excluded from H (weight redistributed)",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7018180Z     "component 't_fb' unavailable; excluded from H (weight redistributed)",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7018588Z     "component 'f' unavailable; excluded from H (weight redistributed)",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7019092Z     "health estimate based on only 15% of gate weight; treat H as provisional until missing components are instrumented"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7019517Z   ],
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7019746Z   "gates": {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7019967Z     "mode": "enforce",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7020214Z     "verdict": "pass",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7020461Z     "policy": "listed",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7020693Z     "enforce_gates": [
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7020929Z       "min_health",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7021155Z       "min_pass_rate"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7021608Z     ],
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7021856Z     "checks": [
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7022109Z       {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7022365Z         "gate": "min_pass_rate",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7022617Z         "actual": 1.0,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7022853Z         "threshold": 1.0,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7023115Z         "op": ">=",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7023560Z         "status": "pass",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7023800Z         "enforced": true
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7024058Z       },
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7024267Z       {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7024504Z         "gate": "min_diff_coverage",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7024795Z         "actual": null,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7025025Z         "threshold": 0.8,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7025279Z         "op": ">=",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7025506Z         "status": "unknown",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7025761Z         "enforced": false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7025983Z       },
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7026169Z       {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7026504Z         "gate": "max_escape_rate",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7026757Z         "actual": null,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7027026Z         "threshold": 0.08,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7027257Z         "op": "<=",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7027469Z         "status": "unknown",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7027744Z         "enforced": false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7027973Z       },
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7028228Z       {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7028462Z         "gate": "max_feedback_minutes",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7028723Z         "actual": null,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7028981Z         "threshold": 10,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7029212Z         "op": "<=",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7029461Z         "status": "unknown",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7029708Z         "enforced": false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7029926Z       },
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7030146Z       {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7030359Z         "gate": "max_flaky_rate",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7030593Z         "actual": null,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7030841Z         "threshold": 0.02,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7031060Z         "op": "<=",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7031443Z         "status": "unknown",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7031739Z         "enforced": false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7031965Z       },
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7032203Z       {
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7032494Z         "gate": "min_health",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7032773Z         "actual": 1.0,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7033012Z         "threshold": 0.18,
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7033243Z         "op": ">=",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7033483Z         "status": "pass",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7033718Z         "enforced": true
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7033946Z       }
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7034162Z     ],
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7034369Z     "failed": [],
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7034652Z     "blocking": [],
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7034891Z     "exempted": [],
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7035126Z     "expired_exemptions": [],
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7035387Z     "unknown": [
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7035618Z       "min_diff_coverage",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7035855Z       "max_escape_rate",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7036105Z       "max_feedback_minutes",
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7036377Z       "max_flaky_rate"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7036615Z     ]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7036815Z   }
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7037020Z }
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7109639Z ##[group]Run bash scripts/fetch_geonames_global.sh
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7110024Z ^[[36;1mbash scripts/fetch_geonames_global.sh^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7139729Z shell: /usr/bin/bash -e {0}
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7140021Z env:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7140300Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7140716Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7141093Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7141602Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7141977Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7142350Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7142672Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.7250143Z fetch         cities1000.txt <- https://raw.githubusercontent.com/nabilashraf/cities1000/f116e7280babe97675646beb4d24c8e4bc4565f7/cities1000.txt
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8822487Z ok            cities1000.txt 2da58594ccb70088a3ecefa18acf50ee129b5e05c3db207e668bfffb27bdf6ae bytes=23121235
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8849767Z ##[group]Run ./build-spatialindex/benchmarks/bench_spatial_index | tee spatialindex-benchmark.txt
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8850379Z ^[[36;1m./build-spatialindex/benchmarks/bench_spatial_index | tee spatialindex-benchmark.txt^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8851062Z ^[[36;1m./build-spatialindex/benchmarks/bench_spatial_index_dataset | tee spatial-index-dataset-benchmark.txt^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8851833Z ^[[36;1m{^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8852194Z ^[[36;1m  echo "### Spatial-index backend benchmarks"^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8852500Z ^[[36;1m  echo '#### Synthetic 1e5 points'^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8852796Z ^[[36;1m  cat spatialindex-benchmark.txt^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8853166Z ^[[36;1m  echo '#### Public GeoNames cities1000 planar index (S15 / R*-tree L2)'^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8853666Z ^[[36;1m  cat spatial-index-dataset-benchmark.txt^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8853992Z ^[[36;1m} >> "$GITHUB_STEP_SUMMARY"^[[0m
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8881247Z shell: /usr/bin/bash -e {0}
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8881738Z env:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8882144Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8882558Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8882932Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8883294Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8883629Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8883981Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:48.8884285Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:54.9274914Z backend=flat points=100000 queries=200 build_ms=2.22123 radius_tight_hits_avg=7.73 radius_medium_hits_avg=188.85 bbox_tight_hits_avg=9.74 bbox_medium_hits_avg=239.615 radius_tight_ms_p50=0.0713375 radius_tight_ms_p85=0.0743558 radius_tight_ms_p95=0.0918421 radius_medium_ms_p50=0.0729645 radius_medium_ms_p85=0.07643 radius_medium_ms_p95=0.0939251 bbox_tight_ms_p50=0.287778 bbox_tight_ms_p85=0.408216 bbox_tight_ms_p95=0.437095 bbox_medium_ms_p50=0.318462 bbox_medium_ms_p85=0.461671 bbox_medium_ms_p95=0.489562 nearest_ms_p50=0.110497 nearest_ms_p85=0.116655 nearest_ms_p95=0.128717
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:54.9277918Z backend=rtree points=100000 queries=200 build_ms=2921.61 radius_tight_hits_avg=7.73 radius_medium_hits_avg=188.85 bbox_tight_hits_avg=9.74 bbox_medium_hits_avg=239.615 radius_tight_ms_p50=0.011721 radius_tight_ms_p85=0.0166764 radius_tight_ms_p95=0.0213868 radius_medium_ms_p50=0.04879 radius_medium_ms_p85=0.0587497 radius_medium_ms_p95=0.0640804 bbox_tight_ms_p50=0.011521 bbox_tight_ms_p85=0.0161254 bbox_tight_ms_p95=0.0209658 bbox_medium_ms_p50=0.04761 bbox_medium_ms_p85=0.057359 bbox_medium_ms_p95=0.0631673 nearest_ms_p50=0.0244 nearest_ms_p85=0.0382064 nearest_ms_p95=0.0449983
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:54.9279227Z parity=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:54.9279502Z speedup_radius_tight_p50=6.0863
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:54.9279806Z speedup_radius_medium_p50=1.49548
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:54.9280073Z speedup_bbox_tight_p50=24.9785
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:54.9280351Z speedup_bbox_medium_p50=6.68898
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:54.9280603Z speedup_nearest_p50=4.52859
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1399251Z dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1401021Z backend=flat available=1 queries=100 insert_ms=1.334506 finalize_ms=0.000207 build_ms=1.334713 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.1079905 radius1deg_ms_p85=0.11973855 radius1deg_ms_p95=0.1279046 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.129263 bbox2deg_ms_p85=0.16555265 bbox2deg_ms_p95=0.1779867 nearest_ms_p50=0.144385 nearest_ms_p85=0.1545877 nearest_ms_p95=0.16586565
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1404171Z backend=rstar available=1 queries=100 insert_ms=1.323948 finalize_ms=8.125577 build_ms=9.449525 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.0044105 radius1deg_ms_p85=0.0106865 radius1deg_ms_p95=0.01280775 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.005323 bbox2deg_ms_p85=0.01448465 bbox2deg_ms_p95=0.02031175 nearest_ms_p50=0.0051375 nearest_ms_p85=0.00634125 nearest_ms_p95=0.0091197
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1405594Z rstar_available=1
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1405952Z parity=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1406247Z radius1deg_speedup=24.48486566
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1406597Z bbox2deg_speedup=24.28386248
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1406960Z nearest_speedup=28.10413625
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1407316Z build_slowdown=7.079817908
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1407653Z rstar_build_ms=9.449525
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1407973Z build_criterion=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1408279Z radius1deg_criterion=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1408567Z bbox2deg_criterion=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1408928Z metric_scale=10000 metric_cities=135233 metric_queries=100
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1409934Z metric_backend=flat available=1 queries=100 insert_ms=1.345226 finalize_ms=8.9e-05 build_ms=1.345315 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.131385 radius1deg_ms_p85=0.15500445 radius1deg_ms_p95=0.1694972 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.1359675 bbox2deg_ms_p85=0.1675355 bbox2deg_ms_p95=0.18599 nearest_ms_p50=0.146942 nearest_ms_p85=0.16463365 nearest_ms_p95=0.1685453
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1411955Z metric_backend=rstar available=1 queries=100 insert_ms=1.319618 finalize_ms=8.494459 build_ms=9.814077 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.00462 radius1deg_ms_p85=0.0114916 radius1deg_ms_p95=0.0171837 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.005036 bbox2deg_ms_p85=0.01435555 bbox2deg_ms_p95=0.02030125 nearest_ms_p50=0.0045675 nearest_ms_p85=0.0061748 nearest_ms_p95=0.00918655
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1412907Z metric_rstar_available=1
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1413173Z metric_parity=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1413443Z metric_radius1deg_speedup=28.43831169
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1413722Z metric_bbox2deg_speedup=26.99910643
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1414026Z metric_nearest_speedup=32.17120963
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1414292Z metric_build_slowdown=7.295003029
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1414560Z metric_rstar_build_ms=9.814077
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1414816Z metric_build_criterion=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1415058Z metric_radius1deg_criterion=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1415352Z metric_bbox2deg_criterion=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1415601Z metric_criterion=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1415866Z criterion=ok
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1533310Z ##[group]Run actions/upload-artifact@v4
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1533606Z with:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1533835Z   name: spatialindex-backend
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1534340Z   path: build-spatialindex/ctest-junit.xml
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	spatialindex-quality-report.json
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	spatialindex-benchmark.txt
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	spatial-index-dataset-benchmark.txt
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1534943Z   if-no-files-found: ignore
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1535199Z   compression-level: 6
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1535439Z   overwrite: false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1535675Z   include-hidden-files: false
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1535904Z env:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1536199Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1536586Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1536955Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1537327Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1537716Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1538109Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.1538391Z ##[endgroup]
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.2778007Z (node:2958) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.2778581Z (Use `node --trace-deprecation ...` to show where the warning was created)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.2831813Z Multiple search paths detected. Calculating the least common ancestor of all paths
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.2834478Z The least common ancestor is /home/runner/work/spatial-ai/spatial-ai. This will be the root directory of the artifact
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.2835422Z With the provided path, there will be 4 files uploaded
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.2840094Z Artifact name is valid!
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.2840825Z Root directory input is valid!
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.6430967Z Beginning upload of artifact content to blob storage
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:55.6591949Z (node:2958) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.0035811Z Uploaded bytes 3074
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.1330098Z Finished uploading artifact content to blob storage!
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.1330960Z SHA256 digest of uploaded artifact zip is 2333b01ce3cc316845984383b82eff37daab6efd38a7bef259e93978144a9b52
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.1332147Z Finalizing artifact upload
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.5604069Z Artifact spatialindex-backend.zip successfully finalized. Artifact ID 17891671331
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.5605388Z Artifact spatialindex-backend has been successfully uploaded! Final size is 3074 bytes. Artifact ID is 17891671331
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.5608808Z Artifact download URL: https://github.com/walkzzz/spatial-ai/actions/runs/51895117119/artifacts/17891671331
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.5753245Z Post job cleanup.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.6632866Z (node:2970) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.6633561Z (Use `node --trace-deprecation ...` to show where the warning was created)
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.6756126Z Post job cleanup.
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7441469Z [command]/usr/bin/git version
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7472467Z git version 2.56.1
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7497982Z Temporarily overriding HOME='/home/runner/work/_temp/8536d17f-8259-43d9-9b72-6c9ad35f916d' before making global git config changes
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7499355Z Adding repository directory to the temporary git global config as a safe directory
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7501617Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7534168Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7558756Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7837474Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7861860Z http.https://github.com/.extraheader
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7873889Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.7927861Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.8183550Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.8221133Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.8513811Z Cleaning up orphan processes
+R*-tree spatial index (optional, warn mode)	UNKNOWN STEP	2026-12-26T04:13:56.8782629Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
