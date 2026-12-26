@@ -1,0 +1,13 @@
+﻿run=51925193164 total_jobs=12 success=12 non_success=0
+job_id=160541487825 conclusion=success name=R*-tree spatial index (optional, warn mode)
+job_id=160541488101 conclusion=success name=coverage + health score (warn mode)
+job_id=160541488109 conclusion=success name=Ceres backend (optional, warn mode)
+job_id=160541488141 conclusion=success name=clang-format
+job_id=160541488195 conclusion=success name=H3 spherical index (optional, warn mode)
+job_id=160541488206 conclusion=success name=GTSAM backend (optional, warn mode)
+job_id=160541488227 conclusion=success name=Generation / structured latent (S5)
+job_id=160541488259 conclusion=success name=PostGIS spatial index backend (real PostgreSQL + PostGIS)
+job_id=160541488287 conclusion=success name=VLA navigation / VLN success rate (S6)
+job_id=160541488314 conclusion=success name=Radiance field / 3DGS PLY (S4)
+job_id=160541488325 conclusion=success name=ubuntu-latest / clang++
+job_id=160541488336 conclusion=success name=ubuntu-latest / g++
