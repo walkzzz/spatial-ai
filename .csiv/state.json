@@ -1,20 +1,20 @@
 {
-  "task_id": "S16-RSTAR-ADAPTIVE-BUILD",
+  "task_id": "S17-POSTGIS-BACKEND",
   "tier": "M",
   "stage": "DONE",
-  "goal": "为 ISpatialIndex 增加可选 build() 收尾，将显式 SpatialIndexBackend::RStarTree 改为延迟收集 + 自适应分桶 + 批式构建，修复米制坐标退化与 70.99 ms 构建耗时；公开 GeoNames cities1000 degree 与 ×10,000 metric 双套件 parity=ok criterion=ok、总构建 ≤50 ms、半径 ≥2×、bbox ≥5×；修复 Flat::nearest 负 id 距离写回；产出设计开发过程概要 md；ISpatialIndex 维持 L2",
-  "spec": ".csiv/s16/规格卡.md",
-  "task_card": ".csiv/s16/任务卡.md",
-  "verification_matrix": ".csiv/s16/验证矩阵.md",
-  "base_commit": "da92001",
-  "head": "00889de",
+  "goal": "按用户要求安装 PostgreSQL 16 + PostGIS 3.4 + libpq-dev 并真实对接：新增可选 SPATIALAI_WITH_POSTGIS 与显式 SpatialIndexBackend::PostGIS/make_postgis_spatial_index（libpq + 会话临时表 + COPY + GiST，radius/bbox 候选精确闭区间过滤，nearest <-> KNN）；公开 GeoNames 基准 postgis_available=1 parity=ok criterion=ok；零依赖/无 DSN 返回 nullptr 且 Auto 不变；新增 4 项测试与 CI postgis-backend 作业；ISpatialIndex 维持 L2（PostGIS 客户端分支补齐）",
+  "spec": ".csiv/s17/规格卡.md",
+  "task_card": ".csiv/s17/任务卡.md",
+  "verification_matrix": ".csiv/s17/验证矩阵.md",
+  "base_commit": "8f49032",
+  "head": "fc7bf7c",
   "status": "done",
-  "skill_version": "1.34.0 (private copy auto-synced via sync_publish --mode auto; doctor PASS; maturity M1 gate_fit effective; 度量 insufficient-data)",
+  "skill_version": "1.36.0 (private copy auto-synced via sync_publish --mode auto from 1.34.0; doctor PASS; maturity M1 gate_fit effective; 度量 insufficient-data)",
   "started_at": "2026-12-26",
   "finished_at": "2026-12-26",
   "verify": {
-    "tests": "126/126 zero-dependency ci -j; 137/137 Ceres+GTSAM+libspatialindex /WX; 137/137 GTSAM-only /WX; 126/126 zero-dependency+bench; 126/126 clang 18; 126/126 ASan/UBSan",
-    "asan": "126/126 clean",
+    "tests": "130/130 zero-dependency ci (PostGIS=OFF); 141/141 PostGIS+Ceres+GTSAM+libspatialindex /WX (DSN set); 130/130 zero-dependency+bench; 130/130 Clang 18+PostGIS; 130/130 Debug ASan/UBSan+PostGIS",
+    "asan": "130/130 clean (PostGIS ON)",
     "quality_verdict": "pass",
     "gate_mode": "enforce",
     "enforce_gates": [
@@ -25,6 +25,16 @@
     "completeness": 0.15,
     "format_violations": 0,
     "self_test": "ok",
+    "environment": {
+      "os": "Ubuntu 24.04.1 LTS (WSL)",
+      "postgresql": "16.16-0ubuntu0.24.04.1",
+      "postgis": "3.4.2+dfsg-1ubuntu3.1",
+      "libpq_dev": "16.16-0ubuntu0.24.04.1",
+      "pkg_config_libpq": "16.16",
+      "postgis_version": "3.4 USE_GEOS=1 USE_PROJ=1 USE_STATS=1",
+      "dsn_env": "SPATIALAI_POSTGIS_DSN",
+      "setup_script": "scripts/setup_postgis_test_db.sh"
+    },
     "benchmark": {
       "dataset": "benchmarks/data/cities1000.txt (GeoNames cities1000, commit f116e7280babe97675646beb4d24c8e4bc4565f7)",
       "sha256": "2da58594ccb70088a3ecefa18acf50ee129b5e05c3db207e668bfffb27bdf6ae",
@@ -35,154 +45,101 @@
       "queries": 100,
       "city_queries": 80,
       "uniform_queries": 20,
-      "rstar_available": true,
+      "postgis_dsn": "configured",
+      "postgis_available": true,
+      "postgis_expected": true,
       "parity": "ok",
+      "availability_criterion": "ok",
       "criterion": "ok",
-      "bucket_target_points": 32,
-      "degree": {
-        "build_ms": {
-          "flat": 1.316353,
-          "rstar": 16.412272,
-          "insert": 1.30816,
-          "finalize": 15.104112,
-          "slowdown": 12.46798693
+      "build_ms": {
+        "flat": 1.735277,
+        "postgis": 746.991788,
+        "postgis_insert": 0.95933,
+        "postgis_finalize": 746.032458
+      },
+      "radius1deg_ms": {
+        "flat": {
+          "p50": 0.104451,
+          "p85": 0.124419,
+          "p95": 0.1399801
         },
-        "radius1deg_ms": {
-          "flat": {
-            "p50": 0.1058615,
-            "p85": 0.12643605,
-            "p95": 0.2343993
-          },
-          "rstar": {
-            "p50": 0.007564,
-            "p85": 0.0153811,
-            "p95": 0.041311
-          },
-          "hits_avg": 252.56,
-          "speedup": 13.99543892
+        "postgis": {
+          "p50": 0.495086,
+          "p85": 1.1074592,
+          "p95": 1.4799668
         },
-        "bbox2deg_ms": {
-          "flat": {
-            "p50": 0.1177965,
-            "p85": 0.15712795,
-            "p95": 0.20564775
-          },
-          "rstar": {
-            "p50": 0.0072995,
-            "p85": 0.019131,
-            "p95": 0.0270441
-          },
-          "hits_avg": 310.72,
-          "speedup": 16.13761217
+        "hits_avg": 252.56
+      },
+      "bbox2deg_ms": {
+        "flat": {
+          "p50": 0.1184255,
+          "p85": 0.16764365,
+          "p95": 0.20529585
         },
-        "nearest_ms": {
-          "flat": {
-            "p50": 0.1009275,
-            "p85": 0.1208009,
-            "p95": 0.1446991
-          },
-          "rstar": {
-            "p50": 0.0082755,
-            "p85": 0.0122404,
-            "p95": 0.015455
-          },
-          "speedup": 12.19593982
+        "postgis": {
+          "p50": 0.406184,
+          "p85": 0.76770075,
+          "p95": 0.95090355
+        },
+        "hits_avg": 310.72
+      },
+      "nearest_ms": {
+        "flat": {
+          "p50": 0.110231,
+          "p85": 0.13777655,
+          "p95": 0.19605245
+        },
+        "postgis": {
+          "p50": 0.23071,
+          "p85": 0.2708496,
+          "p95": 0.33244945
         }
       },
-      "metric_scale": 10000,
-      "metric": {
-        "parity": "ok",
-        "criterion": "ok",
-        "build_ms": {
-          "flat": 1.860871,
-          "rstar": 11.64149,
-          "insert": 1.278725,
-          "finalize": 10.362765,
-          "slowdown": 6.255936064
-        },
-        "radius1deg_ms": {
-          "flat": {
-            "p50": 0.1041435,
-            "p85": 0.11691645,
-            "p95": 0.13795055
-          },
-          "rstar": {
-            "p50": 0.00747,
-            "p85": 0.01509715,
-            "p95": 0.0182881
-          },
-          "hits_avg": 252.56,
-          "speedup": 13.94156627
-        },
-        "bbox2deg_ms": {
-          "flat": {
-            "p50": 0.1191215,
-            "p85": 0.15688135,
-            "p95": 0.1883096
-          },
-          "rstar": {
-            "p50": 0.01124,
-            "p85": 0.0184513,
-            "p95": 0.02681765
-          },
-          "hits_avg": 310.72,
-          "speedup": 10.59799822
-        },
-        "nearest_ms": {
-          "flat": {
-            "p50": 0.1030245,
-            "p85": 0.12976885,
-            "p95": 0.1759383
-          },
-          "rstar": {
-            "p50": 0.0102995,
-            "p85": 0.0143095,
-            "p95": 0.02295215
-          },
-          "speedup": 10.00286422
-        }
-      },
-      "repeat_speedup_range": {
-        "radius1deg": [
-          10.88,
-          21.7
-        ],
-        "bbox2deg": [
-          16.14,
-          19.0
-        ],
-        "nearest": [
-          10.0,
-          12.59
-        ],
-        "rstar_build_ms": [
-          11.64,
-          16.41
-        ]
-      },
+      "honest_note": "PostGIS over local TCP is ~2.1-4.7x slower than in-process Flat for queries and ~747 ms to build; no speed criterion was pre-registered and no speed advantage is claimed.",
       "verify_rerun": {
-        "log": ".csiv/s16/evidence/verify-rstar-public.log",
-        "parity": "ok",
-        "criterion": "ok",
-        "degree_build_ms": 15.84112,
-        "radius1deg_speedup": 10.87728035,
-        "bbox2deg_speedup": 17.50691125,
-        "nearest_speedup": 12.58987903,
-        "metric_build_ms": 13.050839,
-        "metric_radius1deg_speedup": 21.70353602,
-        "metric_bbox2deg_speedup": 18.99986168,
-        "metric_nearest_speedup": 10.8522011
+        "logs": [
+          ".csiv/s17/evidence/verify-postgis-public.log",
+          ".csiv/s17/evidence/verify-zero-postgis-public.log",
+          ".csiv/s17/evidence/verify-rstar-public-postgis.log"
+        ],
+        "postgis": {
+          "parity": "ok",
+          "criterion": "ok",
+          "exit_code": 0
+        },
+        "zero_dependency": {
+          "postgis_available": false,
+          "postgis_expected": false,
+          "parity": "ok",
+          "criterion": "ok",
+          "exit_code": 0
+        },
+        "s16_regression": {
+          "degree_build_ms": 12.896,
+          "radius1deg_speedup": 12.99910137,
+          "bbox2deg_speedup": 15.26277691,
+          "nearest_speedup": 10.8698966,
+          "metric_build_ms": 11.728677,
+          "metric_radius1deg_speedup": 19.48737163,
+          "metric_bbox2deg_speedup": 19.93855024,
+          "metric_nearest_speedup": 13.90020327,
+          "criterion": "ok",
+          "metric_criterion": "ok"
+        }
       },
       "zero_dep": {
-        "rstar_available": false,
+        "postgis_available": false,
+        "postgis_expected": false,
         "parity": "ok",
         "criterion": "ok",
         "exit_code": 0
       },
       "logs": [
-        ".csiv/s16/evidence/rstar-public.log",
-        ".csiv/s16/evidence/zero-rstar-public.log",
-        ".csiv/s16/evidence/legacy-bench.log"
+        ".csiv/s17/evidence/postgis-public.log",
+        ".csiv/s17/evidence/zero-postgis-public.log",
+        ".csiv/s17/evidence/rstar-public-postgis.log",
+        ".csiv/s17/evidence/rstar-public-regression.log",
+        ".csiv/s17/evidence/legacy-bench.log"
       ]
     },
     "value_dashboard": {
@@ -205,28 +162,28 @@
         "tfb",
         "f"
       ],
-      "loop_value_rate": 0.3171,
+      "loop_value_rate": 0.3488,
       "note": "只采集到通过率 p=1.0；diff coverage / defect density / escape rate / MTTR / feedback / flaky 未采集，不填 0 不估造"
     },
-    "summary": ".csiv/s16/evidence/verify-summary.txt",
-    "report": ".csiv/s16/执行报告.md",
-    "clang": "126/126 (Clang 18.1.3, /WX; local reproduction of CI clang++ gate)"
+    "summary": ".csiv/s17/evidence/verify-summary.txt",
+    "report": ".csiv/s17/执行报告.md",
+    "clang": "130/130 (Clang 18.1.3 + PostGIS, /WX; local reproduction of CI clang++ gate)"
   },
-  "remote_ci": "51894796972 success (11/11 jobs); 51895117119 success (11/11 jobs) - two consecutive CI greens confirmed",
+  "remote_ci": "pending",
   "retro": {
-    "issues_total": 82,
+    "issues_total": 86,
     "issues_open": 0,
-    "issues_closed": 82,
+    "issues_closed": 86,
     "counts": {
       "blocker": 0,
       "major": 23,
-      "minor": 45,
+      "minor": 49,
       "nit": 14
     },
     "round_new": {
       "blocker": 0,
       "major": 0,
-      "minor": 2,
+      "minor": 4,
       "nit": 0
     },
     "blocking": false,
@@ -234,6 +191,17 @@
     "applied": 0
   },
   "history": [
+    {
+      "task_id": "S17-POSTGIS-BACKEND",
+      "commit": "fc7bf7c",
+      "report": ".csiv/s17/执行报告.md",
+      "counts": {
+        "blocker": 0,
+        "major": 0,
+        "minor": 4,
+        "nit": 0
+      }
+    },
     {
       "task_id": "S16-RSTAR-ADAPTIVE-BUILD",
       "commit": "00889de",
