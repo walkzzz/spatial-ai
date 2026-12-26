@@ -370,6 +370,21 @@ jobs:
             cat postgis-persistent-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: PostGIS connection-pool lifecycle benchmark
+        run: |
+          set -o pipefail
+          ./build-postgis/benchmarks/bench_spatial_index_postgis_pool | tee postgis-pool-benchmark.txt
+          grep -qx 'postgis_pool_available=1' postgis-pool-benchmark.txt
+          grep -qx 'pool_created=1' postgis-pool-benchmark.txt
+          grep -qx 'temp_isolation_ok=ok' postgis-pool-benchmark.txt
+          grep -qx 'pool_reuse_ok=ok' postgis-pool-benchmark.txt
+          grep -qx 'parity=ok' postgis-pool-benchmark.txt
+          grep -qx 'criterion=ok' postgis-pool-benchmark.txt
+          {
+            echo "### PostGIS connection-pool lifecycle benchmark"
+            cat postgis-pool-benchmark.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload PostGIS artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -382,6 +397,7 @@ jobs:
             postgis-geography-benchmark.txt
             postgis-spheroid-benchmark.txt
             postgis-persistent-benchmark.txt
+            postgis-pool-benchmark.txt
           if-no-files-found: ignore
 
   h3-backend:

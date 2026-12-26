@@ -1,0 +1,704 @@
+[0/2] Re-checking globbed directories...
+[1/2] Re-running CMake...
+-- Found AMD headers in: /usr/include/suitesparse
+-- Found AMD library: /usr/lib/x86_64-linux-gnu/libamd.so
+-- Found CAMD headers in: /usr/include/suitesparse
+-- Found CAMD library: /usr/lib/x86_64-linux-gnu/libcamd.so
+-- Found CCOLAMD headers in: /usr/include/suitesparse
+-- Found CCOLAMD library: /usr/lib/x86_64-linux-gnu/libccolamd.so
+-- Found CHOLMOD headers in: /usr/include/suitesparse
+-- Found CHOLMOD library: /usr/lib/x86_64-linux-gnu/libcholmod.so
+-- Found COLAMD headers in: /usr/include/suitesparse
+-- Found COLAMD library: /usr/lib/x86_64-linux-gnu/libcolamd.so
+-- Found SPQR headers in: /usr/include/suitesparse
+-- Found SPQR library: /usr/lib/x86_64-linux-gnu/libspqr.so
+-- Found Config headers in: /usr/include/suitesparse
+-- Found Config library: /usr/lib/x86_64-linux-gnu/libsuitesparseconfig.so
+-- Found Intel Thread Building Blocks (TBB) library (2021.11 / ) include location: . Assuming SuiteSparseQR was compiled with TBB.
+-- Adding librt to SuiteSparse_config libraries (required on Linux & Unix [not OSX] if SuiteSparse is compiled with timing).
+-- GTSAM include directory:  /usr/lib/cmake/GTSAM/../../../include
+-- 
+-- SpatialAI 0.1.0 configuration
+--   Build type          : Release
+--   Compiler            : GNU 13.3.0
+--   Shared libs         : OFF
+--   Apps / Examples     : ON / ON
+--   Tests / Benchmarks  : ON / ON
+--   Optional deps       : Eigen=ON OpenCV= Ceres=ON GTSAM=ON SpatialIndex=ON PostGIS=ON H3=OFF Open3D=OFF
+-- 
+-- Configuring done (103.0s)
+-- Generating done (4.2s)
+-- Build files have been written to: /mnt/d/forWorkbuddy/spatial-ai/build/s20-postgis
+[0/2] Re-checking globbed directories...
+[1/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+FAILED: tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o 
+/usr/bin/g++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_REGEX_DYN_LINK -DBOOST_REGEX_NO_LIB -DBOOST_SERIALIZATION_DYN_LINK -DBOOST_SERIALIZATION_NO_LIB -DBOOST_SYSTEM_DYN_LINK -DBOOST_SYSTEM_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DBOOST_TIMER_DYN_LINK -DBOOST_TIMER_NO_LIB -DSPATIALAI_TEST_DATA_DIR=\"/mnt/d/forWorkbuddy/spatial-ai/tests/data\" -DSPATIALAI_TEST_HAS_CERES=1 -DSPATIALAI_TEST_HAS_GTSAM=1 -DSPATIALAI_TEST_HAS_POSTGIS=1 -DSPATIALAI_TEST_HAS_SPATIALINDEX=1 -DSPATIALAI_USE_GTSAM=1 -DSPATIALAI_USE_POSTGIS=1 -I/mnt/d/forWorkbuddy/spatial-ai/modules/core/include -I/mnt/d/forWorkbuddy/spatial-ai/build/s20-postgis/generated -I/mnt/d/forWorkbuddy/spatial-ai/modules/geometry/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/perception/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reasoning/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/generation/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reconstruction/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/slam/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/embodied/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/gis/include -I/mnt/d/forWorkbuddy/spatial-ai/tests -isystem /usr/include/eigen3 -isystem /usr/include/postgresql -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -Werror -MD -MT tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o -MF tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o.d -o tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o -c /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_connection_pool_config_validation()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2118:9: error: ‘reset_postgis_connection_pool’ was not declared in this scope
+ 2118 |   (void)reset_postgis_connection_pool();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2119:3: error: ‘PostGISConnectionPoolConfig’ was not declared in this scope
+ 2119 |   PostGISConnectionPoolConfig bad;
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2120:3: error: ‘bad’ was not declared in this scope
+ 2120 |   bad.max_connections = 0;
+      |   ^~~
+In file included from /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:22:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2121:10: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2121 |   CHECK(!configure_postgis_connection_pool(bad));
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2124:10: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2124 |   CHECK(!configure_postgis_connection_pool(bad));
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2127:10: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2127 |   CHECK(!configure_postgis_connection_pool(bad));
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2130:10: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2130 |   CHECK(!configure_postgis_connection_pool(bad));
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2132:30: error: expected ‘;’ before ‘config’
+ 2132 |   PostGISConnectionPoolConfig config;
+      |                              ^~~~~~~
+      |                              ;
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2133:3: error: ‘config’ was not declared in this scope
+ 2133 |   config.max_connections = 2;
+      |   ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2137:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2137 |   CHECK(configure_postgis_connection_pool(config));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2138:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2138 |   const PostGISConnectionPoolStats stats = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2139:9: error: ‘stats’ was not declared in this scope; did you mean ‘static’?
+ 2139 |   CHECK(stats.max_connections == 2);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2140:9: error: ‘stats’ was not declared in this scope; did you mean ‘static’?
+ 2140 |   CHECK(stats.idle == 0);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2141:9: error: ‘stats’ was not declared in this scope; did you mean ‘static’?
+ 2141 |   CHECK(stats.in_use == 0);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2142:9: error: ‘stats’ was not declared in this scope; did you mean ‘static’?
+ 2142 |   CHECK(stats.created == 0);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2143:9: error: ‘stats’ was not declared in this scope; did you mean ‘static’?
+ 2143 |   CHECK(stats.reused == 0);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2144:9: error: ‘stats’ was not declared in this scope; did you mean ‘static’?
+ 2144 |   CHECK(stats.closed == 0);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2145:9: error: ‘stats’ was not declared in this scope; did you mean ‘static’?
+ 2145 |   CHECK(stats.discarded == 0);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2146:9: error: ‘stats’ was not declared in this scope; did you mean ‘static’?
+ 2146 |   CHECK(stats.timed_out == 0);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2149:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2149 |   const PostGISConnectionPoolStats after_reset = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2150:9: error: ‘after_reset’ was not declared in this scope
+ 2150 |   CHECK(after_reset.max_connections == 2);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2151:9: error: ‘after_reset’ was not declared in this scope
+ 2151 |   CHECK(after_reset.created == 0);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2152:9: error: ‘after_reset’ was not declared in this scope
+ 2152 |   CHECK(after_reset.reused == 0);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2153:9: error: ‘after_reset’ was not declared in this scope
+ 2153 |   CHECK(after_reset.closed == 0);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2154:9: error: ‘after_reset’ was not declared in this scope
+ 2154 |   CHECK(after_reset.discarded == 0);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2155:9: error: ‘after_reset’ was not declared in this scope
+ 2155 |   CHECK(after_reset.timed_out == 0);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2157:70: error: expected ‘)’ before ‘{’ token
+ 2157 |   CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |                                          ~                           ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2157:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2157 |   CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2158:9: error: ‘postgis_connection_pool_stats’ was not declared in this scope
+ 2158 |   CHECK(postgis_connection_pool_stats().max_connections == 4);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_connection_pool_reuses_and_isolates_temp_tables()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2182:9: error: ‘reset_postgis_connection_pool’ was not declared in this scope
+ 2182 |   CHECK(reset_postgis_connection_pool());
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2183:3: error: ‘PostGISConnectionPoolConfig’ was not declared in this scope
+ 2183 |   PostGISConnectionPoolConfig config;
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2184:3: error: ‘config’ was not declared in this scope
+ 2184 |   config.max_connections = 2;
+      |   ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2188:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2188 |   CHECK(configure_postgis_connection_pool(config));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2202:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2202 |   const PostGISConnectionPoolStats after_first = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2203:9: error: ‘after_first’ was not declared in this scope
+ 2203 |   CHECK(after_first.created == 1);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2204:9: error: ‘after_first’ was not declared in this scope
+ 2204 |   CHECK(after_first.reused == 0);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2205:9: error: ‘after_first’ was not declared in this scope
+ 2205 |   CHECK(after_first.in_use == 0);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2206:9: error: ‘after_first’ was not declared in this scope
+ 2206 |   CHECK(after_first.idle == 1);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2207:9: error: ‘after_first’ was not declared in this scope
+ 2207 |   CHECK(after_first.closed == 0);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2219:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2219 |   const PostGISConnectionPoolStats after_second = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2220:9: error: ‘after_second’ was not declared in this scope
+ 2220 |   CHECK(after_second.created == 1);
+      |         ^~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2221:9: error: ‘after_second’ was not declared in this scope
+ 2221 |   CHECK(after_second.reused >= 1);
+      |         ^~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2222:9: error: ‘after_second’ was not declared in this scope
+ 2222 |   CHECK(after_second.closed == 0);
+      |         ^~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2223:9: error: ‘after_second’ was not declared in this scope
+ 2223 |   CHECK(after_second.idle == 1);
+      |         ^~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2236:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2236 |   const PostGISConnectionPoolStats after_geo = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2237:9: error: ‘after_geo’ was not declared in this scope
+ 2237 |   CHECK(after_geo.created == 1);
+      |         ^~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2238:9: error: ‘after_geo’ was not declared in this scope
+ 2238 |   CHECK(after_geo.reused >= 2);
+      |         ^~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2239:9: error: ‘after_geo’ was not declared in this scope
+ 2239 |   CHECK(after_geo.idle == 1);
+      |         ^~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2249:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2249 |   const PostGISConnectionPoolStats after_planar_again = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2250:9: error: ‘after_planar_again’ was not declared in this scope
+ 2250 |   CHECK(after_planar_again.created == 1);
+      |         ^~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2251:9: error: ‘after_planar_again’ was not declared in this scope
+ 2251 |   CHECK(after_planar_again.reused >= 3);
+      |         ^~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2267:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2267 |   const PostGISConnectionPoolStats after_persistent = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2268:9: error: ‘after_persistent’ was not declared in this scope
+ 2268 |   CHECK(after_persistent.created == 1);
+      |         ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2269:9: error: ‘after_persistent’ was not declared in this scope
+ 2269 |   CHECK(after_persistent.reused >= 4);
+      |         ^~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2281:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2281 |   const PostGISConnectionPoolStats after_drop = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2282:9: error: ‘after_drop’ was not declared in this scope
+ 2282 |   CHECK(after_drop.created == 1);
+      |         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2283:9: error: ‘after_drop’ was not declared in this scope
+ 2283 |   CHECK(after_drop.in_use == 0);
+      |         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2284:9: error: ‘reset_postgis_connection_pool’ was not declared in this scope
+ 2284 |   CHECK(reset_postgis_connection_pool());
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2285:9: error: ‘postgis_connection_pool_stats’ was not declared in this scope
+ 2285 |   CHECK(postgis_connection_pool_stats().created == 0);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2286:70: error: expected ‘)’ before ‘{’ token
+ 2286 |   CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |                                          ~                           ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2286:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2286 |   CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_connection_pool_limit_and_timeout()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2297:9: error: ‘reset_postgis_connection_pool’ was not declared in this scope
+ 2297 |   CHECK(reset_postgis_connection_pool());
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2298:3: error: ‘PostGISConnectionPoolConfig’ was not declared in this scope
+ 2298 |   PostGISConnectionPoolConfig config;
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2299:3: error: ‘config’ was not declared in this scope
+ 2299 |   config.max_connections = 1;
+      |   ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2303:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2303 |   CHECK(configure_postgis_connection_pool(config));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2309:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2309 |   const PostGISConnectionPoolStats held = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2310:9: error: ‘held’ was not declared in this scope
+ 2310 |   CHECK(held.in_use == 1);
+      |         ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2311:9: error: ‘held’ was not declared in this scope
+ 2311 |   CHECK(held.created == 1);
+      |         ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2312:9: error: ‘held’ was not declared in this scope
+ 2312 |   CHECK(held.idle == 0);
+      |         ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2314:10: error: ‘reset_postgis_connection_pool’ was not declared in this scope
+ 2314 |   CHECK(!reset_postgis_connection_pool());
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2315:71: error: expected ‘)’ before ‘{’ token
+ 2315 |   CHECK(!configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |                                           ~                           ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2315:10: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2315 |   CHECK(!configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2319:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2319 |   const PostGISConnectionPoolStats after_timeout = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2320:9: error: ‘after_timeout’ was not declared in this scope
+ 2320 |   CHECK(after_timeout.timed_out >= 1);
+      |         ^~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2321:9: error: ‘after_timeout’ was not declared in this scope
+ 2321 |   CHECK(after_timeout.in_use == 1);
+      |         ^~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2322:9: error: ‘after_timeout’ was not declared in this scope
+ 2322 |   CHECK(after_timeout.created == 1);
+      |         ^~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2325:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2325 |   const PostGISConnectionPoolStats after_release = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2326:9: error: ‘after_release’ was not declared in this scope
+ 2326 |   CHECK(after_release.in_use == 0);
+      |         ^~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2327:9: error: ‘after_release’ was not declared in this scope
+ 2327 |   CHECK(after_release.idle == 1);
+      |         ^~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2331:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2331 |   const PostGISConnectionPoolStats reused = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2332:9: error: ‘reused’ was not declared in this scope
+ 2332 |   CHECK(reused.created == 1);
+      |         ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2333:9: error: ‘reused’ was not declared in this scope
+ 2333 |   CHECK(reused.reused >= 1);
+      |         ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2334:9: error: ‘reused’ was not declared in this scope
+ 2334 |   CHECK(reused.in_use == 1);
+      |         ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2337:9: error: ‘reset_postgis_connection_pool’ was not declared in this scope
+ 2337 |   CHECK(reset_postgis_connection_pool());
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2338:70: error: expected ‘)’ before ‘{’ token
+ 2338 |   CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |                                          ~                           ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2338:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2338 |   CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_connection_pool_idle_and_lifetime_eviction()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2349:9: error: ‘reset_postgis_connection_pool’ was not declared in this scope
+ 2349 |   CHECK(reset_postgis_connection_pool());
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2351:3: error: ‘PostGISConnectionPoolConfig’ was not declared in this scope
+ 2351 |   PostGISConnectionPoolConfig config;
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2352:3: error: ‘config’ was not declared in this scope
+ 2352 |   config.max_connections = 1;
+      |   ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2356:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2356 |   CHECK(configure_postgis_connection_pool(config));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2361:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2361 |   const PostGISConnectionPoolStats after_first = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2362:9: error: ‘after_first’ was not declared in this scope
+ 2362 |   CHECK(after_first.created == 1);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2363:9: error: ‘after_first’ was not declared in this scope
+ 2363 |   CHECK(after_first.idle == 1);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2369:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2369 |   const PostGISConnectionPoolStats after_idle = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2370:9: error: ‘after_idle’ was not declared in this scope
+ 2370 |   CHECK(after_idle.created == 2);
+      |         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2371:9: error: ‘after_idle’ was not declared in this scope
+ 2371 |   CHECK(after_idle.closed >= 1);
+      |         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2372:9: error: ‘after_idle’ was not declared in this scope
+ 2372 |   CHECK(after_idle.reused == 0);
+      |         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2373:9: error: ‘after_idle’ was not declared in this scope
+ 2373 |   CHECK(after_idle.idle == 1);
+      |         ^~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2377:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2377 |   CHECK(configure_postgis_connection_pool(config));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2382:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2382 |   const PostGISConnectionPoolStats after_third = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2383:9: error: ‘after_third’ was not declared in this scope
+ 2383 |   CHECK(after_third.created == 1);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2384:9: error: ‘after_third’ was not declared in this scope
+ 2384 |   CHECK(after_third.idle == 1);
+      |         ^~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2390:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2390 |   const PostGISConnectionPoolStats after_lifetime = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2391:9: error: ‘after_lifetime’ was not declared in this scope
+ 2391 |   CHECK(after_lifetime.created == 2);
+      |         ^~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2392:9: error: ‘after_lifetime’ was not declared in this scope
+ 2392 |   CHECK(after_lifetime.closed >= 1);
+      |         ^~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2393:9: error: ‘after_lifetime’ was not declared in this scope
+ 2393 |   CHECK(after_lifetime.reused == 0);
+      |         ^~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2395:9: error: ‘reset_postgis_connection_pool’ was not declared in this scope
+ 2395 |   CHECK(reset_postgis_connection_pool());
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2396:70: error: expected ‘)’ before ‘{’ token
+ 2396 |   CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |                                          ~                           ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2396:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2396 |   CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_connection_pool_recovers_stale_connection()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2405:9: error: ‘reset_postgis_connection_pool’ was not declared in this scope
+ 2405 |   CHECK(reset_postgis_connection_pool());
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2406:3: error: ‘PostGISConnectionPoolConfig’ was not declared in this scope
+ 2406 |   PostGISConnectionPoolConfig config;
+      |   ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2407:3: error: ‘config’ was not declared in this scope
+ 2407 |   config.max_connections = 1;
+      |   ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2411:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2411 |   CHECK(configure_postgis_connection_pool(config));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2416:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2416 |   const PostGISConnectionPoolStats before = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2417:9: error: ‘before’ was not declared in this scope
+ 2417 |   CHECK(before.created == 1);
+      |         ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2418:9: error: ‘before’ was not declared in this scope
+ 2418 |   CHECK(before.idle == 1);
+      |         ^~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2449:9: error: ‘PostGISConnectionPoolStats’ does not name a type
+ 2449 |   const PostGISConnectionPoolStats after = postgis_connection_pool_stats();
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2450:9: error: ‘after’ was not declared in this scope
+ 2450 |   CHECK(after.created == 2);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2451:9: error: ‘after’ was not declared in this scope
+ 2451 |   CHECK(after.discarded >= 1);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2452:9: error: ‘after’ was not declared in this scope
+ 2452 |   CHECK(after.closed >= 1);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2453:9: error: ‘after’ was not declared in this scope
+ 2453 |   CHECK(after.reused == 0);
+      |         ^~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2455:9: error: ‘reset_postgis_connection_pool’ was not declared in this scope
+ 2455 |   CHECK(reset_postgis_connection_pool());
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2456:70: error: expected ‘)’ before ‘{’ token
+ 2456 |   CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |                                          ~                           ^
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2456:9: error: ‘configure_postgis_connection_pool’ was not declared in this scope
+ 2456 |   CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+[2/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_core.cpp.o
+[3/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_geometry.cpp.o
+[4/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reasoning.cpp.o
+[5/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reconstruction.cpp.o
+[6/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_perception.cpp.o
+[7/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o
+[8/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_radiance.cpp.o
+[9/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
+[10/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_g2o.cpp.o
+[11/13] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o
+ninja: build stopped: interrupted by user.

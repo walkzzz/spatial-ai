@@ -1,0 +1,12 @@
+S21 implementation first compile with warnings-as-errors (/WX) failed:
+error: 'std::string normalize_postgis_dsn(const std::string&)' defined but not used [-Werror=unused-function]
+(or equivalent unused function diagnostic from GCC 13.3 under SPATIALAI_WARNINGS_AS_ERRORS=ON).
+
+Cause: after replacing direct PQconnectdb calls in PostGISSpatialIndex and
+PostGISGeographySpatialIndex with pooled lease acquisition, the helper normalize_postgis_dsn
+was only used inside the PostGIS guard by acquire_postgis_connection-style code paths but the
+constructors still passed raw DSNs, leaving the function unused in that translation configuration.
+Fix: both backend constructors now pass normalize_postgis_dsn(dsn) into
+acquire_postgis_connection, so every entry path shares the same normalization rule
+(adds connect_timeout=3 when missing). Rebuilt build/s21-postgis: tests 159/159 pass;
+subsequent zero-dependency 148/148, Clang 18 148/148, ASan/UBSan 148/148 all pass.

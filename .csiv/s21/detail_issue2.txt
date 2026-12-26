@@ -1,0 +1,20 @@
+S21 verify.sh first run (exit 1) doc audit excerpts:
+=== doc audit ===
+ledger: sprint=S21-POSTGIS-CONNECTION-POOL ISpatialIndex=L2 criterion_met=True PoseGraphSolver=L3
+...
+.csiv/s21/evidence/env-versions.log missing: select_one_healthcheck=1
+DOC AUDIT FAILED:
+ - ISpatialIndex ledger next_action missing geography persistence
+ - env-versions.log missing: select_one_healthcheck=1
+
+Root cause:
+- env-versions.log records the psql probe output as a table column header
+  " select_one_healthcheck" followed by a row " 1", so the contiguous token
+  "select_one_healthcheck=1" never appears in the evidence log.
+- value-ledger next_action said "将持久化业务表/事务 API 扩展到 PostGISGeography/..." which does
+  not contain the literal phrase "geography 持久化".
+Fix:
+- doc_audit.py now checks the actual probe header token "select_one_healthcheck" plus "DISCARD TEMP".
+- update_ledger.py rewrote next_action to "补齐 geography 持久化与事务（将持久化业务表/事务 API 扩展到
+  PostGISGeography/PostGISGeographySpheroid）...", then scripts/value_dashboard.py regenerated dashboard.
+Re-run: doc_audit.py exit 0 (DOC AUDIT OK); full verify run 2 doc_audit=0 and all summary entries 0.

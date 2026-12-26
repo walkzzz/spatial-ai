@@ -147,6 +147,45 @@ class ISpatialIndex {
   virtual int nearest(const Vec2& query, Scalar* distance = nullptr) const = 0;
 };
 
+/// @brief 【中】S21 PostGIS 连接池配置：按规范化 DSN 分桶的进程级池参数。
+/// @brief 【EN】S21 PostGIS connection-pool configuration for the process-wide per-DSN pool.
+/// @details 【中】`max_connections` 是每个规范化 DSN 的最大活动+空闲连接数（默认 4）；
+///          `checkout_timeout_ms` 为容量已满时等待归还的最长毫秒数（默认 3000，0 表示不等待）；
+///          `idle_timeout_ms` 为空闲连接淘汰阈值（默认 60000，0 禁用）；`max_lifetime_ms`
+///          为物理连接最大寿命（默认 300000，0 禁用）。配置在创建任何 PostGIS 后端前生效，
+///          有活动租约时 `configure_postgis_connection_pool` 拒绝修改。
+///          【EN】`max_connections` caps active+idle connections per normalized DSN (default 4);
+///          `checkout_timeout_ms` bounds waiting for a returned connection (default 3000, 0 means
+///          no wait); `idle_timeout_ms` evicts idle connections (default 60000, 0 disables);
+///          `max_lifetime_ms` caps physical connection lifetime (default 300000, 0 disables).
+struct PostGISConnectionPoolConfig {
+  std::size_t max_connections = 4;
+  int checkout_timeout_ms = 3000;
+  int idle_timeout_ms = 60000;
+  int max_lifetime_ms = 300000;
+};
+
+/// @brief 【中】S21 PostGIS 连接池快照统计；【EN】S21 PostGIS connection-pool snapshot counters.
+/// @details 【中】`max_connections` 为当前配置上限；`idle`/`in_use` 为当前空闲/已租借连接数；
+///          `created` 为成功新建的物理连接数，`reused` 为健康复用次数，`closed` 为池关闭的物理
+///          连接数，`discarded` 为其中因失效/不健康被丢弃的次数，`timed_out` 为等待容量超时次数。
+///          未编译 PostGIS 时所有字段为 0。
+///          【EN】`max_connections` is the configured cap; `idle`/`in_use` are current idle and
+///          leased connections; `created` counts successful physical connections, `reused`
+///          healthy checkouts from idle, `closed` pool-side physical closes, `discarded` the
+///          unhealthy subset, and `timed_out` capacity-wait timeouts. All fields are 0 when
+///          PostGIS is not compiled.
+struct PostGISConnectionPoolStats {
+  std::size_t max_connections = 0;
+  std::size_t idle = 0;
+  std::size_t in_use = 0;
+  std::size_t created = 0;
+  std::size_t reused = 0;
+  std::size_t closed = 0;
+  std::size_t discarded = 0;
+  std::size_t timed_out = 0;
+};
+
 /// @brief 【中】S20 持久化 PostGIS 索引接口：在 `ISpatialIndex` 之上暴露持久化业务表生命周期与
 ///        显式事务控制；【EN】S20 persistent PostGIS index interface extending `ISpatialIndex`
 ///        with persistent business-table lifecycle and explicit transaction control.
@@ -237,11 +276,13 @@ std::unique_ptr<ISpatialIndex> make_spatial_index(
 /// @param dsn 【中】libpq 连接串；nullptr 或空串时读取环境变量 `SPATIALAI_POSTGIS_DSN`。
 /// @return 【中】成功连接且数据库已安装 PostGIS 时返回 `name()=="postgis"` 的索引；未编译、
 ///         缺少连接串、连接失败或缺少 PostGIS 扩展时返回 nullptr。
-/// @details 【中】每个实例持有独立 libpq 连接与临时表 `spatialai_points`，写入经 COPY 批量
-///          导入并建立 GiST 索引；对象析构时连接关闭、临时表自动清理。不承诺线程安全。
-///          【EN】Each instance owns a dedicated libpq connection and temporary table
-///          `spatialai_points`; inserts are batch-loaded with COPY and indexed by GiST. Closing
-///          the object drops the connection and temporary table. Not thread-safe.
+/// @details 【中】实例从 S21 进程级连接池租借一条 libpq 连接并持有独立临时表
+///          `spatialai_points`，写入经 COPY 批量导入并建立 GiST 索引；对象析构时归还连接，
+///          归还会话先回滚未决事务并 `DISCARD TEMP` 清理临时表，避免复用泄漏。不承诺线程安全。
+///          【EN】Each instance leases a libpq connection from the S21 process-wide pool and
+///          owns a temporary table `spatialai_points`; inserts are batch-loaded with COPY and
+///          indexed by GiST. Closing rolls back any open transaction, `DISCARD TEMP`s session
+///          tables and returns the connection to the pool. Not thread-safe.
 std::unique_ptr<ISpatialIndex> make_postgis_spatial_index(const char* dsn = nullptr);
 
 /// @brief 【中】创建显式 PostGIS geography（SRID 4326）测地空间索引后端；【EN】Create an
@@ -253,18 +294,19 @@ std::unique_ptr<ISpatialIndex> make_postgis_spatial_index(const char* dsn = null
 ///          `lat∈[-90,90]`，越界或非有限插入被忽略。`within_radius` 的 `radius` 与 `nearest`
 ///          回写的距离单位均为**米**，采用球面半径 `6371008.8 m` 的 WGS84 球面大圆距离
 ///          （PostGIS `use_spheroid=false`），半径闭区间；`within_bbox` 仍为经纬度度制闭区间。
-///          每个实例持有独立 libpq 连接与临时表 `spatialai_geo_points(geog geography(Point,
-///          4326))`，写入经 COPY 批量导入并建立 GiST 索引；析构时连接关闭、临时表自动清理。
-///          不承诺线程安全。
+///          每个实例从 S21 进程级连接池租借 libpq 连接并持有独立临时表
+///          `spatialai_geo_points(geog geography(Point, 4326))`，写入经 COPY 批量导入并建立
+///          GiST 索引；析构时回滚未决事务、`DISCARD TEMP` 清理并归还连接。不承诺线程安全。
 ///          【EN】Coordinates are `Vec2{x=longitude degrees, y=latitude degrees}` in
 ///          `lon∈[-180,180]`, `lat∈[-90,90]`; out-of-range or non-finite inserts are ignored.
 ///          `within_radius` radii and distances written by `nearest` are in metres using a
 ///          spherical great-circle metric with radius `6371008.8 m` (PostGIS
 ///          `use_spheroid=false`), with an inclusive radius; `within_bbox` remains an inclusive
-///          lon/lat degree box. Each instance owns a dedicated libpq connection and temporary
-///          table `spatialai_geo_points(geog geography(Point,4326))`; inserts are batch-loaded
-///          with COPY and indexed by GiST. Closing the object drops the connection and temporary
-///          table. Not thread-safe.
+///          lon/lat degree box. Each instance leases a libpq connection from the S21
+///          process-wide pool and owns a temporary table
+///          `spatialai_geo_points(geog geography(Point,4326))`; inserts are batch-loaded with
+///          COPY and indexed by GiST. Closing rolls back open transactions, `DISCARD TEMP`s and
+///          returns the connection to the pool. Not thread-safe.
 std::unique_ptr<ISpatialIndex> make_postgis_geography_spatial_index(const char* dsn = nullptr);
 
 /// @brief 【中】创建显式 PostGIS geography WGS84 椭球（`use_spheroid=true`）空间索引后端；
@@ -278,19 +320,21 @@ std::unique_ptr<ISpatialIndex> make_postgis_geography_spatial_index(const char* 
 ///          `lat∈[-90,90]`，越界或非有限插入被忽略。`within_radius` 的 `radius` 与 `nearest`
 ///          回写的距离单位均为**米**，采用 WGS84 椭球（长半轴 6378137 m，扁率
 ///          1/298.257223563）的测地距离（PostGIS `use_spheroid=true`），半径闭区间；内部以
-///          独立 Vincenty 反解做 C++ 闭区间精过滤，`within_bbox` 仍为经纬度度制闭区间。每个
-///          实例持有独立 libpq 连接与临时表 `spatialai_geo_points`，写入经 COPY 批量导入并建立
-///          geom/geog 双 GiST 索引；析构时连接关闭、临时表自动清理。不承诺线程安全。
+///          独立 Vincenty 反解做 C++ 闭区间精过滤，`within_bbox` 仍为经纬度度制闭区间。实例从
+///          S21 进程级连接池租借 libpq 连接并持有独立临时表 `spatialai_geo_points`，写入经 COPY
+///          批量导入并建立 geom/geog 双 GiST 索引；析构时回滚未决事务、`DISCARD TEMP` 清理并
+///          归还连接。不承诺线程安全。
 ///          【EN】Coordinates are `Vec2{x=longitude degrees, y=latitude degrees}` in
 ///          `lon∈[-180,180]`, `lat∈[-90,90]`; out-of-range or non-finite inserts are ignored.
 ///          `within_radius` radii and distances written by `nearest` are in metres using WGS84
 ///          ellipsoidal geodesic distances (semi-major axis 6378137 m, flattening
 ///          1/298.257223563; PostGIS `use_spheroid=true`), with an inclusive radius; internal
 ///          exact closed-interval filtering uses an independent C++ Vincenty inverse solution,
-///          and `within_bbox` remains an inclusive lon/lat degree box. Each instance owns a
-///          dedicated libpq connection and temporary table `spatialai_geo_points`; inserts are
-///          batch-loaded with COPY and indexed by geom/geog GiST indexes. Closing the object drops
-///          the connection and temporary table. Not thread-safe.
+///          and `within_bbox` remains an inclusive lon/lat degree box. Each instance leases a
+///          libpq connection from the S21 process-wide pool and owns a temporary table
+///          `spatialai_geo_points`; inserts are batch-loaded with COPY and indexed by geom/geog
+///          GiST indexes. Closing rolls back open transactions, `DISCARD TEMP`s and returns the
+///          connection to the pool. Not thread-safe.
 std::unique_ptr<ISpatialIndex> make_postgis_geography_spheroid_spatial_index(
     const char* dsn = nullptr);
 
@@ -316,5 +360,37 @@ std::unique_ptr<ISpatialIndex> make_postgis_geography_spheroid_spatial_index(
 ///          match `SpatialIndex`.
 std::unique_ptr<IPostGISPersistentIndex> make_postgis_persistent_spatial_index(
     const char* dsn = nullptr, const char* table = nullptr);
+
+/// @brief 【中】S21 配置进程级 PostGIS 连接池；【EN】S21 configure the process-wide PostGIS
+///        connection pool.
+/// @param config 【中】新配置；必须 `max_connections >= 1` 且 `checkout_timeout_ms`、
+///               `idle_timeout_ms`、`max_lifetime_ms` 均 `>= 0`。
+/// @return 【中】成功应用到所有 DSN 桶并关闭既有空闲连接、清零统计后返回 true；未编译 PostGIS、
+///         配置非法或仍有活动租约（`in_use > 0`）时返回 false 且不改变现有配置。
+/// @details 【中】池配置为全局进程级，`max_connections` 按规范化 DSN 分桶各自生效；配置变更会
+///          清除历史统计并关闭空闲连接，已有活动租约不受影响（但存在活动租约时本调用直接拒绝，
+///          避免语义歧义）。【EN】Applies globally to every DSN bucket, closes idle connections
+///          and resets counters. `max_connections` is enforced per normalized DSN. Returns false
+///          without changing state when PostGIS is not compiled, the config is invalid, or any
+///          lease is still active.
+bool configure_postgis_connection_pool(const PostGISConnectionPoolConfig& config);
+
+/// @brief 【中】S21 关闭全部空闲连接并清零连接池统计，保留当前配置；【EN】S21 close all idle
+///        pooled connections and reset counters while keeping the current configuration.
+/// @return 【中】成功返回 true；未编译 PostGIS 或仍有活动租约时返回 false 且不改变状态。
+/// @details 【中】用于测试隔离或运维回收空闲连接；不会中断已租借给 PostGIS 后端的连接。
+///          【EN】Intended for test isolation or idle reclamation; leased connections are never
+///          interrupted and a call with active leases is rejected.
+bool reset_postgis_connection_pool();
+
+/// @brief 【中】S21 返回连接池当前快照统计；【EN】S21 return current connection-pool snapshot
+///        counters.
+/// @return 【中】聚合所有 DSN 桶的空闲/在用连接数与累计计数；未编译 PostGIS 时全 0。
+/// @details 【中】空闲超时/最大寿命淘汰在下次租借时执行，因此快照中的 `idle` 可能包含尚未被
+///          下一次 acquire 清理的过期连接；线程安全（内部加锁）。【EN】Aggregates idle/in-use
+///          and cumulative counters across DSN buckets; all zero when PostGIS is not compiled.
+///          Expired idle connections are pruned lazily on acquire, so `idle` may briefly include
+///          not-yet-pruned connections; thread-safe.
+PostGISConnectionPoolStats postgis_connection_pool_stats();
 
 }  // namespace spatialai

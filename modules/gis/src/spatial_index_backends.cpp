@@ -17,14 +17,19 @@
 #include "spatialai/gis/index.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <deque>
 #include <exception>
 #include <limits>
+#include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <unordered_map>
 #include <utility>
@@ -728,6 +733,274 @@ struct PgResultDeleter {
 
 using PgResult = std::unique_ptr<PGresult, PgResultDeleter>;
 
+using PostgisClock = std::chrono::steady_clock;
+
+struct PooledIdleConnection {
+  PGconn* conn{nullptr};
+  PostgisClock::time_point created_at{};
+  PostgisClock::time_point idle_since{};
+};
+
+struct DsnPoolState {
+  std::deque<PooledIdleConnection> idle;
+  std::size_t in_use{0};
+};
+
+// S21 process-wide PostGIS connection pool. Connections are bucketed by
+// normalized DSN; each bucket enforces the configured cap, idle/lifetime
+// eviction, and checkout waiting. All public mutating helpers require no
+// active leases so configuration/reset can never race a live connection.
+struct PostgisPoolState {
+  std::mutex mutex;
+  std::condition_variable cv;
+  PostGISConnectionPoolConfig config;
+  std::map<std::string, DsnPoolState> pools;
+  std::size_t created{0};
+  std::size_t reused{0};
+  std::size_t closed{0};
+  std::size_t discarded{0};
+  std::size_t timed_out{0};
+
+  ~PostgisPoolState() {
+    for (auto& entry : pools) {
+      for (PooledIdleConnection& idle : entry.second.idle) {
+        if (idle.conn != nullptr)
+          PQfinish(idle.conn);
+      }
+    }
+  }
+};
+
+PostgisPoolState& postgis_pool_state() {
+  static PostgisPoolState state;
+  return state;
+}
+
+std::string normalize_postgis_dsn(const std::string& dsn) {
+  std::string effective = dsn;
+  if (effective.find("connect_timeout") == std::string::npos)
+    effective += " connect_timeout=3";
+  return effective;
+}
+
+struct PostgisConnectionLease {
+  PGconn* conn{nullptr};
+  std::string dsn;
+  PostgisClock::time_point created_at{};
+
+  PostgisConnectionLease() = default;
+  PostgisConnectionLease(const PostgisConnectionLease&) = delete;
+  PostgisConnectionLease& operator=(const PostgisConnectionLease&) = delete;
+  PostgisConnectionLease(PostgisConnectionLease&& other) noexcept
+      : conn(other.conn), dsn(std::move(other.dsn)), created_at(other.created_at) {
+    other.conn = nullptr;
+  }
+  PostgisConnectionLease& operator=(PostgisConnectionLease&& other) noexcept {
+    if (this != &other) {
+      reset(true);
+      conn = other.conn;
+      dsn = std::move(other.dsn);
+      created_at = other.created_at;
+      other.conn = nullptr;
+    }
+    return *this;
+  }
+  ~PostgisConnectionLease() {
+    if (conn != nullptr) {
+      // Defensive fallback: abnormal paths discard instead of leaking a raw handle.
+      PGconn* raw = conn;
+      conn = nullptr;
+      const std::string raw_dsn = dsn;
+      const PostgisClock::time_point raw_created = created_at;
+      release_postgis_connection(raw, raw_dsn, raw_created, true);
+    }
+  }
+
+  PGconn* get() const { return conn; }
+
+  void reset(bool discard) {
+    if (conn != nullptr) {
+      PGconn* raw = conn;
+      conn = nullptr;
+      const std::string raw_dsn = dsn;
+      const PostgisClock::time_point raw_created = created_at;
+      dsn.clear();
+      created_at = {};
+      release_postgis_connection(raw, raw_dsn, raw_created, discard);
+    }
+  }
+
+ private:
+  static void release_postgis_connection(PGconn* raw, const std::string& raw_dsn,
+                                         PostgisClock::time_point raw_created, bool discard);
+};
+
+void PostgisConnectionLease::release_postgis_connection(PGconn* raw, const std::string& raw_dsn,
+                                                        PostgisClock::time_point raw_created,
+                                                        bool discard) {
+  if (raw == nullptr)
+    return;
+  PostgisPoolState& state = postgis_pool_state();
+  const bool unhealthy = discard || PQstatus(raw) != CONNECTION_OK;
+  bool close_now = false;
+  {
+    std::lock_guard<std::mutex> lock(state.mutex);
+    auto it = state.pools.find(raw_dsn);
+    bool keep = !unhealthy && it != state.pools.end();
+    if (keep && state.config.max_lifetime_ms > 0 &&
+        PostgisClock::now() - raw_created >=
+            std::chrono::milliseconds(state.config.max_lifetime_ms)) {
+      keep = false;
+    }
+    if (it != state.pools.end()) {
+      if (it->second.in_use > 0)
+        --it->second.in_use;
+      if (keep)
+        it->second.idle.push_back(PooledIdleConnection{raw, raw_created, PostgisClock::now()});
+    } else {
+      keep = false;
+    }
+    if (!keep) {
+      ++state.closed;
+      if (unhealthy)
+        ++state.discarded;
+      close_now = true;
+    }
+  }
+  if (close_now)
+    PQfinish(raw);
+  state.cv.notify_one();
+}
+
+PostgisConnectionLease acquire_postgis_connection(const std::string& dsn) {
+  PostgisPoolState& state = postgis_pool_state();
+  std::chrono::milliseconds timeout{0};
+  {
+    std::lock_guard<std::mutex> lock(state.mutex);
+    timeout = std::chrono::milliseconds(state.config.checkout_timeout_ms);
+  }
+  const PostgisClock::time_point deadline = PostgisClock::now() + timeout;
+  for (;;) {
+    PGconn* candidate = nullptr;
+    PostgisClock::time_point created_at{};
+    bool create_new = false;
+    {
+      std::unique_lock<std::mutex> lock(state.mutex);
+      DsnPoolState& pool = state.pools[dsn];
+      const PostgisClock::time_point now = PostgisClock::now();
+      while (!pool.idle.empty()) {
+        const PooledIdleConnection idle = pool.idle.front();
+        pool.idle.pop_front();
+        bool expired = false;
+        if (state.config.idle_timeout_ms > 0 &&
+            now - idle.idle_since >= std::chrono::milliseconds(state.config.idle_timeout_ms)) {
+          expired = true;
+        }
+        if (!expired && state.config.max_lifetime_ms > 0 &&
+            now - idle.created_at >= std::chrono::milliseconds(state.config.max_lifetime_ms)) {
+          expired = true;
+        }
+        if (expired) {
+          if (idle.conn != nullptr)
+            PQfinish(idle.conn);
+          ++state.closed;
+          continue;
+        }
+        candidate = idle.conn;
+        created_at = idle.created_at;
+        ++pool.in_use;
+        break;
+      }
+      if (candidate == nullptr) {
+        if (pool.in_use < state.config.max_connections) {
+          ++pool.in_use;
+          create_new = true;
+        } else {
+          if (PostgisClock::now() >= deadline) {
+            ++state.timed_out;
+            return PostgisConnectionLease{};
+          }
+          state.cv.wait_until(lock, deadline);
+          continue;
+        }
+      }
+    }
+
+    if (candidate != nullptr) {
+      bool healthy = PQstatus(candidate) == CONNECTION_OK;
+      if (healthy) {
+        PgResult probe(PQexec(candidate, "SELECT 1"));
+        healthy = probe && PQresultStatus(probe.get()) == PGRES_TUPLES_OK;
+      }
+      if (healthy) {
+        {
+          std::lock_guard<std::mutex> lock(state.mutex);
+          ++state.reused;
+        }
+        PostgisConnectionLease lease;
+        lease.conn = candidate;
+        lease.dsn = dsn;
+        lease.created_at = created_at;
+        return lease;
+      }
+      PQfinish(candidate);
+      {
+        std::lock_guard<std::mutex> lock(state.mutex);
+        auto it = state.pools.find(dsn);
+        if (it != state.pools.end() && it->second.in_use > 0)
+          --it->second.in_use;
+        ++state.closed;
+        ++state.discarded;
+      }
+      state.cv.notify_one();
+      continue;
+    }
+
+    if (create_new) {
+      PGconn* fresh = PQconnectdb(dsn.c_str());
+      if (fresh == nullptr || PQstatus(fresh) != CONNECTION_OK) {
+        if (fresh != nullptr)
+          PQfinish(fresh);
+        {
+          std::lock_guard<std::mutex> lock(state.mutex);
+          auto it = state.pools.find(dsn);
+          if (it != state.pools.end() && it->second.in_use > 0)
+            --it->second.in_use;
+        }
+        state.cv.notify_one();
+        return PostgisConnectionLease{};
+      }
+      {
+        std::lock_guard<std::mutex> lock(state.mutex);
+        ++state.created;
+      }
+      PostgisConnectionLease lease;
+      lease.conn = fresh;
+      lease.dsn = dsn;
+      lease.created_at = PostgisClock::now();
+      return lease;
+    }
+  }
+}
+
+// Release a connection back to the pool only after rolling back any open
+// transaction and discarding session-local temp tables (S21 temp isolation).
+bool prepare_postgis_connection_for_pool(PGconn* conn) {
+  if (conn == nullptr)
+    return false;
+  if (PQstatus(conn) != CONNECTION_OK)
+    return false;
+  if (PQtransactionStatus(conn) != PQTRANS_IDLE) {
+    PgResult rollback(PQexec(conn, "ROLLBACK"));
+    if (!rollback || PQresultStatus(rollback.get()) != PGRES_COMMAND_OK)
+      return false;
+  }
+  PgResult discard(PQexec(conn, "DISCARD TEMP"));
+  if (!discard || PQresultStatus(discard.get()) != PGRES_COMMAND_OK)
+    return false;
+  return true;
+}
+
 // S17 explicit PostGIS backend: one libpq connection and one connection-local
 // temporary table per instance. Inserts stay in a local buffer until build()
 // (or a lazy query), then a single COPY loads the batch and a GiST index backs
@@ -768,15 +1041,13 @@ class PostGISSpatialIndex : public IPostGISPersistentIndex {
       table_ = persistent_table;
       index_name_ = persistent_table + "_gist";
     }
-    std::string effective = dsn;
-    if (effective.find("connect_timeout") == std::string::npos)
-      effective += " connect_timeout=3";
-    conn_ = PQconnectdb(effective.c_str());
-    if (conn_ == nullptr || PQstatus(conn_) != CONNECTION_OK) {
+    const std::string effective = normalize_postgis_dsn(dsn);
+    conn_ = acquire_postgis_connection(effective);
+    if (conn_.get() == nullptr || PQstatus(conn_.get()) != CONNECTION_OK) {
       release_connection();
       return;
     }
-    PgResult version(PQexec(conn_, "SELECT postgis_version()"));
+    PgResult version(PQexec(conn_.get(), "SELECT postgis_version()"));
     if (!version || PQresultStatus(version.get()) != PGRES_TUPLES_OK ||
         PQntuples(version.get()) < 1) {
       release_connection();
@@ -1045,15 +1316,15 @@ class PostGISSpatialIndex : public IPostGISPersistentIndex {
   }
 
   PGresult* exec_params(const char* sql, int param_count, const char* const* params) const {
-    if (conn_ == nullptr)
+    if (conn_.get() == nullptr)
       return nullptr;
-    return PQexecParams(conn_, sql, param_count, nullptr, params, nullptr, nullptr, 0);
+    return PQexecParams(conn_.get(), sql, param_count, nullptr, params, nullptr, nullptr, 0);
   }
 
   bool exec_command(const char* sql) {
-    if (conn_ == nullptr)
+    if (conn_.get() == nullptr)
       return false;
-    PgResult result(PQexec(conn_, sql));
+    PgResult result(PQexec(conn_.get(), sql));
     return result && PQresultStatus(result.get()) == PGRES_COMMAND_OK;
   }
 
@@ -1070,7 +1341,7 @@ class PostGISSpatialIndex : public IPostGISPersistentIndex {
           "SELECT entry_id::integer, x::double precision, "
           "y::double precision, geom::geometry(Point, 0) FROM " +
           table_ + " LIMIT 0";
-      PgResult check(PQexec(conn_, probe.c_str()));
+      PgResult check(PQexec(conn_.get(), probe.c_str()));
       if (!check || PQresultStatus(check.get()) != PGRES_TUPLES_OK)
         return false;
       const std::string index_sql =
@@ -1078,7 +1349,7 @@ class PostGISSpatialIndex : public IPostGISPersistentIndex {
       if (!exec_command(index_sql.c_str()))
         return false;
       const std::string count_sql = "SELECT count(*) FROM " + table_;
-      PgResult count(PQexec(conn_, count_sql.c_str()));
+      PgResult count(PQexec(conn_.get(), count_sql.c_str()));
       if (!count || PQresultStatus(count.get()) != PGRES_TUPLES_OK || PQntuples(count.get()) < 1 ||
           PQgetisnull(count.get(), 0, 0))
         return false;
@@ -1103,7 +1374,7 @@ class PostGISSpatialIndex : public IPostGISPersistentIndex {
   bool copy_pending() {
     const std::string copy_sql =
         "COPY " + table_ + " (entry_id, x, y, geom) FROM STDIN WITH (FORMAT text)";
-    PgResult begin(PQexec(conn_, copy_sql.c_str()));
+    PgResult begin(PQexec(conn_.get(), copy_sql.c_str()));
     if (!begin || PQresultStatus(begin.get()) != PGRES_COPY_IN)
       return false;
     begin.reset();
@@ -1114,18 +1385,18 @@ class PostGISSpatialIndex : public IPostGISPersistentIndex {
           std::snprintf(line, sizeof(line), "%d\t%.17g\t%.17g\tPOINT(%.17g %.17g)\n", point.id,
                         point.x, point.y, point.x, point.y);
       if (written <= 0 || static_cast<std::size_t>(written) >= sizeof(line) ||
-          PQputCopyData(conn_, line, written) != 1) {
+          PQputCopyData(conn_.get(), line, written) != 1) {
         ok = false;
         break;
       }
     }
     const char* failure = ok ? nullptr : "postgis copy aborted";
-    if (PQputCopyEnd(conn_, failure) != 1)
+    if (PQputCopyEnd(conn_.get(), failure) != 1)
       ok = false;
-    PgResult result(PQgetResult(conn_));
+    PgResult result(PQgetResult(conn_.get()));
     if (!result || PQresultStatus(result.get()) != PGRES_COMMAND_OK)
       ok = false;
-    while (PGresult* extra = PQgetResult(conn_)) PQclear(extra);
+    while (PGresult* extra = PQgetResult(conn_.get())) PQclear(extra);
     return ok;
   }
 
@@ -1155,14 +1426,14 @@ class PostGISSpatialIndex : public IPostGISPersistentIndex {
   }
 
   void release_connection() {
-    if (conn_ != nullptr) {
-      PQfinish(conn_);
-      conn_ = nullptr;
+    if (conn_.get() != nullptr) {
+      const bool keep = prepare_postgis_connection_for_pool(conn_.get());
+      conn_.reset(!keep);
     }
     valid_ = false;
   }
 
-  PGconn* conn_{nullptr};
+  PostgisConnectionLease conn_;
   std::vector<PostgisPoint> pending_;
   std::size_t size_{0};
   std::size_t tx_saved_size_{0};
@@ -1290,15 +1561,13 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
  public:
   explicit PostGISGeographySpatialIndex(const std::string& dsn, bool spheroid = false)
       : spheroid_(spheroid) {
-    std::string effective = dsn;
-    if (effective.find("connect_timeout") == std::string::npos)
-      effective += " connect_timeout=3";
-    conn_ = PQconnectdb(effective.c_str());
-    if (conn_ == nullptr || PQstatus(conn_) != CONNECTION_OK) {
+    const std::string effective = normalize_postgis_dsn(dsn);
+    conn_ = acquire_postgis_connection(effective);
+    if (conn_.get() == nullptr || PQstatus(conn_.get()) != CONNECTION_OK) {
       release_connection();
       return;
     }
-    PgResult version(PQexec(conn_, "SELECT postgis_version()"));
+    PgResult version(PQexec(conn_.get(), "SELECT postgis_version()"));
     if (!version || PQresultStatus(version.get()) != PGRES_TUPLES_OK ||
         PQntuples(version.get()) < 1) {
       release_connection();
@@ -1620,15 +1889,15 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
   }
 
   PGresult* exec_params(const char* sql, int param_count, const char* const* params) const {
-    if (conn_ == nullptr)
+    if (conn_.get() == nullptr)
       return nullptr;
-    return PQexecParams(conn_, sql, param_count, nullptr, params, nullptr, nullptr, 0);
+    return PQexecParams(conn_.get(), sql, param_count, nullptr, params, nullptr, nullptr, 0);
   }
 
   bool exec_command(const char* sql) {
-    if (conn_ == nullptr)
+    if (conn_.get() == nullptr)
       return false;
-    PgResult result(PQexec(conn_, sql));
+    PgResult result(PQexec(conn_.get(), sql));
     return result && PQresultStatus(result.get()) == PGRES_COMMAND_OK;
   }
 
@@ -1645,7 +1914,7 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
   }
 
   bool copy_pending() {
-    PgResult begin(PQexec(conn_,
+    PgResult begin(PQexec(conn_.get(),
                           "COPY spatialai_geo_points (entry_id, lon, lat, geom, geog) FROM STDIN "
                           "WITH (FORMAT text)"));
     if (!begin || PQresultStatus(begin.get()) != PGRES_COPY_IN)
@@ -1659,30 +1928,30 @@ class PostGISGeographySpatialIndex : public ISpatialIndex {
           "%d\t%.17g\t%.17g\tSRID=4326;POINT(%.17g %.17g)\tSRID=4326;POINT(%.17g %.17g)\n",
           point.id, point.lon, point.lat, point.lon, point.lat, point.lon, point.lat);
       if (written <= 0 || static_cast<std::size_t>(written) >= sizeof(line) ||
-          PQputCopyData(conn_, line, written) != 1) {
+          PQputCopyData(conn_.get(), line, written) != 1) {
         ok = false;
         break;
       }
     }
     const char* failure = ok ? nullptr : "postgis geography copy aborted";
-    if (PQputCopyEnd(conn_, failure) != 1)
+    if (PQputCopyEnd(conn_.get(), failure) != 1)
       ok = false;
-    PgResult result(PQgetResult(conn_));
+    PgResult result(PQgetResult(conn_.get()));
     if (!result || PQresultStatus(result.get()) != PGRES_COMMAND_OK)
       ok = false;
-    while (PGresult* extra = PQgetResult(conn_)) PQclear(extra);
+    while (PGresult* extra = PQgetResult(conn_.get())) PQclear(extra);
     return ok;
   }
 
   void release_connection() {
-    if (conn_ != nullptr) {
-      PQfinish(conn_);
-      conn_ = nullptr;
+    if (conn_.get() != nullptr) {
+      const bool keep = prepare_postgis_connection_for_pool(conn_.get());
+      conn_.reset(!keep);
     }
     valid_ = false;
   }
 
-  PGconn* conn_{nullptr};
+  PostgisConnectionLease conn_;
   std::vector<PostgisGeoPoint> pending_;
   std::size_t size_{0};
   bool valid_{false};
@@ -1831,6 +2100,85 @@ std::unique_ptr<IPostGISPersistentIndex> make_postgis_persistent_spatial_index(c
   (void)table;
   return nullptr;
 #endif
+}
+
+bool configure_postgis_connection_pool(const PostGISConnectionPoolConfig& config) {
+#if defined(SPATIALAI_USE_POSTGIS)
+  if (config.max_connections == 0 || config.checkout_timeout_ms < 0 || config.idle_timeout_ms < 0 ||
+      config.max_lifetime_ms < 0) {
+    return false;
+  }
+  PostgisPoolState& state = postgis_pool_state();
+  std::lock_guard<std::mutex> lock(state.mutex);
+  for (const auto& entry : state.pools) {
+    if (entry.second.in_use > 0)
+      return false;
+  }
+  for (auto& entry : state.pools) {
+    for (PooledIdleConnection& idle : entry.second.idle) {
+      if (idle.conn != nullptr)
+        PQfinish(idle.conn);
+    }
+  }
+  state.pools.clear();
+  state.created = 0;
+  state.reused = 0;
+  state.closed = 0;
+  state.discarded = 0;
+  state.timed_out = 0;
+  state.config = config;
+  state.cv.notify_all();
+  return true;
+#else
+  (void)config;
+  return false;
+#endif
+}
+
+bool reset_postgis_connection_pool() {
+#if defined(SPATIALAI_USE_POSTGIS)
+  PostgisPoolState& state = postgis_pool_state();
+  std::lock_guard<std::mutex> lock(state.mutex);
+  for (const auto& entry : state.pools) {
+    if (entry.second.in_use > 0)
+      return false;
+  }
+  for (auto& entry : state.pools) {
+    for (PooledIdleConnection& idle : entry.second.idle) {
+      if (idle.conn != nullptr)
+        PQfinish(idle.conn);
+    }
+  }
+  state.pools.clear();
+  state.created = 0;
+  state.reused = 0;
+  state.closed = 0;
+  state.discarded = 0;
+  state.timed_out = 0;
+  state.cv.notify_all();
+  return true;
+#else
+  return false;
+#endif
+}
+
+PostGISConnectionPoolStats postgis_connection_pool_stats() {
+  PostGISConnectionPoolStats stats;
+#if defined(SPATIALAI_USE_POSTGIS)
+  PostgisPoolState& state = postgis_pool_state();
+  std::lock_guard<std::mutex> lock(state.mutex);
+  stats.max_connections = state.config.max_connections;
+  for (const auto& entry : state.pools) {
+    stats.idle += entry.second.idle.size();
+    stats.in_use += entry.second.in_use;
+  }
+  stats.created = state.created;
+  stats.reused = state.reused;
+  stats.closed = state.closed;
+  stats.discarded = state.discarded;
+  stats.timed_out = state.timed_out;
+#endif
+  return stats;
 }
 
 }  // namespace spatialai

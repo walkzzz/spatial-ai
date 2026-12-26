@@ -1,0 +1,12 @@
+[0/2] Re-checking globbed directories...
+[1/6] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o
+FAILED: modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o 
+/usr/bin/g++ -DSPATIALAI_USE_POSTGIS=1 -DSPATIALAI_USE_SPATIALINDEX=1 -I/mnt/d/forWorkbuddy/spatial-ai/modules/gis/include -I/mnt/d/forWorkbuddy/spatial-ai/build/s20-postgis/generated -I/mnt/d/forWorkbuddy/spatial-ai/modules/core/include -isystem /usr/include/postgresql -O3 -DNDEBUG -fvisibility=hidden -fvisibility-inlines-hidden -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -Werror -MD -MT modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o -MF modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o.d -o modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o -c /mnt/d/forWorkbuddy/spatial-ai/modules/gis/src/spatial_index_backends.cpp
+/mnt/d/forWorkbuddy/spatial-ai/modules/gis/src/spatial_index_backends.cpp:779:13: error: ‘std::string spatialai::{anonymous}::normalize_postgis_dsn(const std::string&)’ defined but not used [-Werror=unused-function]
+  779 | std::string normalize_postgis_dsn(const std::string& dsn) {
+      |             ^~~~~~~~~~~~~~~~~~~~~
+cc1plus: all warnings being treated as errors
+[2/6] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/index.cpp.o
+[3/6] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+[4/6] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_imu.cpp.o
+ninja: build stopped: subcommand failed.

@@ -4,14 +4,20 @@
 #include "spatialai/gis/spherical_index.hpp"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <limits>
 #include <memory>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
+
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+#include <libpq-fe.h>
+#endif
 
 #include "spatialai_test.hpp"
 
@@ -2105,4 +2111,350 @@ SPATIALAI_TEST(postgis_persistent_invalid_inputs) {
     CHECK(!reopened->in_transaction());
     CHECK(reopened->drop_table());
   }
+}
+SPATIALAI_TEST(postgis_connection_pool_config_validation) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+  // Start from a clean pool; no active leases are expected between tests.
+  (void)reset_postgis_connection_pool();
+  PostGISConnectionPoolConfig bad;
+  bad.max_connections = 0;
+  CHECK(!configure_postgis_connection_pool(bad));
+  bad = PostGISConnectionPoolConfig{};
+  bad.checkout_timeout_ms = -1;
+  CHECK(!configure_postgis_connection_pool(bad));
+  bad = PostGISConnectionPoolConfig{};
+  bad.idle_timeout_ms = -1;
+  CHECK(!configure_postgis_connection_pool(bad));
+  bad = PostGISConnectionPoolConfig{};
+  bad.max_lifetime_ms = -1;
+  CHECK(!configure_postgis_connection_pool(bad));
+
+  PostGISConnectionPoolConfig config;
+  config.max_connections = 2;
+  config.checkout_timeout_ms = 250;
+  config.idle_timeout_ms = 1000;
+  config.max_lifetime_ms = 2000;
+  CHECK(configure_postgis_connection_pool(config));
+  const PostGISConnectionPoolStats stats = postgis_connection_pool_stats();
+  CHECK(stats.max_connections == 2);
+  CHECK(stats.idle == 0);
+  CHECK(stats.in_use == 0);
+  CHECK(stats.created == 0);
+  CHECK(stats.reused == 0);
+  CHECK(stats.closed == 0);
+  CHECK(stats.discarded == 0);
+  CHECK(stats.timed_out == 0);
+
+  CHECK(reset_postgis_connection_pool());
+  const PostGISConnectionPoolStats after_reset = postgis_connection_pool_stats();
+  CHECK(after_reset.max_connections == 2);
+  CHECK(after_reset.created == 0);
+  CHECK(after_reset.reused == 0);
+  CHECK(after_reset.closed == 0);
+  CHECK(after_reset.discarded == 0);
+  CHECK(after_reset.timed_out == 0);
+
+  CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+  CHECK(postgis_connection_pool_stats().max_connections == 4);
+#else
+  const PostGISConnectionPoolConfig config;
+  CHECK(!configure_postgis_connection_pool(config));
+  CHECK(!reset_postgis_connection_pool());
+  const PostGISConnectionPoolStats stats = postgis_connection_pool_stats();
+  CHECK(stats.max_connections == 0);
+  CHECK(stats.idle == 0);
+  CHECK(stats.in_use == 0);
+  CHECK(stats.created == 0);
+  CHECK(stats.reused == 0);
+  CHECK(stats.closed == 0);
+  CHECK(stats.discarded == 0);
+  CHECK(stats.timed_out == 0);
+#endif
+}
+
+SPATIALAI_TEST(postgis_connection_pool_reuses_and_isolates_temp_tables) {
+#if !defined(SPATIALAI_TEST_HAS_POSTGIS)
+  return;
+#else
+  const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+  if (dsn == nullptr || dsn[0] == '\0')
+    return;
+  CHECK(reset_postgis_connection_pool());
+  PostGISConnectionPoolConfig config;
+  config.max_connections = 2;
+  config.checkout_timeout_ms = 500;
+  config.idle_timeout_ms = 60000;
+  config.max_lifetime_ms = 300000;
+  CHECK(configure_postgis_connection_pool(config));
+
+  {
+    auto first = make_spatial_index(SpatialIndexBackend::PostGIS);
+    CHECK(first != nullptr);
+    if (first) {
+      CHECK(first->size() == 0);
+      for (int i = 0; i < 20; ++i)
+        first->insert(i, Vec2{static_cast<Scalar>(i), static_cast<Scalar>(i % 5)});
+      first->build();
+      CHECK(first->size() == 20);
+      CHECK(!first->within_radius({0.0, 0.0}, 3.0).empty());
+    }
+  }
+  const PostGISConnectionPoolStats after_first = postgis_connection_pool_stats();
+  CHECK(after_first.created == 1);
+  CHECK(after_first.reused == 0);
+  CHECK(after_first.in_use == 0);
+  CHECK(after_first.idle == 1);
+  CHECK(after_first.closed == 0);
+
+  {
+    auto second = make_spatial_index(SpatialIndexBackend::PostGIS);
+    CHECK(second != nullptr);
+    if (second) {
+      // A pooled connection must not leak the previous temp-table rows.
+      CHECK(second->size() == 0);
+      CHECK(second->within_radius({0.0, 0.0}, 1000.0).empty());
+      CHECK(second->nearest({0.0, 0.0}) == -1);
+    }
+  }
+  const PostGISConnectionPoolStats after_second = postgis_connection_pool_stats();
+  CHECK(after_second.created == 1);
+  CHECK(after_second.reused >= 1);
+  CHECK(after_second.closed == 0);
+  CHECK(after_second.idle == 1);
+
+  {
+    auto geography = make_spatial_index(SpatialIndexBackend::PostGISGeography);
+    CHECK(geography != nullptr);
+    if (geography) {
+      CHECK(geography->size() == 0);
+      geography->insert(77, Vec2{0.0, 0.0});
+      geography->build();
+      CHECK(geography->size() == 1);
+      CHECK(sorted_ids(geography->within_radius({0.0, 0.0}, 1000.0)) == std::vector<int>{77});
+    }
+  }
+  const PostGISConnectionPoolStats after_geo = postgis_connection_pool_stats();
+  CHECK(after_geo.created == 1);
+  CHECK(after_geo.reused >= 2);
+  CHECK(after_geo.idle == 1);
+
+  {
+    auto planar_again = make_spatial_index(SpatialIndexBackend::PostGIS);
+    CHECK(planar_again != nullptr);
+    if (planar_again) {
+      CHECK(planar_again->size() == 0);
+      CHECK(planar_again->within_radius({0.0, 0.0}, 10.0).empty());
+    }
+  }
+  const PostGISConnectionPoolStats after_planar_again = postgis_connection_pool_stats();
+  CHECK(after_planar_again.created == 1);
+  CHECK(after_planar_again.reused >= 3);
+
+  auto probe = make_postgis_persistent_spatial_index(nullptr, "spatialai_s21_pool");
+  if (probe)
+    probe->drop_table();
+  probe.reset();
+  {
+    auto persistent = make_fresh_persistent_table("spatialai_s21_pool");
+    CHECK(persistent != nullptr);
+    if (persistent) {
+      persistent->insert(1, Vec2{0.0, 0.0});
+      persistent->insert(2, Vec2{2.0, 0.0});
+      persistent->build();
+      CHECK(persistent->size() == 2);
+    }
+  }
+  const PostGISConnectionPoolStats after_persistent = postgis_connection_pool_stats();
+  CHECK(after_persistent.created == 1);
+  CHECK(after_persistent.reused >= 4);
+
+  {
+    auto reopened = make_postgis_persistent_spatial_index(nullptr, "spatialai_s21_pool");
+    CHECK(reopened != nullptr);
+    if (reopened) {
+      CHECK(reopened->size() == 2);
+      CHECK(sorted_ids(reopened->within_radius({0.0, 0.0}, 1.0)) == std::vector<int>{1});
+      CHECK(reopened->nearest({1.0, 0.0}) == 1);
+      CHECK(reopened->drop_table());
+    }
+  }
+  const PostGISConnectionPoolStats after_drop = postgis_connection_pool_stats();
+  CHECK(after_drop.created == 1);
+  CHECK(after_drop.in_use == 0);
+  CHECK(reset_postgis_connection_pool());
+  CHECK(postgis_connection_pool_stats().created == 0);
+  CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+#endif
+}
+
+SPATIALAI_TEST(postgis_connection_pool_limit_and_timeout) {
+#if !defined(SPATIALAI_TEST_HAS_POSTGIS)
+  return;
+#else
+  const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+  if (dsn == nullptr || dsn[0] == '\0')
+    return;
+  CHECK(reset_postgis_connection_pool());
+  PostGISConnectionPoolConfig config;
+  config.max_connections = 1;
+  config.checkout_timeout_ms = 80;
+  config.idle_timeout_ms = 60000;
+  config.max_lifetime_ms = 300000;
+  CHECK(configure_postgis_connection_pool(config));
+
+  auto holder = make_spatial_index(SpatialIndexBackend::PostGIS);
+  CHECK(holder != nullptr);
+  if (!holder)
+    return;
+  const PostGISConnectionPoolStats held = postgis_connection_pool_stats();
+  CHECK(held.in_use == 1);
+  CHECK(held.created == 1);
+  CHECK(held.idle == 0);
+  // Active leases reject reconfiguration and reset without changing state.
+  CHECK(!reset_postgis_connection_pool());
+  CHECK(!configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+
+  auto blocked = make_spatial_index(SpatialIndexBackend::PostGIS);
+  CHECK(blocked == nullptr);
+  const PostGISConnectionPoolStats after_timeout = postgis_connection_pool_stats();
+  CHECK(after_timeout.timed_out >= 1);
+  CHECK(after_timeout.in_use == 1);
+  CHECK(after_timeout.created == 1);
+
+  holder.reset();
+  const PostGISConnectionPoolStats after_release = postgis_connection_pool_stats();
+  CHECK(after_release.in_use == 0);
+  CHECK(after_release.idle == 1);
+
+  auto second = make_spatial_index(SpatialIndexBackend::PostGIS);
+  CHECK(second != nullptr);
+  const PostGISConnectionPoolStats reused = postgis_connection_pool_stats();
+  CHECK(reused.created == 1);
+  CHECK(reused.reused >= 1);
+  CHECK(reused.in_use == 1);
+  second.reset();
+
+  CHECK(reset_postgis_connection_pool());
+  CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+#endif
+}
+
+SPATIALAI_TEST(postgis_connection_pool_idle_and_lifetime_eviction) {
+#if !defined(SPATIALAI_TEST_HAS_POSTGIS)
+  return;
+#else
+  const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+  if (dsn == nullptr || dsn[0] == '\0')
+    return;
+  CHECK(reset_postgis_connection_pool());
+
+  PostGISConnectionPoolConfig config;
+  config.max_connections = 1;
+  config.checkout_timeout_ms = 80;
+  config.idle_timeout_ms = 30;
+  config.max_lifetime_ms = 60000;
+  CHECK(configure_postgis_connection_pool(config));
+  {
+    auto first = make_spatial_index(SpatialIndexBackend::PostGIS);
+    CHECK(first != nullptr);
+  }
+  const PostGISConnectionPoolStats after_first = postgis_connection_pool_stats();
+  CHECK(after_first.created == 1);
+  CHECK(after_first.idle == 1);
+  std::this_thread::sleep_for(std::chrono::milliseconds(60));
+  {
+    auto second = make_spatial_index(SpatialIndexBackend::PostGIS);
+    CHECK(second != nullptr);
+  }
+  const PostGISConnectionPoolStats after_idle = postgis_connection_pool_stats();
+  CHECK(after_idle.created == 2);
+  CHECK(after_idle.closed >= 1);
+  CHECK(after_idle.reused == 0);
+  CHECK(after_idle.idle == 1);
+
+  config.idle_timeout_ms = 0;
+  config.max_lifetime_ms = 40;
+  CHECK(configure_postgis_connection_pool(config));
+  {
+    auto third = make_spatial_index(SpatialIndexBackend::PostGIS);
+    CHECK(third != nullptr);
+  }
+  const PostGISConnectionPoolStats after_third = postgis_connection_pool_stats();
+  CHECK(after_third.created == 1);
+  CHECK(after_third.idle == 1);
+  std::this_thread::sleep_for(std::chrono::milliseconds(70));
+  {
+    auto fourth = make_spatial_index(SpatialIndexBackend::PostGIS);
+    CHECK(fourth != nullptr);
+  }
+  const PostGISConnectionPoolStats after_lifetime = postgis_connection_pool_stats();
+  CHECK(after_lifetime.created == 2);
+  CHECK(after_lifetime.closed >= 1);
+  CHECK(after_lifetime.reused == 0);
+
+  CHECK(reset_postgis_connection_pool());
+  CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+#endif
+}
+
+SPATIALAI_TEST(postgis_connection_pool_recovers_stale_connection) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+  const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+  if (dsn == nullptr || dsn[0] == '\0')
+    return;
+  CHECK(reset_postgis_connection_pool());
+  PostGISConnectionPoolConfig config;
+  config.max_connections = 1;
+  config.checkout_timeout_ms = 200;
+  config.idle_timeout_ms = 60000;
+  config.max_lifetime_ms = 300000;
+  CHECK(configure_postgis_connection_pool(config));
+  {
+    auto first = make_spatial_index(SpatialIndexBackend::PostGIS);
+    CHECK(first != nullptr);
+  }
+  const PostGISConnectionPoolStats before = postgis_connection_pool_stats();
+  CHECK(before.created == 1);
+  CHECK(before.idle == 1);
+
+  // Terminate the pooled idle backend from a separate direct libpq session.
+  PGconn* admin = PQconnectdb(dsn);
+  CHECK(admin != nullptr);
+  if (admin == nullptr)
+    return;
+  CHECK(PQstatus(admin) == CONNECTION_OK);
+  if (PQstatus(admin) == CONNECTION_OK) {
+    PGresult* result = PQexec(admin,
+                              "SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
+                              "WHERE usename = current_user AND pid <> pg_backend_pid()");
+    CHECK(result != nullptr);
+    if (result != nullptr) {
+      CHECK(PQresultStatus(result) == PGRES_TUPLES_OK);
+      CHECK(PQntuples(result) >= 1);
+      PQclear(result);
+    }
+  }
+  PQfinish(admin);
+  std::this_thread::sleep_for(std::chrono::milliseconds(50));
+
+  {
+    auto second = make_spatial_index(SpatialIndexBackend::PostGIS);
+    CHECK(second != nullptr);
+    if (second) {
+      second->insert(1, Vec2{0.0, 0.0});
+      CHECK(second->size() == 1);
+      CHECK(sorted_ids(second->within_radius({0.0, 0.0}, 1.0)) == std::vector<int>{1});
+    }
+  }
+  const PostGISConnectionPoolStats after = postgis_connection_pool_stats();
+  CHECK(after.created == 2);
+  CHECK(after.discarded >= 1);
+  CHECK(after.closed >= 1);
+  CHECK(after.reused == 0);
+
+  CHECK(reset_postgis_connection_pool());
+  CHECK(configure_postgis_connection_pool(PostGISConnectionPoolConfig{}));
+#else
+  return;
+#endif
 }

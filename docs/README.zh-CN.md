@@ -26,7 +26,7 @@ Open3D / PCL / GTSAM 等成熟 CMake 项目的工程约定组织构建系统。
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j
-ctest --test-dir build --output-on-failure   # 默认零依赖构建 143 个单元测试
+ctest --test-dir build --output-on-failure   # 默认零依赖构建 148 个单元测试
 ./build/apps/spatialai_cli/spatialai_cli demo # 端到端演示
 ```
 
@@ -73,7 +73,8 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 143 个单�
 [s18-postgis-geography-report.md](s18-postgis-geography-report.md)（S18：新增显式 `SpatialIndexBackend::PostGISGeography`/`make_postgis_geography_spatial_index`（`postgis_geography`，临时表 `spatialai_geo_points` + `geom`/`geog` 双 GiST；radius 米制球面 `R=6371008.8 m` `ST_DWithin(...,false)` 候选 + C++ Haversine 闭区间，bbox 度制 `geom && ST_MakeEnvelope` 候选 + C++ 闭区间，nearest geography `<->` KNN + Haversine 距离）；公开 GeoNames 测地基准 `postgis_geography_available=1 parity=ok criterion=ok`，100 km/500 km/bbox/nearest P50 0.620/2.451/0.477/0.376 ms、构建 1632 ms、不设速度阈值；零依赖 134/双后端 145；`ISpatialIndex` 维持 L2）、
 [s19-postgis-geography-spheroid-report.md](s19-postgis-geography-spheroid-report.md)（S19：新增显式 `SpatialIndexBackend::PostGISGeographySpheroid`/`make_postgis_geography_spheroid_spatial_index`（`postgis_geography_spheroid`，复用 `spatialai_geo_points` + `geom`/`geog` 双 GiST；radius 用 `ST_DWithin(...,true)` 候选 + C++ Vincenty 闭区间，bbox 沿用 `geom && ST_MakeEnvelope`，nearest 以 `<->` 球面上界 + `ST_DWithin(...,true)` 候选 + C++ Vincenty 取最小）；公开 GeoNames 椭球基准 `postgis_geography_spheroid_available=1 parity=ok criterion=ok`，100 km/500 km/bbox/nearest P50 0.894/4.567/0.409/0.660 ms、构建 1819 ms、不设速度阈值；零依赖 138/双后端 149；`ISpatialIndex` 维持 L2）、
 [s20-postgis-persistent-txn-report.md](s20-postgis-persistent-txn-report.md)（S20：新增显式 `SpatialIndexBackend::PostGISPersistent`/`make_postgis_persistent_spatial_index(dsn, table)` 与 `IPostGISPersistentIndex`（`postgis_persistent`，普通表 + `<table>_gist` GiST、ASCII 表名白名单、析构保留/同名重开、`begin/commit/rollback` 事务状态机、`pending_inserts`/`clear`/`drop_table`，`Auto` 与 S17/S18/S19 不变）；公开 GeoNames 持久化基准 `postgis_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok`，构建 3485 ms、重开 25.6 ms、1° 半径/2° bbox/nearest P50 0.393/0.349/0.219 ms 对 Flat 0.104/0.117/0.107 ms、不设速度阈值；零依赖 143/双后端 154；`ISpatialIndex` 维持 L2）、
-[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S20 演进、门禁与证据体系、复现入口）。
+[s21-postgis-connection-pool-report.md](s21-postgis-connection-pool-report.md)（S21：四类 PostGIS 后端统一接入进程级按规范化 DSN 分桶连接池，新增 `PostGISConnectionPoolConfig`/`PostGISConnectionPoolStats` 与 `configure/reset/stats` API；容量上限 + 等待超时、空闲/最大寿命淘汰、`SELECT 1` 健康校验与失效重建、归还前回滚未决事务并 `DISCARD TEMP` 隔离临时表，`Auto` 与 S17–S20 语义不变；公开 GeoNames 连接池基准 `pool_created=1 pool_reused=3 temp_isolation_ok=ok reopen_count_ok=ok pool_reuse_ok=ok parity=ok criterion=ok`，构建 3048.6 ms、池化重开 8.63 ms、查询 P50 0.409/0.440/0.354 ms 对 Flat 0.120/0.134/0.118 ms、不设速度阈值；零依赖 148/双后端 159；`ISpatialIndex` 维持 L2）、
+[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S21 演进、门禁与证据体系、复现入口）。
 
 ## 如何接入真实模型（扩展点）
 

@@ -1,0 +1,28 @@
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20
+backend=flat available=1 queries=100 insert_ms=1.297066 finalize_ms=0.000116 build_ms=1.297182 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.1127845 radius1deg_ms_p85=0.20617835 radius1deg_ms_p95=0.2643031 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.165035 bbox2deg_ms_p85=0.211854 bbox2deg_ms_p95=0.2229666 nearest_ms_p50=0.1139695 nearest_ms_p85=0.2131663 nearest_ms_p95=0.24212955
+backend=rstar available=1 queries=100 insert_ms=1.212466 finalize_ms=14.118533 build_ms=15.330999 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.0082455 radius1deg_ms_p85=0.0168145 radius1deg_ms_p95=0.02003905 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.0085885 bbox2deg_ms_p85=0.019383 bbox2deg_ms_p95=0.02669365 nearest_ms_p50=0.011496 nearest_ms_p85=0.01568375 nearest_ms_p95=0.0201831
+rstar_available=1
+parity=ok
+radius1deg_speedup=13.67830938
+bbox2deg_speedup=19.21581184
+nearest_speedup=9.913839596
+build_slowdown=11.81869545
+rstar_build_ms=15.330999
+build_criterion=ok
+radius1deg_criterion=ok
+bbox2deg_criterion=ok
+metric_scale=10000 metric_cities=135233 metric_queries=100
+metric_backend=flat available=1 queries=100 insert_ms=1.40135 finalize_ms=0.000113 build_ms=1.401463 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.1020165 radius1deg_ms_p85=0.12737165 radius1deg_ms_p95=0.1720908 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.113689 bbox2deg_ms_p85=0.1483232 bbox2deg_ms_p95=0.16958405 nearest_ms_p50=0.1010785 nearest_ms_p85=0.1228493 nearest_ms_p95=0.163663
+metric_backend=rstar available=1 queries=100 insert_ms=1.317932 finalize_ms=11.142761 build_ms=12.460693 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.0057155 radius1deg_ms_p85=0.01245825 radius1deg_ms_p95=0.0151641 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.006442 bbox2deg_ms_p85=0.0147994 bbox2deg_ms_p95=0.0232741 nearest_ms_p50=0.0076665 nearest_ms_p85=0.0095893 nearest_ms_p95=0.01393345
+metric_rstar_available=1
+metric_parity=ok
+metric_radius1deg_speedup=17.84909457
+metric_bbox2deg_speedup=17.64809066
+metric_nearest_speedup=13.18443879
+metric_build_slowdown=8.891203692
+metric_rstar_build_ms=12.460693
+metric_build_criterion=ok
+metric_radius1deg_criterion=ok
+metric_bbox2deg_criterion=ok
+metric_criterion=ok
+criterion=ok

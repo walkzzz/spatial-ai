@@ -328,6 +328,49 @@ reopen_count_ok=ok parity=ok`).  No speed criterion is pre-registered; S20 repor
 build (~2.02 s), reopen (~22.8 ms) and query latencies honestly
 (see [s20-postgis-persistent-txn-report.md](s20-postgis-persistent-txn-report.md)).
 
+## PostGIS connection-pool lifecycle management (S21)
+
+All four PostGIS backends (`PostGIS`, `PostGISGeography`, `PostGISGeographySpheroid`,
+`PostGISPersistent`) lease connections from a process-wide pool bucketed by
+normalized DSN (adds `connect_timeout=3` when missing).  The public API is
+`PostGISConnectionPoolConfig{max_connections=4, checkout_timeout_ms=3000,
+idle_timeout_ms=60000, max_lifetime_ms=300000}`, `PostGISConnectionPoolStats`
+and `configure_postgis_connection_pool()` / `reset_postgis_connection_pool()` /
+`postgis_connection_pool_stats()`.  `configure` and `reset` reject calls while
+any lease is active; `configure` validates `max_connections >= 1` and
+non-negative millisecond values (0 disables checkout wait / idle eviction /
+lifetime respectively), closes idle connections and clears counters; `reset`
+closes idle connections and clears counters while keeping the configuration.
+Zero-dependency builds return `false` / all-zero stats.
+
+Leases enforce the per-DSN cap with bounded waiting (`timed_out` on expiry),
+prune idle and over-lifetime connections on acquire, validate idle candidates
+with `PQstatus` + `SELECT 1` and rebuild stale connections (counting
+`closed`/`discarded`), and roll back any open transaction plus `DISCARD TEMP`
+before returning a connection to the bucket, so temp tables never leak across
+pooled instances while S20 persistent ordinary tables are unaffected.
+
+```bash
+export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3"
+cmake -S . -B build/postgis -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON -DSPATIALAI_WITH_CERES=OFF \
+  -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_SPATIALINDEX=OFF
+cmake --build build/postgis -j
+./build/postgis/tests/spatialai_tests
+./build/postgis/benchmarks/bench_spatial_index_postgis_pool benchmarks/data/cities1000.txt 100
+```
+
+The S21 benchmark runs two sequential temp-table planar lifecycles (the second
+must be empty), then builds a run-unique persistent table `spatialai_bench_pool_<digits>`,
+destroys and reopens it through the pool, checks 100-query parity against Flat,
+and drops the table.  It enforces `postgis_pool_available=1 postgis_pool_expected=1
+pool_created=1 pool_reused>=3 temp_isolation_ok=ok reopen_count_ok=ok
+pool_reuse_ok=ok parity=ok availability_criterion=ok criterion=ok` with a DSN
+(zero-dependency/no DSN prints `available=0 expected=0 parity=ok criterion=ok`);
+no speed criterion is pre-registered.  See [s21-postgis-connection-pool-report.md](s21-postgis-connection-pool-report.md)
+and §25 of [environment-matrix.md](environment-matrix.md).
+
 ## Radiance field / 3DGS PLY (S4)
 
 S4 needs no third-party dependency; the benchmark reads the bundled deterministic

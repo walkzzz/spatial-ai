@@ -45,6 +45,9 @@ if(SPATIALAI_HAS_SPATIALINDEX)
 endif()
 if(SPATIALAI_HAS_POSTGIS)
   target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_POSTGIS=1)
+  # S21: connection-pool lifecycle tests use a direct libpq session to terminate
+  # a pooled idle backend and verify recovery.
+  target_link_libraries(spatialai_tests PRIVATE SpatialAI::postgis)
 endif()
 if(SPATIALAI_HAS_H3)
   target_compile_definitions(spatialai_tests PRIVATE SPATIALAI_TEST_HAS_H3=1)

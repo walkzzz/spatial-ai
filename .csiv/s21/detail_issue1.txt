@@ -1,0 +1,21 @@
+S21 verify.sh first run (exit 1) excerpts:
+=== fresh S21 connection-pool public benchmark (DSN set) ===
+pool_bench_rc=1
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+pool_backend=postgis_persistent table=spatialai_bench_pool_8767544771825 available=1 queries=100 built_rows=135233 reopened_rows=135233 ... dropped=1 ...
+pool_config_max=4 pool_checkout_timeout_ms=3000 pool_idle_timeout_ms=60000 pool_max_lifetime_ms=300000
+pool_created=1 pool_reused=3 pool_closed=0 pool_discarded=0 pool_timed_out=0 pool_in_use=0 pool_idle=1
+temp_isolation_ok=ok
+reopen_count_ok=ok
+pool_reuse_ok=ok
+postgis_pool_available=1
+postgis_pool_expected=1
+parity=ok
+availability_criterion=ok
+criterion=ok
+
+Root cause: verify.sh used grep -qx (whole-line equality) for pool_created=1 even though the
+benchmark prints pool_created=1 on the same line as pool_reused=3/pool_closed=0/etc.
+Fix: switched the S21 pool token checks to grep -q (substring match on the benchmark log) while
+keeping the grep -q 'pool_reused=3' and grep -q 'dropped=1' assertions.
+Second full verify run: pool_bench=0 and verify-summary.txt all =0.

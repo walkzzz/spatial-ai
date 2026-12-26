@@ -405,6 +405,45 @@ All notable changes to this project are documented here. The format follows
   build/modules/roadmap/sprints/testing-system/README/README.zh-CN/ledger/dashboard and process
   overview updated; evidence in `.csiv/s20/`.
 
+- S21: PostGIS process-wide connection pool and lifecycle management (`ISpatialIndex` stays **L2**) —
+  new `PostGISConnectionPoolConfig{max_connections=4, checkout_timeout_ms=3000, idle_timeout_ms=60000,
+  max_lifetime_ms=300000}`, `PostGISConnectionPoolStats{max_connections, idle, in_use, created, reused,
+  closed, discarded, timed_out}` and `configure_postgis_connection_pool()` /
+  `reset_postgis_connection_pool()` / `postgis_connection_pool_stats()`. `configure` validates
+  `max_connections >= 1` and non-negative millisecond values (0 disables checkout wait / idle eviction /
+  lifetime) and rejects calls while any lease is active; `reset` closes idle connections and clears
+  counters while keeping configuration; zero-dependency builds return `false` and all-zero stats.
+  All four PostGIS backends (`PostGIS`, `PostGISGeography`, `PostGISGeographySpheroid`,
+  `PostGISPersistent`) now lease RAII connections from a process-wide pool bucketed by normalized DSN
+  (adds `connect_timeout=3` when missing): per-DSN cap with `wait_until` timeout (`timed_out`),
+  idle/lifetime eviction on acquire, out-of-lock `PQstatus` + `SELECT 1` health validation that closes
+  stale connections (`closed`/`discarded`) and recreates them, and release-time `ROLLBACK` of any open
+  transaction followed by `DISCARD TEMP` so temp tables (`spatialai_points`, `spatialai_geo_points`)
+  never leak across pooled instances while S20 persistent ordinary tables survive. Construction-failure
+  and destructor paths return or discard leases safely without leaking `in_use`. `Auto`, enum values,
+  S17–S20 query/table/transaction semantics are unchanged. 5 new tests
+  (`postgis_connection_pool_config_validation`, `postgis_connection_pool_reuses_and_isolates_temp_tables`,
+  `postgis_connection_pool_limit_and_timeout`, `postgis_connection_pool_idle_and_lifetime_eviction`,
+  `postgis_connection_pool_recovers_stale_connection`); builds: zero-dependency 148/148 (`PostGIS=OFF`,
+  benchmarks ON), PostGIS+Ceres+GTSAM+libspatialindex `/WX` 159/159 (DSN set), Clang 18+PostGIS 148/148,
+  ASan/UBSan+PostGIS 148/148; clang-format clean. New `bench_spatial_index_postgis_pool` on pinned
+  GeoNames cities1000 (135,233 cities, 100 queries): `pool_backend=postgis_persistent available=1
+  built_rows=135233 reopened_rows=135233 dropped=1`, `pool_created=1 pool_reused=3 pool_closed=0
+  pool_discarded=0 pool_timed_out=0 pool_in_use=0 pool_idle=1`, `temp_isolation_ok=ok
+  reopen_count_ok=ok pool_reuse_ok=ok postgis_pool_available=1 postgis_pool_expected=1 parity=ok
+  availability_criterion=ok criterion=ok`; build 3048.580 ms (insert 0.897987 + finalize 3047.681796),
+  pooled reopen 8.634986 ms, 1° radius P50 0.4091115 ms, 2° bbox P50 0.440293 ms, nearest P50
+  0.353809 ms vs Flat 0.1204505 / 0.133559 / 0.1179895 ms (honestly ~3.0–3.4× slower; no speed
+  criterion and no speed claim). Zero-dependency/no-DSN prints `postgis_pool_available=0
+  postgis_pool_expected=0 temp_isolation_ok=ok reopen_count_ok=ok pool_reuse_ok=ok parity=ok
+  availability_criterion=ok criterion=ok`; S20 persistent, S19 spheroid, S18 spherical geography,
+  S17 planar PostGIS, S16 RStarTree public benchmarks and legacy synthetic `bench_spatial_index`
+  (`Auto`/`RTree` remain `rtree`) do not regress. CI `postgis-backend` job adds the connection-pool
+  lifecycle benchmark step and `postgis-pool-benchmark.txt` artifact (12 jobs total). Report
+  `docs/s21-postgis-connection-pool-report.md`, ADR D23, environment-matrix section 25,
+  build/modules/roadmap/sprints/testing-system/README/README.zh-CN/ledger/dashboard and process
+  overview updated; evidence in `.csiv/s21/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

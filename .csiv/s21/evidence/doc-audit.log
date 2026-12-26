@@ -1,0 +1,21 @@
+ledger: sprint=S21-POSTGIS-CONNECTION-POOL ISpatialIndex=L2 criterion_met=True PoseGraphSolver=L3
+.csiv/s21/evidence/s21-postgis-tests.log: 159 test(s), 0 failure(s)
+.csiv/s21/evidence/s21-zero-bench-tests.log: 148 test(s), 0 failure(s)
+.csiv/s21/evidence/s21-clang-tests.log: 148 test(s), 0 failure(s)
+.csiv/s21/evidence/s21-asan-tests.log: 148 test(s), 0 failure(s)
+.csiv/s21/evidence/pool-public.log: parity=ok criterion=ok
+.csiv/s21/evidence/zero-pool-public.log: parity=ok criterion=ok
+.csiv/s21/evidence/persistent-public.log: parity=ok criterion=ok
+.csiv/s21/evidence/zero-persistent-public.log: parity=ok criterion=ok
+.csiv/s21/evidence/spheroid-public.log: parity=ok criterion=ok
+.csiv/s21/evidence/zero-spheroid-public.log: parity=ok criterion=ok
+.csiv/s21/evidence/geography-public.log: parity=ok criterion=ok
+.csiv/s21/evidence/zero-geography-public.log: parity=ok criterion=ok
+.csiv/s21/evidence/postgis-public.log: parity=ok criterion=ok
+.csiv/s21/evidence/zero-postgis-public.log: parity=ok criterion=ok
+.csiv/s21/evidence/rstar-public-postgis.log: parity=ok criterion=ok
+.csiv/s21/evidence/rstar-regression.log: parity=ok criterion=ok
+.csiv/s21/evidence/legacy-bench.log: parity=n/a criterion=n/a
+.csiv/s21/evidence/legacy-zero.log: parity=n/a criterion=n/a
+report refs checked: 11 files
+DOC AUDIT OK

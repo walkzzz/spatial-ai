@@ -1,0 +1,6 @@
+{
+  "sprint": "S21-POSTGIS-CONNECTION-POOL",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s21/evidence/s21-postgis-tests.log 159/159; s21-zero-bench-tests.log 148/148; s21-clang-tests.log 148/148; s21-asan-tests.log 148/148; ci-tests.log 148/148; verify-postgis-tests.log 159/159",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

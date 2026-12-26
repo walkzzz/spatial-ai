@@ -1,0 +1,8 @@
+成熟度：M1（随机型）  门禁强度：低（无门禁）  适配：有效
+  L1 缺 —— 没找到准出判据文件（docs/准出判据.md / .csiv/exit-criteria.md / docs/exit-criteria.md / docs/quality-gate.md）
+  L2 缺 —— 没有 .csiv/metrics.json（先跑 接线.py --apply，再跑 度量.py --write）
+  L3 缺 —— state.json 未记录 gate_mode（alarm|block），门禁强度不可判定
+  L4 有
+缺口：L1 没找到准出判据文件（docs/准出判据.md / .csiv/exit-criteria.md / docs/exit-criteria.md / docs/quality-gate.md）；L2 没有 .csiv/metrics.json（先跑 接线.py --apply，再跑 度量.py --write）；L3 state.json 未记录 gate_mode（alarm|block），门禁强度不可判定
+下一步：先建 L1：写一页准出判据（数字阈值），其它都别急
+{"project": "/mnt/d/forWorkbuddy/spatial-ai", "level": "M1", "level_name": "随机型", "layers": {"L1": {"present": false, "path": null, "has_threshold_number": false, "note": "没找到准出判据文件（docs/准出判据.md / .csiv/exit-criteria.md / docs/exit-criteria.md / docs/quality-gate.md）"}, "L2": {"present": false, "samples": 0, "note": "没有 .csiv/metrics.json（先跑 接线.py --apply，再跑 度量.py --write）"}, "L3": {"present": false, "gate_mode": "none", "note": "state.json 未记录 gate_mode（alarm|block），门禁强度不可判定"}, "L4": {"present": true, "closed": 98, "asseted": 42, "note": ""}}, "gate_strength": "none", "gate_strength_name": "低（无门禁）", "gate_fit": "有效", "gaps": [{"layer": "L1", "note": "没找到准出判据文件（docs/准出判据.md / .csiv/exit-criteria.md / docs/exit-criteria.md / docs/quality-gate.md）"}, {"layer": "L2", "note": "没有 .csiv/metrics.json（先跑 接线.py --apply，再跑 度量.py --write）"}, {"layer": "L3", "note": "state.json 未记录 gate_mode（alarm|block），门禁强度不可判定"}], "adaptiveEvidence": false, "thresholdDiscipline": {"status": "absent", "adjusted": 0, "reviewed": 0, "unreviewed": 0, "withoutBasis": 0, "pendingAction": [], "note": "从未调整过阈值：按档位起点判，不构成升档证据也不构成问题"}, "upgradeBlocked": false, "nextStep": "先建 L1：写一页准出判据（数字阈值），其它都别急", "status": "ok"}

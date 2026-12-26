@@ -64,6 +64,15 @@ if(SPATIALAI_HAS_POSTGIS)
   target_compile_definitions(bench_spatial_index_postgis_persistent PRIVATE SPATIALAI_BENCH_HAS_POSTGIS=1)
 endif()
 
+# Public GeoNames global-cities PostGIS connection-pool lifecycle benchmark (S21 / ISpatialIndex L2).
+add_executable(bench_spatial_index_postgis_pool bench_spatial_index_postgis_pool.cpp)
+target_link_libraries(bench_spatial_index_postgis_pool PRIVATE SpatialAI::gis SpatialAI::compile_options)
+target_compile_definitions(bench_spatial_index_postgis_pool PRIVATE
+  SPATIALAI_BENCH_DATA_DIR="${PROJECT_SOURCE_DIR}/benchmarks/data")
+if(SPATIALAI_HAS_POSTGIS)
+  target_compile_definitions(bench_spatial_index_postgis_pool PRIVATE SPATIALAI_BENCH_HAS_POSTGIS=1)
+endif()
+
 # Public GeoNames global-cities spherical-index benchmark (S12 / G5).
 add_executable(bench_spherical_index_dataset bench_spherical_index_dataset.cpp)
 target_link_libraries(bench_spherical_index_dataset PRIVATE SpatialAI::gis SpatialAI::compile_options)

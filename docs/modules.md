@@ -124,6 +124,12 @@ if (persisted) {
   persisted->commit_transaction();  // or rollback_transaction() restores rows and size
   // after destruction, reopening the same table name queries existing rows; drop_table() cleans up
 }
+// S21: one process-wide connection pool shared by all PostGIS backends
+PostGISConnectionPoolConfig pool_config;      // defaults: max 4, checkout 3000 ms, idle 60000 ms, lifetime 300000 ms
+pool_config.max_connections = 8;
+configure_postgis_connection_pool(pool_config);  // false if invalid, not compiled, or any lease is active
+auto pool_stats = postgis_connection_pool_stats();  // created/reused/closed/discarded/timed_out + idle/in_use
+// reset_postgis_connection_pool() closes idle connections and clears counters when no lease is active
 ISpatialIndex& backend = *index;  // H3 uses its own spherical seam; PostGIS/PostGISGeography/PostGISGeographySpheroid/PostGISPersistent are explicit
 auto cities = load_geonames_cities("benchmarks/data/cities1000.txt");  // S12: GeoNames TSV parser
 ```
