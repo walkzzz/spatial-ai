@@ -106,7 +106,15 @@ modules_md = text('docs/modules.md')
 for token in ('load_ourairports_airports', 'OurairportsLoadStats', '86611'):
     if token not in modules_md:
         errors.append('modules.md missing S24 token: ' + token)
+fetch_sh = text('scripts/fetch_ourairports_global.sh')
+for token in ('raw.githubusercontent.com', 'codeload.github.com', 'api.github.com',
+              'ee6189b7f993f706271d5b12b9b8fd867c5676bb1d9d33b992a04985a71e909a'):
+    if token not in fetch_sh:
+        errors.append('fetch_ourairports_global.sh missing token: ' + token)
 ci_yml = text('.github/workflows/ci.yml')
+for token in ('52069379192', '403', 'codeload.github.com'):
+    if token not in text('docs/s24-ourairports-second-dataset-report.md'):
+        errors.append('S24 report missing CI 403/fallback token: ' + token)
 for token in ('fetch_ourairports_global.sh', 'bench_spatial_index_airports',
               'ourairports-benchmark.txt', 'airports=86611 accepted=86611 skipped=0',
               'rstar_bulk_available=1', 'rstar_bulk_expected=1', 'postgis_dsn=configured',

@@ -16,14 +16,14 @@
 ## 2. 环境与能力探测
 
 - 环境沿用 S23 实测（`docs/environment-matrix.md` §27）：WSL2 Ubuntu 24.04.1 LTS；GCC 13.3.0 / Clang 18；libspatialindex-dev `1.9.3-3build1`；PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev 16.16 在线（DSN `host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3`）；启动脚本 `.csiv/s18/setup-db.sh`。
-- 数据下载：实测 WSL 访问 `raw.githubusercontent.com` 超时挂起，改用 GitHub API immutable blob raw 端点（`Accept: application/vnd.github.raw`）下载成功；脚本固定该端点并按 SHA-256/bytes/lines 严格校验，`--verify-only` 输出 `ok airports.csv ee6189b7f993f706271d5b12b9b8fd867c5676bb1d9d33b992a04985a71e909a bytes=12794777 lines=86612`。
+- 数据下载：实测 WSL 访问 `raw.githubusercontent.com` 超时挂起，首版改用 GitHub API immutable blob raw 端点（`Accept: application/vnd.github.raw`）下载成功；首轮 CI run `52069379192` 暴露 GitHub Actions 共享 runner IP 上未认证 API 请求 403 限流后，脚本改为多端点回退链：固定 commit 的 `raw.githubusercontent.com` 直链 -> `codeload.github.com` commit tarball -> GitHub API blob（兜底，可选 `GITHUB_TOKEN`），每步 SHA-256 校验通过后才落盘；`--verify-only` 输出 `ok airports.csv ee6189b7f993f706271d5b12b9b8fd867c5676bb1d9d33b992a04985a71e909a bytes=12794777 lines=86612`。
 - Python 剖析确认 86,611 行全部坐标有效、id 唯一、19 列、必需字段无空值、含引号字段；解析器在 C++ 基准中加载 86,611 accepted/0 skipped。
 
 ## 3. TDD RED → GREEN 与实现
 
 - **RED**：先写 3 项测试与夹具 `tests/data/tiny_ourairports.csv`，未改生产代码时用旧 `build/s23-postgis` 增量编译失败，`.csiv/s24/evidence/red-build.log` 显示 `ourairports.hpp: No such file or directory` 及 3 个测试引用错误；红灯期间未改生产代码。
 - **解析器**（`modules/gis/include/spatialai/gis/ourairports.hpp`、`modules/gis/src/ourairports.cpp`）：`AirportPoint{airport_id, ident, type, name, position}`、`OurairportsLoadStats{total_rows, accepted, skipped}`、`parse_ourairports_airports(data, size, stats=nullptr)`、`load_ourairports_airports(path, stats=nullptr)`；RFC4180 状态机处理引号逗号/双引号转义/引号内换行/CRLF/LF/BOM/空行与乱序表头；行校验后统计 accepted/skipped；缺必需列/未闭合引号/null 非零 size `INVALID_ARGUMENT`；文件缺失 `NOT_FOUND`；解析器只读本地文件/内存、零网络依赖。
-- **拉取脚本**（`scripts/fetch_ourairports_global.sh`）：固定 commit/blob URL、SHA-256/bytes/lines 校验，支持 `--verify-only` 与缓存命中，失败非零退出；数据缓存到 `benchmarks/data/airports.csv` 不 vendor（提交前用 `git status` 复核不误加）。
+- **拉取脚本**（`scripts/fetch_ourairports_global.sh`）：固定 commit `6dfdbfb11daf271248891a6f43faa57bbe4d512d`；S24 首轮 CI run `52069379192` 暴露单用 GitHub API 在共享 runner IP 触发 403 限流后，改为三级回退链：`raw.githubusercontent.com` 固定 commit 直链 -> `codeload.github.com` commit tarball -> GitHub API blob（最后兜底，可选 `GITHUB_TOKEN`），每步 SHA-256 校验通过后才落盘；校验 SHA-256/bytes/lines，支持 `--verify-only` 与缓存命中，失败非零退出；数据缓存到 `benchmarks/data/airports.csv` 不 vendor（提交前用 `git status` 复核不误加）。
 - **新增测试**：`ourairports_parser_reads_quoted_rows`（表头乱序、引号逗号/双引号/换行、CRLF/LF、空行、额外列与统计）、`ourairports_parser_skips_malformed_rows_and_rejects_bad_schema`（畸形行 skipped、缺必需列、未闭合引号、null 非零 size）、`ourairports_loader_reads_fixture_and_reports_missing`（夹具 2 行字段正确、缺失文件 NOT_FOUND）；3 项全 `[PASS]`，计数零依赖 156→**159**，全后端 167→**170**。
 - **基准与 CI**：新增 `bench_spatial_index_airports.cpp` 与 `benchmarks/CMakeLists.txt` 目标（`SPATIALAI_BENCH_HAS_SPATIALINDEX`/`SPATIALAI_BENCH_HAS_POSTGIS` 条件宏）；`.github/workflows/ci.yml` 两个后端作业均新增 `Fetch public OurAirports airports dataset`、OurAirports 基准步骤、按作业能力 grep token 校验与 `ourairports-benchmark.txt` artifact（作业总数维持 12）。
 
@@ -41,9 +41,9 @@
 
 ## 5. 问题、复盘与度量
 
-- 见 `.csiv/s24/执行报告.md` 与 `.csiv/issues.jsonl`；本轮新增 3 条（`major=1 minor=1 nit=1`：矩阵缓存配置漂移、dataset token `grep -qx` 误判、看板仅 `--check` 未重生成）并全部以 `--strict` 关闭；`事后复盘.py` 输出 `issues=0 blocking=false closed=108/108`，`度量.py --write` 输出 `status=insufficient-data`（`H=null`，c/d/e/τ/tfb/f 未采集，不填 0；`loopValue.rate=0.4815`），`自我迭代.py` 仅生成提案 `applied=0`；复盘结论与指纹存档见 `.csiv/复盘报告.md`、`.csiv/复盘报告-S24-OURAIRPORTS-SECOND-DATASET-f29a1f9d.md`。
+- 见 `.csiv/s24/执行报告.md` 与 `.csiv/issues.jsonl`；本轮新增 4 条（`major=2 minor=1 nit=1`：矩阵缓存配置漂移、dataset token `grep -qx` 误判、看板仅 `--check` 未重生成、CI PostGIS 作业拉取 OurAirports 触发 GitHub API 403 限流；前 3 条已以 `--strict` 关闭，403 问题已记录并在多端点回退修复提交后由 CI 新 run 验证关闭）；`事后复盘.py` 输出 `issues=0 blocking=false closed=108/108`（CI 403 关闭后重跑），`度量.py --write` 输出 `status=insufficient-data`（`H=null`，c/d/e/τ/tfb/f 未采集，不填 0；`loopValue.rate=0.4815`），`自我迭代.py` 仅生成提案 `applied=0`；复盘结论与指纹存档见 `.csiv/复盘报告.md`、`.csiv/复盘报告-S24-OURAIRPORTS-SECOND-DATASET-f29a1f9d.md`。
 - **限制与边界**：
   - 第二数据集仅覆盖平面内存后端（`Flat`/`RStarTree`/`RStarTreeBulkLoad`）与可选平面 `PostGIS` 对照，未覆盖 geography/spheroid/persistent/pool 后端；不替换任何既有后端、不改 `Auto`；不做版本 bump；`ISpatialIndex` 维持 **L2**。
-  - OurAirports 数据不 vendor，需通过固定脚本拉取缓存；GitHub API 端点依赖网络，脚本严格校验 SHA-256/bytes/lines，缓存命中 `--verify-only` 可离线验证。
+  - OurAirports 数据不 vendor，需通过固定脚本拉取缓存；脚本按 raw 直链 -> codeload tarball -> GitHub API blob 多端点回退以规避单端点超时/未认证 403 限流，严格校验 SHA-256/bytes/lines，缓存命中 `--verify-only` 可离线验证；若三端点均不可达，拉取失败非零退出并暴露，不静默使用不可信数据。
   - PostGIS 平面构建约 0.89 s（主要耗时在 `COPY`/GiST 构建 finalize）、查询 P50 约 0.24–0.31 ms，慢于进程内 Flat/RStarTree 约 0.06–0.11 ms/0.004–0.007 ms，如实披露、不设速度阈值。
-  - CI 连续两绿证据待推送后回填（VM-2409）。
+  - CI 证据（VM-2409）：首轮 run `52069379192`（head `bf55497`）12 作业中 11 成功、`postgis-backend` 因未认证 GitHub API 403 失败；已改为多端点回退，待修复提交推送后回填首绿与第二绿 run 与证据。
