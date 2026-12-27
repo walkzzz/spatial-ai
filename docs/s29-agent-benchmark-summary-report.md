@@ -56,7 +56,7 @@ S28 报告与设计过程概要的后续候选首项为「MCP 增加只读 `benc
   - `S29 DOC AUDIT OK`；CI 配置检查 12 job 定义 / 13 运行 job，`agent-delivery` 含 benchmark check/tests/S29 audit，`format` 仅 clang-format。
   - `agent/rag/rag.py build` + `check` → `RAG INDEX CHECK OK`；C++ 基线 `ctest --test-dir build/s25-zero-bench` 1/1 且 `spatialai_tests 159 test(s), 0 failure(s)`（无 C++ 改动）。
   - CSIV 设计过程、问题台账、复盘、度量（未采集项保持 `insufficient-data`，不填 0）、自我迭代仅提案与 `.csiv/state.json` 见 `.csiv/s29/evidence/`。
-- **远程 CI 首绿**：run `52111107129`（head `2c8daf5`，attempt 1）**13/13 jobs success**；`agent-delivery` 日志含 `RAG INDEX CHECK OK`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、交付 15/15、benchmark 5/5、RAG 11/11、`S29 DOC AUDIT OK`；`format` 仅 clang-format；证据 `.csiv/s29/evidence/ci-run-52111107129*.json/.log`。第二绿由记录提交触发后回填，目标为连续两次 13/13 jobs success。
+- **远程 CI**：连续两绿 run `52111107129`（head `2c8daf5`，attempt 1）与 `52111728418`（head `40fadd5`，attempt 1）均 **13/13 jobs success**；两次 `agent-delivery` 日志均含 `RAG INDEX CHECK OK`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、交付 15/15、benchmark 5/5、RAG 11/11、`S29 DOC AUDIT OK checks=223 jobs=12 runtime_jobs=13`；`format` 仅 clang-format；证据 `.csiv/s29/evidence/ci-run-52111107129*.json/.log`、`ci-run-52111728418*.json/.log`、`ci-two-green.json`。
 
 ## 4. 限制与后续候选
 

@@ -1,5 +1,5 @@
 [PASS] missing_skill_frontmatter
-  error: missing frontmatter: /tmp/tmpl508849t/m1/agent/skills/spatial-ai/SKILL.md
+  error: missing frontmatter: /tmp/tmpb7x83h0r/m1/agent/skills/spatial-ai/SKILL.md
 [PASS] rules_missing_R12
   error: rules ids mismatch: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11']; missing=['R12']
   error: manifest rules ids mismatch
@@ -13,5 +13,5 @@
 [PASS] benchmark_summary_stale_records
   error: suites[0].dataset.records: 135233 != 1
 [PASS] benchmark_summary_missing_path
-  error: benchmark summary not found: /tmp/tmpl508849t/missing-summary.json
+  error: benchmark summary not found: /tmp/tmpb7x83h0r/missing-summary.json
 NEGATIVE_PROOF_OVERALL=0

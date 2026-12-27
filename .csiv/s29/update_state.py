@@ -41,7 +41,7 @@ state = {
     'base_commit': 'bfca4f2',
     'head': head,
     'status': 'done',
-    'skill_version': '1.50.1 (CSIV ledger checked; design-process 50 records total / 7 S29 incl. RED/RELEASE/RETRO; metrics insufficient-data; issues 123/123 closed; blocking=false)',
+    'skill_version': '1.50.1 (CSIV ledger checked; design-process 51 records total / 8 S29 incl. RED/RELEASE/RETRO/VERIFY addendum; metrics insufficient-data; issues 123/123 closed; blocking=false)',
     'started_at': '2026-12-27',
     'finished_at': '2026-12-27',
     'verify': {
@@ -54,7 +54,7 @@ state = {
             f'{k}={v}'
             for k, v in json.loads((ROOT / 'agent/rag/index.json').read_text(encoding='utf-8-sig'))['stats'].items()
         ),
-        'rag_check': 'RAG INDEX CHECK OK index=agent/rag/index.json sources=52 chunks=1072 vocabulary=20582',
+        'rag_check': 'RAG INDEX CHECK OK index=agent/rag/index.json sources=52 chunks=1073 vocabulary=20579',
         'benchmark_summary_check': 'BENCHMARK SUMMARY CHECK OK suites=4 sources=4',
         'negative_proof': '7/7 PASS NEGATIVE_PROOF_OVERALL=0',
         'doc_audit': 'S29 DOC AUDIT OK checks=223 jobs=12 runtime_jobs=13',

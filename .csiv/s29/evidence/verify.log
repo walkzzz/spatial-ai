@@ -3,11 +3,11 @@
 benchmark summary written: agent/benchmark-summary.json suites=4 sources=4
 BENCHMARK SUMMARY CHECK OK suites=4 sources=4
 == rag build ==
-index written: /mnt/d/forWorkbuddy/spatial-ai/agent/rag/index.json sources=52 chunks=1071 vocabulary=20577
+index written: /mnt/d/forWorkbuddy/spatial-ai/agent/rag/index.json sources=52 chunks=1073 vocabulary=20579
 == rag check ==
-RAG INDEX CHECK OK index=agent/rag/index.json sources=52 chunks=1071 vocabulary=20577
+RAG INDEX CHECK OK index=agent/rag/index.json sources=52 chunks=1073 vocabulary=20579
 == rag stats ==
-sources=52 chunks=1071 vocabulary=20577 avg_tokens=216.459
+sources=52 chunks=1073 vocabulary=20579 avg_tokens=216.239
 == benchmark summary tests (WSL) ==
 test_build_extracts_expected_suites_and_values (__main__.TestBenchmarkSummary.test_build_extracts_expected_suites_and_values) ... ok
 test_check_detects_stale_field_and_missing_corrupt (__main__.TestBenchmarkSummary.test_check_detects_stale_field_and_missing_corrupt) ... ok
@@ -16,12 +16,12 @@ test_cli_build_and_check_roundtrip (__main__.TestBenchmarkSummary.test_cli_build
 test_sources_are_committed_and_sha256_stable (__main__.TestBenchmarkSummary.test_sources_are_committed_and_sha256_stable) ... ok
 
 ----------------------------------------------------------------------
-Ran 5 tests in 0.939s
+Ran 5 tests in 0.711s
 
 OK
 == negative proof (7 classes) ==
 [PASS] missing_skill_frontmatter
-  error: missing frontmatter: /tmp/tmpl508849t/m1/agent/skills/spatial-ai/SKILL.md
+  error: missing frontmatter: /tmp/tmpb7x83h0r/m1/agent/skills/spatial-ai/SKILL.md
 [PASS] rules_missing_R12
   error: rules ids mismatch: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11']; missing=['R12']
   error: manifest rules ids mismatch
@@ -35,7 +35,7 @@ OK
 [PASS] benchmark_summary_stale_records
   error: suites[0].dataset.records: 135233 != 1
 [PASS] benchmark_summary_missing_path
-  error: benchmark summary not found: /tmp/tmpl508849t/missing-summary.json
+  error: benchmark summary not found: /tmp/tmpb7x83h0r/missing-summary.json
 NEGATIVE_PROOF_OVERALL=0
 == agent delivery tests (WSL) ==
 test_knowledge_manifest_matches_files (__main__.TestAgentManifestAndKnowledge.test_knowledge_manifest_matches_files) ... ok
@@ -55,7 +55,7 @@ test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protoco
 test_negative_mcp_invalid_params_and_prompts (__main__.TestMcpServer.test_negative_mcp_invalid_params_and_prompts) ... ok
 
 ----------------------------------------------------------------------
-Ran 15 tests in 7.986s
+Ran 15 tests in 4.728s
 
 OK
 == rag tests (WSL) ==
@@ -72,7 +72,7 @@ test_chunk_markdown_splits_heading_and_respects_max_chars (__main__.TestTokenize
 test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams (__main__.TestTokenizerAndChunking.test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 2.028s
+Ran 11 tests in 1.582s
 
 OK
 == doc audit ==
@@ -81,6 +81,6 @@ S29 DOC AUDIT OK checks=223 jobs=12 runtime_jobs=13
 
 100% tests passed, 0 tests failed out of 1
 
-Total Test time (real) =   0.11 sec
+Total Test time (real) =   0.08 sec
 159 test(s), 0 failure(s)
 VERIFY_S29_OVERALL=0

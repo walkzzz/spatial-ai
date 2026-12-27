@@ -1,1 +1,1 @@
-{"status": "ok", "path": "/mnt/d/forWorkbuddy/spatial-ai/.csiv/设计过程.jsonl", "records": 50, "corrupt_lines": [], "violations": [], "hint": "每条要能回答三问：定了什么 / 弃了什么及为什么 / 凭什么（可重跑的证据）。全长但空洞的台账比没有更难 review。"}
+{"status": "ok", "path": "/mnt/d/forWorkbuddy/spatial-ai/.csiv/设计过程.jsonl", "records": 51, "corrupt_lines": [], "violations": [], "hint": "每条要能回答三问：定了什么 / 弃了什么及为什么 / 凭什么（可重跑的证据）。全长但空洞的台账比没有更难 review。"}

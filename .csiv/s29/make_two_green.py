@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[2]
 EV = ROOT / '.csiv/s29/evidence'
 PAIRS = [
     ('52111107129', '2c8daf5'),
-    ('TBD', 'PENDING'),
+    ('52111728418', '40fadd5'),
 ]
 
 

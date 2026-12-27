@@ -635,7 +635,7 @@ S1 起每个主线版本遵循同一受控节律，并在 S15 之后进一步固
   - **CI/文档**：`agent-delivery` 作业追加 `python agent/benchmark_summary.py check` 与 `python agent/tests/test_benchmark_summary.py -v` 并切到 S29 文档审计；`format` 仍仅 clang-format；新增 S29 报告/报告链接/roadmap/sprints/README/README.zh/CHANGELOG/AGENTS/Cursor/Agent README/KB 03/05/06/Skills 更新与 RAG 索引重建。
 - **过程问题与纠偏**：TDD RED 后首轮 GREEN 出现两处小漂移：rstar suite 解析同时收集了同一证据文件尾部 PostGIS 行的 criteria（已在校验 `postgis_dsn=` 时截断并重建汇总），CLI 失败信息原打到 stderr 而测试约定 stdout（已统一 stdout）；修复后复跑 5/5 与 `BENCHMARK SUMMARY CHECK OK`。完整问题与关闭记录见 `.csiv/s29/执行报告.md` 与 `.csiv/issues.jsonl`。
 - **验证**：Windows/WSL `test_benchmark_summary.py` 5/5、交付测试 15/15、RAG 11/11；`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`；`RAG INDEX CHECK OK`；`S29 DOC AUDIT OK`；负向证明 7 类 `NEGATIVE_PROOF_OVERALL=0`；C++ 基线 `ctest` 1/1 且 `spatialai_tests 159 test(s), 0 failure(s)`；CSIV 设计过程/复盘/度量（`insufficient-data`，不填 0）/自我迭代仅提案/state 详见 `.csiv/s29/evidence/`。
-- **远程 CI**：待推送后回填连续两绿 13/13 证据；目标 `agent-delivery` 日志含 `RAG INDEX CHECK OK`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、交付 15/15、benchmark 5/5、RAG 11/11、`S29 DOC AUDIT OK`。
+- **远程 CI**：连续两绿 run `52111107129`（head `2c8daf5`，attempt 1）与 `52111728418`（head `40fadd5`，attempt 1）均 **13/13 jobs success**；`agent-delivery` 独立日志含 `RAG INDEX CHECK OK`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、交付 15/15、benchmark 5/5、RAG 11/11、`S29 DOC AUDIT OK checks=223 jobs=12 runtime_jobs=13`；`format` 仅 clang-format；汇总见 `.csiv/s29/evidence/ci-two-green.json`。
 
 ## 5. 交付前验证与质量门禁
 

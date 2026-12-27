@@ -1,11 +1,11 @@
 Internal ctest changing into directory: /mnt/d/forWorkbuddy/spatial-ai/build/s25-zero-bench
 Test project /mnt/d/forWorkbuddy/spatial-ai/build/s25-zero-bench
     Start 1: spatialai_unit_tests
-1/1 Test #1: spatialai_unit_tests .............   Passed    0.05 sec
+1/1 Test #1: spatialai_unit_tests .............   Passed    0.04 sec
 
 100% tests passed, 0 tests failed out of 1
 
-Total Test time (real) =   0.11 sec
+Total Test time (real) =   0.08 sec
 == direct spatialai_tests ==
 [PASS] vec3_arithmetic
 [PASS] mat3_multiply_identity
