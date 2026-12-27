@@ -1,0 +1,7 @@
+{
+  "phase": "VERIFY",
+  "decision": "VERIFY addendum：回填连续两绿 run 52134108856（f6c4244）与 52135069460（1f17735）及最终收口代码 run 52135615720（f1ad5b3）的远程复核结果；三者均 attempt 1、13/13 jobs success，agent-delivery 与 format 关键 token 全部命中。",
+  "alternatives": "A：只记录本地 verify 和首绿，不等第二绿/最终 run；弃因：无法证明推送后的文档回填提交与最终 HEAD 仍满足全部门禁。B：把最终文档回填提交后再追加证据视为第六次提交；弃因：收口证据提交仅触碰 .csiv 台账/证据，不改被索引文档、索引、Agent 实现与 C++，按同一 CI 配置自动复核即可。",
+  "evidence": ".csiv/s31/evidence/ci-two-green.json（two_green=true，两 run 13/13 success attempt=1）；ci-run-52134108856*.json/log（sources=54 chunks=1114 vocabulary=21134）；ci-run-52135069460*.json/log（sources=54 chunks=1114 vocabulary=21142）；ci-run-52135615720*.json/log（sources=54 chunks=1115 vocabulary=21139）；三份 agent-delivery 日志均含 Ran 17/5/20 tests、RAG INDEX CHECK OK、embedding enabled=false active=false backend=none、BENCHMARK SUMMARY CHECK OK suites=4 sources=4、S31 DOC AUDIT OK checks=276 jobs=12 runtime_jobs=13，format 仅 clang-format。",
+  "revisit_if": "若后续任何提交改动 agent/docs/ci，必须重建 RAG 索引并重跑 doc_audit、交付测试与远程 CI；若最终 .csiv 证据提交的复核 run 非绿，按其失败 job 回退修复。"
+}
