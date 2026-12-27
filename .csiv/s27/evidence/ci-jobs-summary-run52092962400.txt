@@ -1,0 +1,17 @@
+﻿run_id=52092962400
+head=987990ad09d0d2801efd4db0ed5b667c2014be1b
+status=completed attempt=2
+jobs_total=12
+jobs_success=12
+GTSAM backend (optional, warn mode)	completed	success	161081149916
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	completed	success	161081150228
+R*-tree spatial index (optional, warn mode)	completed	success	161081150262
+Ceres backend (optional, warn mode)	completed	success	161081150311
+Generation / structured latent (S5)	completed	success	161081150349
+Radiance field / 3DGS PLY (S4)	completed	success	161081150363
+H3 spherical index (optional, warn mode)	completed	success	161081150366
+clang-format	completed	success	161081150368
+VLA navigation / VLN success rate (S6)	completed	success	161081150389
+ubuntu-latest / clang++	completed	success	161081150409
+ubuntu-latest / g++	completed	success	161081150416
+coverage + health score (warn mode)	completed	success	161081150641
