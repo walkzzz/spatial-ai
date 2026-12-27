@@ -1,0 +1,20 @@
+{
+  "status": "one-green",
+  "two_green": false,
+  "runs": [
+    {
+      "run_id": "52078962836",
+      "head": "eab83dcfbf2ae9ce41c3d47bab8f4c8558b2c1aa",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs_total": 12,
+      "jobs_success": 12,
+      "artifact": "ourairports-benchmark.txt",
+      "summary": ".csiv/s25/evidence/ci-jobs-summary-run1.txt",
+      "benchmark_extract": ".csiv/s25/evidence/ci-ourairports-postgis-benchmark-extract-run1.txt",
+      "benchmark_extract_rstar": ".csiv/s25/evidence/ci-ourairports-rstar-benchmark-extract-run1.txt",
+      "note": "S25 首提交 eab83dc 推送后 12/12 jobs success；spatialindex-backend 与 postgis-backend 的 Fetch public OurAirports airports dataset、S25 token 断言与 artifact 上传均通过；spatialindex-backend artifact: airports=86611 accepted=86611 skipped=0 rstar_available=1 rstar_bulk_available=1 rstar_bulk_expected=1 build_speedup=3.051307566 metric_build_speedup=3.14033121 overall_criterion=ok，全部新 PostGIS 后端 available=0 expected=0 parity=ok criterion=ok，pool available=0 expected=0 criterion=ok；postgis-backend artifact: postgis_dsn=configured postgis_available=1 postgis_expected=1 postgis_persistent_built_rows=86611 postgis_geography_persistent_built_rows=86611 postgis_geography_spheroid_persistent_built_rows=86611 postgis_pool_created=1 postgis_pool_reused=10 overall_criterion=ok（该作业未链接 libspatialindex，rstar_available=0 expected=0 合法）。"
+    }
+  ],
+  "note": "run 52078962836 (eab83dc) 12/12 success; ourairports-benchmark.txt artifacts uploaded by both backend jobs; first green for S25."
+}
