@@ -1,27 +1,27 @@
 {
-  "task_id": "S26-AGENT-INTELLIGENCE-DELIVERY",
+  "task_id": "S27-AGENT-TOOLS-AND-NEGATIVE-GATES",
   "tier": "M",
   "stage": "DONE",
-  "goal": "交付 SpatialAI 项目 Agent 智能体资产包：零依赖 stdio MCP 服务（tools/resources/prompts）、3 个项目 Skills、离线 BM25 RAG 与预构建索引、R1–R12 Rules（根 AGENTS.md + Cursor 入口）与 6 篇结构化知识库；CI format 作业追加 Agent delivery 检查；不改 C++ 源码/测试/基准，不 vendor 数据，不做版本 bump，ISpatialIndex 维持 L2。",
-  "spec": ".csiv/s26/规格卡.md",
-  "task_card": ".csiv/s26/任务卡.md",
-  "verification_matrix": ".csiv/s26/验证矩阵.md",
-  "base_commit": "087f8c9",
-  "head": "a29c9f7",
+  "goal": "在 S26 Agent 交付包上新增只读 MCP 工具 get_value_ledger / run_doc_audit，扩展 rules/knowledge manifest/ledger 结构化 Resources，交付测试扩展为 11 项（含 4 项临时副本负向突变），S27 文档审计接入 CI format 作业；不改 C++ 源码/测试/基准，不 vendor 数据，不做项目版本 bump，ISpatialIndex 维持 L2，CI 保持 11 个 job 定义/12 个运行 job。",
+  "spec": ".csiv/s27/规格卡.md",
+  "task_card": ".csiv/s27/任务卡.md",
+  "verification_matrix": ".csiv/s27/验证矩阵.md",
+  "base_commit": "d65ce0e",
+  "head": "2a5b2bb",
   "status": "done",
-  "skill_version": "1.48.0 (CSIV ledger checked; design-process 30 records total / 6 S26 incl. RELEASE; metrics insufficient-data; issues 116/116 closed; blocking=false)",
+  "skill_version": "1.50.1 (CSIV ledger checked; design-process 36 records total / 6 S27 incl. RELEASE; metrics insufficient-data; issues 118/118 closed; blocking=false)",
   "started_at": "2026-12-27",
   "finished_at": "2026-12-27",
   "verify": {
-    "agent_tests_windows": "6/6 OK (manifest/skills/rules/knowledge/rag freshness/mcp protocol)",
+    "agent_tests_windows": "11/11 OK (manifest/skills/rules/knowledge/rag freshness/mcp 10 tools + resources + negative mutations)",
     "rag_tests_windows": "9/9 OK",
-    "agent_tests_wsl": "6/6 OK",
+    "agent_tests_wsl": "11/11 OK",
     "rag_tests_wsl": "9/9 OK",
-    "rag_stats": "sources=49, chunks=1015, vocabulary=19801, avg_tokens=215.687",
-    "doc_audit": "S26 DOC AUDIT OK",
-    "ci_config": "11 workflow job definitions / 12 runtime jobs; format job runs agent delivery and rag tests",
+    "rag_stats": "sources=50, chunks=1030, vocabulary=20087, avg_tokens=216.166",
+    "doc_audit": "S27 DOC AUDIT OK",
+    "ci_config": "11 workflow job definitions / 12 runtime jobs; format job runs agent delivery, rag tests and S27 doc_audit",
     "cpp_baseline": "ctest 1/1 target; spatialai_tests 159 test(s), 0 failure(s)",
-    "verify_s26": "VERIFY_S26_OVERALL=0"
+    "verify_s27": "VERIFY_S27_OVERALL=0"
   },
   "remote_ci": {
     "status": "success",
@@ -29,34 +29,34 @@
     "verified_at": "2026-12-27",
     "runs": [
       {
-        "id": "52090022373",
-        "head": "310a70f",
-        "head_full": "310a70f11c68755bbd2ef76fe6ddaa8e9f09cfbf",
+        "id": "52092962400",
+        "head": "987990a",
+        "head_full": "987990ad09d0d2801efd4db0ed5b667c2014be1b",
         "status": "completed",
         "conclusion": "success",
         "jobs_total": 12,
         "jobs_success": 12,
-        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52090022373"
+        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52092962400"
       },
       {
-        "id": "52090526766",
-        "head": "a29c9f7",
-        "head_full": "a29c9f7c1db19fb9a8958da65018019e1fdc2857",
+        "id": "52095044198",
+        "head": "2a5b2bb",
+        "head_full": "2a5b2bba2651735be8a878a291f8d76b4398969d",
         "status": "completed",
         "conclusion": "success",
         "jobs_total": 12,
         "jobs_success": 12,
-        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52090526766"
+        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52095044198"
       }
     ]
   },
   "retro": {
-    "issues_total": 116,
-    "issues_closed": 116,
+    "issues_total": 119,
+    "issues_closed": 119,
     "round_new": {
       "blocker": 0,
       "major": 0,
-      "minor": 4,
+      "minor": 0,
       "nit": 0
     },
     "blocking": false,
@@ -309,8 +309,8 @@
   "retrospective": {
     "status": "done",
     "issues_path": ".csiv/issues.json",
-    "closed": 116,
-    "total_all": 116,
+    "closed": 119,
+    "total_all": 119,
     "blocking": false
   }
 }

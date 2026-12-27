@@ -31,6 +31,16 @@ entries = [
      'A：只跑测试不跑负向证明脚本（只看到测试绿无法确认错误文案点名坏项，弃）；B：只跑 WSL 不跑 Windows（路径/编码差异风险，弃）；C：不跑 C++ 基线（虽无源码改动但缺少未回归证据，弃）；D：把未采集的度量填 0（违背 A1，弃，保持 insufficient-data）。',
      'python .csiv/s27/negative_proof.py -> NEGATIVE_PROOF_OVERALL=0；.csiv/s27/evidence/agent-delivery-windows.log -> 11 tests OK；doc-audit.log -> S27 DOC AUDIT OK；cpp-baseline-ctest.log 尾行 159 test(s), 0 failure(s)；issues 两项 strict 关闭。',
      '若后续修改测试夹具、资源白名单或文档审计断言，重跑 VM-2701..2707 并更新证据。'),
+    ('RELEASE',
+     'S27 按显式路径分三次提交推送：交付提交 987990a -> 首绿取证提交 2a5b2bb -> 最终两绿回填提交；远程 CI run 52092962400（head 987990a，attempt 2）与 52095044198（head 2a5b2bb，attempt 1）均 12/12 jobs success；format 作业包含 RAG build sources=50、交付 11 项、RAG 9 项与 S27 DOC AUDIT OK；不 bump 版本、不提升 ISpatialIndex。',
+     'A：只提交本地不推送（缺少真实 CI 证据，弃）；B：git add -A（历史未跟踪存档多，易误提交，弃，显式路径）；C：首次 run 中 Ceres 作业 apt 安装停滞时直接跳过 CI（违背门禁，弃，取消后 rerun attempt 2 成功）；D：为让首轮变绿改 workflow 跳过依赖安装（改需求且削弱矩阵，弃）。',
+     'gh run view 52092962400 -> success attempt=2，12/12 jobs；gh run view 52095044198 -> success attempt=1，12/12 jobs；.csiv/s27/evidence/ci-two-green.json two_green=true；format log 含 Ran 11 tests / Ran 9 tests / S27 DOC AUDIT OK。',
+     '若后续把 Agent 检查拆为独立 job、变更 CI matrix 或 GitHub Actions 基础镜像，重评作业计数与两绿证据口径。'),
+    ('RETRO',
+     '复盘 S27：只读 MCP 工具与结构化 Resources 按规格落地，交付测试 11 项（含 4 项临时副本负向突变）在 Windows/WSL 与 CI 均通过；S27 doc_audit 接入 format 作业；三项 minor 问题（CSIV 自动升级嵌套 namespace 路径、rules 负向诊断未点名 R12、首次 CI Ceres 作业依赖安装停滞后重跑）均 strict 关闭，累计 119/119、blocking=false；未采集度量保持 insufficient-data，自我迭代仅提案。',
+     'A：只记对话不写 issues.jsonl（无法审计，弃）；B：未采集度量填 0 或估计值（违背 A1/A2，弃）；C：自动应用自我迭代提案（未经评估，弃，仅生成提案）；D：忽略 CI 首轮 Ceres 停滞不记（教训无法沉淀，弃，记录并以重跑证据关闭）。',
+     'python3 scripts/设计过程.py . --check -> rc=0；python3 scripts/事后复盘.py . --task-id S27-AGENT-TOOLS-AND-NEGATIVE-GATES --level M -> .csiv/issues.json total_all=119 closed=119；python3 scripts/度量.py . --input .csiv/s27/observation.json --write -> status=insufficient-data（缺项不填 0）；python3 scripts/自我迭代.py -> 仅提案。',
+     '若后续采集到 MCP 工具使用次数/检索命中率/变更覆盖率等真实度量，更新 observation.json 后重跑复盘与度量。'),
 ]
 for phase, decision, alternatives, evidence, revisit in entries:
     if phase in phases:

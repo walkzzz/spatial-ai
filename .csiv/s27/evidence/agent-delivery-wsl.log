@@ -11,6 +11,6 @@ test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_
 test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 3.220s
+Ran 11 tests in 2.879s
 
 OK

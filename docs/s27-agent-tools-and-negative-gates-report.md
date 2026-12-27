@@ -54,7 +54,7 @@
 
 ## 5. 远程 CI
 
-远程 CI 两绿证据在推送后回填至 `.csiv/s27/evidence/ci-two-green.json`、执行报告与本报告（当前基线：S26 收口 run `52090981139` 12/12 jobs success）。
+连续两绿 run `52092962400`（head `987990a`，attempt 2）与 `52095044198`（head `2a5b2bb`，attempt 1）均 **12/12 jobs success**；两次 `clang-format` 作业的 `Agent delivery package` 步骤均通过：RAG build `sources=50 chunks=1030 vocabulary=20065`、交付测试 `Ran 11 tests` OK、RAG `Ran 9 tests` OK、`S27 DOC AUDIT OK`。run `52092962400` 首次 attempt 1 中 Ceres 作业停留在 `Install Ceres and Ninja` 超过 13 分钟（历史同作业约 40 s），取消后重跑 attempt 2 Ceres 47 s 通过、整轮 12/12；已作为 minor 过程问题记录并关闭。证据：`.csiv/s27/evidence/ci-two-green.json`、`ci-run-52092962400.json`、`ci-run-52095044198.json`、`ci-jobs-summary-run*.txt`、`ci-run-*-format.log`。
 
 ## 6. 限制与未做
 
