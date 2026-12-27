@@ -232,6 +232,9 @@ jobs:
       - name: Fetch public GeoNames cities1000 dataset
         run: bash scripts/fetch_geonames_global.sh
 
+      - name: Fetch public OurAirports airports dataset
+        run: bash scripts/fetch_ourairports_global.sh
+
       - name: Spatial-index comparison benchmark
         run: |
           ./build-spatialindex/benchmarks/bench_spatial_index | tee spatialindex-benchmark.txt
@@ -242,6 +245,18 @@ jobs:
           grep -qx 'parity=ok' rstar-bulk-benchmark.txt
           grep -qx 'availability_criterion=ok' rstar-bulk-benchmark.txt
           grep -qx 'criterion=ok' rstar-bulk-benchmark.txt
+          ./build-spatialindex/benchmarks/bench_spatial_index_airports | tee ourairports-benchmark.txt
+          grep -q 'airports=86611 accepted=86611 skipped=0' ourairports-benchmark.txt
+          grep -qx 'rstar_available=1' ourairports-benchmark.txt
+          grep -qx 'rstar_bulk_available=1' ourairports-benchmark.txt
+          grep -qx 'rstar_bulk_expected=1' ourairports-benchmark.txt
+          grep -qx 'parity=ok' ourairports-benchmark.txt
+          grep -qx 'availability_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'criterion=ok' ourairports-benchmark.txt
+          grep -qx 'metric_parity=ok' ourairports-benchmark.txt
+          grep -qx 'metric_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_expected=0' ourairports-benchmark.txt
+          grep -qx 'overall_criterion=ok' ourairports-benchmark.txt
           {
             echo "### Spatial-index backend benchmarks"
             echo '#### Synthetic 1e5 points'
@@ -250,6 +265,8 @@ jobs:
             cat spatial-index-dataset-benchmark.txt
             echo '#### Public GeoNames cities1000 R*-tree external bulk-load (S23)'
             cat rstar-bulk-benchmark.txt
+            echo '#### Public OurAirports airports second dataset (S24)'
+            cat ourairports-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload spatial-index artifacts
@@ -263,6 +280,7 @@ jobs:
             spatialindex-benchmark.txt
             spatial-index-dataset-benchmark.txt
             rstar-bulk-benchmark.txt
+            ourairports-benchmark.txt
           if-no-files-found: ignore
 
   postgis-backend:
@@ -330,6 +348,9 @@ jobs:
       - name: Fetch public GeoNames cities1000 dataset
         run: bash scripts/fetch_geonames_global.sh
 
+      - name: Fetch public OurAirports airports dataset
+        run: bash scripts/fetch_ourairports_global.sh
+
       - name: PostGIS spatial-index benchmark
         run: |
           set -o pipefail
@@ -337,9 +358,25 @@ jobs:
           grep -qx 'postgis_available=1' postgis-benchmark.txt
           grep -qx 'parity=ok' postgis-benchmark.txt
           grep -qx 'criterion=ok' postgis-benchmark.txt
+          ./build-postgis/benchmarks/bench_spatial_index_airports | tee ourairports-benchmark.txt
+          grep -q 'airports=86611 accepted=86611 skipped=0' ourairports-benchmark.txt
+          grep -qx 'rstar_available=0' ourairports-benchmark.txt
+          grep -qx 'rstar_bulk_expected=0' ourairports-benchmark.txt
+          grep -qx 'parity=ok' ourairports-benchmark.txt
+          grep -qx 'criterion=ok' ourairports-benchmark.txt
+          grep -qx 'metric_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_dsn=configured' ourairports-benchmark.txt
+          grep -qx 'postgis_available=1' ourairports-benchmark.txt
+          grep -qx 'postgis_expected=1' ourairports-benchmark.txt
+          grep -qx 'postgis_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_availability_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'overall_criterion=ok' ourairports-benchmark.txt
           {
             echo "### PostGIS spatial-index backend benchmark"
             cat postgis-benchmark.txt
+            echo "### OurAirports second-dataset benchmark (S24, PostGIS planar)"
+            cat ourairports-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: PostGIS geography spatial-index benchmark
@@ -417,6 +454,7 @@ jobs:
             build-postgis/ctest-junit.xml
             postgis-quality-report.json
             postgis-benchmark.txt
+            ourairports-benchmark.txt
             postgis-geography-benchmark.txt
             postgis-spheroid-benchmark.txt
             postgis-persistent-benchmark.txt

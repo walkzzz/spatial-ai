@@ -461,6 +461,53 @@ slower; this is disclosed honestly and no query speed advantage is claimed.
 See [s23-rstar-bulk-load-report.md](s23-rstar-bulk-load-report.md) and §27 of
 [environment-matrix.md](environment-matrix.md).
 
+## OurAirports second public dataset parser and benchmark (S24)
+
+`spatialai/gis/ourairports.hpp` adds a zero-dependency RFC4180 CSV parser for
+the public-domain OurAirports `airports.csv` dataset (`parse_ourairports_airports`
+/ `load_ourairports_airports`, `AirportPoint`, `OurairportsLoadStats`). It maps
+columns by header name (`id,ident,type,name,latitude_deg,longitude_deg`), handles
+quoted commas, escaped double quotes, embedded newlines, CRLF/LF, UTF-8 BOM and
+blank lines, counts malformed rows in `skipped`, and returns `INVALID_ARGUMENT`
+for missing required columns/unclosed quotes/null data with non-zero size and
+`NOT_FOUND` for missing files. `scripts/fetch_ourairports_global.sh` downloads
+the pinned commit/blob (`davidmegginson/ourairports-data` commit
+`6dfdbfb11daf271248891a6f43faa57bbe4d512d`, blob
+`91e2e52af01ed13da78b56d0bc13031e5ce194e6`) through the GitHub API raw blob
+endpoint into the git-ignored cache `benchmarks/data/airports.csv`, verifying
+12,794,777 bytes, 86,612 lines and SHA-256
+`ee6189b7f993f706271d5b12b9b8fd867c5676bb1d9d33b992a04985a71e909a`
+(`--verify-only` supported; data is not vendored).
+
+```bash
+bash scripts/fetch_ourairports_global.sh --verify-only
+cmake -S . -B build/postgis -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+cmake --build build/postgis -j
+./build/postgis/tests/spatialai_tests
+./build/postgis/benchmarks/bench_spatial_index_airports benchmarks/data/airports.csv 100
+```
+
+`bench_spatial_index_airports` loads 86,611 airports and runs 100 fixed-seed
+queries (80 airport + 20 uniform global) in degree and x10,000 metric suites
+over Flat, RStarTree and RStarTreeBulkLoad, checking radius/bbox checksums and
+nearest-distance parity. With libspatialindex it requires
+`airports=86611 accepted=86611 skipped=0`, `rstar_available=1`,
+`rstar_bulk_available=1`, `rstar_bulk_expected=1`, `parity=ok`,
+`availability_criterion=ok`, radius P50 speedup >= 2x, bbox P50 speedup >= 5x,
+`build_speedup >= 1.00`, `criterion=ok`, the same `metric_*` tokens and
+`overall_criterion=ok`. When PostGIS is compiled and `SPATIALAI_POSTGIS_DSN` is
+set it appends a planar PostGIS parity/availability suite
+(`postgis_dsn=configured postgis_available=1 postgis_expected=1
+postgis_parity=ok postgis_availability_criterion=ok postgis_criterion=ok`) with
+no PostGIS speed threshold; zero-dependency/no-DSN builds accept `available=0
+expected=0` with criteria ok. Both CI backend jobs fetch the dataset, run the
+benchmark, validate their applicable tokens and upload
+`ourairports-benchmark.txt` (12 jobs total). See
+[s24-ourairports-second-dataset-report.md](s24-ourairports-second-dataset-report.md)
+and §28 of [environment-matrix.md](environment-matrix.md).
+
 ## Radiance field / 3DGS PLY (S4)
 
 S4 needs no third-party dependency; the benchmark reads the bundled deterministic

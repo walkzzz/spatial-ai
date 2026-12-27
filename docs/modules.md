@@ -153,6 +153,19 @@ if (rstar_bulk) {
   auto hits = rstar_bulk->within_radius({116.4, 39.9}, 1.0);
 }
 // names: "rstar_bulk" for RStarTreeBulkLoad; existing "rstar" per-bucket path is unchanged
+
+// S24: zero-dependency OurAirports CSV parser and fixed-dataset loader (GIS)
+OurairportsLoadStats airport_stats;
+auto airports = load_ourairports_airports("benchmarks/data/airports.csv", &airport_stats);
+// airports: expected<vector<AirportPoint>> with airport_id/ident/type/name/position;
+// airport_stats: total_rows / accepted / skipped (full OurAirports file: 86611 / 86611 / 0)
+for (const auto& airport : *airports) {
+  Vec2 point{static_cast<Scalar>(airport.position.lon),
+             static_cast<Scalar>(airport.position.lat)};
+  // feed Flat / RStarTree / RStarTreeBulkLoad / PostGIS spatial indexes
+}
+// quoted commas, escaped quotes, embedded newlines, CRLF/LF and UTF-8 BOM are supported;
+// missing required columns / unclosed quotes -> INVALID_ARGUMENT, missing file -> NOT_FOUND
 ISpatialIndex& backend = *index;  // H3 uses its own spherical seam; PostGIS/PostGISGeography/PostGISGeographySpheroid/PostGISPersistent are explicit
 auto cities = load_geonames_cities("benchmarks/data/cities1000.txt");  // S12: GeoNames TSV parser
 ```

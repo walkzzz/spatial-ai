@@ -1,0 +1,1 @@
+S24 矩阵脚本首版 token 校验用 grep -qx 匹配完整行，但 OurAirports 基准的 dataset token 形如 dataset=... airports=86611 accepted=86611 skipped=0（带前缀），导致正确构建被误判为 ourairports_token_missing=airports=86611 accepted=86611 skipped=0、matrix_overall=1。处置：重写 .csiv/s24/matrix-builds.sh，dataset token 改用 grep -q，其他独立行 token 保留 grep -qx；重跑后 matrix_overall=0。

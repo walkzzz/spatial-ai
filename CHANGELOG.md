@@ -521,6 +521,48 @@ All notable changes to this project are documented here. The format follows
   build/modules/roadmap/sprints/testing-system/README/README.zh-CN/ledger/dashboard/process
   overview updated; evidence in `.csiv/s23/`.
 
+
+- S24: OurAirports second public real dataset parser, fetch script and spatial-index benchmark
+  (`ISpatialIndex` stays **L2**) — new zero-dependency GIS RFC4180 CSV parser
+  `modules/gis/include/spatialai/gis/ourairports.hpp` /
+  `modules/gis/src/ourairports.cpp` exposing `AirportPoint`,
+  `OurairportsLoadStats`, `parse_ourairports_airports(data, size, stats)` and
+  `load_ourairports_airports(path, stats)`. Columns (`id,ident,type,name,
+  latitude_deg,longitude_deg`) are located by header name; quoted commas,
+  escaped double quotes, embedded newlines, CRLF/LF, UTF-8 BOM and blank lines
+  are supported. Invalid/out-of-range ids, empty ident/type/name, non-finite or
+  out-of-range coordinates and field-count mismatch are counted as `skipped`;
+  missing required columns, unclosed quotes and null data with non-zero size
+  return `INVALID_ARGUMENT`; missing files return `NOT_FOUND`. The full
+  OurAirports `airports.csv` parses to 86,611 accepted / 0 skipped rows. New
+  `scripts/fetch_ourairports_global.sh` pins `davidmegginson/ourairports-data`
+  commit `6dfdbfb11daf271248891a6f43faa57bbe4d512d`, GitHub API blob
+  `91e2e52af01ed13da78b56d0bc13031e5ce194e6`, 12,794,777 bytes, 86,612 lines
+  and SHA-256 `ee6189b7f993f706271d5b12b9b8fd867c5676bb1d9d33b992a04985a71e909a`,
+  supports `--verify-only` and caches to git-ignored
+  `benchmarks/data/airports.csv` (dataset not vendored). New fixture
+  `tests/data/tiny_ourairports.csv` and 3 tests
+  (`ourairports_parser_reads_quoted_rows`,
+  `ourairports_parser_skips_malformed_rows_and_rejects_bad_schema`,
+  `ourairports_loader_reads_fixture_and_reports_missing`); builds: zero
+  dependency + benchmarks 159/159, PostGIS+Ceres+GTSAM+libspatialindex `/WX`
+  170/170 (DSN set), Clang 18+PostGIS 159/159, Debug ASan/UBSan+
+  libspatialindex 159/159 leak-free; clang-format clean. New
+  `bench_spatial_index_airports` on 86,611 airports with 100 fixed-seed
+  queries (80 airport + 20 uniform global), degree and x10,000 metric suites,
+  Flat/RStarTree/RStarTreeBulkLoad parity, radius P50 speedup >= 2x, bbox P50
+  speedup >= 5x, `build_speedup >= 1.00`, optional planar PostGIS parity when
+  compiled with DSN (no PostGIS speed threshold), and zero-dependency/no-DSN
+  fallback (`available=0 expected=0`, criteria ok): two memory suites and
+  `overall_criterion=ok`. Both CI backend jobs fetch OurAirports, run the
+  benchmark and upload `ourairports-benchmark.txt` (12 jobs total). Existing
+  backend implementations, `Auto`, GeoNames datasets/benchmarks and
+  `ISpatialIndex` L2 unchanged. Report
+  `docs/s24-ourairports-second-dataset-report.md`, ADR D26,
+  environment-matrix section 28, build/modules/roadmap/sprints/
+  testing-system/README/README.zh-CN/ledger/dashboard/process overview updated;
+  evidence in `.csiv/s24/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

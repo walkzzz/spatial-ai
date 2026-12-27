@@ -1,0 +1,37 @@
+127.0.0.1:5432 - accepting connections
+=== s24-zero-bench configure ===
+s24-zero-bench_configure=reused
+s24-zero-bench_build=reused
+s24-zero-bench_tests=0
+159 test(s), 0 failure(s)
+[PASS] ourairports_parser_reads_quoted_rows
+[PASS] ourairports_parser_skips_malformed_rows_and_rejects_bad_schema
+[PASS] ourairports_loader_reads_fixture_and_reports_missing
+zero_ourairports_bench=0
+rstar_bulk_regression_zero=0
+=== s24-postgis configure ===
+s24-postgis_configure=reused
+s24-postgis_build=reused
+s24-postgis_tests=0
+170 test(s), 0 failure(s)
+[PASS] ourairports_parser_reads_quoted_rows
+[PASS] ourairports_parser_skips_malformed_rows_and_rejects_bad_schema
+[PASS] ourairports_loader_reads_fixture_and_reports_missing
+ourairports_bench=0
+rstar_bulk_regression_postgis=0
+rstar_regression_postgis=0
+s22_geo_persist_regression=0
+=== s24-clang configure ===
+s24-clang_configure=reused
+s24-clang_build=reused
+s24-clang_tests=0
+159 test(s), 0 failure(s)
+[PASS] ourairports_parser_reads_quoted_rows
+[PASS] ourairports_parser_skips_malformed_rows_and_rejects_bad_schema
+[PASS] ourairports_loader_reads_fixture_and_reports_missing
+=== s24-asan configure ===
+s24-asan_configure=reused
+s24-asan_build=reused
+s24-asan_tests=0
+159 test(s), 0 failure(s)
+matrix_overall=0

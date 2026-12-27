@@ -1,0 +1,6 @@
+{
+  "sprint": "S24-OURAIRPORTS-SECOND-DATASET",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s24/evidence/s24-postgis-tests.log 170/170; s24-zero-bench-tests.log 159/159; s24-clang-tests.log 159/159; s24-asan-tests.log 159/159",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

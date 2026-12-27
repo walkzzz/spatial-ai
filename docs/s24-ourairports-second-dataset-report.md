@@ -1,0 +1,49 @@
+# S24 执行报告 — OurAirports 第二公开真实数据集解析器与空间索引基准
+
+- 日期：2026-12-27；任务号：`S24-OURAIRPORTS-SECOND-DATASET`；tier：M；基线：`0b2438e`（S23 收口）；`ISpatialIndex` 维持 **L2**；不做版本 bump。
+- 上游信号：`docs/value-ledger.json` 中 `ISpatialIndex.next_action` 首项「扩展第二公开真实数据集（如 OSM POI）对照」；S15–S23 报告反复披露公开真实数据集仍仅 GeoNames cities1000 一个（metric ×10,000 仅为同一数据缩放，不冒充第二数据集）。
+- 交付：新增 OurAirports 公开领域 `airports.csv` 零依赖 RFC4180 CSV 解析器（`modules/gis/include/spatialai/gis/ourairports.hpp` / `modules/gis/src/ourairports.cpp`：`AirportPoint`、`OurairportsLoadStats`、`parse_ourairports_airports`、`load_ourairports_airports`）；固定 commit/blob/SHA-256/bytes/lines 拉取脚本 `scripts/fetch_ourairports_global.sh`（缓存 `benchmarks/data/airports.csv` 不 vendor）；测试夹具 `tests/data/tiny_ourairports.csv` 与 3 项 `ourairports_*` 测试；公开基准 `benchmarks/bench_spatial_index_airports.cpp`（86,611 机场、100 查询 = 80 机场 + 20 全球均匀，degree 与 ×10,000 metric 两套对照 `Flat`/`RStarTree`/`RStarTreeBulkLoad`，PostGIS 构建且 DSN 已配置时追加平面 `PostGIS` 对照）；两个 CI 后端作业（`spatialindex-backend`、`postgis-backend`）新增拉取、基准步骤、token 校验与 `ourairports-benchmark.txt` artifact；同步报告/ADR D26/环境矩阵 §28/路线图/sprints/testing-system/build/modules/README/README.zh/CHANGELOG/价值台账/设计过程概要。
+- 不变式：不改任何空间索引后端实现与 `Auto`；既有 GeoNames 解析器/基准、`RStarTree`/`RStarTreeBulkLoad`/`RTree`/`Flat` 与全部 PostGIS 后端语义不变；不把数据 vendor 进仓库；不新增网络依赖到库代码（解析器只读本地文件/内存）；不做第二数据集上的 geography/spheroid/persistent/pool 对照（登记为剩余 gap）；`ISpatialIndex` 维持 L2。
+
+## 1. 规格与预登记判据
+
+- 规格卡：`.csiv/s24/规格卡.md`（S24-R1..R4）；任务卡 `.csiv/s24/任务卡.md`（T1–T3）；验证矩阵 `.csiv/s24/验证矩阵.md`（VM-2401..2409）。
+- 预登记测试计数：零依赖/Clang/ASan **159/159**；PostGIS+Ceres+GTSAM+libspatialindex `/WX` **170/170**（S23 156/167 + 3）。
+- 预登记解析器行为：按表头名映射 `id,ident,type,name,latitude_deg,longitude_deg`；支持引号逗号、`""` 转义、引号内换行、CRLF/LF、UTF-8 BOM、空行；id 非正/越界、ident/type/name 为空、经纬度非有限或越界、字段数不匹配计入 `skipped`；缺必需列、未闭合引号、`data==nullptr && size>0` 返回 `INVALID_ARGUMENT`；文件缺失返回 `NOT_FOUND`；完整 OurAirports 文件 `accepted=86611 skipped=0`。
+- 预登记固定数据：OurAirports 仓库 `davidmegginson/ourairports-data`，commit `6dfdbfb11daf271248891a6f43faa57bbe4d512d`，GitHub API blob `91e2e52af01ed13da78b56d0bc13031e5ce194e6`，12,794,777 bytes，86,612 lines，86,611 机场行，SHA-256 `ee6189b7f993f706271d5b12b9b8fd867c5676bb1d9d33b992a04985a71e909a`，public domain/CC0；脚本支持 `--verify-only` 与缓存，数据不 vendor。
+- 预登记公开基准判据（事后未下调）：OurAirports 86,611 机场、100 查询（80 机场 + 20 全球均匀）、degree 与 ×10,000 metric 两套；有 libspatialindex 时两套 `airports=86611 accepted=86611 skipped=0`、`rstar_available=1 rstar_bulk_available=1 rstar_bulk_expected=1 parity=ok availability_criterion=ok`、radius P50 加速 ≥2× 与 bbox P50 加速 ≥5×（`query_criterion=ok`）、`build_speedup >= 1.00`（`build_criterion=ok`）、`criterion=ok`、`metric_parity=ok metric_criterion=ok`、`overall_criterion=ok`；PostGIS 构建且 DSN 已配置时 `postgis_dsn=configured postgis_available=1 postgis_expected=1 postgis_parity=ok postgis_availability_criterion=ok postgis_criterion=ok`，不设 PostGIS 速度阈值；零依赖/无 DSN 允许 `available=0 expected=0 parity=ok criterion=ok`（metric 同）且退出 0。
+
+## 2. 环境与能力探测
+
+- 环境沿用 S23 实测（`docs/environment-matrix.md` §27）：WSL2 Ubuntu 24.04.1 LTS；GCC 13.3.0 / Clang 18；libspatialindex-dev `1.9.3-3build1`；PostgreSQL 16.16 + PostGIS 3.4.2 + libpq-dev 16.16 在线（DSN `host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3`）；启动脚本 `.csiv/s18/setup-db.sh`。
+- 数据下载：实测 WSL 访问 `raw.githubusercontent.com` 超时挂起，改用 GitHub API immutable blob raw 端点（`Accept: application/vnd.github.raw`）下载成功；脚本固定该端点并按 SHA-256/bytes/lines 严格校验，`--verify-only` 输出 `ok airports.csv ee6189b7f993f706271d5b12b9b8fd867c5676bb1d9d33b992a04985a71e909a bytes=12794777 lines=86612`。
+- Python 剖析确认 86,611 行全部坐标有效、id 唯一、19 列、必需字段无空值、含引号字段；解析器在 C++ 基准中加载 86,611 accepted/0 skipped。
+
+## 3. TDD RED → GREEN 与实现
+
+- **RED**：先写 3 项测试与夹具 `tests/data/tiny_ourairports.csv`，未改生产代码时用旧 `build/s23-postgis` 增量编译失败，`.csiv/s24/evidence/red-build.log` 显示 `ourairports.hpp: No such file or directory` 及 3 个测试引用错误；红灯期间未改生产代码。
+- **解析器**（`modules/gis/include/spatialai/gis/ourairports.hpp`、`modules/gis/src/ourairports.cpp`）：`AirportPoint{airport_id, ident, type, name, position}`、`OurairportsLoadStats{total_rows, accepted, skipped}`、`parse_ourairports_airports(data, size, stats=nullptr)`、`load_ourairports_airports(path, stats=nullptr)`；RFC4180 状态机处理引号逗号/双引号转义/引号内换行/CRLF/LF/BOM/空行与乱序表头；行校验后统计 accepted/skipped；缺必需列/未闭合引号/null 非零 size `INVALID_ARGUMENT`；文件缺失 `NOT_FOUND`；解析器只读本地文件/内存、零网络依赖。
+- **拉取脚本**（`scripts/fetch_ourairports_global.sh`）：固定 commit/blob URL、SHA-256/bytes/lines 校验，支持 `--verify-only` 与缓存命中，失败非零退出；数据缓存到 `benchmarks/data/airports.csv` 不 vendor（提交前用 `git status` 复核不误加）。
+- **新增测试**：`ourairports_parser_reads_quoted_rows`（表头乱序、引号逗号/双引号/换行、CRLF/LF、空行、额外列与统计）、`ourairports_parser_skips_malformed_rows_and_rejects_bad_schema`（畸形行 skipped、缺必需列、未闭合引号、null 非零 size）、`ourairports_loader_reads_fixture_and_reports_missing`（夹具 2 行字段正确、缺失文件 NOT_FOUND）；3 项全 `[PASS]`，计数零依赖 156→**159**，全后端 167→**170**。
+- **基准与 CI**：新增 `bench_spatial_index_airports.cpp` 与 `benchmarks/CMakeLists.txt` 目标（`SPATIALAI_BENCH_HAS_SPATIALINDEX`/`SPATIALAI_BENCH_HAS_POSTGIS` 条件宏）；`.github/workflows/ci.yml` 两个后端作业均新增 `Fetch public OurAirports airports dataset`、OurAirports 基准步骤、按作业能力 grep token 校验与 `ourairports-benchmark.txt` artifact（作业总数维持 12）。
+
+## 4. 验证证据（`.csiv/s24/evidence/`）
+
+| 项 | 结果 | 日志 |
+|---|---|---|
+| 构建矩阵 | 零依赖+bench（PostGIS=OFF、SpatialIndex=OFF、`/WX`）**159/159**；PostGIS+Ceres+GTSAM+libspatialindex `/WX`+bench（DSN 已设）**170/170**；Clang 18+PostGIS `/WX`（SpatialIndex=OFF）**159/159**；Debug ASan/UBSan + libspatialindex（PostGIS=OFF）**159/159** 无泄漏；3 项 `ourairports_*` 用例全 `[PASS]` | `s24-{zero-bench,postgis,clang,asan}-{configure,test,build}.log`、`matrix-console.log` |
+| 公开 OurAirports 基准（DSN/库可用，矩阵权威日志） | `airports=86611 accepted=86611 skipped=0 queries=100 airport_queries=80 uniform_queries=20`；hits 117.32/138.69 各后端一致；degree：Flat build 0.929264 ms、RStarTree build 9.622770 ms（insert 0.908227 + finalize 8.714543）、RStarTreeBulkLoad build 4.001182 ms（insert 1.056895 + finalize 2.944287），`build_speedup=2.404981828`、`radius_speedup=24.49877412`、`bbox_speedup=14.46715777`，P50 radius/bbox/nearest Flat 0.1149115/0.0824845/0.065445 ms、RStarTree 0.0046905/0.0057015/0.0071795 ms、Bulk 0.005031/0.0065705/0.0162445 ms；metric：Flat build 0.922676 ms、RStarTree build 8.643916 ms、Bulk build 3.222127 ms、`metric_build_speedup=2.682673898`、`metric_radius_speedup=15.02262757`、`metric_bbox_speedup=15.67381664`，P50 Flat 0.065063/0.0759945/0.065343 ms、RStarTree 0.004331/0.0048485/0.0072935 ms、Bulk 0.00511/0.0052015/0.0084775 ms；两套 `parity=ok metric_parity=ok availability_criterion=ok metric_availability_criterion=ok criterion=ok metric_criterion=ok overall_criterion=ok`，rc=0 | `ourairports-public.log` |
+| PostGIS 平面第二数据集对照（DSN 已设） | `postgis_dsn=configured postgis_available=1 postgis_expected=1`；`backend=postgis build_ms=894.584122`（insert 0.478314 + finalize 894.105808）、P50 radius/bbox/nearest 0.3062595/0.2799145/0.241286 ms、hits 117.32/138.69；`postgis_parity=ok postgis_availability_criterion=ok postgis_criterion=ok`；不设速度阈值、如实披露构建/查询慢于进程内后端 | `ourairports-public.log` |
+| 零依赖/无 libspatialindex/无 PostGIS 基准 | `backend=flat available=1`，`backend=rstar available=0`、`backend=rstar_bulk available=0`、`backend=postgis available=0`；`rstar_available=0 rstar_bulk_available=0 rstar_bulk_expected=0 metric_rstar_available=0 metric_rstar_bulk_available=0 metric_rstar_bulk_expected=0 postgis_dsn=none postgis_available=0 postgis_expected=0 parity=ok metric_parity=ok postgis_parity=ok availability_criterion=ok metric_availability_criterion=ok postgis_criterion=ok criterion=ok metric_criterion=ok overall_criterion=ok`，rc=0 | `zero-ourairports-public.log` |
+| 固定数据拉取校验 | `bash scripts/fetch_ourairports_global.sh --verify-only` rc=0；`ok airports.csv ee6189b7f993f706271d5b12b9b8fd867c5676bb1d9d33b992a04985a71e909a bytes=12794777 lines=86612` | `fetch-ourairports-verify.log` |
+| S23/S16/S22 回归 | `bench_spatial_index_rstar_bulk`（postgis/zero）、`bench_spatial_index_dataset`（postgis/zero）、`bench_spatial_index_postgis_geography_persistent` 均 rc=0，判据 token 不回退 | `rstar-bulk-regression-postgis.log`、`rstar-bulk-regression-zero.log`、`rstar-regression-postgis.log`、`s22-geo-persist-regression.log` |
+| verify 全链 | `VERIFY_OVERALL=0`：`self_test`、`postgres_ready`、`configure`、`build`、`ctest`、`tests`（零依赖 159/159）、`postgis_tests`（170/170）、`quality_report`、`gate_summary`、`value_dashboard_check`、`doc_audit`（DOC AUDIT OK）、`format`（0 行违规）、两套 `fetch_*_verify`、`ourairports_bench`（`overall_criterion=ok`、`postgis_criterion=ok`）、`zero_ourairports_bench`、`rstar_bulk_regression`、`rstar_bulk_zero_regression`、`rstar_regression`、`rstar_zero_regression`、`geo_persist_regression` 全部 =0 | `.csiv/s24/evidence/verify-summary.txt`、`verify-postgis-tests.log`、`doc-audit.log`、`format-check.log`、`value-dashboard-verify.log`、`verify-ourairports-public.log`、`verify-zero-ourairports-public.log` |
+
+## 5. 问题、复盘与度量
+
+- 见 `.csiv/s24/执行报告.md` 与 `.csiv/issues.jsonl`；本轮新增 3 条（`major=1 minor=1 nit=1`：矩阵缓存配置漂移、dataset token `grep -qx` 误判、看板仅 `--check` 未重生成）并全部以 `--strict` 关闭；`事后复盘.py` 输出 `issues=0 blocking=false closed=108/108`，`度量.py --write` 输出 `status=insufficient-data`（`H=null`，c/d/e/τ/tfb/f 未采集，不填 0；`loopValue.rate=0.4815`），`自我迭代.py` 仅生成提案 `applied=0`；复盘结论与指纹存档见 `.csiv/复盘报告.md`、`.csiv/复盘报告-S24-OURAIRPORTS-SECOND-DATASET-f29a1f9d.md`。
+- **限制与边界**：
+  - 第二数据集仅覆盖平面内存后端（`Flat`/`RStarTree`/`RStarTreeBulkLoad`）与可选平面 `PostGIS` 对照，未覆盖 geography/spheroid/persistent/pool 后端；不替换任何既有后端、不改 `Auto`；不做版本 bump；`ISpatialIndex` 维持 **L2**。
+  - OurAirports 数据不 vendor，需通过固定脚本拉取缓存；GitHub API 端点依赖网络，脚本严格校验 SHA-256/bytes/lines，缓存命中 `--verify-only` 可离线验证。
+  - PostGIS 平面构建约 0.89 s（主要耗时在 `COPY`/GiST 构建 finalize）、查询 P50 约 0.24–0.31 ms，慢于进程内 Flat/RStarTree 约 0.06–0.11 ms/0.004–0.007 ms，如实披露、不设速度阈值。
+  - CI 连续两绿证据待推送后回填（VM-2409）。

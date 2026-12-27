@@ -37,6 +37,18 @@ if(SPATIALAI_HAS_SPATIALINDEX)
   target_compile_definitions(bench_spatial_index_rstar_bulk PRIVATE SPATIALAI_BENCH_HAS_SPATIALINDEX=1)
 endif()
 
+# Public OurAirports global-airports second public dataset benchmark (S24 / ISpatialIndex L2).
+add_executable(bench_spatial_index_airports bench_spatial_index_airports.cpp)
+target_link_libraries(bench_spatial_index_airports PRIVATE SpatialAI::gis SpatialAI::compile_options)
+target_compile_definitions(bench_spatial_index_airports PRIVATE
+  SPATIALAI_BENCH_DATA_DIR="${PROJECT_SOURCE_DIR}/benchmarks/data")
+if(SPATIALAI_HAS_SPATIALINDEX)
+  target_compile_definitions(bench_spatial_index_airports PRIVATE SPATIALAI_BENCH_HAS_SPATIALINDEX=1)
+endif()
+if(SPATIALAI_HAS_POSTGIS)
+  target_compile_definitions(bench_spatial_index_airports PRIVATE SPATIALAI_BENCH_HAS_POSTGIS=1)
+endif()
+
 # Public GeoNames global-cities PostGIS backend benchmark (S17 / ISpatialIndex L2).
 add_executable(bench_spatial_index_postgis bench_spatial_index_postgis.cpp)
 target_link_libraries(bench_spatial_index_postgis PRIVATE SpatialAI::gis SpatialAI::compile_options)

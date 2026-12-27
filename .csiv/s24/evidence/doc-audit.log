@@ -1,0 +1,12 @@
+.csiv/s24/evidence/s24-postgis-tests.log: 170 test(s), 0 failure(s)
+.csiv/s24/evidence/s24-zero-bench-tests.log: 159 test(s), 0 failure(s)
+.csiv/s24/evidence/s24-clang-tests.log: 159 test(s), 0 failure(s)
+.csiv/s24/evidence/s24-asan-tests.log: 159 test(s), 0 failure(s)
+.csiv/s24/evidence/ourairports-public.log: ok
+.csiv/s24/evidence/zero-ourairports-public.log: ok
+.csiv/s24/evidence/rstar-bulk-regression-postgis.log: ok
+.csiv/s24/evidence/rstar-bulk-regression-zero.log: ok
+.csiv/s24/evidence/rstar-regression-postgis.log: ok
+.csiv/s24/evidence/s22-geo-persist-regression.log: ok
+report refs checked: 11 files
+DOC AUDIT OK

@@ -1,0 +1,1 @@
+S24 更新 docs/value-ledger.json 后仅运行 python3 scripts/value_dashboard.py --check，未重新生成 docs/value-dashboard.md，导致看板仍显示 S23-RSTAR-BULK-LOAD。处置：运行 python3 scripts/value_dashboard.py 生成 docs/value-dashboard.md（显示 S24-OURAIRPORTS-SECOND-DATASET）后再运行 --check，VALUE-DASHBOARD CHECK OK。
