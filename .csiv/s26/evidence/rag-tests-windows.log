@@ -1,5 +1,5 @@
 ﻿python.exe : test_build_save_load_roundtrip (__main__.TestRagCorpus.test_build_save_load_roundtrip) ... ok
-所在位置 行:1 字符: 179
+所在位置 行:1 字符: 332
 + ...  -Encoding utf8; & python agent\rag\tests\test_rag.py -v *>&1 | Out-F ...
 +                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (test_build_save...undtrip) ... ok:String) [], RemoteException
@@ -17,6 +17,6 @@ test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams (__main__.TestTokenizerAn
 entifiers_and_cjk_bigrams) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 1.826s
+Ran 9 tests in 4.057s
 
 OK

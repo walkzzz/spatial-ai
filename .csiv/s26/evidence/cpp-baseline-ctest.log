@@ -5,7 +5,7 @@ Test project /mnt/d/forWorkbuddy/spatial-ai/build/s25-zero-bench
 
 100% tests passed, 0 tests failed out of 1
 
-Total Test time (real) =   0.12 sec
+Total Test time (real) =   0.08 sec
 == direct spatialai_tests ==
 [PASS] vec3_arithmetic
 [PASS] mat3_multiply_identity

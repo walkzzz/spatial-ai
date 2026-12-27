@@ -71,7 +71,7 @@ MCP 客户端配置示例：
 | VM-2605 | 文档与清单审计 | `S26 DOC AUDIT OK` | `.csiv/s26/evidence/doc-audit.log` |
 | VM-2606 | CI 配置 | workflow YAML 可解析、11 个 job 定义（`build-and-test` matrix 展开 12 个运行 job）、format 作业包含 Agent/RAG 测试步骤 | `.csiv/s26/evidence/ci-config-check.log` |
 | VM-2607 | C++ 基线未回归 | `ctest --test-dir build/s25-zero-bench` 1/1 CTest target 通过；直接运行 `spatialai_tests` 输出 `159 test(s), 0 failure(s)`（无 C++ 源码改动） | `.csiv/s26/evidence/cpp-baseline-ctest.log` |
-| VM-2608 | 远程 CI 两绿 | 首绿 run `52090022373`（head `310a70f`，12/12 jobs success，format 作业 Agent delivery package 步骤通过）；第二绿待收口提交后回填 | `.csiv/s26/evidence/ci-run-52090022373.json`、`ci-run-52090022373-format.log`、`ci-two-green.json` |
+| VM-2608 | 远程 CI 两绿 | 连续两绿 run `52090022373`（head `310a70f`）/ `52090526766`（head `a29c9f7`）均 12/12 jobs success，format 作业 Agent delivery package 步骤通过（交付 6/6、RAG 9/9） | `.csiv/s26/evidence/ci-two-green.json`、`ci-run-52090022373.json`、`ci-run-52090526766.json`、`ci-run-*-format.log` |
 
 验证边界：本轮未改 C++ 生产代码/测试/基准，因此未重跑全部四套 C++ 构建与 PostGIS 基准；仅对既有零依赖构建做 ctest 回归。PostgreSQL/PostGIS 服务未参与 Agent 交付包测试。
 

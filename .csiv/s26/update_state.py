@@ -19,7 +19,7 @@ a = ap.parse_args()
 head = a.head or 'pending'
 remote_ci = {'status': 'pending', 'two_green': False, 'runs': []}
 if a.ci_file:
-    remote_ci = json.loads(Path(a.ci_file).read_text(encoding='utf-8'))
+    remote_ci = json.loads(Path(a.ci_file).read_text(encoding='utf-8-sig'))
 
 state = {
     'task_id': 'S26-AGENT-INTELLIGENCE-DELIVERY',
@@ -42,7 +42,7 @@ state = {
         'rag_tests_wsl': '9/9 OK',
         'rag_stats': ', '.join(
             f'{k}={v}'
-            for k, v in json.loads((ROOT / 'agent/rag/index.json').read_text(encoding='utf-8'))['stats'].items()
+            for k, v in json.loads((ROOT / 'agent/rag/index.json').read_text(encoding='utf-8-sig'))['stats'].items()
         ),
         'doc_audit': 'S26 DOC AUDIT OK',
         'ci_config': '11 workflow job definitions / 12 runtime jobs; format job runs agent delivery and rag tests',

@@ -6,6 +6,6 @@ test_skills_frontmatter_and_names (__main__.TestAgentManifestAndKnowledge.test_s
 test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 1.288s
+Ran 6 tests in 1.302s
 
 OK

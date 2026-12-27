@@ -9,6 +9,6 @@ test_chunk_markdown_splits_heading_and_respects_max_chars (__main__.TestTokenize
 test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams (__main__.TestTokenizerAndChunking.test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams) ... ok
 
 ----------------------------------------------------------------------
-Ran 9 tests in 0.839s
+Ran 9 tests in 0.842s
 
 OK
