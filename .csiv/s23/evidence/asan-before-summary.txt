@@ -1,0 +1,17 @@
+S23 ASan/UBSan + libspatialindex（PostGIS=OFF，SpatialIndex=ON，ASAN_OPTIONS=detect_leaks=1）修复前实测摘要
+说明：修复前原始 stdout 日志被后续矩阵复跑覆盖；以下为当时实测工具输出摘要，现存 s23-asan-tests.log / s23-asan-tests-after-leakfix.log 均为修复后 156/156 clean 日志。
+
+第一次（getData 调用方拥有载荷未释放）：
+  AddressSanitizer: 40412 byte(s) leaked in 1973 allocation(s)
+  43 Direct leak 帧，调用栈含 sidx::RTree::Data::getData -> read_cell_payload（modules/gis/src/spatial_index_backends.cpp:351）/ read_payload
+  覆盖既有 RTree/RStarTree 与新增 RStarTreeBulkLoad 查询路径；测试断言本身未报失败，进程因 LeakSanitizer 退 1。
+  修复：read_payload/read_cell_payload 在 memcpy 后无条件 delete[] bytes。
+
+第二次（bulk 流载荷所有权）：
+  AddressSanitizer: 24 byte(s) leaked in 6 allocation(s)
+  分配栈为 BucketBulkStream::getNext 中 new uint8_t[4] 载荷，BulkLoader 不接管释放。
+  修复：BucketBulkStream 以 std::vector<std::unique_ptr<uint8_t[]>> payloads_ 持有载荷至同步 bulk load 完成。
+
+修复后：
+  build/s23-asan/tests/spatialai_tests -> 156 test(s), 0 failure(s)，无 LeakSanitizer/AddressSanitizer 输出。
+  证据：.csiv/s23/evidence/s23-asan-tests.log、.csiv/s23/evidence/s23-asan-tests-after-leakfix.log。

@@ -435,6 +435,123 @@ SPATIALAI_TEST(rstar_adaptive_metric_parity) {
   CHECK(rstar->within_radius({0.0, 0.0}, 1e9).empty());
 }
 
+SPATIALAI_TEST(rstar_bulk_load_backend_selection) {
+  auto flat = make_spatial_index(SpatialIndexBackend::Flat);
+  CHECK(flat != nullptr);
+  if (flat)
+    CHECK(std::string(flat->name()) == "flat");
+
+#if defined(SPATIALAI_TEST_HAS_SPATIALINDEX)
+  auto bulk = make_spatial_index(SpatialIndexBackend::RStarTreeBulkLoad);
+  CHECK(bulk != nullptr);
+  if (bulk)
+    CHECK(std::string(bulk->name()) == "rstar_bulk");
+  auto automatic = make_spatial_index();
+  CHECK(automatic != nullptr);
+  if (automatic)
+    CHECK(std::string(automatic->name()) == "rtree");
+#else
+  CHECK(make_spatial_index(SpatialIndexBackend::RStarTreeBulkLoad) == nullptr);
+  auto automatic = make_spatial_index();
+  CHECK(automatic != nullptr);
+  if (automatic)
+    CHECK(std::string(automatic->name()) == "flat");
+#endif
+}
+
+SPATIALAI_TEST(rstar_bulk_load_parity_and_lifecycle) {
+  auto bulk = make_spatial_index(SpatialIndexBackend::RStarTreeBulkLoad);
+  if (!bulk)
+    return;
+  auto rstar = make_spatial_index(SpatialIndexBackend::RStarTree);
+  CHECK(rstar != nullptr);
+  if (!rstar)
+    return;
+  CHECK(std::string(bulk->name()) == "rstar_bulk");
+  CHECK(std::string(rstar->name()) == "rstar");
+
+  SpatialIndex flat;
+  auto insert_all = [&](int id, Vec2 point) {
+    flat.insert(id, point);
+    rstar->insert(id, point);
+    bulk->insert(id, point);
+  };
+
+  Scalar empty_distance = -1.0;
+  CHECK(bulk->nearest({0.0, 0.0}, &empty_distance) == -1);
+  CHECK_NEAR(empty_distance, -1.0, 1e-12);
+  CHECK(bulk->within_radius({0.0, 0.0}, 1.0).empty());
+  CHECK(bulk->within_bbox({0.0, 0.0}, {1.0, 1.0}).empty());
+
+  for (const auto& point : index_sample_points()) insert_all(point.first, point.second);
+  for (int i = 0; i < 64; ++i) {
+    insert_all(1000 + i, Vec2{500000.0 + static_cast<double>(i % 8) * 1700.0 + 0.11 * i,
+                              3000000.0 + static_cast<double>(i / 8) * 1300.0 - 0.07 * i});
+  }
+  insert_all(-2, Vec2{-170.0, -70.0});
+  CHECK(flat.size() == rstar->size());
+  CHECK(flat.size() == bulk->size());
+
+  bulk->build();
+  bulk->build();  // idempotent finalize
+  CHECK(bulk->size() == flat.size());
+
+  const std::vector<Vec2> queries{
+      {0.0, 0.0}, {2.0, 2.0}, {3.25, -4.75}, {502500.0, 3001500.0}, {-120.2, -40.3}};
+  const std::vector<Scalar> radii{0.0, 1.0, 2.0, 6.5, 35.0, 800.0, 19000.0};
+  const std::vector<std::pair<Vec2, Vec2>> boxes{
+      {{0.0, 0.0}, {2.0, 2.0}},
+      {{1.0, 1.0}, {1.0, 1.0}},
+      {{-171.0, -71.0}, {-120.0, -40.0}},
+      {{500000.0, 3000000.0}, {515000.0, 3010500.0}},
+  };
+  for (const Vec2& query : queries) {
+    for (const Scalar radius : radii) {
+      const std::vector<int> expected = sorted_ids(flat.within_radius(query, radius));
+      CHECK(sorted_ids(rstar->within_radius(query, radius)) == expected);
+      CHECK(sorted_ids(bulk->within_radius(query, radius)) == expected);
+    }
+    for (const auto& box : boxes) {
+      const std::vector<int> expected = sorted_ids(flat.within_bbox(box.first, box.second));
+      CHECK(sorted_ids(rstar->within_bbox(box.first, box.second)) == expected);
+      CHECK(sorted_ids(bulk->within_bbox(box.first, box.second)) == expected);
+    }
+    Scalar flat_distance = -1.0;
+    Scalar bulk_distance = -1.0;
+    const int flat_nearest = flat.nearest(query, &flat_distance);
+    const int bulk_nearest = bulk->nearest(query, &bulk_distance);
+    CHECK(bulk_nearest == flat_nearest);
+    CHECK_NEAR(bulk_distance, flat_distance, 1e-9);
+  }
+
+  // Insert after build marks the bulk index dirty and rebuilds consistently.
+  insert_all(7777, Vec2{502345.5, 3002345.5});
+  CHECK(bulk->size() == flat.size());
+  CHECK(sorted_ids(bulk->within_radius({502345.5, 3002345.5}, 1.0)) ==
+        sorted_ids(flat.within_radius({502345.5, 3002345.5}, 1.0)));
+  CHECK(bulk->nearest({502345.5, 3002345.5}) == 7777);
+
+  bulk->clear();
+  CHECK(bulk->size() == 0);
+  CHECK(bulk->nearest({0.0, 0.0}) == -1);
+  CHECK(bulk->within_radius({0.0, 0.0}, 10.0).empty());
+  CHECK(bulk->within_bbox({-1.0, -1.0}, {1.0, 1.0}).empty());
+  bulk->insert(42, {5.0, 5.0});
+  CHECK(bulk->size() == 1);
+  Scalar single_distance = -1.0;
+  CHECK(bulk->nearest({5.0, 5.0}, &single_distance) == 42);
+  CHECK_NEAR(single_distance, 0.0, 1e-12);
+
+  // Single-bucket/degenerate build: all entries at identical coordinates.
+  bulk->clear();
+  for (int i = 0; i < 5; ++i) bulk->insert(i, {7.5, -3.5});
+  bulk->build();
+  CHECK(sorted_ids(bulk->within_radius({7.5, -3.5}, 0.0)) == std::vector<int>({0, 1, 2, 3, 4}));
+  CHECK(sorted_ids(bulk->within_bbox({7.5, -3.5}, {7.5, -3.5})) ==
+        std::vector<int>({0, 1, 2, 3, 4}));
+  CHECK(bulk->nearest({7.5, -3.5}) == 0);
+}
+
 // ---------------------------------------------------------------------------
 // S7: spherical (lat/lon) index — geohash-grid reference and optional H3.
 // ---------------------------------------------------------------------------

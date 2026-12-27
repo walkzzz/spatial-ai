@@ -1,0 +1,12 @@
+.csiv/s23/evidence/s23-postgis-tests.log: 167 test(s), 0 failure(s)
+.csiv/s23/evidence/s23-zero-bench-tests.log: 156 test(s), 0 failure(s)
+.csiv/s23/evidence/s23-clang-tests.log: 156 test(s), 0 failure(s)
+.csiv/s23/evidence/s23-asan-tests.log: 156 test(s), 0 failure(s)
+.csiv/s23/evidence/s23-asan-tests-after-leakfix.log: 156 test(s), 0 failure(s)
+.csiv/s23/evidence/rstar-bulk-public.log: ok
+.csiv/s23/evidence/zero-rstar-bulk-public.log: ok
+.csiv/s23/evidence/rstar-regression-zero.log: ok
+.csiv/s23/evidence/rstar-regression-postgis.log: ok
+.csiv/s23/evidence/s22-geo-persist-regression.log: ok
+report refs checked: 11 files
+DOC AUDIT OK

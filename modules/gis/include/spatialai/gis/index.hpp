@@ -70,6 +70,10 @@ enum class SpatialIndexBackend {
   RStarTree,  ///< 【中】显式 L2 自适应分桶 R*-tree 后端（RV_RSTAR 目录，名称 "rstar"）；
               ///< 【EN】explicit L2 adaptive-bucket R*-tree backend (RV_RSTAR directory, name
               ///< "rstar").
+  RStarTreeBulkLoad,  ///< 【中】S23 显式自适应分桶 + libspatialindex BLM_STR 批量装载 R*-tree
+                      ///< 后端（RV_RSTAR 目录，名称 "rstar_bulk"）；【EN】S23 explicit
+                      ///< adaptive-bucket R*-tree backend bulk-loaded with libspatialindex
+                      ///< BLM_STR (RV_RSTAR directory, name "rstar_bulk").
   PostGIS,  ///< 【中】显式 PostGIS 平面客户端后端（SRID 0 临时表 + GiST，名称 "postgis"）；
             ///< 【EN】explicit PostGIS planar client backend (SRID 0 temp table + GiST, name
             ///< "postgis").
@@ -277,10 +281,11 @@ class SpatialIndex : public ISpatialIndex {
 /// @brief 【中】空间索引工厂：按请求返回可用后端。
 /// @brief 【EN】Spatial-index factory returning an available backend for the request.
 /// @param backend 【中】Auto（默认）优先 `rtree` 否则 `flat`；Flat 始终可用；RTree、
-///                RStarTree、PostGIS、PostGISGeography、PostGISGeographySpheroid 与
-///                PostGISPersistent 未编译或不可用时返回 nullptr。
+///                RStarTree、RStarTreeBulkLoad、PostGIS、PostGISGeography、PostGISGeographySpheroid
+///                与 PostGISPersistent 未编译或不可用时返回 nullptr。
 /// @return 【中】新索引实例；仅显式后端且未编译或不可用时为 nullptr。
-/// @note 【中】调用方若传 RTree/RStarTree/PostGIS/PostGISGeography/PostGISGeographySpheroid/
+/// @note 【中】调用方若传
+/// RTree/RStarTree/RStarTreeBulkLoad/PostGIS/PostGISGeography/PostGISGeographySpheroid/
 ///       PostGISPersistent 应检查 nullptr 并回退 `SpatialIndex`（或直接用 Auto）。
 std::unique_ptr<ISpatialIndex> make_spatial_index(
     SpatialIndexBackend backend = SpatialIndexBackend::Auto);

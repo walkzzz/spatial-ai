@@ -1,0 +1,1 @@
+S23 设计过程台账在 PLAN 阶段成功追加一条，但 SPECIFY 条目首次用 PowerShell 内联命令写入时因 $ 展开/引号转义错误导致语法失败，未落盘；按 M 档要求每阶段至少 1 条（SPECIFY/PLAN/GREEN/VERIFY/RETRO），PLAN 已存在但 SPECIFY 缺失会令 .csiv/设计过程.py --check 与后续 VERIFY 审计失败。修复：将全部设计过程条目改由 .csiv/s23/add_design_process.py 脚本调用 设计过程.py --add 追加，并如实补记 SPECIFY（标注补记）；随后追加 GREEN/VERIFY/RETRO 并在 verify.sh/doc_audit.py 中校验 S23 五阶段存在。

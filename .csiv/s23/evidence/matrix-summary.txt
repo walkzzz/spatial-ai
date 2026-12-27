@@ -1,0 +1,31 @@
+127.0.0.1:5432 - accepting connections
+=== s23-zero-bench configure ===
+s23-zero-bench_configure=0
+--   Optional deps       : Eigen=ON OpenCV= Ceres=OFF GTSAM=OFF SpatialIndex=OFF PostGIS=OFF H3=OFF Open3D=OFF
+s23-zero-bench_build=0
+s23-zero-bench_tests=0
+156 test(s), 0 failure(s)
+zero_rstar_bulk_bench=0
+rstar_regression_zero=0
+=== s23-postgis configure ===
+s23-postgis_configure=0
+--   Optional deps       : Eigen=ON OpenCV= Ceres=ON GTSAM=ON SpatialIndex=ON PostGIS=ON H3=OFF Open3D=OFF
+s23-postgis_build=0
+s23-postgis_tests=0
+167 test(s), 0 failure(s)
+rstar_bulk_bench=0
+rstar_regression_postgis=0
+s22_geo_persist_regression=0
+=== s23-clang configure ===
+s23-clang_configure=0
+--   Optional deps       : Eigen=ON OpenCV= Ceres=OFF GTSAM=OFF SpatialIndex=OFF PostGIS=ON H3=OFF Open3D=OFF
+s23-clang_build=0
+s23-clang_tests=0
+156 test(s), 0 failure(s)
+=== s23-asan configure ===
+s23-asan_configure=0
+--   Optional deps       : Eigen=ON OpenCV= Ceres=OFF GTSAM=OFF SpatialIndex=ON PostGIS=OFF H3=OFF Open3D=OFF
+s23-asan_build=0
+s23-asan_tests=0
+156 test(s), 0 failure(s)
+matrix_overall=0

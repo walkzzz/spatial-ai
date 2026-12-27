@@ -144,6 +144,15 @@ if (geo_persist) {
 }
 auto geo_persist_enum = make_spatial_index(SpatialIndexBackend::PostGISGeographyPersistent);
 auto geo_spheroid_persist_enum = make_spatial_index(SpatialIndexBackend::PostGISGeographySpheroidPersistent);
+// S23: explicit RStarTree external STR bulk-load backend (reuses adaptive buckets)
+auto rstar_bulk = make_spatial_index(SpatialIndexBackend::RStarTreeBulkLoad);
+// returns nullptr when libspatialindex is not compiled in; Auto still selects rtree/flat
+if (rstar_bulk) {
+  rstar_bulk->insert(1, {116.4, 39.9});
+  rstar_bulk->build();  // createAndBulkLoadNewRTree(BLM_STR, ... RV_RSTAR)
+  auto hits = rstar_bulk->within_radius({116.4, 39.9}, 1.0);
+}
+// names: "rstar_bulk" for RStarTreeBulkLoad; existing "rstar" per-bucket path is unchanged
 ISpatialIndex& backend = *index;  // H3 uses its own spherical seam; PostGIS/PostGISGeography/PostGISGeographySpheroid/PostGISPersistent are explicit
 auto cities = load_geonames_cities("benchmarks/data/cities1000.txt");  // S12: GeoNames TSV parser
 ```

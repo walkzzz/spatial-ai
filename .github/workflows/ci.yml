@@ -236,12 +236,20 @@ jobs:
         run: |
           ./build-spatialindex/benchmarks/bench_spatial_index | tee spatialindex-benchmark.txt
           ./build-spatialindex/benchmarks/bench_spatial_index_dataset | tee spatial-index-dataset-benchmark.txt
+          ./build-spatialindex/benchmarks/bench_spatial_index_rstar_bulk | tee rstar-bulk-benchmark.txt
+          grep -qx 'rstar_bulk_available=1' rstar-bulk-benchmark.txt
+          grep -qx 'rstar_bulk_expected=1' rstar-bulk-benchmark.txt
+          grep -qx 'parity=ok' rstar-bulk-benchmark.txt
+          grep -qx 'availability_criterion=ok' rstar-bulk-benchmark.txt
+          grep -qx 'criterion=ok' rstar-bulk-benchmark.txt
           {
             echo "### Spatial-index backend benchmarks"
             echo '#### Synthetic 1e5 points'
             cat spatialindex-benchmark.txt
             echo '#### Public GeoNames cities1000 planar index (S15 / R*-tree L2)'
             cat spatial-index-dataset-benchmark.txt
+            echo '#### Public GeoNames cities1000 R*-tree external bulk-load (S23)'
+            cat rstar-bulk-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload spatial-index artifacts
@@ -254,6 +262,7 @@ jobs:
             spatialindex-quality-report.json
             spatialindex-benchmark.txt
             spatial-index-dataset-benchmark.txt
+            rstar-bulk-benchmark.txt
           if-no-files-found: ignore
 
   postgis-backend:

@@ -485,6 +485,42 @@ All notable changes to this project are documented here. The format follows
   build/modules/roadmap/sprints/testing-system/README/README.zh-CN/ledger/dashboard/process
   overview updated; evidence in `.csiv/s22/`.
 
+
+- S23: RStarTree external STR bulk-load backend (`ISpatialIndex` stays **L2**) — new explicit
+  `SpatialIndexBackend::RStarTreeBulkLoad` (`name() == "rstar_bulk"`). `make_spatial_index`
+  returns a `RStarTreeSpatialIndex` configured for bulk loading when libspatialindex is
+  available and `nullptr` in zero-dependency builds; `Auto` still selects `rtree` or `flat`
+  and never the new backend. `build()` reuses the S16 adaptive point buckets (32 points per
+  bucket target, bounding-box-relative cells, degenerate-range expansion) and feeds one
+  `RTree::Data` per non-empty bucket through a `sidx::IDataStream` into
+  `RTree::createAndBulkLoadNewRTree(RTree::BLM_STR, stream, storage, 0.7, 16, 16, 2,
+  RV_RSTAR, root_id)`; a null return releases the index and keeps it dirty. The existing
+  per-bucket `RStarTree` path, `RTree`/`Flat`/PostGIS backends, `Auto`, and all
+  radius/bbox/nearest closed-interval, duplicate/negative-id, empty/single-point/degenerate,
+  build-idempotence, insert-after-build and clear/reinsert semantics are unchanged.
+  ASan/UBSan with libspatialindex exposed and fixed two leaks: callers now `delete[]` the
+  caller-owned copy returned by `IData::getData`, and `BucketBulkStream` owns its payload
+  buffers until the synchronous bulk load returns. 2 new tests
+  (`rstar_bulk_load_backend_selection`, `rstar_bulk_load_parity_and_lifecycle`); builds:
+  zero-dependency 156/156 (`SpatialIndex=OFF`, benchmarks ON), PostGIS+Ceres+GTSAM+
+  libspatialindex `/WX` 167/167 (DSN set), Clang 18+PostGIS 156/156, Debug ASan/UBSan+
+  libspatialindex 156/156 leak-free; clang-format clean. New
+  `bench_spatial_index_rstar_bulk` on pinned GeoNames cities1000 (135,233 cities, 100
+  queries, degree and x10,000 metric suites, Flat/RStarTree/RStarTreeBulkLoad):
+  `rstar_available=1 rstar_bulk_available=1 rstar_bulk_expected=1 parity=ok
+  availability_criterion=ok criterion=ok` with `build_speedup=2.98` (degree: RStarTree
+  12.879 ms vs bulk 4.320 ms) and `metric_build_speedup=2.81` (12.599 ms vs 4.490 ms);
+  bulk query P50 was slower than per-bucket RStarTree (degree radius/bbox/nearest
+  0.0097375/0.012367/0.018577 vs 0.0069405/0.007085/0.0078555 ms; metric 0.0136405/
+  0.012438/0.011361 vs 0.007138/0.007615/0.0080645 ms), honestly disclosed without any
+  query-speed claim. Zero-dependency/no-library prints `rstar_available=0
+  rstar_bulk_available=0 rstar_bulk_expected=0 parity=ok availability_criterion=ok
+  criterion=ok`; S16 and S22 benchmarks do not regress. CI `spatialindex-backend` adds the
+  bulk-load benchmark step and `rstar-bulk-benchmark.txt` artifact (12 jobs total). Report
+  `docs/s23-rstar-bulk-load-report.md`, ADR D25, environment-matrix section 27,
+  build/modules/roadmap/sprints/testing-system/README/README.zh-CN/ledger/dashboard/process
+  overview updated; evidence in `.csiv/s23/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's

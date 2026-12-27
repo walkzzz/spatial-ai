@@ -65,10 +65,11 @@ bool read_payload(const sidx::IData& data, StoredPoint& out) {
   uint32_t len = 0;
   uint8_t* bytes = nullptr;
   data.getData(len, &bytes);
-  if (bytes == nullptr || len != sizeof(StoredPoint))
-    return false;
-  std::memcpy(&out, bytes, sizeof(StoredPoint));
-  return true;
+  const bool ok = bytes != nullptr && len == sizeof(StoredPoint);
+  if (ok)
+    std::memcpy(&out, bytes, sizeof(StoredPoint));
+  delete[] bytes;  // libspatialindex returns a caller-owned copy.
+  return ok;
 }
 
 // Collects matching caller ids in one pass: libspatialindex already narrows to
@@ -158,6 +159,49 @@ class NearestCollector : public sidx::IVisitor {
   bool found_{false};
   int best_id_{-1};
   double best_sq_{std::numeric_limits<double>::max()};
+};
+
+struct BulkBucket {
+  double low[2];
+  double high[2];
+  uint32_t bucket;
+};
+
+// Feeds adaptive bucket regions to libspatialindex STR bulk loading. Each
+// getNext() returns a fresh RTree::Data whose payload points into storage
+// owned by this stream; the stream outlives the synchronous bulk load.
+class BucketBulkStream : public sidx::IDataStream {
+ public:
+  explicit BucketBulkStream(std::vector<BulkBucket> entries) : entries_(std::move(entries)) {
+    payloads_.reserve(entries_.size());
+  }
+
+  sidx::IData* getNext() override {
+    if (next_ >= entries_.size())
+      return nullptr;
+    const BulkBucket& entry = entries_[next_++];
+    auto payload = std::make_unique<uint8_t[]>(sizeof(uint32_t));
+    std::memcpy(payload.get(), &entry.bucket, sizeof(uint32_t));
+    uint8_t* raw = payload.get();
+    payloads_.push_back(std::move(payload));
+    sidx::Region region(entry.low, entry.high, 2);
+    return new sidx::RTree::Data(static_cast<uint32_t>(sizeof(uint32_t)), raw, region,
+                                 static_cast<sidx::id_type>(next_));
+  }
+
+  bool hasNext() override { return next_ < entries_.size(); }
+
+  uint32_t size() override { return static_cast<uint32_t>(entries_.size()); }
+
+  void rewind() override {
+    next_ = 0;
+    payloads_.clear();
+  }
+
+ private:
+  std::vector<BulkBucket> entries_;
+  std::vector<std::unique_ptr<uint8_t[]>> payloads_;
+  std::size_t next_{0};
 };
 
 /// @brief 【中】兼容路径：libspatialindex 内存点级 R*-tree 后端，实现 ISpatialIndex
@@ -315,10 +359,11 @@ bool read_cell_payload(const sidx::IData& data, uint32_t& out) {
   uint32_t len = 0;
   uint8_t* bytes = nullptr;
   data.getData(len, &bytes);
-  if (bytes == nullptr || len != sizeof(uint32_t))
-    return false;
-  std::memcpy(&out, bytes, sizeof(uint32_t));
-  return true;
+  const bool ok = bytes != nullptr && len == sizeof(uint32_t);
+  if (ok)
+    std::memcpy(&out, bytes, sizeof(uint32_t));
+  delete[] bytes;  // libspatialindex returns a caller-owned copy.
+  return ok;
 }
 
 class CellCollector : public sidx::IVisitor {
@@ -393,13 +438,13 @@ class NearestCellCollector : public sidx::IVisitor {
 ///          queries remain correct when it is omitted.
 class RStarTreeSpatialIndex : public ISpatialIndex {
  public:
-  RStarTreeSpatialIndex() { reset(); }
+  explicit RStarTreeSpatialIndex(bool bulk_load = false) : bulk_load_(bulk_load) { reset(); }
   ~RStarTreeSpatialIndex() override { release_index(); }
 
   RStarTreeSpatialIndex(const RStarTreeSpatialIndex&) = delete;
   RStarTreeSpatialIndex& operator=(const RStarTreeSpatialIndex&) = delete;
 
-  const char* name() const override { return "rstar"; }
+  const char* name() const override { return bulk_load_ ? "rstar_bulk" : "rstar"; }
 
   void insert(int id, const Vec2& position) override {
     const double x = static_cast<double>(position.x);
@@ -446,10 +491,12 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
       const double cell = choose_cell_size(max_x - min_x, max_y - min_y, points_.size(), max_abs);
       release_index();
       storage_ = sidx::StorageManager::createNewMemoryStorageManager();
-      tree_ = sidx::RTree::createNewRTree(*storage_, /*fillFactor=*/kRTreeFillFactor,
-                                          /*indexCapacity=*/kRTreeIndexCapacity,
-                                          /*leafCapacity=*/kRTreeLeafCapacity,
-                                          /*dimension=*/2, sidx::RTree::RV_RSTAR, root_id_);
+      if (!bulk_load_) {
+        tree_ = sidx::RTree::createNewRTree(*storage_, /*fillFactor=*/kRTreeFillFactor,
+                                            /*indexCapacity=*/kRTreeIndexCapacity,
+                                            /*leafCapacity=*/kRTreeLeafCapacity,
+                                            /*dimension=*/2, sidx::RTree::RV_RSTAR, root_id_);
+      }
       origin_x_ = min_x;
       origin_y_ = min_y;
       cell_size_ = cell;
@@ -460,6 +507,9 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
       buckets_.reserve(target_buckets);
       std::unordered_map<CellKey, std::size_t, CellKeyHash> bucket_index;
       bucket_index.reserve(target_buckets);
+      std::vector<BulkBucket> bulk_buckets;
+      if (bulk_load_)
+        bulk_buckets.reserve(target_buckets);
       for (const StoredPoint& point : points_) {
         const CellKey key{cell_index(point.x - origin_x_), cell_index(point.y - origin_y_)};
         const auto existing = bucket_index.find(key);
@@ -484,10 +534,32 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
           high_y = expanded_high(low_y);
         const double low[2] = {low_x, low_y};
         const double high[2] = {high_x, high_y};
+        if (bulk_load_) {
+          BulkBucket entry{};
+          entry.low[0] = low_x;
+          entry.low[1] = low_y;
+          entry.high[0] = high_x;
+          entry.high[1] = high_y;
+          entry.bucket = payload;
+          bulk_buckets.push_back(entry);
+          continue;
+        }
         const sidx::Region region(low, high, 2);
         tree_->insertData(static_cast<uint32_t>(sizeof(payload)),
                           reinterpret_cast<const uint8_t*>(&payload), region, next_key_);
         ++next_key_;
+      }
+      if (bulk_load_) {
+        BucketBulkStream stream(std::move(bulk_buckets));
+        tree_ = sidx::RTree::createAndBulkLoadNewRTree(
+            sidx::RTree::BLM_STR, stream, *storage_, /*fillFactor=*/kRTreeFillFactor,
+            /*indexCapacity=*/kRTreeIndexCapacity, /*leafCapacity=*/kRTreeLeafCapacity,
+            /*dimension=*/2, sidx::RTree::RV_RSTAR, root_id_);
+        if (tree_ == nullptr) {
+          release_index();
+          dirty_ = true;
+          return;
+        }
       }
       dirty_ = false;
     } catch (const std::exception&) {
@@ -711,6 +783,7 @@ class RStarTreeSpatialIndex : public ISpatialIndex {
   double origin_x_{0.0};
   double origin_y_{0.0};
   double cell_size_{1.0};
+  bool bulk_load_{false};
   bool dirty_{false};
 };
 
@@ -2131,6 +2204,12 @@ std::unique_ptr<ISpatialIndex> make_spatial_index(SpatialIndexBackend backend) {
     case SpatialIndexBackend::RStarTree:
 #if defined(SPATIALAI_USE_SPATIALINDEX)
       return std::unique_ptr<ISpatialIndex>(new RStarTreeSpatialIndex());
+#else
+      return nullptr;
+#endif
+    case SpatialIndexBackend::RStarTreeBulkLoad:
+#if defined(SPATIALAI_USE_SPATIALINDEX)
+      return std::unique_ptr<ISpatialIndex>(new RStarTreeSpatialIndex(true));
 #else
       return nullptr;
 #endif

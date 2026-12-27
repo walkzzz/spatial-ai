@@ -28,6 +28,15 @@ target_link_libraries(bench_spatial_index_dataset PRIVATE SpatialAI::gis Spatial
 target_compile_definitions(bench_spatial_index_dataset PRIVATE
   SPATIALAI_BENCH_DATA_DIR="${PROJECT_SOURCE_DIR}/benchmarks/data")
 
+# Public GeoNames global-cities R*-tree external STR bulk-load comparison (S23 / ISpatialIndex L2).
+add_executable(bench_spatial_index_rstar_bulk bench_spatial_index_rstar_bulk.cpp)
+target_link_libraries(bench_spatial_index_rstar_bulk PRIVATE SpatialAI::gis SpatialAI::compile_options)
+target_compile_definitions(bench_spatial_index_rstar_bulk PRIVATE
+  SPATIALAI_BENCH_DATA_DIR="${PROJECT_SOURCE_DIR}/benchmarks/data")
+if(SPATIALAI_HAS_SPATIALINDEX)
+  target_compile_definitions(bench_spatial_index_rstar_bulk PRIVATE SPATIALAI_BENCH_HAS_SPATIALINDEX=1)
+endif()
+
 # Public GeoNames global-cities PostGIS backend benchmark (S17 / ISpatialIndex L2).
 add_executable(bench_spatial_index_postgis bench_spatial_index_postgis.cpp)
 target_link_libraries(bench_spatial_index_postgis PRIVATE SpatialAI::gis SpatialAI::compile_options)

@@ -422,6 +422,45 @@ when zero-dependency/no DSN); no speed criterion is pre-registered.  See
 [s22-postgis-geography-persistent-txn-report.md](s22-postgis-geography-persistent-txn-report.md)
 and §26 of [environment-matrix.md](environment-matrix.md).
 
+## RStarTree external STR bulk-load backend (S23)
+
+`SpatialIndexBackend::RStarTreeBulkLoad` adds an explicit libspatialindex
+external bulk-load backend (`name() == "rstar_bulk"`). It reuses the S16
+adaptive point buckets (target 32 points per bucket, bounding-box-relative
+cells, degenerate-range expansion) and, during `build()` or the first query,
+loads the bucket directory with
+`RTree::createAndBulkLoadNewRTree(RTree::BLM_STR, stream, storage, 0.7, 16, 16,
+2, RTree::RV_RSTAR, root_id)`. A `sidx::IDataStream` implementation feeds one
+`RTree::Data` per non-empty bucket and owns each payload buffer until the
+synchronous bulk load returns; `read_payload`/`read_cell_payload` release the
+caller-owned copy returned by `IData::getData`. Without libspatialindex the
+factory returns `nullptr` (zero-dependency fallback); `Auto` still selects
+`rtree` (with the library) or `flat` (without it), and the existing
+`RStarTree` per-bucket `insertData` path and all query/lifecycle semantics are
+unchanged.
+
+```bash
+cmake -S . -B build/spatialindex -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_SPATIALINDEX=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON
+cmake --build build/spatialindex -j
+./build/spatialindex/tests/spatialai_tests
+./build/spatialindex/benchmarks/bench_spatial_index_rstar_bulk benchmarks/data/cities1000.txt 100
+```
+
+The S23 benchmark measures Flat, RStarTree and RStarTreeBulkLoad over pinned
+GeoNames cities1000 (135,233 cities, 100 queries) in degree and x10,000 metric
+suites, checking radius/bbox checksums and nearest-distance parity. It
+requires `rstar_bulk_available=1 rstar_bulk_expected=1 parity=ok
+availability_criterion=ok criterion=ok` and `rstar_bulk_build_ms <=
+rstar_build_ms` for both suites when libspatialindex is present, and accepts
+`rstar_available=0 rstar_bulk_available=0 rstar_bulk_expected=0 parity=ok
+availability_criterion=ok criterion=ok` without it. Bulk build was ~2.8-3.0x
+faster than per-bucket RStarTree in the recorded run while query P50 was
+slower; this is disclosed honestly and no query speed advantage is claimed.
+See [s23-rstar-bulk-load-report.md](s23-rstar-bulk-load-report.md) and §27 of
+[environment-matrix.md](environment-matrix.md).
+
 ## Radiance field / 3DGS PLY (S4)
 
 S4 needs no third-party dependency; the benchmark reads the bundled deterministic

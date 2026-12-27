@@ -1,9 +1,9 @@
 # SpatialAI 设计开发过程概要
 
-> 本文回答「每个 sprint（S0–S22）是怎么从问题走到设计、实现与验收的」。
+> 本文回答「每个 sprint（S0–S23）是怎么从问题走到设计、实现与验收的」。
 > 上游方向见 [roadmap.md](roadmap.md)，逐 sprint 台账见 [sprints.md](sprints.md)，决断记录见 [decisions.md](decisions.md)，
-> 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s22-postgis-geography-persistent-txn-report.md](s22-postgis-geography-persistent-txn-report.md)。
-> 更新日期：2026-12-27（S22 收口，补全 S0–S22 逐版本设计过程）。
+> 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s23-rstar-bulk-load-report.md](s23-rstar-bulk-load-report.md)。
+> 更新日期：2026-12-27（S23 收口，补全 S0–S23 逐版本设计过程）。
 
 ## 1. 项目定位与总体架构
 
@@ -36,7 +36,7 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 - **诚实口径**：所有延迟报 P50/P85/P95；不把正确性验证写成性能优势；不因首轮失败下调预登记阈值；
   未采集的度量保持 `null` 并如实标注 `insufficient-data`；价值等级按完成定义从严判定。
 
-## 3. S0–S22 演进概要
+## 3. S0–S23 演进概要
 
 | 版本 | 日期 | 阶段/主线 | 结果与关键证据 |
 |---|---|---|---|
@@ -63,12 +63,13 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 | S20 | 2026-12-26 | PostGIS 持久化与事务 | 显式 `PostGISPersistent` + `IPostGISPersistentIndex`；143/154；普通表/GiST/重开/显式事务；公开基准 parity（D22） |
 | S21 | 2026-12-26 | PostGIS 连接池与生命周期 | 进程级按 DSN 分桶连接池 + 四类 PostGIS 后端池化；148/159；健康校验/空闲寿命/超时/`DISCARD TEMP`；公开基准 `pool_created=1 pool_reused=3`（D23） |
 | S22 | 2026-12-27 | PostGIS geography 持久化与事务 | `PostGISGeographyPersistent`/`PostGISGeographySpheroidPersistent` + `IPostGISPersistentIndex`；154/165；普通表 + `_geom`/`_geog` GiST、重开恢复、显式事务；球面/椭球公开基准 parity（D24） |
+| S23 | 2026-12-27 | RStarTree 外部 STR 批量装载 | 显式 `RStarTreeBulkLoad`（`rstar_bulk`）复用 S16 自适应分桶 + `createAndBulkLoadNewRTree(BLM_STR, RV_RSTAR)`；156/167；build 2.8–3.0× 快、查询 P50 如实披露略慢；ASan 修复 `getData`/流载荷泄漏；公开基准 parity/`criterion=ok`（D25） |
 
-> 版本编号说明：S0–S22 是主线迭代号；`CI-FIX` 与 `S6-HARDEN`、`HARDEN-GP`、`HARDEN-GSS` 是挂靠在 S5/S6 之后的基础设施/加固轮，
+> 版本编号说明：S0–S23 是主线迭代号；`CI-FIX` 与 `S6-HARDEN`、`HARDEN-GP`、`HARDEN-GSS` 是挂靠在 S5/S6 之后的基础设施/加固轮，
 > 不单独占用主线编号，其设计过程并入 §4.6 与 §4.7 的对应段落。S0–S3 无独立报告，过程依据 `docs/sprints.md` 与 `docs/decisions.md` D1–D5；
 > S4 起每轮均有 `docs/sN-*-report.md` 与 `.csiv/sN/` 过程工件。
 
-## 4. 各版本设计开发过程（S0–S22）
+## 4. 各版本设计开发过程（S0–S23）
 
 ### 4.1 版本共性节律与预登记
 
@@ -524,9 +525,25 @@ S1 起每个主线版本遵循同一受控节律，并在 S15 之后进一步固
 - **公开基准（权威矩阵日志）**：`cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured`；球面 `available=1 built_rows=135233 reopened_rows=135233 dropped=1`，构建 7402.588 ms（insert 1.019232 + finalize 7401.568283）、重开 11.440752 ms，100 km/500 km/2° bbox/nearest P50 0.6765105/4.642254/0.454007/0.3666505 ms；椭球 `available=1 built_rows=135233 reopened_rows=135233 dropped=1`，构建 7485.457 ms（insert 1.043395 + finalize 7484.413878）、重开 11.906775 ms，P50 1.18266/10.1917185/0.505618/0.917642 ms；`sphere_parity=ok spheroid_parity=ok reopen_count_ok=ok parity=ok availability_criterion=ok criterion=ok`；零依赖/无 DSN 两模式 `available=0 expected=0 parity=ok criterion=ok`；不设速度阈值、如实披露；S21/S20/S19/S18/S17/S16/旧合成基准回归全部通过。
 - **收敛**：`ISpatialIndex` 维持 **L2**，关闭「geography 无持久化业务表/事务」gap；`docs/s22-postgis-geography-persistent-txn-report.md`、ADR D24、§26 环境矩阵、执行报告与过程问题闭环落盘；剩余 gap：完整 geography 函数面、第二公开真实数据集、外部/跨进程/异步连接池、`Auto` 后端切换策略。
 
+### 4.25 S23 — RStarTree 外部 STR 批量装载后端（2026-12-27，`ISpatialIndex` 维持 L2）
+
+- **上游信号**：`docs/value-ledger.json` `ISpatialIndex.next_action` 的「评估 libspatialindex 外部 bulk-load 接口」；S16 起 `RStarTree` 的自适应点桶在 `build()` 中逐桶 `insertData`，未使用 libspatialindex `RTree::createAndBulkLoadNewRTree(BLM_STR, ...)`。
+- **范围限定**：仅新增显式 `SpatialIndexBackend::RStarTreeBulkLoad`（`rstar_bulk`）做内存存储管理器上的外部 STR 批量装载；不替换现有 `RStarTree`/`Auto`，不接入外部文件流式索引或磁盘存储管理器，不做第二公开数据集、完整 geography 函数面或外部连接池；不做版本 bump；`ISpatialIndex` 维持 L2。
+- **规则与预检（CSIV 1.48.0）**：锁定规格卡 S23-R1..R5、任务卡 T1–T2 与 VM-2301..2309，预登记零依赖/Clang/ASan **156**、全后端 **167**；公开基准 degree/metric 两套 `parity=ok` 且 `rstar_bulk_build_ms <= rstar_build_ms`（`build_speedup >= 1.00`），不设过紧速度阈值。
+- **RED 证据**：先向 `tests/test_gis.cpp` 追加 `rstar_bulk_load_backend_selection` 与 `rstar_bulk_load_parity_and_lifecycle`，未改生产代码时旧 `build/s22-postgis` 编译失败（`RStarTreeBulkLoad is not a member of spatialai::SpatialIndexBackend`，`test_gis.cpp:445/463`），证据 `.csiv/s23/evidence/red-build.log`；红灯期间未改生产代码。
+- **实现**：
+  - 公开 API：`SpatialIndexBackend` 在 `RStarTree` 后新增 `RStarTreeBulkLoad`（名称 `rstar_bulk`）；`make_spatial_index` 分支在有 libspatialindex 时返回 `new RStarTreeSpatialIndex(true)`，零依赖返回 `nullptr`；`Auto` 仍 `rtree`/`flat`，不选新后端。
+  - 批量装载：`RStarTreeSpatialIndex(bool bulk_load=false)`；`build()` 复用 S16 `choose_cell_size` 自适应分桶与退化 `expanded_high`，bulk 模式收集 `BulkBucket{low, high, bucket}` 后由 `BucketBulkStream : public sidx::IDataStream` 调用 `RTree::createAndBulkLoadNewRTree(BLM_STR, stream, *storage_, 0.7, 16, 16, 2, RV_RSTAR, root_id_)`；返回空则释放并保持 dirty；非 bulk 路径逐桶 `insertData` 不变；查询惰性触发、重复 build 幂等、build 后插入重建，与 `RStarTree` 一致。
+  - 内存安全：`read_payload`/`read_cell_payload` 对 `IData::getData` 返回的调用方拥有拷贝执行 `delete[]`（修复 S15 起既有 `RTree`/`RStarTree` 泄漏）；`BucketBulkStream` 以 `std::vector<std::unique_ptr<uint8_t[]>> payloads_` 持有同步 bulk load 载荷，修复 `BulkLoader` 不释放载荷导致的 24 bytes/6 allocations 泄漏；ASan/UBSan `detect_leaks=1` + libspatialindex 156/156 无泄漏。
+  - 基准/CI：新增 `bench_spatial_index_rstar_bulk`（GeoNames cities1000、100 查询、degree 与 ×10,000 metric 两套、Flat/RStarTree/RStarTreeBulkLoad 三后端，校验 checksum 与最近邻最小距离 parity，输出 `build_speedup`/`criterion`/`metric_*`/`overall_criterion`）；`.github/workflows/ci.yml` `spatialindex-backend` 新增步骤与 `rstar-bulk-benchmark.txt` artifact（作业总数 12）。
+- **过程问题与纠偏（3 项均关闭）**：major/VERIFY ASan 启用 libspatialindex 后暴露 `getData` 调用方拥有载荷未释放（40,412 bytes/1973 allocations）及 bulk 流载荷所有权（24 bytes/6 allocations），修复后 ASan 156/156 无泄漏；minor/SPECIFY 设计过程 SPECIFY 条目首次因 PowerShell 引号/变量展开漏记，改用 `.csiv/s23/add_design_process.py` 脚本补记 SPECIFY 并继续用脚本追加 GREEN/VERIFY/RETRO；nit/VERIFY verify 首跑 `doc_audit` 因 environment-matrix §27 结论缺 `createAndBulkLoadNewRTree` 精确 token 失败，补齐 token 后 `DOC AUDIT OK` 并重跑 `verify.sh` 至 `VERIFY_OVERALL=0`。
+- **验证**：零依赖 + bench 156/156、全后端 `/WX` 167/167（2 项 S23 用例全 PASS）、Clang 18+PostGIS 156/156、ASan/UBSan + libspatialindex 156/156 无泄漏；全仓格式 0；`verify.sh` 全链 rc=0、`DOC AUDIT OK`、看板 `--check` rc=0；详见 `.csiv/s23/evidence/`。
+- **公开基准（权威矩阵日志）**：`cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20`；degree Flat build 1.945446 ms、RStarTree 12.878882 ms、Bulk 4.320424 ms（`build_speedup=2.980930112`），P50 radius/bbox/nearest RStarTree 0.0069405/0.007085/0.0078555 ms vs Bulk 0.0097375/0.012367/0.018577 ms；metric RStarTree 12.599262 ms、Bulk 4.490270 ms（`metric_build_speedup=2.805902986`），P50 RStarTree 0.007138/0.007615/0.0080645 ms vs Bulk 0.0136405/0.012438/0.011361 ms；两套 `parity=ok metric_parity=ok availability_criterion=ok metric_availability_criterion=ok criterion=ok overall_criterion=ok`；零依赖/无库 `rstar_available=0 rstar_bulk_available=0 rstar_bulk_expected=0 parity=ok availability_criterion=ok criterion=ok`；如实披露 bulk 构建快约 2.8–3.0× 但查询 P50 慢于既有 RStarTree，不宣称查询加速；S16 与 S22 回归 rc=0。
+- **收敛**：`ISpatialIndex` 维持 **L2**，关闭「未引入 libspatialindex 外部流式 bulk-load」gap；`docs/s23-rstar-bulk-load-report.md`、ADR D25、§27 环境矩阵、执行报告与过程问题闭环落盘；剩余 gap：第二公开真实数据集、完整 geography 函数面、外部/跨进程连接池、`Auto` 后端切换策略。
+
 ## 5. 交付前验证与质量门禁
 
-S22 收口把前面各轮的验证经验固化为可复跑门禁：
+S23 收口把前面各轮的验证经验固化为可复跑门禁：
 
 1. **测试矩阵**：零依赖、全后端 `/WX`、Clang 18、ASan/UBSan 四套构建；测试计数与关键 `[PASS]` 用例由 `verify.sh` 逐项校验。
 2. **真实依赖与公开数据**：PostGIS 真实服务 + GeoNames 固定 commit/SHA-256；探针、基准与回归日志必须落盘。
@@ -537,14 +554,14 @@ S22 收口把前面各轮的验证经验固化为可复跑门禁：
    `度量.py` 未采集指标保持 `null`（`insufficient-data` 退出码 3 属口径预期）；自我迭代只提案不应用。
 6. **CI**：推送后 `gh run view` 确认 12/12 jobs 成功，并至少连续两次全绿；保存 job 摘要与持久化基准摘录。
 
-## 6. 当前状态与后续（2026-12-27 S22）
+## 6. 当前状态与后续（2026-12-27 S23）
 
-- **主线位置**：S0–S22 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
+- **主线位置**：S0–S23 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
   三处 ≥L1、两处 ≥L2，接缝覆盖率 60%、价值兑现率 60%、判据登记率 100%。
-- **测试计数**：全后端 165 项（零依赖 154 项）；四套构建矩阵与 `/WX` 通过。
-- **值口径**：PostGIS 三个显式后端（平面、球面 geography、WGS84 椭球）、平面/geography 持久化事务后端（S20/S22 球面与椭球）以及 S21 四类 PostGIS 后端共享进程级连接池均以公开 GeoNames 基准验证 parity/生命周期判据；
+- **测试计数**：全后端 167 项（零依赖 156 项）；四套构建矩阵与 `/WX` 通过。
+- **值口径**：PostGIS 三个显式后端（平面、球面 geography、WGS84 椭球）、平面/geography 持久化事务后端（S20/S22 球面与椭球）以及 S21 四类 PostGIS 后端共享进程级连接池、S23 显式 `RStarTreeBulkLoad` 外部 STR 批量装载后端均以公开 GeoNames 基准验证 parity/生命周期/构建判据；
   所有「慢于 Flat」的结果如实披露，不设速度阈值、不宣称速度优势。
-- **S22 遗留与下一步候选**：完整 geography 函数面、第二公开真实数据集、`Auto` 后端切换策略、外部/跨进程连接池与异步/流水线租借；
+- **S23 遗留与下一步候选**：第二公开真实数据集、完整 geography 函数面、`Auto` 后端切换策略、外部/跨进程连接池与异步/流水线租借；bulk-load 查询 P50 慢于逐桶 `RStarTree`（已披露），如后续以查询延迟为优先目标应单独评估；
   `ISpatialIndex` 下一步仍按 `docs/value-ledger.json` 的 `next_action` 评估。
 
 ## 7. 复现命令
@@ -553,11 +570,11 @@ S22 收口把前面各轮的验证经验固化为可复跑门禁：
 # 1) 启动 PostgreSQL 16 / PostGIS（WSL root 通道）
 wsl.exe -u root -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s18/setup-db.sh
 
-# 2) S22 全链验证（配置、四套矩阵复测、质量门禁、格式化、文档审计与公开基准）
-wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s22/verify.sh
+# 2) S23 全链验证（配置、四套矩阵复测、质量门禁、格式化、文档审计与公开基准）
+wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s23/verify.sh
 
-# 3) 单独复跑公开 geography 持久化基准
-./build/s22-postgis/benchmarks/bench_spatial_index_postgis_geography_persistent benchmarks/data/cities1000.txt 100
+# 3) 单独复跑公开 RStarTree bulk-load 基准
+./build/s23-postgis/benchmarks/bench_spatial_index_rstar_bulk benchmarks/data/cities1000.txt 100
 
 # 4) 价值看板一致性检查
 python3 scripts/value_dashboard.py --check
@@ -577,5 +594,7 @@ python3 scripts/value_dashboard.py --check
   [s18-postgis-geography-report.md](s18-postgis-geography-report.md)、[s19-postgis-geography-spheroid-report.md](s19-postgis-geography-spheroid-report.md)、
   [s20-postgis-persistent-txn-report.md](s20-postgis-persistent-txn-report.md)、
   [s21-postgis-connection-pool-report.md](s21-postgis-connection-pool-report.md)、
-  [s22-postgis-geography-persistent-txn-report.md](s22-postgis-geography-persistent-txn-report.md)
+  [s22-postgis-geography-persistent-txn-report.md](s22-postgis-geography-persistent-txn-report.md)、
+  [s23-rstar-bulk-load-report.md](s23-rstar-bulk-load-report.md)
+
 
