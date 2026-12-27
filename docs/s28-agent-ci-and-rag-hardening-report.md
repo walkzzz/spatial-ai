@@ -63,7 +63,7 @@
 | VM-2807 | 既有 C++ 基线不回归 | `spatialai_tests 159 test(s), 0 failure(s)` | `.csiv/s28/evidence/cpp-baseline-ctest.log` |
 | VM-2808 | WSL 全链验证 | `VERIFY_S28_OVERALL=0` | `.csiv/s28/evidence/` |
 | VM-2809 | CSIV 设计过程/复盘/度量/自我迭代/state | 通过（度量缺项保持 `insufficient-data`） | `.csiv/s28/evidence/`、`.csiv/state.json` |
-| VM-2810 | 远程 CI 连续两绿 13/13 | 待推送后回填 | `.csiv/s28/evidence/ci-two-green.json` |
+| VM-2810 | 远程 CI 连续两绿 13/13 | 首绿 run `52106175566` 13/13 success（attempt 1）；第二绿待收口提交后回填 | `.csiv/s28/evidence/ci-run-52106175566.json`、`ci-run-52106175566-agent-delivery.log` |
 
 ## 4. TDD 与负向证据
 
@@ -73,10 +73,11 @@
 
 ## 5. CSIV 过程与限制
 
-- 设计过程台账 42 条（S28 6 条：SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO），`--check`/`--render` rc=0。
+- 设计过程台账 43 条（S28 7 条：SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO），`--check`/`--render` rc=0。
 - 问题记录/关闭、事后复盘指纹存档、度量与自我迭代结果见 `.csiv/s28/执行报告.md` 与 `.csiv/s28/evidence/`。
 - 限制：RAG 仍为离线 BM25（不含 embedding/向量检索）；`check_rag_index` 每次实时重建索引（仓库当前规模约数秒）；MCP 参数校验只覆盖协议/工具入参边界，不替代生产 API 鉴权；CI 两绿证据待最终回填。
 
 ## 6. 远程 CI
 
-待推送后回填连续两绿 run id、13/13 jobs success、`agent-delivery` 与 `format` 作业日志及一键摘要（`.csiv/s28/evidence/ci-two-green.json`）。
+- 首绿：run `52106175566`（head `b18b918`，attempt 1）**13/13 jobs success**；`agent-delivery` 独立日志含 `RAG INDEX CHECK OK`、`Ran 14 tests`、`Ran 11 tests`、`S28 DOC AUDIT OK`；`format` 仅 clang-format；证据 `.csiv/s28/evidence/ci-run-52106175566.json`、`ci-jobs-summary-run52106175566.txt`、`ci-run-52106175566-agent-delivery.log`、`ci-run-52106175566-format.log`。
+- 第二绿：待收口提交推送后回填 run id、13/13 jobs success 与 `.csiv/s28/evidence/ci-two-green.json`。

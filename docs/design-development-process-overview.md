@@ -619,8 +619,8 @@ S1 起每个主线版本遵循同一受控节律，并在 S15 之后进一步固
   - **测试与负向**：`agent/tests/test_agent_delivery.py` 扩展为 14 项（新增 RAG 索引陈旧/缺失负向、MCP 非法 `params`/`arguments`/`uri`/未知 prompt 负向、agent/rag 结构化资源与 `check_rag_index` 独立检查；现有 MCP 用例更新为 11 tools/9 资源模式/S28 审计）；`agent/rag/tests/test_rag.py` 扩展为 11 项（索引检查一致/陈旧点名、缺失/损坏/非对象报错）；`.csiv/s28/negative_proof.py` 对临时副本执行 6 类突变均点名失败。
   - **文档/审计**：`agent/manifest.json` 更新为 S28/1.2.0/11 tools/9 资源模式/`rag_check`+S28 审计命令；`agent/README.md`、知识库 03/05/06、Skills、`AGENTS.md`、Cursor 规则同步；`.csiv/s28/doc_audit.py` 审计交付文件、manifest/server/RAG token、Skills/Rules/KB、报告/联动文档、CI 12 定义/13 运行 job 与 `agent-delivery`/`format` 步骤。
 - **过程问题与纠偏**：CSIV 主目录残留 1.48.0 旧运行时文件（`.csiv/待补字段.json`、`scripts/测试与证据/结果.json`）导致 `same-version-different-content`；将旧文件移到 `E:\Temp\System\csiv_stale_1.48.0\` 后 `--mode check` 恢复 `up-to-date 1.50.1` 并记录关闭 issue。其余问题与关闭情况见 `.csiv/s28/执行报告.md` 与 `.csiv/issues.jsonl`。
-- **验证**：Windows/WSL 交付 14/14、RAG 11/11；`rag.py check` → `RAG INDEX CHECK OK`；`S28 DOC AUDIT OK`；负向证明 `NEGATIVE_PROOF_OVERALL=0`（6 类）；`ctest --test-dir build/s25-zero-bench` 1/1 且 `spatialai_tests` 159 test(s), 0 failure(s)（无 C++ 改动）；设计过程 42 条（S28 6 条）check/render rc=0；事后复盘、度量、自我迭代与 state 详见 `.csiv/s28/evidence/`。
-- **远程 CI**：待推送后回填连续两绿 run 与 13/13 jobs success 证据（含 `agent-delivery` 作业日志）。
+- **验证**：Windows/WSL 交付 14/14、RAG 11/11；`rag.py check` → `RAG INDEX CHECK OK`；`S28 DOC AUDIT OK`；负向证明 `NEGATIVE_PROOF_OVERALL=0`（6 类）；`ctest --test-dir build/s25-zero-bench` 1/1 且 `spatialai_tests` 159 test(s), 0 failure(s)（无 C++ 改动）；设计过程 43 条（S28 7 条）check/render rc=0；事后复盘、度量、自我迭代与 state 详见 `.csiv/s28/evidence/`。
+- **远程 CI**：首绿 run `52106175566`（head `b18b918`，attempt 1）13/13 jobs success（含独立 `agent-delivery` 日志与 `format` 仅 clang-format）；第二绿待收口提交后回填。
 
 ## 5. 交付前验证与质量门禁
 

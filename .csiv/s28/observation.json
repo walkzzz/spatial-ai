@@ -1,0 +1,6 @@
+{
+  "sprint": "S28-AGENT-CI-AND-RAG-HARDENING",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s28/evidence/agent-delivery-windows.log 14/14; rag-tests-windows.log 11/11; agent-delivery-wsl.log 14/14; rag-tests-wsl.log 11/11; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s); ci-run-52106175566.json 13/13 jobs success",
+  "notes": "Agent 工具调用量/检索命中率/diff coverage/escape rate/feedback minutes/flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

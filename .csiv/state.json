@@ -1,58 +1,38 @@
 {
-  "task_id": "S27-AGENT-TOOLS-AND-NEGATIVE-GATES",
+  "task_id": "S28-AGENT-CI-AND-RAG-HARDENING",
   "tier": "M",
   "stage": "DONE",
-  "goal": "在 S26 Agent 交付包上新增只读 MCP 工具 get_value_ledger / run_doc_audit，扩展 rules/knowledge manifest/ledger 结构化 Resources，交付测试扩展为 11 项（含 4 项临时副本负向突变），S27 文档审计接入 CI format 作业；不改 C++ 源码/测试/基准，不 vendor 数据，不做项目版本 bump，ISpatialIndex 维持 L2，CI 保持 11 个 job 定义/12 个运行 job。",
-  "spec": ".csiv/s27/规格卡.md",
-  "task_card": ".csiv/s27/任务卡.md",
-  "verification_matrix": ".csiv/s27/验证矩阵.md",
-  "base_commit": "d65ce0e",
-  "head": "2a5b2bb",
+  "goal": "将 Agent 检查迁入独立 agent-delivery CI 作业（12 个 job 定义/13 个运行 job，format 仅 clang-format），为 RAG 增加 check 索引新鲜度门禁与 MCP 只读 check_rag_index，扩展 spatialai://agent/* 与 spatialai://rag/config.json 结构化 Resources，加固 MCP params/arguments/uri 校验，补齐交付 14 项与 RAG 11 项正负向测试；不改 C++ 源码/测试/基准，不 vendor 数据，不做项目版本 bump，ISpatialIndex 维持 L2。",
+  "spec": ".csiv/s28/规格卡.md",
+  "task_card": ".csiv/s28/任务卡.md",
+  "verification_matrix": ".csiv/s28/验证矩阵.md",
+  "base_commit": "ce2ee91",
+  "head": "b18b9185ee992c8aa75ceb9a0a831659c2d9ec4b",
   "status": "done",
-  "skill_version": "1.50.1 (CSIV ledger checked; design-process 36 records total / 6 S27 incl. RELEASE; metrics insufficient-data; issues 118/118 closed; blocking=false)",
+  "skill_version": "1.50.1 (CSIV ledger checked; design-process 43 records total / 7 S28 incl. RED/RELEASE/RETRO; metrics insufficient-data; issues 121/121 closed; blocking=false)",
   "started_at": "2026-12-27",
   "finished_at": "2026-12-27",
   "verify": {
-    "agent_tests_windows": "11/11 OK (manifest/skills/rules/knowledge/rag freshness/mcp 10 tools + resources + negative mutations)",
-    "rag_tests_windows": "9/9 OK",
-    "agent_tests_wsl": "11/11 OK",
-    "rag_tests_wsl": "9/9 OK",
-    "rag_stats": "sources=50, chunks=1030, vocabulary=20087, avg_tokens=216.166",
-    "doc_audit": "S27 DOC AUDIT OK",
-    "ci_config": "11 workflow job definitions / 12 runtime jobs; format job runs agent delivery, rag tests and S27 doc_audit",
+    "agent_tests_windows": "14/14 OK (manifest/skills/rules/knowledge/rag freshness/mcp 11 tools + agent/rag resources + invalid params negatives)",
+    "rag_tests_windows": "11/11 OK",
+    "agent_tests_wsl": "14/14 OK",
+    "rag_tests_wsl": "11/11 OK",
+    "rag_stats": "sources=51, chunks=1051, vocabulary=20363, avg_tokens=216.206",
+    "rag_check": "RAG INDEX CHECK OK index=agent/rag/index.json sources=51 chunks=1050 vocabulary=20359",
+    "negative_proof": "6/6 PASS NEGATIVE_PROOF_OVERALL=0",
+    "doc_audit": "S28 DOC AUDIT OK checks=87 jobs=12 runtime_jobs=13",
+    "ci_config": "12 workflow job definitions / 13 runtime jobs; agent-delivery runs RAG build/check, delivery 14, RAG 11, S28 doc_audit; format only clang-format",
     "cpp_baseline": "ctest 1/1 target; spatialai_tests 159 test(s), 0 failure(s)",
-    "verify_s27": "VERIFY_S27_OVERALL=0"
+    "verify_s28": "VERIFY_S28_OVERALL=0"
   },
   "remote_ci": {
-    "status": "success",
-    "two_green": true,
-    "verified_at": "2026-12-27",
-    "runs": [
-      {
-        "id": "52092962400",
-        "head": "987990a",
-        "head_full": "987990ad09d0d2801efd4db0ed5b667c2014be1b",
-        "status": "completed",
-        "conclusion": "success",
-        "jobs_total": 12,
-        "jobs_success": 12,
-        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52092962400"
-      },
-      {
-        "id": "52095044198",
-        "head": "2a5b2bb",
-        "head_full": "2a5b2bba2651735be8a878a291f8d76b4398969d",
-        "status": "completed",
-        "conclusion": "success",
-        "jobs_total": 12,
-        "jobs_success": 12,
-        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52095044198"
-      }
-    ]
+    "status": "pending",
+    "two_green": false,
+    "runs": []
   },
   "retro": {
-    "issues_total": 119,
-    "issues_closed": 119,
+    "issues_total": 121,
+    "issues_closed": 121,
     "round_new": {
       "blocker": 0,
       "major": 0,
@@ -309,8 +289,8 @@
   "retrospective": {
     "status": "done",
     "issues_path": ".csiv/issues.json",
-    "closed": 119,
-    "total_all": 119,
+    "closed": 121,
+    "total_all": 121,
     "blocking": false
   }
 }
