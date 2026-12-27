@@ -7,7 +7,7 @@
   "task_card": ".csiv/s23/任务卡.md",
   "verification_matrix": ".csiv/s23/验证矩阵.md",
   "base_commit": "a23a212",
-  "head": "pending",
+  "head": "8b0f4a17b8037c90ccce5df8afb70cc3949e0adc",
   "status": "done",
   "skill_version": "1.48.0 (canonical user skill verified up-to-date in Windows; WSL sync_publish auto verify-failed on shared path was environment/path quirk; doctor PASS; maturity M1 gate_fit effective; metrics insufficient-data; design-process ledger 11 records total / 6 S23)",
   "started_at": "2026-12-27",
@@ -219,10 +219,23 @@
     "design_process": ".csiv/设计过程.jsonl (11 records total, 6 S23: SPECIFY/PLAN/GREEN/VERIFY/RETROx2, --check rc=0, --render rc=0)"
   },
   "remote_ci": {
-    "status": "pending",
+    "status": "one-green",
     "two_green": false,
-    "runs": [],
-    "note": "S23 commit/push and CI runs pending; will be backfilled after two consecutive green runs."
+    "runs": [
+      {
+        "run_id": "52050526105",
+        "head": "8b0f4a17b8037c90ccce5df8afb70cc3949e0adc",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs_total": 12,
+        "jobs_success": 12,
+        "artifact": "rstar-bulk-benchmark.txt",
+        "summary": ".csiv/s23/evidence/ci-jobs-summary-1.txt",
+        "benchmark_extract": ".csiv/s23/evidence/ci-rstar-bulk-benchmark-extract-1.txt",
+        "note": "spatialindex-backend Spatial-index comparison benchmark step passed; rstar_bulk_available=1 rstar_bulk_expected=1 parity=ok availability_criterion=ok criterion=ok; CI degree RStarTree build 9.786488 ms / bulk 3.617321 ms build_speedup=2.705451908, P50 0.0067295/0.0077965/0.005138 vs 0.0072705/0.0088235/0.006159 ms; metric RStarTree 10.233358 ms / bulk 3.583241 ms metric_build_speedup=2.855894426, P50 0.006845/0.0077465/0.004662 vs 0.0073955/0.0088975/0.006204 ms; overall_criterion=ok; 12/12 jobs success"
+      }
+    ],
+    "note": "run 52050526105 (8b0f4a1) 12/12 success; rstar-bulk-benchmark.txt artifact uploaded."
   },
   "retro": {
     "issues_total": 105,
@@ -251,7 +264,7 @@
   "history": [
     {
       "task_id": "S23-RSTAR-BULK-LOAD",
-      "commit": "pending",
+      "commit": "8b0f4a17b8037c90ccce5df8afb70cc3949e0adc",
       "report": ".csiv/s23/执行报告.md",
       "counts": {
         "blocker": 0,

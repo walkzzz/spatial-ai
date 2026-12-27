@@ -1,0 +1,19 @@
+{
+  "status": "one-green",
+  "two_green": false,
+  "runs": [
+    {
+      "run_id": "52050526105",
+      "head": "8b0f4a17b8037c90ccce5df8afb70cc3949e0adc",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs_total": 12,
+      "jobs_success": 12,
+      "artifact": "rstar-bulk-benchmark.txt",
+      "summary": ".csiv/s23/evidence/ci-jobs-summary-1.txt",
+      "benchmark_extract": ".csiv/s23/evidence/ci-rstar-bulk-benchmark-extract-1.txt",
+      "note": "spatialindex-backend Spatial-index comparison benchmark step passed; rstar_bulk_available=1 rstar_bulk_expected=1 parity=ok availability_criterion=ok criterion=ok; CI degree RStarTree build 9.786488 ms / bulk 3.617321 ms build_speedup=2.705451908, P50 0.0067295/0.0077965/0.005138 vs 0.0072705/0.0088235/0.006159 ms; metric RStarTree 10.233358 ms / bulk 3.583241 ms metric_build_speedup=2.855894426, P50 0.006845/0.0077465/0.004662 vs 0.0073955/0.0088975/0.006204 ms; overall_criterion=ok; 12/12 jobs success"
+    }
+  ],
+  "note": "run 52050526105 (8b0f4a1) 12/12 success; rstar-bulk-benchmark.txt artifact uploaded."
+}
