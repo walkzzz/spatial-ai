@@ -4,7 +4,7 @@
 - **日期**：2026-12-27
 - **档位**：M
 - **基线**：`51fbce2`（S29 收口）
-- **结论**：已完成并验证（远程 CI 两绿待回填）。
+- **结论**：已完成并本地验证（首绿 run `52125388552` / commit `caa91ea` 13/13；第二绿待回填）。
 
 ## 1. 目标与范围
 
@@ -44,7 +44,8 @@ S29 收口候选首项为「RAG 增加可选 embedding 后端插件（默认仍�
 
 ## 4. 远程 CI
 
-待回填：连续两绿 run id、head commit、job 数 13/13 与 `agent-delivery`/`format` 日志 token。当前证据基线为 S29 的 `52111107129`/`52111728418` 与最终 run `52112284416`（均 13/13）。
+- 首绿：run `52125388552`（head `caa91ea`，attempt 1）**13/13 jobs success**；`agent-delivery` 日志含 `RAG INDEX CHECK OK index=agent/rag/index.json sources=53 chunks=1095 vocabulary=20821`、`embedding enabled=false active=false backend=none weight=0.5 min_similarity=0.15 kind=none`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、`Ran 16 tests`、`Ran 5 tests`、`Ran 18 tests`、`S30 DOC AUDIT OK checks=277 jobs=12 runtime_jobs=13`；`format` 仅 clang-format；证据 `.csiv/s30/evidence/ci-run-52125388552.json`、`ci-jobs-summary-run52125388552.txt`、`ci-run-52125388552-agent-delivery.log`、`ci-run-52125388552-format.log`。
+- 第二绿：待下一提交触发并回填。
 
 ## 5. 后续候选
 

@@ -1,7 +1,7 @@
 {
-  "phase": "VERIFY",
-  "decision": "以 .csiv/s30/verify.sh 在最终工作树执行全链复核，逐项记录退出码与摘要；在提交前三绿门禁锁定后再进入 RELEASE。",
-  "alternatives": "A：只跑部分单元测试即提交；弃因：无法覆盖索引重建/配置漂移/负向突变/交付一致性与 C++ 基线。B：将验证条件放宽为跳过 doc_audit；弃因：S30 文档与 MCP/清单/CI 对齐缺少独立门禁验证。",
-  "evidence": "wsl.exe -e bash .csiv/s30/verify.sh -> VERIFY_S30_OVERALL=0；RAG tests 18/18；Agent delivery 16/16；Benchmark summary 5/5；negative proof 9/9 NEGATIVE_PROOF_OVERALL=0；RAG INDEX CHECK OK sources=53 chunks=1094 vocabulary=20821；embedding-info enabled=false active=false backend=none kind=none available=hashed_ngram,none；S30 DOC AUDIT OK checks=277 jobs=12 runtime_jobs=13；benchmark summary check suites=4 sources=4；cpp baseline spatialai_tests 159 test(s), 0 failure(s)。",
-  "revisit_if": "若最终提交后远程 CI 任一门禁失败，回到 VERIFY 并补充修复证据；任何代码/文档改动后需重建索引并重跑全链。"
+  "phase": "RELEASE",
+  "decision": "按显式路径暂存 S30 的 73 项变更并提交 caa91ea 推送 main，触发远程 CI 第一轮；首绿回填后提交第二轮以取得连续两绿。",
+  "alternatives": "A：使用 git add -A；弃因：仓库存在历史未跟踪的 .csiv/s18..s28 证据与 .csiv/issues.jsonl.bak，会误提交无关文件。B：仅本地全绿不推送；弃因：缺少远程 CI 连续两绿证据，不能收口。",
+  "evidence": "commit caa91ea9283a6ac9a1c8cdff31706821af372a10；git push 51fbce2..caa91ea main；run 52125388552 head=caa91ea attempt=1 conclusion=success 13/13 jobs；agent-delivery 日志含 18/16/5 tests、RAG INDEX CHECK OK、embedding-info、BENCHMARK SUMMARY CHECK OK、S30 DOC AUDIT OK checks=277；format 仅 clang-format；证据 .csiv/s30/evidence/ci-run-52125388552*。",
+  "revisit_if": "若第二绿或最终 run 失败，回到 VERIFY 修复并重新提交取证；后续文档回填需重建 RAG 索引并重跑 doc_audit。"
 }
