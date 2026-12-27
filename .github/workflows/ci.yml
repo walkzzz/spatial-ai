@@ -385,6 +385,20 @@ jobs:
             cat postgis-pool-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: PostGIS geography persistent business-table benchmark
+        run: |
+          set -o pipefail
+          ./build-postgis/benchmarks/bench_spatial_index_postgis_geography_persistent | tee postgis-geography-persistent-benchmark.txt
+          grep -qx 'geography_persistent_available=1' postgis-geography-persistent-benchmark.txt
+          grep -qx 'geography_spheroid_persistent_available=1' postgis-geography-persistent-benchmark.txt
+          grep -qx 'reopen_count_ok=ok' postgis-geography-persistent-benchmark.txt
+          grep -qx 'parity=ok' postgis-geography-persistent-benchmark.txt
+          grep -qx 'criterion=ok' postgis-geography-persistent-benchmark.txt
+          {
+            echo "### PostGIS geography persistent business-table benchmark"
+            cat postgis-geography-persistent-benchmark.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload PostGIS artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -398,6 +412,7 @@ jobs:
             postgis-spheroid-benchmark.txt
             postgis-persistent-benchmark.txt
             postgis-pool-benchmark.txt
+            postgis-geography-persistent-benchmark.txt
           if-no-files-found: ignore
 
   h3-backend:

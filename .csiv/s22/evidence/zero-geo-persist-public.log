@@ -1,0 +1,15 @@
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=none
+geography_persistent_backend=postgis_geography_persistent table=spatialai_bench_geopersist_38559223903 available=0
+geography_reference_backend=postgis_geography table=- available=0
+geography_spheroid_persistent_backend=postgis_geography_spheroid_persistent table=spatialai_bench_geopersist_e_38559235707 available=0
+geography_spheroid_reference_backend=postgis_geography_spheroid table=- available=0
+geography_persistent_available=0
+geography_spheroid_persistent_available=0
+geography_persistent_expected=0
+geography_spheroid_persistent_expected=0
+sphere_parity=ok
+spheroid_parity=ok
+reopen_count_ok=ok
+parity=ok
+availability_criterion=ok
+criterion=ok

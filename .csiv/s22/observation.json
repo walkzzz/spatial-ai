@@ -1,0 +1,6 @@
+{
+  "sprint": "S22-POSTGIS-GEOGRAPHY-PERSISTENT-TXN",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s22/evidence/s22-postgis-tests.log 165/165; s22-zero-bench-tests.log 154/154; s22-clang-tests.log 154/154; s22-asan-tests.log 154/154; ci-tests.log 154/154; verify-postgis-tests.log 165/165",
+  "notes": "diff coverage / escape rate / feedback minutes / flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

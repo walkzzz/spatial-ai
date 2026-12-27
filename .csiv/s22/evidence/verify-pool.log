@@ -1,0 +1,15 @@
+NOTICE:  relation "spatialai_bench_pool_42967585223759" already exists, skipping
+NOTICE:  relation "spatialai_bench_pool_42967585223759_gist" already exists, skipping
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+flat_backend=flat available=1 queries=100 insert_ms=2.177977 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.107576 radius1deg_ms_p85=0.1683302 radius1deg_ms_p95=0.2443445 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.1334585 bbox2deg_ms_p85=0.19683825 bbox2deg_ms_p95=0.3258787 nearest_ms_p50=0.1137065 nearest_ms_p85=0.18519255 nearest_ms_p95=0.2224074
+pool_backend=postgis_persistent table=spatialai_bench_pool_42967585223759 available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=0.994635 finalize_ms=4049.37409 build_ms=4050.368725 reopen_ms=22.168317 dropped=1 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.998122 radius1deg_ms_p85=2.0875918 radius1deg_ms_p95=2.73990915 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.695853 bbox2deg_ms_p85=1.64272845 bbox2deg_ms_p95=2.74472305 nearest_ms_p50=0.419463 nearest_ms_p85=0.64529025 nearest_ms_p95=0.89375745
+pool_config_max=4 pool_checkout_timeout_ms=3000 pool_idle_timeout_ms=60000 pool_max_lifetime_ms=300000
+pool_created=1 pool_reused=3 pool_closed=0 pool_discarded=0 pool_timed_out=0 pool_in_use=0 pool_idle=1
+temp_isolation_ok=ok
+reopen_count_ok=ok
+pool_reuse_ok=ok
+postgis_pool_available=1
+postgis_pool_expected=1
+parity=ok
+availability_criterion=ok
+criterion=ok

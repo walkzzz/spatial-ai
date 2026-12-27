@@ -1,0 +1,9 @@
+During CSIV S22 RED phase self-review of the six new tests in tests/test_gis.cpp,
+postgis_geography_persistent_transactions contained a wrong assertion in T4:
+after nearest({5,0}) the nearest city id should be 5 (the point at lon=5,lat=0) but
+the test asserted nearest != 7 (city 7 is at lon=0,lat=30, not the intended distractor).
+Corrected to nearest != 5 before writing production code.
+
+Fix: assertion corrected to nearest != 5 in tests/test_gis.cpp before GREEN implementation.
+Evidence: .csiv/s22/evidence/red-build.log (RED compile failure was due to missing
+enums/factories, not the assertion); build/s22-postgis 165/165 tests pass after GREEN.

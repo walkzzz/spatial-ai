@@ -1,0 +1,11 @@
+First full S22 verify run failed with doc_audit=1:
+  - roadmap has stale token: 154 项
+  - testing-system has stale token: 154 项
+Root cause: S22 introduces zero-dependency count 154 and full-backend count 165; the
+doc_audit stale-token list inherited from S21 rejected the literal substring "154 项",
+which legitimately appears in "零依赖构建 154 项" / "零依赖 154 项". Historical stale
+full-suite wording would be "双后端 154 项" or similar.
+
+Fix: removed blanket "154 项" from the stale lists and added a regex guard rejecting
+"154 项" only when not preceded by "零依赖构建 " or "零依赖 ". Re-ran doc_audit.py:
+DOC AUDIT OK (exit 0); re-ran verify.sh for all summary entries 0.

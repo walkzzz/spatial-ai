@@ -1,0 +1,93 @@
+[0/2] Re-checking globbed directories...
+[1/92] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/se3.cpp.o
+[2/92] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/log.cpp.o
+[3/92] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/spatial.cpp.o
+[4/92] Building CXX object modules/geometry/CMakeFiles/spatialai_geometry.dir/src/camera.cpp.o
+[5/92] Building CXX object modules/core/CMakeFiles/spatialai_core.dir/src/config.cpp.o
+[6/92] Building CXX object modules/reasoning/CMakeFiles/spatialai_reasoning.dir/src/scene_graph.cpp.o
+[7/92] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/generation.cpp.o
+[8/92] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/depth.cpp.o
+[9/92] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/triangulation.cpp.o
+[10/92] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/representation.cpp.o
+[11/92] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/grid_map.cpp.o
+[12/92] Building CXX object modules/perception/CMakeFiles/spatialai_perception.dir/src/pointcloud.cpp.o
+[13/92] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/pose_graph_backends.cpp.o
+[14/92] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/geo.cpp.o
+[15/92] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/index.cpp.o
+[16/92] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/imu.cpp.o
+[17/92] Building CXX object modules/generation/CMakeFiles/spatialai_generation.dir/src/structured_latent.cpp.o
+[18/92] Building CXX object modules/reconstruction/CMakeFiles/spatialai_reconstruction.dir/src/gaussian_splat_io.cpp.o
+[19/92] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/slam.cpp.o
+[20/92] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/planner.cpp.o
+[21/92] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/geonames.cpp.o
+[22/92] Building CXX object modules/slam/CMakeFiles/spatialai_slam.dir/src/g2o.cpp.o
+[23/92] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spatial_index_backends.cpp.o
+[24/92] Linking CXX static library modules/core/libspatialai_core.a
+[25/92] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index_h3.cpp.o
+[26/92] Linking CXX static library modules/geometry/libspatialai_geometry.a
+[27/92] Linking CXX static library modules/reasoning/libspatialai_reasoning.a
+[28/92] Building CXX object examples/CMakeFiles/example_astar.dir/astar.cpp.o
+[29/92] Linking CXX static library modules/perception/libspatialai_perception.a
+[30/92] Building CXX object examples/CMakeFiles/example_camera.dir/camera.cpp.o
+[31/92] Linking CXX static library modules/generation/libspatialai_generation.a
+[32/92] Building CXX object examples/CMakeFiles/example_structured_latent.dir/structured_latent.cpp.o
+[33/92] Building CXX object modules/gis/CMakeFiles/spatialai_gis.dir/src/spherical_index.cpp.o
+[34/92] Linking CXX static library modules/reconstruction/libspatialai_reconstruction.a
+[35/92] Linking CXX static library modules/slam/libspatialai_slam.a
+[36/92] Building CXX object examples/CMakeFiles/example_vln_sim.dir/vln_sim.cpp.o
+[37/92] Linking CXX static library modules/gis/libspatialai_gis.a
+[38/92] Building CXX object examples/CMakeFiles/example_pose_graph.dir/pose_graph.cpp.o
+[39/92] Building CXX object modules/embodied/CMakeFiles/spatialai_embodied.dir/src/vla.cpp.o
+[40/92] Linking CXX executable examples/example_camera
+[41/92] Building CXX object benchmarks/CMakeFiles/bench_pointcloud.dir/bench_pointcloud.cpp.o
+[42/92] Linking CXX static library modules/embodied/libspatialai_embodied.a
+[43/92] Linking CXX executable examples/example_structured_latent
+[44/92] Linking CXX executable examples/example_pose_graph
+[45/92] Linking CXX executable benchmarks/bench_pointcloud
+[46/92] Building CXX object benchmarks/CMakeFiles/bench_pose_graph.dir/bench_pose_graph.cpp.o
+[47/92] Linking CXX executable examples/example_astar
+[48/92] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_dataset.dir/bench_pose_graph_dataset.cpp.o
+[49/92] Building CXX object benchmarks/CMakeFiles/bench_imu_factor_graph.dir/bench_imu_factor_graph.cpp.o
+[50/92] Linking CXX executable examples/example_vln_sim
+[51/92] Building CXX object benchmarks/CMakeFiles/bench_spatial_index.dir/bench_spatial_index.cpp.o
+[52/92] Linking CXX executable benchmarks/bench_pose_graph
+[53/92] Linking CXX executable benchmarks/bench_pose_graph_dataset
+[54/92] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_dataset.dir/bench_spatial_index_dataset.cpp.o
+[55/92] Linking CXX executable benchmarks/bench_imu_factor_graph
+[56/92] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis.dir/bench_spatial_index_postgis.cpp.o
+[57/92] Linking CXX executable benchmarks/bench_spatial_index
+[58/92] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_geography.dir/bench_spatial_index_postgis_geography.cpp.o
+[59/92] Building CXX object benchmarks/CMakeFiles/bench_pose_graph_isam2.dir/bench_pose_graph_isam2.cpp.o
+[60/92] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_spheroid.dir/bench_spatial_index_postgis_spheroid.cpp.o
+[61/92] Building CXX object tests/CMakeFiles/spatialai_test_main.dir/test_main.cpp.o
+[62/92] Linking CXX static library tests/libspatialai_test_main.a
+[63/92] Linking CXX executable benchmarks/bench_spatial_index_dataset
+[64/92] Linking CXX executable benchmarks/bench_spatial_index_postgis
+[65/92] Linking CXX executable benchmarks/bench_spatial_index_postgis_geography
+[66/92] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_persistent.dir/bench_spatial_index_postgis_persistent.cpp.o
+[67/92] Linking CXX executable benchmarks/bench_pose_graph_isam2
+[68/92] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_geography_persistent.dir/bench_spatial_index_postgis_geography_persistent.cpp.o
+[69/92] Building CXX object benchmarks/CMakeFiles/bench_spatial_index_postgis_pool.dir/bench_spatial_index_postgis_pool.cpp.o
+[70/92] Linking CXX executable benchmarks/bench_spatial_index_postgis_spheroid
+[71/92] Building CXX object apps/spatialai_cli/CMakeFiles/spatialai_cli.dir/src/main.cpp.o
+[72/92] Linking CXX executable benchmarks/bench_spatial_index_postgis_persistent
+[73/92] Linking CXX executable benchmarks/bench_spatial_index_postgis_geography_persistent
+[74/92] Linking CXX executable benchmarks/bench_spatial_index_postgis_pool
+[75/92] Building CXX object benchmarks/CMakeFiles/bench_spherical_index_dataset.dir/bench_spherical_index_dataset.cpp.o
+[76/92] Linking CXX executable apps/spatialai_cli/spatialai_cli
+[77/92] Linking CXX executable benchmarks/bench_spherical_index_dataset
+[78/92] Building CXX object benchmarks/CMakeFiles/bench_radiance_field.dir/bench_radiance_field.cpp.o
+[79/92] Linking CXX executable benchmarks/bench_radiance_field
+[80/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_geometry.cpp.o
+[81/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reasoning.cpp.o
+[82/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_perception.cpp.o
+[83/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_core.cpp.o
+[84/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_reconstruction.cpp.o
+[85/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_generation.cpp.o
+[86/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_slam.cpp.o
+[87/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_imu.cpp.o
+[88/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_radiance.cpp.o
+[89/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_g2o.cpp.o
+[90/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_embodied.cpp.o
+[91/92] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+[92/92] Linking CXX executable tests/spatialai_tests

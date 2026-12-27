@@ -371,6 +371,57 @@ pool_reuse_ok=ok parity=ok availability_criterion=ok criterion=ok` with a DSN
 no speed criterion is pre-registered.  See [s21-postgis-connection-pool-report.md](s21-postgis-connection-pool-report.md)
 and §25 of [environment-matrix.md](environment-matrix.md).
 
+## PostGIS geography persistent business-table backend and explicit transactions (S22)
+
+`PostGISGeography` and `PostGISGeographySpheroid` now also implement
+`IPostGISPersistentIndex`: explicit enum values
+`SpatialIndexBackend::PostGISGeographyPersistent` and
+`SpatialIndexBackend::PostGISGeographySpheroidPersistent`, plus factories
+`make_postgis_geography_persistent_spatial_index(dsn, table)` and
+`make_postgis_geography_spheroid_persistent_spatial_index(dsn, table)` returning
+`std::unique_ptr<IPostGISPersistentIndex>` (names `postgis_geography_persistent`
+and `postgis_geography_spheroid_persistent`).  Table names use the S20 ASCII
+whitelist `[a-z_][a-z0-9_]{0,57}` (no `pg_` prefix); `table == nullptr` reads
+`SPATIALAI_POSTGIS_TABLE` when non-empty, otherwise defaults to
+`spatialai_geo_persistent_points`.  A persistent table is a regular table
+`(entry_id, lon, lat, geom geometry(Point,4326), geog geography(Point,4326))`
+with GiST indexes `<table>_geom` and `<table>_geog`: Rows survive destruction,
+reopening the same table restores `size()` via `count(*)` and queries existing
+rows, `clear()` only truncates rows, `drop_table()` drops the table.  Explicit
+`begin_transaction()` / `commit_transaction()` / `rollback_transaction()` with
+`in_transaction()` and `pending_inserts()` behave like S20: `insert()` and
+`build()` inside an open transaction flush without committing, `clear()` is
+transactional and rollback restores the pre-transaction row count and discards
+unflushed pending inserts.  A pre-existing table with an incompatible schema
+(for example a planar S20 table) makes the factory return `nullptr`.  Spherical
+mode keeps the S18 `R=6371008.8 m` closed interval and ellipsoid mode keeps the
+S19 WGS84 Vincenty/`use_spheroid=true` closed interval; `PostGISGeography` and
+`PostGISGeographySpheroid` temporary-table behaviour and names are unchanged,
+and the S21 pool continues to lease one connection and `DISCARD TEMP` on
+release without touching ordinary persistent tables.
+
+```bash
+export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3"
+cmake -S . -B build/postgis -G Ninja -DCMAKE_BUILD_TYPE=Release \
+  -DSPATIALAI_WITH_POSTGIS=ON -DSPATIALAI_BUILD_BENCHMARKS=ON \
+  -DSPATIALAI_WARNINGS_AS_ERRORS=ON -DSPATIALAI_WITH_CERES=OFF \
+  -DSPATIALAI_WITH_GTSAM=OFF -DSPATIALAI_WITH_SPATIALINDEX=OFF
+cmake --build build/postgis -j
+./build/postgis/tests/spatialai_tests
+./build/postgis/benchmarks/bench_spatial_index_postgis_geography_persistent benchmarks/data/cities1000.txt 100
+```
+
+The S22 benchmark inserts all 135,233 GeoNames cities into run-unique tables
+for both spherical and ellipsoidal persistent backends, destroys and reopens
+the tables (`reopen_ms`), checks 100-query parity against the same-mode
+S18/S19 temporary backend (100 km / 500 km radii, 2-degree bbox, nearest) and
+drops the tables.  It requires `geography_persistent_available=1
+geography_spheroid_persistent_available=1 reopen_count_ok=ok parity=ok
+availability_criterion=ok criterion=ok` with a DSN (`available=0 expected=0`
+when zero-dependency/no DSN); no speed criterion is pre-registered.  See
+[s22-postgis-geography-persistent-txn-report.md](s22-postgis-geography-persistent-txn-report.md)
+and §26 of [environment-matrix.md](environment-matrix.md).
+
 ## Radiance field / 3DGS PLY (S4)
 
 S4 needs no third-party dependency; the benchmark reads the bundled deterministic

@@ -1,0 +1,8 @@
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+backend=flat_ available=1 queries=100 insert_ms=1.804635 finalize_ms=9e-05 build_ms=1.804725 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.1108925 radius1deg_ms_p85=0.21814375 radius1deg_ms_p95=0.3130589 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.127871 bbox2deg_ms_p85=0.16060715 bbox2deg_ms_p95=0.1878541 nearest_ms_p50=0.1074155 nearest_ms_p85=0.16033435 nearest_ms_p95=0.29829275
+backend=postgis_ available=1 queries=100 insert_ms=1.135982 finalize_ms=1320.021155 build_ms=1321.157137 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.5514765 radius1deg_ms_p85=1.0882343 radius1deg_ms_p95=1.48766075 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.443557 bbox2deg_ms_p85=0.8408383 bbox2deg_ms_p95=1.019009 nearest_ms_p50=0.235198 nearest_ms_p85=0.32767185 nearest_ms_p95=0.42209535
+postgis_available=1
+postgis_expected=1
+parity=ok
+availability_criterion=ok
+criterion=ok

@@ -1,0 +1,109 @@
+[0/2] Re-checking globbed directories...
+[1/2] Building CXX object tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o
+FAILED: tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o 
+/usr/bin/g++ -DBOOST_ATOMIC_DYN_LINK -DBOOST_ATOMIC_NO_LIB -DBOOST_CHRONO_DYN_LINK -DBOOST_CHRONO_NO_LIB -DBOOST_DATE_TIME_DYN_LINK -DBOOST_DATE_TIME_NO_LIB -DBOOST_FILESYSTEM_DYN_LINK -DBOOST_FILESYSTEM_NO_LIB -DBOOST_PROGRAM_OPTIONS_DYN_LINK -DBOOST_PROGRAM_OPTIONS_NO_LIB -DBOOST_REGEX_DYN_LINK -DBOOST_REGEX_NO_LIB -DBOOST_SERIALIZATION_DYN_LINK -DBOOST_SERIALIZATION_NO_LIB -DBOOST_SYSTEM_DYN_LINK -DBOOST_SYSTEM_NO_LIB -DBOOST_THREAD_DYN_LINK -DBOOST_THREAD_NO_LIB -DBOOST_TIMER_DYN_LINK -DBOOST_TIMER_NO_LIB -DSPATIALAI_TEST_DATA_DIR=\"/mnt/d/forWorkbuddy/spatial-ai/tests/data\" -DSPATIALAI_TEST_HAS_CERES=1 -DSPATIALAI_TEST_HAS_GTSAM=1 -DSPATIALAI_TEST_HAS_POSTGIS=1 -DSPATIALAI_TEST_HAS_SPATIALINDEX=1 -DSPATIALAI_USE_GTSAM=1 -DSPATIALAI_USE_POSTGIS=1 -I/mnt/d/forWorkbuddy/spatial-ai/modules/core/include -I/mnt/d/forWorkbuddy/spatial-ai/build/s21-postgis/generated -I/mnt/d/forWorkbuddy/spatial-ai/modules/geometry/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/perception/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reasoning/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/generation/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/reconstruction/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/slam/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/embodied/include -I/mnt/d/forWorkbuddy/spatial-ai/modules/gis/include -I/mnt/d/forWorkbuddy/spatial-ai/tests -isystem /usr/include/eigen3 -isystem /usr/include/postgresql -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wnull-dereference -Wformat=2 -Werror -MD -MT tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o -MF tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o.d -o tests/CMakeFiles/spatialai_tests.dir/test_gis.cpp.o -c /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In lambda function:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1728:23: error: ‘make_postgis_geography_spheroid_persistent_spatial_index’ was not declared in this scope
+ 1728 |     return spheroid ? make_postgis_geography_spheroid_persistent_spatial_index(nullptr, table)
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:1729:23: error: ‘make_postgis_geography_persistent_spatial_index’ was not declared in this scope
+ 1729 |                     : make_postgis_geography_persistent_spatial_index(nullptr, table);
+      |                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_geography_persistent_backend_selection()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2142:60: error: ‘PostGISGeographyPersistent’ is not a member of ‘spatialai::SpatialIndexBackend’; did you mean ‘PostGISGeographySpheroid’?
+ 2142 |   auto requested = make_spatial_index(SpatialIndexBackend::PostGISGeographyPersistent);
+      |                                                            ^~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                                            PostGISGeographySpheroid
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2144:69: error: ‘PostGISGeographySpheroidPersistent’ is not a member of ‘spatialai::SpatialIndexBackend’; did you mean ‘PostGISGeographySpheroid’?
+ 2144 |   auto requested_spheroid = make_spatial_index(SpatialIndexBackend::PostGISGeographySpheroidPersistent);
+      |                                                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                                                                     PostGISGeographySpheroid
+In file included from /mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:22:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2206:9: error: ‘make_postgis_geography_persistent_spatial_index’ was not declared in this scope
+ 2206 |   CHECK(make_postgis_geography_persistent_spatial_index(bad_dsn, "spatialai_s22_bad_dsn") ==
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2208:9: error: ‘make_postgis_geography_spheroid_persistent_spatial_index’ was not declared in this scope
+ 2208 |   CHECK(make_postgis_geography_spheroid_persistent_spatial_index(bad_dsn,
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_geography_persistent_survives_reopen()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2320:17: error: ‘make_postgis_geography_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_persistent_survives_reopen’?
+ 2320 |   auto second = make_postgis_geography_persistent_spatial_index(nullptr, "spatialai_s22_reopen");
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |                 postgis_geography_persistent_survives_reopen
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_geography_spheroid_persistent_roundtrip()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2512:7: error: ‘make_postgis_geography_spheroid_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_spheroid_persistent_roundtrip’?
+ 2512 |       make_postgis_geography_spheroid_persistent_spatial_index(nullptr, "spatialai_s22_spheroid");
+      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |       postgis_geography_spheroid_persistent_roundtrip
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp: In function ‘void postgis_geography_persistent_invalid_inputs()’:
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2568:9: error: ‘make_postgis_geography_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_persistent_transactions’?
+ 2568 |   CHECK(make_postgis_geography_persistent_spatial_index(bad_dsn, "spatialai_s22_bad") == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2569:9: error: ‘make_postgis_geography_spheroid_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_spheroid_persistent_roundtrip’?
+ 2569 |   CHECK(make_postgis_geography_spheroid_persistent_spatial_index(bad_dsn,
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2572:11: error: ‘make_postgis_geography_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_persistent_transactions’?
+ 2572 |     CHECK(make_postgis_geography_persistent_spatial_index(nullptr, invalid) == nullptr);
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2573:11: error: ‘make_postgis_geography_spheroid_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_spheroid_persistent_roundtrip’?
+ 2573 |     CHECK(make_postgis_geography_spheroid_persistent_spatial_index(nullptr, invalid) == nullptr);
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2576:9: error: ‘make_postgis_geography_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_persistent_transactions’?
+ 2576 |   CHECK(make_postgis_geography_persistent_spatial_index(nullptr, too_long.c_str()) == nullptr);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2577:9: error: ‘make_postgis_geography_spheroid_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_spheroid_persistent_roundtrip’?
+ 2577 |   CHECK(make_postgis_geography_spheroid_persistent_spatial_index(nullptr, too_long.c_str()) ==
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2584:49: error: ‘PostGISGeographyPersistent’ is not a member of ‘spatialai::SpatialIndexBackend’; did you mean ‘PostGISGeographySpheroid’?
+ 2584 |   CHECK(make_spatial_index(SpatialIndexBackend::PostGISGeographyPersistent) == nullptr);
+      |                                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2585:49: error: ‘PostGISGeographySpheroidPersistent’ is not a member of ‘spatialai::SpatialIndexBackend’; did you mean ‘PostGISGeographySpheroid’?
+ 2585 |   CHECK(make_spatial_index(SpatialIndexBackend::PostGISGeographySpheroidPersistent) == nullptr);
+      |                                                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2593:11: error: ‘make_postgis_geography_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_persistent_transactions’?
+ 2593 |     CHECK(make_postgis_geography_persistent_spatial_index(nullptr, "spatialai_s22_incompat") ==
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2595:11: error: ‘make_postgis_geography_spheroid_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_spheroid_persistent_roundtrip’?
+ 2595 |     CHECK(make_postgis_geography_spheroid_persistent_spatial_index(
+      |           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/spatialai_test.hpp:64:11: note: in definition of macro ‘CHECK’
+   64 |     if (!(cond))                                                       \
+      |           ^~~~
+/mnt/d/forWorkbuddy/spatial-ai/tests/test_gis.cpp:2655:7: error: ‘make_postgis_geography_persistent_spatial_index’ was not declared in this scope; did you mean ‘postgis_geography_persistent_transactions’?
+ 2655 |       make_postgis_geography_persistent_spatial_index(nullptr, "spatialai_s22_invalid");
+      |       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+      |       postgis_geography_persistent_transactions
+ninja: build stopped: subcommand failed.

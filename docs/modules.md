@@ -130,6 +130,20 @@ pool_config.max_connections = 8;
 configure_postgis_connection_pool(pool_config);  // false if invalid, not compiled, or any lease is active
 auto pool_stats = postgis_connection_pool_stats();  // created/reused/closed/discarded/timed_out + idle/in_use
 // reset_postgis_connection_pool() closes idle connections and clears counters when no lease is active
+// S22: geography persistent business tables + explicit transactions (spherical / WGS84 ellipsoid)
+auto geo_persist = make_postgis_geography_persistent_spatial_index(dsn, "my_geo_points");
+auto geo_spheroid_persist = make_postgis_geography_spheroid_persistent_spatial_index(dsn, "my_geo_spheroid");
+// both return std::unique_ptr<IPostGISPersistentIndex>; names postgis_geography_persistent / postgis_geography_spheroid_persistent
+// regular table (entry_id, lon, lat, geom geometry(Point,4326), geog geography(Point,4326)) + GiST <table>_geom/<table>_geog
+if (geo_persist) {
+  geo_persist->begin_transaction();
+  geo_persist->insert(1, {116.4, 39.9});
+  geo_persist->build();          // COPY inside the open transaction, not committed yet
+  geo_persist->commit_transaction();  // or rollback_transaction() restores rows and size
+  // reopen same table name after destruction restores count and queries existing rows; drop_table() cleans up
+}
+auto geo_persist_enum = make_spatial_index(SpatialIndexBackend::PostGISGeographyPersistent);
+auto geo_spheroid_persist_enum = make_spatial_index(SpatialIndexBackend::PostGISGeographySpheroidPersistent);
 ISpatialIndex& backend = *index;  // H3 uses its own spherical seam; PostGIS/PostGISGeography/PostGISGeographySpheroid/PostGISPersistent are explicit
 auto cities = load_geonames_cities("benchmarks/data/cities1000.txt");  // S12: GeoNames TSV parser
 ```

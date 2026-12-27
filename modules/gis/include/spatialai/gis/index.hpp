@@ -86,6 +86,20 @@ enum class SpatialIndexBackend {
                       ///< 事务，名称 "postgis_persistent"）；【EN】S20 explicit PostGIS persistent
                       ///< business-table backend (SRID 0 regular table + GiST + explicit
                       ///< transactions, name "postgis_persistent").
+  PostGISGeographyPersistent,  ///< 【中】S22 显式 PostGIS geography 持久化业务表后端（SRID 4326
+                               ///< 普通表 + GiST + 显式事务，球面距离，名称
+                               ///< "postgis_geography_persistent"）；【EN】S22 explicit PostGIS
+                               ///< geography persistent business-table backend (SRID 4326 regular
+                               ///< table + GiST + explicit transactions, spherical metric, name
+                               ///< "postgis_geography_persistent").
+  PostGISGeographySpheroidPersistent,  ///< 【中】S22 显式 PostGIS geography WGS84 椭球持久化
+                                       ///< 业务表后端（SRID 4326 普通表 + GiST + 显式事务，
+                                       ///< `use_spheroid=true`，名称
+                                       ///< "postgis_geography_spheroid_persistent"）；【EN】S22
+                                       ///< explicit PostGIS geography WGS84 ellipsoid persistent
+                                       ///< business-table backend (SRID 4326 regular table + GiST +
+                                       ///< explicit transactions, `use_spheroid=true`, name
+                                       ///< "postgis_geography_spheroid_persistent").
 };
 
 /// @brief 【中】空间索引抽象：按 id 维护 2D 点，支持半径、包围盒与最近邻查询。
@@ -359,6 +373,53 @@ std::unique_ptr<ISpatialIndex> make_postgis_geography_spheroid_spatial_index(
 ///          explicitly drops the table and invalidates the object. Planar SRID 0 query semantics
 ///          match `SpatialIndex`.
 std::unique_ptr<IPostGISPersistentIndex> make_postgis_persistent_spatial_index(
+    const char* dsn = nullptr, const char* table = nullptr);
+
+/// @brief 【中】S22 创建显式 PostGIS geography 持久化业务表空间索引后端（球面距离）；
+///        【EN】Create the S22 explicit PostGIS geography persistent business-table spatial-index
+///        backend (spherical metric).
+/// @param dsn 【中】libpq 连接串；nullptr 或空串时读取环境变量 `SPATIALAI_POSTGIS_DSN`。
+/// @param table 【中】持久化表名；nullptr 时读取环境变量 `SPATIALAI_POSTGIS_TABLE`（非空）否则
+///              使用默认 `spatialai_geo_persistent_points`；非 nullptr 值必须是小写 ASCII 标识符
+///               `[a-z_][a-z0-9_]{0,57}`（最长 58，保证 `<table>_geom`/`<table>_geog` 不超 63
+///              字节）且不能以 `pg_` 开头。非法表名直接返回 nullptr，不拼接未校验 SQL。
+/// @return 【中】成功建表/校验且数据库已安装 PostGIS 时返回
+///         `name()=="postgis_geography_persistent"`、`table_name()==table` 的持久化接口；未编译、
+///         缺少 DSN、连接失败、缺 PostGIS、表名非法或已有同名不兼容表时返回 nullptr。
+/// @details 【中】普通表结构 `(entry_id integer NOT NULL, lon double precision NOT NULL, lat double
+///          precision NOT NULL, geom geometry(Point, 4326) NOT NULL, geog geography(Point, 4326)
+///          NOT NULL)` + GiST 索引 `<table>_geom` 与 `<table>_geog`；坐标约定与 S18 相同（lon/lat
+///          WGS84 度制，球面半径 6371008.8 m 闭区间，`use_spheroid=false`）；对象析构后表和行保留，
+///          同名重开读取现有行数并直接查询；`clear()` 只 TRUNCATE 行；`drop_table()` 显式删表并令
+///          对象失效；支持 `IPostGISPersistentIndex` 显式事务。
+///          【EN】Regular table `(entry_id integer NOT NULL, lon double precision NOT NULL, lat
+///          double precision NOT NULL, geom geometry(Point,4326) NOT NULL, geog
+///          geography(Point,4326) NOT NULL)` with GiST indexes `<table>_geom` and `<table>_geog`.
+///          Coordinates match S18 (lon/lat WGS84 degrees, closed spherical 6371008.8 m radius,
+///          `use_spheroid=false`). Rows survive destruction and reopening the same table restores
+///          the count and queries directly; `clear()` only TRUNCATEs rows; `drop_table()` drops the
+///          table and invalidates the object; supports `IPostGISPersistentIndex` explicit
+///          transactions.
+std::unique_ptr<IPostGISPersistentIndex> make_postgis_geography_persistent_spatial_index(
+    const char* dsn = nullptr, const char* table = nullptr);
+
+/// @brief 【中】S22 创建显式 PostGIS geography WGS84 椭球持久化业务表空间索引后端；
+///        【EN】Create the S22 explicit PostGIS geography WGS84 ellipsoid persistent business-table
+///        spatial-index backend.
+/// @param dsn 【中】libpq 连接串；nullptr 或空串时读取环境变量 `SPATIALAI_POSTGIS_DSN`。
+/// @param table 【中】持久化表名，校验规则与默认值同
+///               `make_postgis_geography_persistent_spatial_index`。
+/// @return 【中】成功建表/校验且数据库已安装 PostGIS 时返回
+///         `name()=="postgis_geography_spheroid_persistent"`、`table_name()==table` 的持久化接口；
+///         未编译、缺少 DSN、连接失败、缺 PostGIS、表名非法或已有同名不兼容表时返回 nullptr。
+/// @details 【中】表结构与索引同球面持久化后端；距离采用 S19 的 WGS84 椭球测地距离
+///          （`use_spheroid=true`，Vincenty 精确闭区间过滤），`within_bbox` 仍为经纬度度制闭区间；
+///          支持 `IPostGISPersistentIndex` 显式事务。
+///          【EN】Table schema and indexes match the spherical persistent backend; distances use
+///          the S19 WGS84 ellipsoidal geodesic metric (`use_spheroid=true`, exact Vincenty closed
+///          interval filtering), with `within_bbox` remaining an inclusive lon/lat degree box;
+///          supports `IPostGISPersistentIndex` explicit transactions.
+std::unique_ptr<IPostGISPersistentIndex> make_postgis_geography_spheroid_persistent_spatial_index(
     const char* dsn = nullptr, const char* table = nullptr);
 
 /// @brief 【中】S21 配置进程级 PostGIS 连接池；【EN】S21 configure the process-wide PostGIS

@@ -1,0 +1,125 @@
+=== postgres ===
+127.0.0.1:5432 - accepting connections
+=== quality self-test ===
+self_test_rc=0
+=== ci configure (zero-dependency, PostGIS OFF) ===
+configure_rc=0
+--   Optional deps       : Eigen=ON OpenCV=OFF Ceres=OFF GTSAM=OFF SpatialIndex=OFF PostGIS=OFF H3=OFF Open3D=OFF
+=== ci build ===
+build_rc=0
+=== ctest + tests ===
+ctest_rc=0
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.96 sec
+tests_rc=0
+154 test(s), 0 failure(s)
+=== PostGIS full build tests (DSN set, 165) ===
+postgis_tests_rc=0
+165 test(s), 0 failure(s)
+[PASS] postgis_geography_persistent_backend_selection
+[PASS] postgis_geography_persistent_matches_reference
+[PASS] postgis_geography_persistent_survives_reopen
+[PASS] postgis_geography_persistent_transactions
+[PASS] postgis_geography_spheroid_persistent_roundtrip
+[PASS] postgis_geography_persistent_invalid_inputs
+=== enforced gate report (real junit) ===
+health=1.0 completeness=0.15 classification=healthy
+mode=enforce policy=listed verdict=pass enforce_gates=['min_health', 'min_pass_rate']
+failed=[] blocking=[] exempted=[] unknown=['min_diff_coverage', 'max_escape_rate', 'max_feedback_minutes', 'max_flaky_rate']
+  min_pass_rate          actual=1.0    op=>= th=1.0   status=pass    enforced=True
+  min_diff_coverage      actual=None   op=>= th=0.8   status=unknown enforced=False
+  max_escape_rate        actual=None   op=<= th=0.08  status=unknown enforced=False
+  max_feedback_minutes   actual=None   op=<= th=10    status=unknown enforced=False
+  max_flaky_rate         actual=None   op=<= th=0.02  status=unknown enforced=False
+  min_health             actual=1.0    op=>= th=0.18  status=pass    enforced=True
+=== value dashboard ===
+value_dashboard_check_rc=0
+value-dashboard: seams=5 l1_plus=3 l2_plus=2 seam_coverage=0.60 value_realization_rate=0.60 criterion_registration_rate=1.00
+VALUE-DASHBOARD CHECK OK
+=== clang-format (repo-wide, pre-audit) ===
+format_lines=0
+=== doc audit ===
+ledger: sprint=S22-POSTGIS-GEOGRAPHY-PERSISTENT-TXN ISpatialIndex=L2 criterion_met=True PoseGraphSolver=L3
+.csiv/s22/evidence/s22-postgis-tests.log: 165 test(s), 0 failure(s)
+.csiv/s22/evidence/s22-zero-bench-tests.log: 154 test(s), 0 failure(s)
+.csiv/s22/evidence/s22-clang-tests.log: 154 test(s), 0 failure(s)
+.csiv/s22/evidence/s22-asan-tests.log: 154 test(s), 0 failure(s)
+.csiv/s22/evidence/geo-persist-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/zero-geo-persist-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/pool-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/zero-pool-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/persistent-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/zero-persistent-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/spheroid-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/zero-spheroid-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/geography-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/zero-geography-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/postgis-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/zero-postgis-public.log: parity=ok criterion=ok
+.csiv/s22/evidence/rstar-public-postgis.log: parity=ok criterion=ok
+.csiv/s22/evidence/rstar-regression.log: parity=ok criterion=ok
+.csiv/s22/evidence/legacy-bench.log: parity=n/a criterion=n/a
+.csiv/s22/evidence/legacy-zero.log: parity=n/a criterion=n/a
+report refs checked: 11 files
+DOC AUDIT FAILED:
+ - roadmap has stale token: 154 项
+ - testing-system has stale token: 154 项
+=== fetch script verify-only ===
+fetch_verify_rc=0
+=== fresh S22 geography-persistent public benchmark (DSN set) ===
+geo_persist_bench_rc=0
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+geography_persistent_backend=postgis_geography_persistent table=spatialai_bench_geopersist_73690791398 available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=1.857547 finalize_ms=9303.066227 build_ms=9304.923774 reopen_ms=8.638429 dropped=1 radius100km_hits_avg=335.99 radius100km_ms_p50=0.7274455 radius100km_ms_p85=1.71330855 radius100km_ms_p95=2.6731868 radius500km_hits_avg=4783.81 radius500km_ms_p50=4.207394 radius500km_ms_p85=15.8752864 radius500km_ms_p95=21.88854945 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.461914 bbox2deg_ms_p85=0.91487935 bbox2deg_ms_p95=1.1751047 nearest_ms_p50=0.384099 nearest_ms_p85=0.5826668 nearest_ms_p95=0.80358615
+geography_spheroid_persistent_backend=postgis_geography_spheroid_persistent table=spatialai_bench_geopersist_e_73690797875 available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=1.254897 finalize_ms=6636.136956 build_ms=6637.391853 reopen_ms=8.926159 dropped=1 radius100km_hits_avg=335.7 radius100km_ms_p50=1.1254575 radius100km_ms_p85=3.4810469 radius100km_ms_p95=5.3094448 radius500km_hits_avg=4774.34 radius500km_ms_p50=10.146227 radius500km_ms_p85=46.0635237 radius500km_ms_p95=60.25164235 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.429811 bbox2deg_ms_p85=1.00791485 bbox2deg_ms_p95=1.36029895 nearest_ms_p50=0.6413765 nearest_ms_p85=0.82553915 nearest_ms_p95=1.2720688
+geography_persistent_available=1
+geography_spheroid_persistent_available=1
+geography_persistent_expected=1
+geography_spheroid_persistent_expected=1
+reopen_count_ok=ok
+parity=ok
+availability_criterion=ok
+criterion=ok
+=== fresh zero-dependency geography-persistent benchmark (no DSN) ===
+zero_geo_persist_bench_rc=0
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=none
+geography_persistent_available=0
+geography_spheroid_persistent_available=0
+geography_persistent_expected=0
+geography_spheroid_persistent_expected=0
+reopen_count_ok=ok
+parity=ok
+availability_criterion=ok
+criterion=ok
+=== fresh S21..S17 regressions ===
+verify_pool_rc=0
+verify_persistent_rc=0
+verify_spheroid_rc=0
+verify_geography_rc=0
+verify_postgis_rc=0
+verify_rstar_rc=0
+verify_legacy_rc=0
+format_final_rc=0
+self_test=0
+postgres_ready=0
+configure=0
+build=0
+ctest=0
+tests=0
+postgis_tests=0
+quality_report=0
+gate_summary=0
+value_dashboard_check=0
+doc_audit=1
+format=0
+fetch_verify=0
+geo_persist_bench=0
+zero_geo_persist_bench=0
+pool_bench=0
+persistent_bench=0
+spheroid_bench=0
+geography_bench=0
+postgis_bench=0
+rstar_bench=0
+legacy_bench=0
+VERIFY_OVERALL=1

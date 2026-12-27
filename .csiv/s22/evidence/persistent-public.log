@@ -1,0 +1,11 @@
+NOTICE:  relation "spatialai_bench_persist_41422565800927" already exists, skipping
+NOTICE:  relation "spatialai_bench_persist_41422565800927_gist" already exists, skipping
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+flat_backend=flat available=1 queries=100 insert_ms=1.355396 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.098843 radius1deg_ms_p85=0.1210378 radius1deg_ms_p95=0.20958425 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.114237 bbox2deg_ms_p85=0.15900235 bbox2deg_ms_p95=0.21458535 nearest_ms_p50=0.1060585 nearest_ms_p85=0.1407689 nearest_ms_p95=0.1879766
+persistent_backend=postgis_persistent table=spatialai_bench_persist_41422565800927 available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=1.071814 finalize_ms=3020.123434 build_ms=3021.195248 reopen_ms=10.156878 dropped=1 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.4715715 radius1deg_ms_p85=0.96302305 radius1deg_ms_p95=1.38195195 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.346406 bbox2deg_ms_p85=0.73987985 bbox2deg_ms_p95=1.04069985 nearest_ms_p50=0.255722 nearest_ms_p85=0.3611444 nearest_ms_p95=0.43096485
+postgis_persistent_available=1
+postgis_persistent_expected=1
+reopen_count_ok=ok
+parity=ok
+availability_criterion=ok
+criterion=ok

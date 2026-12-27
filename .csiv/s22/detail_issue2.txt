@@ -1,0 +1,8 @@
+In verify.sh, helper run_regression_bench captured the benchmark exit code and token
+checks into a local rc, printed verify_<name>_rc=<rc>, but ended with `return 0`, so the
+caller's RC_* variables were always 0. A separate check_log pass re-validated every log and
+masked the bug in the final summary, but the first-run summary line was still misleading.
+
+Fix: helper now returns "$rc" so the caller captures the real status; check_log remains as
+a second independent assertion over the same logs. Re-ran full verify.sh and all summary
+entries are 0.

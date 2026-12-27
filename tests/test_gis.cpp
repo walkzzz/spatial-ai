@@ -1722,6 +1722,19 @@ std::unique_ptr<IPostGISPersistentIndex> make_fresh_persistent_table(const char*
   return make_postgis_persistent_spatial_index(nullptr, table);
 }
 
+std::unique_ptr<IPostGISPersistentIndex> make_fresh_geography_persistent_table(const char* table,
+                                                                               bool spheroid) {
+  auto make = [table, spheroid]() {
+    return spheroid ? make_postgis_geography_spheroid_persistent_spatial_index(nullptr, table)
+                    : make_postgis_geography_persistent_spatial_index(nullptr, table);
+  };
+  auto probe = make();
+  if (probe)
+    probe->drop_table();
+  probe.reset();
+  return make();
+}
+
 }  // namespace
 
 SPATIALAI_TEST(postgis_persistent_backend_selection) {
@@ -2112,6 +2125,554 @@ SPATIALAI_TEST(postgis_persistent_invalid_inputs) {
     CHECK(reopened->drop_table());
   }
 }
+SPATIALAI_TEST(postgis_geography_persistent_backend_selection) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+  const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+  const bool has_dsn = dsn != nullptr && dsn[0] != '\0';
+#else
+  const bool has_dsn = false;
+#endif
+
+  auto sphere = make_fresh_geography_persistent_table("spatialai_s22_sel_s", false);
+  auto spheroid = make_fresh_geography_persistent_table("spatialai_s22_sel_e", true);
+  const char* old_table = std::getenv("SPATIALAI_POSTGIS_TABLE");
+  const std::string old_value = old_table != nullptr ? old_table : "";
+  const bool had_old = old_table != nullptr;
+  set_gis_test_env("SPATIALAI_POSTGIS_TABLE", "spatialai_s22_enum_s");
+  auto requested = make_spatial_index(SpatialIndexBackend::PostGISGeographyPersistent);
+  set_gis_test_env("SPATIALAI_POSTGIS_TABLE", "spatialai_s22_enum_e");
+  auto requested_spheroid =
+      make_spatial_index(SpatialIndexBackend::PostGISGeographySpheroidPersistent);
+  set_gis_test_env("SPATIALAI_POSTGIS_TABLE", had_old ? old_value.c_str() : nullptr);
+
+  if (has_dsn) {
+    CHECK(sphere != nullptr);
+    CHECK(spheroid != nullptr);
+    CHECK(requested != nullptr);
+    CHECK(requested_spheroid != nullptr);
+  } else {
+    CHECK(sphere == nullptr);
+    CHECK(spheroid == nullptr);
+    CHECK(requested == nullptr);
+    CHECK(requested_spheroid == nullptr);
+  }
+  if (sphere) {
+    CHECK(std::string(sphere->name()) == "postgis_geography_persistent");
+    CHECK(std::string(sphere->table_name()) == "spatialai_s22_sel_s");
+    CHECK(!sphere->in_transaction());
+    CHECK(sphere->pending_inserts() == 0);
+    CHECK(sphere->drop_table());
+    CHECK(!sphere->drop_table());
+  }
+  if (spheroid) {
+    CHECK(std::string(spheroid->name()) == "postgis_geography_spheroid_persistent");
+    CHECK(std::string(spheroid->table_name()) == "spatialai_s22_sel_e");
+    CHECK(!spheroid->in_transaction());
+    CHECK(spheroid->pending_inserts() == 0);
+    CHECK(spheroid->drop_table());
+    CHECK(!spheroid->drop_table());
+  }
+  if (requested) {
+    CHECK(std::string(requested->name()) == "postgis_geography_persistent");
+    auto* persistent = dynamic_cast<IPostGISPersistentIndex*>(requested.get());
+    CHECK(persistent != nullptr);
+    if (persistent) {
+      CHECK(std::string(persistent->table_name()) == "spatialai_s22_enum_s");
+      CHECK(persistent->drop_table());
+    }
+  }
+  if (requested_spheroid) {
+    CHECK(std::string(requested_spheroid->name()) == "postgis_geography_spheroid_persistent");
+    auto* persistent = dynamic_cast<IPostGISPersistentIndex*>(requested_spheroid.get());
+    CHECK(persistent != nullptr);
+    if (persistent) {
+      CHECK(std::string(persistent->table_name()) == "spatialai_s22_enum_e");
+      CHECK(persistent->drop_table());
+    }
+  }
+
+  auto automatic = make_spatial_index();
+  CHECK(automatic != nullptr);
+  if (automatic) {
+    const std::string auto_name = automatic->name();
+    CHECK(auto_name != "postgis_geography_persistent");
+    CHECK(auto_name != "postgis_geography_spheroid_persistent");
+    CHECK(auto_name != "postgis_geography");
+    CHECK(auto_name != "postgis_geography_spheroid");
+  }
+
+  const char* bad_dsn =
+      "host=127.0.0.1 port=1 user=spatialai password=spatialai "
+      "dbname=spatialai_test connect_timeout=1";
+  CHECK(make_postgis_geography_persistent_spatial_index(bad_dsn, "spatialai_s22_bad_dsn") ==
+        nullptr);
+  CHECK(make_postgis_geography_spheroid_persistent_spatial_index(
+            bad_dsn, "spatialai_s22_bad_dsn_e") == nullptr);
+}
+
+SPATIALAI_TEST(postgis_geography_persistent_matches_reference) {
+  auto geography = make_fresh_geography_persistent_table("spatialai_s22_ref", false);
+  if (!geography) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+    const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+    if (dsn != nullptr && dsn[0] != '\0')
+      CHECK(geography != nullptr);
+#endif
+    return;
+  }
+  CHECK(std::string(geography->name()) == "postgis_geography_persistent");
+  CHECK(std::string(geography->table_name()) == "spatialai_s22_ref");
+
+  const std::vector<GeoRefEntry> input = geo_test_points();
+  std::vector<GeoRefEntry> reference = input;
+  for (const GeoRefEntry& entry : input) geography->insert(entry.id, entry.position);
+  CHECK(geography->size() == reference.size());
+  CHECK(geography->pending_inserts() == input.size());
+  geography->build();
+  geography->build();  // idempotent batch finalize
+  CHECK(geography->size() == reference.size());
+  CHECK(geography->pending_inserts() == 0);
+
+  const std::vector<Vec2> queries{{0.0, 0.0},      {179.9, 0.5},  {-179.9, -0.5}, {60.0, 10.5},
+                                  {151.2, -33.87}, {-74.0, 40.7}, {0.0, 89.0},    {45.0, -89.0}};
+  for (const Vec2& query : queries) {
+    for (const double radius_m : {0.0, 1.0, 50000.0, 150000.0, 500000.0, 5000000.0, 20000000.0}) {
+      CHECK(sorted_ids(geography->within_radius(query, radius_m)) ==
+            sorted_ids(geo_ref_radius(reference, query, radius_m)));
+    }
+    const std::vector<std::pair<Vec2, Vec2>> boxes{
+        {{-10.0, -10.0}, {10.0, 10.0}},
+        {{179.8, -1.0}, {180.0, 1.0}},
+        {{-180.0, -1.0}, {-179.8, 1.0}},
+        {{151.1, -34.0}, {151.4, -33.6}},
+        {{-75.0, 40.0}, {-73.0, 41.5}},
+        {{query.x - 5.0, query.y - 5.0}, {query.x + 5.0, query.y + 5.0}},
+    };
+    for (const auto& box : boxes) {
+      CHECK(sorted_ids(geography->within_bbox(box.first, box.second)) ==
+            sorted_ids(geo_ref_bbox(reference, box.first, box.second)));
+    }
+    const auto expected = geo_ref_nearest(reference, query);
+    CHECK(expected.first != -1);
+    Scalar distance = -1.0;
+    const int nearest_id = geography->nearest(query, &distance);
+    CHECK(nearest_id != -1);
+    CHECK_NEAR(distance, expected.second, 1e-6);
+  }
+
+  const double boundary_m = geo_test_distance_m({0.0, 0.0}, {0.0, 1.0});
+  CHECK(sorted_ids(geography->within_radius({0.0, 0.0}, boundary_m)) ==
+        sorted_ids(geo_ref_radius(reference, {0.0, 0.0}, boundary_m)));
+  CHECK(sorted_ids(geography->within_radius({0.0, 0.0}, boundary_m - 1.0)) ==
+        sorted_ids(geo_ref_radius(reference, {0.0, 0.0}, boundary_m - 1.0)));
+
+  geography->insert(7777, Vec2{7.25, -3.75});
+  reference.push_back({7777, {7.25, -3.75}});
+  CHECK(geography->size() == reference.size());
+  CHECK(sorted_ids(geography->within_radius({7.25, -3.75}, 0.0)) ==
+        sorted_ids(geo_ref_radius(reference, {7.25, -3.75}, 0.0)));
+  CHECK(sorted_ids(geography->within_bbox({7.0, -4.0}, {7.5, -3.5})) ==
+        sorted_ids(geo_ref_bbox(reference, {7.0, -4.0}, {7.5, -3.5})));
+  Scalar inserted_distance = -1.0;
+  CHECK(geography->nearest({7.25, -3.75}, &inserted_distance) == 7777);
+  CHECK_NEAR(inserted_distance, 0.0, 1e-9);
+
+  geography->clear();
+  CHECK(geography->size() == 0);
+  CHECK(geography->nearest({0.0, 0.0}) == -1);
+  CHECK(geography->within_radius({0.0, 0.0}, 1000.0).empty());
+  CHECK(geography->within_bbox({-1.0, -1.0}, {1.0, 1.0}).empty());
+  geography->insert(42, Vec2{10.0, 20.0});
+  CHECK(geography->size() == 1);
+  CHECK(geography->nearest({10.0, 20.0}) == 42);
+  CHECK(geography->drop_table());
+}
+
+SPATIALAI_TEST(postgis_geography_persistent_survives_reopen) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+  const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+  const bool has_dsn = dsn != nullptr && dsn[0] != '\0';
+#else
+  const bool has_dsn = false;
+#endif
+  auto first = make_fresh_geography_persistent_table("spatialai_s22_reopen", false);
+  if (!first) {
+    if (has_dsn)
+      CHECK(first != nullptr);
+    return;
+  }
+
+  const std::vector<GeoRefEntry> input = geo_test_points();
+  std::vector<GeoRefEntry> reference = input;
+  for (const GeoRefEntry& entry : input) first->insert(entry.id, entry.position);
+  first->build();
+  CHECK(first->size() == reference.size());
+
+  auto other = make_fresh_geography_persistent_table("spatialai_s22_other", false);
+  CHECK(other != nullptr);
+  if (other) {
+    other->insert(9000, Vec2{5.0, 5.0});
+    other->build();
+    CHECK(other->size() == 1);
+  }
+  first.reset();
+
+  auto second = make_postgis_geography_persistent_spatial_index(nullptr, "spatialai_s22_reopen");
+  CHECK(second != nullptr);
+  if (!second)
+    return;
+  CHECK(std::string(second->name()) == "postgis_geography_persistent");
+  CHECK(std::string(second->table_name()) == "spatialai_s22_reopen");
+  CHECK(second->size() == reference.size());
+  CHECK(!second->in_transaction());
+  CHECK(second->pending_inserts() == 0);
+
+  const std::vector<Vec2> queries{{0.0, 0.0},      {179.9, 0.5},  {-179.9, -0.5},
+                                  {151.2, -33.87}, {-74.0, 40.7}, {5.0, 5.0}};
+  for (const Vec2& query : queries) {
+    for (const double radius_m : {0.0, 1.0, 50000.0, 500000.0}) {
+      CHECK(sorted_ids(second->within_radius(query, radius_m)) ==
+            sorted_ids(geo_ref_radius(reference, query, radius_m)));
+    }
+    CHECK(sorted_ids(second->within_bbox({4.0, 4.0}, {6.0, 6.0})) ==
+          sorted_ids(geo_ref_bbox(reference, {4.0, 4.0}, {6.0, 6.0})));
+    const auto expected = geo_ref_nearest(reference, query);
+    CHECK(expected.first != -1);
+    Scalar reopened_distance = -1.0;
+    CHECK(second->nearest(query, &reopened_distance) != -1);
+    CHECK_NEAR(reopened_distance, expected.second, 1e-6);
+  }
+  // The second table must not leak into the reopened table.
+  CHECK(sorted_ids(second->within_bbox({4.0, 4.0}, {6.0, 6.0})) ==
+        sorted_ids(geo_ref_bbox(reference, {4.0, 4.0}, {6.0, 6.0})));
+  if (other) {
+    CHECK(other->drop_table());
+  }
+  other.reset();
+
+  reference.push_back({8888, {11.5, -4.5}});
+  second->insert(8888, Vec2{11.5, -4.5});
+  second->build();
+  CHECK(second->size() == reference.size());
+  CHECK(sorted_ids(second->within_radius({11.5, -4.5}, 0.0)) ==
+        sorted_ids(geo_ref_radius(reference, {11.5, -4.5}, 0.0)));
+  second.reset();
+
+  auto third = make_postgis_geography_persistent_spatial_index(nullptr, "spatialai_s22_reopen");
+  CHECK(third != nullptr);
+  if (!third)
+    return;
+  CHECK(third->size() == input.size() + 1);
+  CHECK(third->nearest({11.5, -4.5}) == 8888);
+  third->clear();
+  CHECK(third->size() == 0);
+  third.reset();
+
+  auto fourth = make_postgis_geography_persistent_spatial_index(nullptr, "spatialai_s22_reopen");
+  CHECK(fourth != nullptr);
+  if (!fourth)
+    return;
+  CHECK(fourth->size() == 0);
+  CHECK(fourth->nearest({0.0, 0.0}) == -1);
+  CHECK(fourth->within_radius({0.0, 0.0}, 1000.0).empty());
+  fourth->clear();
+  CHECK(fourth->size() == 0);
+  CHECK(fourth->drop_table());
+}
+
+SPATIALAI_TEST(postgis_geography_persistent_transactions) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+  const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+  const bool has_dsn = dsn != nullptr && dsn[0] != '\0';
+#else
+  const bool has_dsn = false;
+#endif
+  auto persistent = make_fresh_geography_persistent_table("spatialai_s22_txn", false);
+  if (!persistent) {
+    if (has_dsn)
+      CHECK(persistent != nullptr);
+    return;
+  }
+  CHECK(!persistent->in_transaction());
+  CHECK(!persistent->commit_transaction());
+  CHECK(!persistent->rollback_transaction());
+
+  persistent->insert(1, Vec2{0.0, 0.0});
+  CHECK(persistent->pending_inserts() == 1);
+  persistent->build();
+  CHECK(persistent->pending_inserts() == 0);
+  CHECK(persistent->size() == 1);
+  CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 0.0)) == std::vector<int>{1});
+
+  // Uncommitted rows are visible inside the transaction and vanish on rollback.
+  CHECK(persistent->begin_transaction());
+  CHECK(persistent->in_transaction());
+  CHECK(!persistent->begin_transaction());
+  persistent->insert(2, Vec2{1.0, 0.0});
+  CHECK(persistent->size() == 2);
+  CHECK(persistent->pending_inserts() == 1);
+  CHECK(sorted_ids(persistent->within_radius({0.5, 0.0}, 60000.0)) == (std::vector<int>{1, 2}));
+  CHECK(persistent->in_transaction());
+  CHECK(persistent->rollback_transaction());
+  CHECK(!persistent->in_transaction());
+  CHECK(persistent->size() == 1);
+  CHECK(persistent->pending_inserts() == 0);
+  CHECK(sorted_ids(persistent->within_radius({0.5, 0.0}, 200000.0)) == std::vector<int>{1});
+  CHECK(persistent->nearest({1.0, 0.0}) == 1);
+
+  // Explicit build inside a transaction does not commit on its own.
+  CHECK(persistent->begin_transaction());
+  persistent->insert(3, Vec2{2.0, 0.0});
+  persistent->build();
+  CHECK(persistent->in_transaction());
+  CHECK(persistent->pending_inserts() == 0);
+  CHECK(persistent->size() == 2);
+  CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 250000.0)) == (std::vector<int>{1, 3}));
+  CHECK(persistent->commit_transaction());
+  CHECK(!persistent->in_transaction());
+  CHECK(!persistent->commit_transaction());
+  CHECK(!persistent->rollback_transaction());
+  CHECK(persistent->size() == 2);
+  CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 250000.0)) == (std::vector<int>{1, 3}));
+
+  // commit_transaction flushes staged pending rows before committing.
+  CHECK(persistent->begin_transaction());
+  persistent->insert(4, Vec2{3.0, 0.0});
+  CHECK(persistent->pending_inserts() == 1);
+  CHECK(persistent->commit_transaction());
+  CHECK(!persistent->in_transaction());
+  CHECK(persistent->pending_inserts() == 0);
+  CHECK(persistent->size() == 3);
+  CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 400000.0)) == (std::vector<int>{1, 3, 4}));
+
+  // clear() participates in the transaction and is undone by rollback.
+  CHECK(persistent->begin_transaction());
+  persistent->clear();
+  CHECK(persistent->size() == 0);
+  CHECK(persistent->within_radius({0.0, 0.0}, 400000.0).empty());
+  CHECK(!persistent->drop_table());
+  CHECK(persistent->rollback_transaction());
+  CHECK(persistent->size() == 3);
+  CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 400000.0)) == (std::vector<int>{1, 3, 4}));
+
+  // Pending rows that were never flushed are discarded on rollback.
+  CHECK(persistent->begin_transaction());
+  persistent->insert(5, Vec2{5.0, 0.0});
+  CHECK(persistent->pending_inserts() == 1);
+  CHECK(persistent->size() == 4);
+  CHECK(persistent->rollback_transaction());
+  CHECK(persistent->pending_inserts() == 0);
+  CHECK(persistent->size() == 3);
+  CHECK(persistent->nearest({5.0, 0.0}) != 5);
+
+  // clear() outside a transaction commits immediately.
+  persistent->clear();
+  CHECK(persistent->size() == 0);
+  CHECK(persistent->nearest({0.0, 0.0}) == -1);
+  CHECK(persistent->drop_table());
+}
+
+SPATIALAI_TEST(postgis_geography_spheroid_persistent_roundtrip) {
+  auto geography = make_fresh_geography_persistent_table("spatialai_s22_spheroid", true);
+  if (!geography)
+    return;
+  CHECK(std::string(geography->name()) == "postgis_geography_spheroid_persistent");
+  CHECK(std::string(geography->table_name()) == "spatialai_s22_spheroid");
+
+  const std::vector<GeoRefEntry> input = geo_test_points();
+  std::vector<GeoRefEntry> reference = input;
+  for (const GeoRefEntry& entry : input) geography->insert(entry.id, entry.position);
+  CHECK(geography->size() == reference.size());
+  geography->build();
+  CHECK(geography->size() == reference.size());
+
+  const std::vector<Vec2> queries{{0.0, 0.0},      {179.9, 0.5},  {-179.9, -0.5}, {60.0, 10.5},
+                                  {151.2, -33.87}, {-74.0, 40.7}, {0.0, 89.0},    {45.0, -89.0}};
+  for (const Vec2& query : queries) {
+    for (const double radius_m : {0.0, 1.0, 50000.0, 500000.0, 5000000.0, 19000000.0}) {
+      CHECK(sorted_ids(geography->within_radius(query, radius_m)) ==
+            sorted_ids(geo_ref_spheroid_radius(reference, query, radius_m)));
+    }
+    const auto expected = geo_ref_spheroid_nearest(reference, query);
+    CHECK(expected.first != -1);
+    Scalar distance = -1.0;
+    CHECK(geography->nearest(query, &distance) != -1);
+    CHECK_NEAR(distance, expected.second, 1e-2);
+  }
+  const double boundary_m = geo_test_spheroid_distance_m({0.0, 0.0}, {0.0, 1.0});
+  CHECK(sorted_ids(geography->within_radius({0.0, 0.0}, boundary_m)) ==
+        sorted_ids(geo_ref_spheroid_radius(reference, {0.0, 0.0}, boundary_m)));
+  CHECK(sorted_ids(geography->within_radius({0.0, 0.0}, boundary_m - 0.01)) ==
+        sorted_ids(geo_ref_spheroid_radius(reference, {0.0, 0.0}, boundary_m - 0.01)));
+
+  geography.reset();
+  auto reopened =
+      make_postgis_geography_spheroid_persistent_spatial_index(nullptr, "spatialai_s22_spheroid");
+  CHECK(reopened != nullptr);
+  if (!reopened)
+    return;
+  CHECK(std::string(reopened->name()) == "postgis_geography_spheroid_persistent");
+  CHECK(reopened->size() == reference.size());
+  CHECK(reopened->pending_inserts() == 0);
+
+  for (const Vec2& query : queries) {
+    for (const double radius_m : {0.0, 50000.0, 500000.0, 19000000.0}) {
+      CHECK(sorted_ids(reopened->within_radius(query, radius_m)) ==
+            sorted_ids(geo_ref_spheroid_radius(reference, query, radius_m)));
+    }
+    CHECK(sorted_ids(reopened->within_bbox({-10.0, -10.0}, {10.0, 10.0})) ==
+          sorted_ids(geo_ref_bbox(reference, {-10.0, -10.0}, {10.0, 10.0})));
+    const auto expected = geo_ref_spheroid_nearest(reference, query);
+    CHECK(expected.first != -1);
+    Scalar reopened_distance = -1.0;
+    CHECK(reopened->nearest(query, &reopened_distance) != -1);
+    CHECK_NEAR(reopened_distance, expected.second, 1e-2);
+  }
+
+  CHECK(reopened->begin_transaction());
+  reopened->insert(7777, Vec2{7.25, -3.75});
+  CHECK(reopened->size() == reference.size() + 1);
+  CHECK(reopened->nearest({7.25, -3.75}) == 7777);
+  CHECK(reopened->rollback_transaction());
+  CHECK(reopened->size() == reference.size());
+  CHECK(reopened->nearest({7.25, -3.75}) != 7777);
+
+  reopened->clear();
+  CHECK(reopened->size() == 0);
+  CHECK(reopened->nearest({0.0, 0.0}) == -1);
+  reopened.reset();
+
+  auto empty =
+      make_postgis_geography_spheroid_persistent_spatial_index(nullptr, "spatialai_s22_spheroid");
+  CHECK(empty != nullptr);
+  if (empty) {
+    CHECK(empty->size() == 0);
+    CHECK(empty->nearest({0.0, 0.0}) == -1);
+    CHECK(empty->within_radius({0.0, 0.0}, 1000.0).empty());
+    CHECK(empty->drop_table());
+  }
+}
+
+SPATIALAI_TEST(postgis_geography_persistent_invalid_inputs) {
+#if defined(SPATIALAI_TEST_HAS_POSTGIS)
+  const char* dsn = std::getenv("SPATIALAI_POSTGIS_DSN");
+  const bool has_dsn = dsn != nullptr && dsn[0] != '\0';
+#else
+  const bool has_dsn = false;
+#endif
+  const char* bad_dsn =
+      "host=127.0.0.1 port=1 user=spatialai password=spatialai "
+      "dbname=spatialai_test connect_timeout=1";
+  CHECK(make_postgis_geography_persistent_spatial_index(bad_dsn, "spatialai_s22_bad") == nullptr);
+  CHECK(make_postgis_geography_spheroid_persistent_spatial_index(bad_dsn, "spatialai_s22_bad") ==
+        nullptr);
+  for (const char* invalid : {"", "bad-name", "bad;drop", "Bad", "1abc", "pg_class", "pg_temp_1"}) {
+    CHECK(make_postgis_geography_persistent_spatial_index(nullptr, invalid) == nullptr);
+    CHECK(make_postgis_geography_spheroid_persistent_spatial_index(nullptr, invalid) == nullptr);
+  }
+  const std::string too_long(59, 'a');
+  CHECK(make_postgis_geography_persistent_spatial_index(nullptr, too_long.c_str()) == nullptr);
+  CHECK(make_postgis_geography_spheroid_persistent_spatial_index(nullptr, too_long.c_str()) ==
+        nullptr);
+
+  const char* old_table = std::getenv("SPATIALAI_POSTGIS_TABLE");
+  const std::string old_value = old_table != nullptr ? old_table : "";
+  const bool had_old = old_table != nullptr;
+  set_gis_test_env("SPATIALAI_POSTGIS_TABLE", "bad-name");
+  CHECK(make_spatial_index(SpatialIndexBackend::PostGISGeographyPersistent) == nullptr);
+  CHECK(make_spatial_index(SpatialIndexBackend::PostGISGeographySpheroidPersistent) == nullptr);
+  set_gis_test_env("SPATIALAI_POSTGIS_TABLE", had_old ? old_value.c_str() : nullptr);
+
+  // A pre-existing planar persistent table is schema-incompatible.
+  auto planar = make_fresh_persistent_table("spatialai_s22_incompat");
+  if (planar) {
+    planar->insert(1, Vec2{0.0, 0.0});
+    planar->build();
+    CHECK(make_postgis_geography_persistent_spatial_index(nullptr, "spatialai_s22_incompat") ==
+          nullptr);
+    CHECK(make_postgis_geography_spheroid_persistent_spatial_index(
+              nullptr, "spatialai_s22_incompat") == nullptr);
+    CHECK(planar->drop_table());
+  } else if (has_dsn) {
+    CHECK(planar != nullptr);
+  }
+  planar.reset();
+
+  auto persistent = make_fresh_geography_persistent_table("spatialai_s22_invalid", false);
+  if (!persistent) {
+    if (has_dsn)
+      CHECK(persistent != nullptr);
+    return;
+  }
+  CHECK(persistent->size() == 0);
+  Scalar empty_distance = 123.0;
+  CHECK(persistent->nearest({0.0, 0.0}, &empty_distance) == -1);
+  CHECK_NEAR(empty_distance, 123.0, 0.0);
+
+  const Scalar nan = std::numeric_limits<Scalar>::quiet_NaN();
+  const Scalar inf = std::numeric_limits<Scalar>::infinity();
+  persistent->insert(1, Vec2{nan, 0.0});
+  persistent->insert(2, Vec2{0.0, nan});
+  persistent->insert(3, Vec2{inf, 0.0});
+  persistent->insert(4, Vec2{181.0, 0.0});
+  persistent->insert(5, Vec2{0.0, 91.0});
+  persistent->insert(6, Vec2{0.0, -90.0001});
+  CHECK(persistent->size() == 0);
+  CHECK(persistent->pending_inserts() == 0);
+  persistent->build();
+  CHECK(persistent->size() == 0);
+
+  persistent->insert(7, Vec2{0.0, 0.0});
+  persistent->insert(7, Vec2{0.0, 0.0});
+  CHECK(persistent->size() == 2);
+  persistent->build();
+  CHECK(sorted_ids(persistent->within_radius({0.0, 0.0}, 0.0)) == (std::vector<int>{7, 7}));
+  CHECK(persistent->nearest({0.0, 0.0}) == 7);
+  CHECK(persistent->within_radius({0.0, 0.0}, nan).empty());
+  CHECK(persistent->within_radius({0.0, 0.0}, -1.0).empty());
+  CHECK(persistent->within_radius({181.0, 0.0}, 1000.0).empty());
+  CHECK(persistent->within_radius({0.0, 91.0}, 1000.0).empty());
+  CHECK(persistent->within_radius({nan, 0.0}, 1000.0).empty());
+  CHECK(persistent->within_bbox({nan, 0.0}, {1.0, 1.0}).empty());
+  CHECK(persistent->within_bbox({2.0, 0.0}, {1.0, 0.0}).empty());
+  Scalar untouched = 456.0;
+  CHECK(persistent->nearest({181.0, 0.0}, &untouched) == -1);
+  CHECK_NEAR(untouched, 456.0, 0.0);
+  CHECK(persistent->nearest({0.0, 91.0}, &untouched) == -1);
+  CHECK_NEAR(untouched, 456.0, 0.0);
+
+  persistent->clear();
+  CHECK(persistent->size() == 0);
+  Scalar untouched_after_clear = 789.0;
+  CHECK(persistent->nearest({0.0, 0.0}, &untouched_after_clear) == -1);
+  CHECK_NEAR(untouched_after_clear, 789.0, 0.0);
+  CHECK(persistent->drop_table());
+  persistent.reset();
+
+  auto reopened = make_postgis_geography_persistent_spatial_index(nullptr, "spatialai_s22_invalid");
+  CHECK(reopened != nullptr);
+  if (reopened) {
+    CHECK(reopened->size() == 0);
+    CHECK(!reopened->in_transaction());
+    CHECK(reopened->drop_table());
+  }
+
+  auto ellipsoid = make_fresh_geography_persistent_table("spatialai_s22_invalid_e", true);
+  if (ellipsoid) {
+    ellipsoid->insert(1, Vec2{181.0, 0.0});
+    ellipsoid->insert(2, Vec2{0.0, 91.0});
+    ellipsoid->insert(3, Vec2{nan, 0.0});
+    CHECK(ellipsoid->size() == 0);
+    ellipsoid->insert(4, Vec2{10.0, 20.0});
+    ellipsoid->build();
+    CHECK(ellipsoid->size() == 1);
+    CHECK(ellipsoid->nearest({10.0, 20.0}) == 4);
+    CHECK(ellipsoid->drop_table());
+  } else if (has_dsn) {
+    CHECK(ellipsoid != nullptr);
+  }
+}
+
 SPATIALAI_TEST(postgis_connection_pool_config_validation) {
 #if defined(SPATIALAI_TEST_HAS_POSTGIS)
   // Start from a clean pool; no active leases are expected between tests.

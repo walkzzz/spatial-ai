@@ -444,6 +444,47 @@ All notable changes to this project are documented here. The format follows
   build/modules/roadmap/sprints/testing-system/README/README.zh-CN/ledger/dashboard and process
   overview updated; evidence in `.csiv/s21/`.
 
+
+- S22: PostGIS geography persistent business tables and explicit transactions (`ISpatialIndex` stays
+  **L2**) — new `SpatialIndexBackend::PostGISGeographyPersistent` and
+  `PostGISGeographySpheroidPersistent`, factories
+  `make_postgis_geography_persistent_spatial_index(dsn, table)` and
+  `make_postgis_geography_spheroid_persistent_spatial_index(dsn, table)` returning
+  `std::unique_ptr<IPostGISPersistentIndex>` (names `postgis_geography_persistent` /
+  `postgis_geography_spheroid_persistent`; table name whitelist `[a-z_][a-z0-9_]{0,57}`, no `pg_`
+  prefix, default `spatialai_geo_persistent_points`, env `SPATIALAI_POSTGIS_TABLE`).  Persistent
+  regular tables `(entry_id, lon, lat, geom geometry(Point,4326), geog geography(Point,4326))` with
+  GiST `<table>_geom` / `<table>_geog` survive destruction; reopening restores `size()` via
+  `count(*)` and queries existing rows; `clear()` truncates rows; `drop_table()` drops the table.
+  Explicit `begin/commit/rollback` transaction state machine: in-transaction `insert()`/`build()`
+  flush without committing, `clear()` is transactional, rollback restores the pre-transaction row
+  count and discards pending inserts; incompatible pre-existing tables return `nullptr`.  Spherical
+  S18 and WGS84 ellipsoid S19 query semantics, closed intervals and metre distances are unchanged;
+  S17/S20/S21 semantics, `Auto` and enum ordering are unchanged. 6 new tests
+  (`postgis_geography_persistent_backend_selection`,
+  `postgis_geography_persistent_matches_reference`,
+  `postgis_geography_persistent_survives_reopen`,
+  `postgis_geography_persistent_transactions`,
+  `postgis_geography_spheroid_persistent_roundtrip`,
+  `postgis_geography_persistent_invalid_inputs`); builds: zero-dependency 154/154 (`PostGIS=OFF`,
+  benchmarks ON), PostGIS+Ceres+GTSAM+libspatialindex `/WX` 165/165 (DSN set), Clang 18+PostGIS
+  154/154, ASan/UBSan+PostGIS 154/154; clang-format clean. New
+  `bench_spatial_index_postgis_geography_persistent` on pinned GeoNames cities1000 (135,233 cities,
+  100 queries): spherical and ellipsoidal persistent tables each `available=1 built_rows=135233
+  reopened_rows=135233 dropped=1`, `sphere_parity=ok spheroid_parity=ok reopen_count_ok=ok parity=ok
+  availability_criterion=ok criterion=ok`; spherical build 7402.588 ms (`insert 1.019232 + finalize
+  7401.568283`), reopen 11.441 ms, 100 km/500 km/2-degree bbox/nearest P50
+  0.6765105/4.642254/0.454007/0.3666505 ms; ellipsoidal build 7485.457 ms (`insert 1.043395 +
+  finalize 7484.413878`), reopen 11.907 ms, P50 1.18266/10.1917185/0.505618/0.917642 ms (honestly
+  disclosed; no speed criterion). Zero-dependency/no-DSN prints `available=0 expected=0
+  reopen_count_ok=ok parity=ok availability_criterion=ok criterion=ok`; S21 pool, S20 persistent,
+  S19 spheroid, S18 spherical geography, S17 planar PostGIS, S16 RStarTree and legacy synthetic
+  benchmarks do not regress. CI `postgis-backend` adds the geography persistent benchmark step and
+  `postgis-geography-persistent-benchmark.txt` artifact (12 jobs total). Report
+  `docs/s22-postgis-geography-persistent-txn-report.md`, ADR D24, environment-matrix section 26,
+  build/modules/roadmap/sprints/testing-system/README/README.zh-CN/ledger/dashboard/process
+  overview updated; evidence in `.csiv/s22/`.
+
 ### Fixed
 - `tests/test_embodied.cpp`: added `using NavigationPolicy::next_waypoint;` so the
   observation-only override no longer hides the position-only overload under GCC's
