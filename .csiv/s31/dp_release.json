@@ -1,0 +1,7 @@
+{
+  "phase": "RELEASE",
+  "decision": "按显式路径暂存 S31 的 72 项变更并提交 f6c4244 推送 main，触发远程 CI 首轮 run 52134108856 并确认 13/13 jobs success（attempt 1）；随后回填首绿证据并提交第二轮以取得连续两绿。",
+  "alternatives": "A：用 git add -A 一次提交；弃因：仓库历史未跟踪文件多，会误提交中间复盘指纹、临时归档与分析文件。B：只依赖本地 verify.sh 不等远程 CI；弃因：无法证明推送后的 CI 13/13 与独立 agent-delivery/format 日志 token。C：把首轮 run 证据留到最终提交再补；弃因：最终文档会缺少可追溯的首绿证据且无法形成连续两绿链条。",
+  "evidence": "git commit f6c4244（72 files changed, 4381 insertions(+), 243 deletions(-)）与 git push origin main；gh run watch 52134108856 --exit-status rc=0；gh run view 52134108856 --json status,conclusion,headSha,attempt,url,jobs 保存至 .csiv/s31/evidence/ci-run-52134108856.json（status=completed, conclusion=success, attempt=1, jobs=13, success=13）；agent-delivery 日志含 RAG INDEX CHECK OK、embedding enabled=false、BENCHMARK SUMMARY CHECK OK suites=4 sources=4、Ran 17 tests、Ran 5 tests、Ran 20 tests、S31 DOC AUDIT OK checks=276；format 日志含 clang-format。",
+  "revisit_if": "若第二轮 run 非 13/13 success、日志 token 缺失、或最终 HEAD run 暴露文档/索引漂移，则回退提交、修复并重新取得连续两绿。"
+}

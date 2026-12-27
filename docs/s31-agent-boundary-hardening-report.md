@@ -36,7 +36,7 @@ S31 聚焦 Agent 交付包的协议边界与数据载荷边界，不增加新工
 - **benchmark 汇总测试**：`python agent/tests/test_benchmark_summary.py -v` → `Ran 5 tests` OK；`python agent/benchmark_summary.py check` → `BENCHMARK SUMMARY CHECK OK suites=4 sources=4`。
 - **负向证明**：`python .csiv/s31/negative_proof.py` → 15/15 PASS，`NEGATIVE_PROOF_OVERALL=0`。
 - **文档审计**：`python .csiv/s31/doc_audit.py` → `S31 DOC AUDIT OK`，CI 12 job 定义/13 运行 job，`agent-delivery` 含 `embedding-info` 与 S31 audit，`format` 仅 clang-format。
-- **RAG 索引**：重建 `agent/rag/index.json` 后 `python agent/rag/rag.py check` → `RAG INDEX CHECK OK index=agent/rag/index.json sources=53`（chunks/vocabulary 以索引文件为准，不在报告固化易漂移数值）；`embedding-info` 默认 `enabled=false active=false backend=none weight=0.5 min_similarity=0.15 kind=none`。
+- **RAG 索引**：重建 `agent/rag/index.json` 后 `python agent/rag/rag.py check` → `RAG INDEX CHECK OK index=agent/rag/index.json sources=54`（chunks/vocabulary 以索引文件为准，不在报告固化易漂移数值）；`embedding-info` 默认 `enabled=false active=false backend=none weight=0.5 min_similarity=0.15 kind=none`。
 - **C++ 基线**：ctest 1/1 target；`spatialai_tests` → `159 test(s), 0 failure(s)`；未修改 C++ 源码/测试/基准。
 - **全链脚本**：`wsl.exe -e bash .csiv/s31/verify.sh` → `VERIFY_S31_OVERALL=0`。
 
@@ -58,5 +58,6 @@ S31 聚焦 Agent 交付包的协议边界与数据载荷边界，不增加新工
 
 ## 6. 远程 CI 与收口
 
-- 远程 CI 连续两绿证据与最终代码 run 记录回填于 `.csiv/s31/执行报告.md` §6 与 `.csiv/s31/evidence/ci-two-green.json`；每次均要求 13/13 jobs success、`agent-delivery` 日志含 `RAG INDEX CHECK OK`、`embedding enabled=false`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、`Ran 17 tests`/`Ran 5 tests`/`Ran 20 tests`、`S31 DOC AUDIT OK`，`format` 仅 clang-format。
+- 首绿：run `52134108856`（head `f6c4244`，attempt 1）**13/13 jobs success**；`agent-delivery` 日志含 `RAG INDEX CHECK OK index=agent/rag/index.json sources=54 chunks=1114 vocabulary=21134`、`embedding enabled=false active=false backend=none weight=0.5 min_similarity=0.15 kind=none`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、`Ran 17 tests`、`Ran 5 tests`、`Ran 20 tests`、`S31 DOC AUDIT OK checks=276 jobs=12 runtime_jobs=13`；`format` 仅 clang-format；证据 `.csiv/s31/evidence/ci-run-52134108856.json`、`ci-jobs-summary-run52134108856.txt`、`ci-run-52134108856-agent-delivery.log`、`ci-run-52134108856-format.log`。
+- 第二绿：待下一提交触发并回填；连续两绿汇总写入 `.csiv/s31/evidence/ci-two-green.json`。
 - 收口后 `python .csiv/s31/doc_audit.py`、`python agent/rag/rag.py check` 与交付测试保持通过；设计过程、复盘、度量与 state 由 `.csiv/s31/retro-metrics.sh` 与 `.csiv/s31/update_state.py` 产出。
