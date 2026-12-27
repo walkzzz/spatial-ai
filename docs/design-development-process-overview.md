@@ -668,7 +668,7 @@ S1 起每个主线版本遵循同一受控节律，并在 S15 之后进一步固
   - **MCP/清单/测试/负向**：`agent/mcp/server.py` 升 `1.5.0` 并切 `.csiv/s31/doc_audit.py`；`agent/manifest.json` 同步 S31/1.5.0；RAG 测试 18→20 项、交付测试 16→17 项（新增 MCP 23 条消息边界用例与 RAG 配置/载荷边界用例）；`.csiv/s31/negative_proof.py` 由 9 类扩至 15 类（新增提示词未知参数、非字符串 `goal`、资源 URI 严格性、工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引载荷），全部点名失败 `NEGATIVE_PROOF_OVERALL=0`。
   - **CI/文档**：`agent-delivery` 作业切到 `.csiv/s31/doc_audit.py`（job 数不变）；新增 S31 报告/overview §4.33/roadmap/sprints/README/README.zh/CHANGELOG/AGENTS/Cursor/Agent README/KB 03/05/06/Skills 更新与 RAG 索引重建。
 - **验证**：本地全链 `verify.sh`：`RAG 20/20`、`交付 17/17`、`benchmark 5/5`、负向证明 15/15 `NEGATIVE_PROOF_OVERALL=0`、`RAG INDEX CHECK OK`、`S31 DOC AUDIT OK jobs=12 runtime_jobs=13`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、C++ 基线 `spatialai_tests 159 test(s), 0 failure(s)`、`VERIFY_S31_OVERALL=0`。
-- **远程 CI**：首绿 run `52134108856`（head `f6c4244`，attempt 1）13/13 jobs success，`agent-delivery` 日志含 `RAG INDEX CHECK OK`、`embedding enabled=false active=false backend=none`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、`Ran 17 tests`/`Ran 5 tests`/`Ran 20 tests`、`S31 DOC AUDIT OK checks=276 jobs=12 runtime_jobs=13`，`format` 仅 clang-format；第二绿待下一提交触发并回填。
+- **远程 CI**：首绿 run `52134108856`（head `f6c4244`，attempt 1）与第二绿 run `52135069460`（head `1f17735`，attempt 1）均 13/13 jobs success；`agent-delivery` 日志含 `RAG INDEX CHECK OK`、`embedding enabled=false active=false backend=none`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、`Ran 17 tests`/`Ran 5 tests`/`Ran 20 tests`、`S31 DOC AUDIT OK checks=276 jobs=12 runtime_jobs=13`，`format` 仅 clang-format；汇总 `.csiv/s31/evidence/ci-two-green.json`（`two_green=true`）；最终 HEAD run 见 `.csiv/s31/执行报告.md` §6。
 
 ## 5. 交付前验证与质量门禁
 
