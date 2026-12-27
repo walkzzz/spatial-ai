@@ -80,8 +80,9 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 148 个单�
 [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)（S25：在 OurAirports 86,611 机场基准上扩展到平面 `PostGISPersistent`、geography 球面/椭球临时与持久化表、独立 Haversine/Vincenty 暴力参考及连接池生命周期探针；平面持久化重开 `postgis_persistent_built_rows=86611`，geography 持久化 parity `postgis_geography_persistent_parity=ok`/`postgis_geography_spheroid_persistent_parity=ok`，连接池 `postgis_pool_temp_isolation_ok=ok`/`postgis_pool_criterion=ok`，末行 `overall_criterion=ok`；零依赖/无 DSN 允许 `available=0 expected=0` 且判据 ok；不改库实现/`Auto`，不设 PostGIS 速度阈值，测试计数 159/170 不变，`ISpatialIndex` 维持 L2）、
 [s26-agent-intelligence-delivery-report.md](s26-agent-intelligence-delivery-report.md)（S26：交付项目 Agent 智能体资产包 `agent/`：stdio MCP 服务（8 tools/resources/prompts）、3 个 Skills、离线 BM25 RAG 与预构建索引、R1–R12 Rules（根 `AGENTS.md` + Cursor 入口）和 6 篇结构化知识库；零第三方 Python 依赖；交付测试 6 项 + RAG 测试 9 项在 Windows/WSL 均通过；不改 C++ 源码，`ISpatialIndex` 维持 L2）、
 [s27-agent-tools-and-negative-gates-report.md](s27-agent-tools-and-negative-gates-report.md)（S27：新增只读 MCP 工具 `get_value_ledger`/`run_doc_audit` 与 rules/知识库清单/价值台账结构化 Resources，交付包测试扩展为 11 项并加入 4 项临时副本负向突变测试，S27 文档审计接入 CI `format` 作业；不改 C++ 源码，`ISpatialIndex` 维持 L2）、
+[s28-agent-ci-and-rag-hardening-report.md](s28-agent-ci-and-rag-hardening-report.md)（S28：独立 `agent-delivery` CI 作业、RAG `check` 索引新鲜度门禁与 `check_rag_index` MCP 工具、`spatialai://agent/*`/`spatialai://rag/config.json` 结构化 Resources、非对象参数 `-32602` 加固，交付测试 14 项 + RAG 测试 11 项，不改 C++ 源码，`ISpatialIndex` 维持 L2）、
 [agent/README.md](../agent/README.md)（Agent 交付包快速开始：MCP、Skills、RAG、Rules、知识库与测试）、
-[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S27 演进、门禁与证据体系、复现入口）。
+[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S28 演进、门禁与证据体系、复现入口）。
 
 ## 如何接入真实模型（扩展点）
 

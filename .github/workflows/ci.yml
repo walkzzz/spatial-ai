@@ -830,23 +830,30 @@ jobs:
           path: quality-report.json
           if-no-files-found: ignore
 
-  format:
-    name: clang-format
+  agent-delivery:
+    name: Agent delivery package
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Agent delivery, RAG and S28 doc audit
+        run: |
+          python agent/rag/rag.py build --out /tmp/rag-index.json
+          python agent/rag/rag.py check
+          python agent/tests/test_agent_delivery.py -v
+          python agent/rag/tests/test_rag.py -v
+          python .csiv/s28/doc_audit.py
+
+  format:
+    name: clang-format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - run: pip install clang-format==18.1.8
       - name: Check formatting
         run: |
           files=$(find modules apps examples tests benchmarks \
             -type f \( -name '*.hpp' -o -name '*.h' -o -name '*.cpp' -o -name '*.cc' \))
           clang-format --dry-run --Werror ${files}
-      - name: Agent delivery package
-        run: |
-          python agent/rag/rag.py build --out /tmp/rag-index.json
-          python agent/tests/test_agent_delivery.py -v
-          python agent/rag/tests/test_rag.py -v
-          python .csiv/s27/doc_audit.py

@@ -1,3 +1,4 @@
+import copy
 import json
 import sys
 import tempfile
@@ -9,7 +10,14 @@ RAG_DIR = Path(__file__).resolve().parents[1]
 if str(RAG_DIR) not in sys.path:
     sys.path.insert(0, str(RAG_DIR))
 
-from rag import KnowledgeIndex, build_index, chunk_markdown, tokenize  # noqa: E402
+from rag import (  # noqa: E402
+    KnowledgeIndex,
+    build_index,
+    check_saved_index,
+    chunk_markdown,
+    compare_payloads,
+    tokenize,
+)
 
 
 class TestTokenizerAndChunking(unittest.TestCase):
@@ -86,6 +94,53 @@ class TestRagCorpus(unittest.TestCase):
     def test_search_empty_query_returns_empty(self):
         self.assertEqual(self.index.search("", 5), [])
         self.assertEqual(self.index.search("   ", 5), [])
+
+    def test_rag_index_check_roundtrip_and_stale_detection(self):
+        live_payload = self.index.to_payload()
+        self.assertEqual([], compare_payloads(live_payload, copy.deepcopy(live_payload)))
+
+        stale = copy.deepcopy(live_payload)
+        stale["stats"]["chunks"] = int(stale["stats"]["chunks"]) + 1
+        stale["chunks"][0]["text"] = stale["chunks"][0]["text"] + "\nstale"
+        diffs = compare_payloads(live_payload, stale)
+        self.assertTrue(any("stats.chunks" in d for d in diffs), diffs)
+        self.assertTrue(any("chunks[0].text" in d for d in diffs), diffs)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            index_path = Path(tmp) / "index.json"
+            index_path.write_text(json.dumps(live_payload, ensure_ascii=False), encoding="utf-8")
+            ok = check_saved_index(index_path, repo_root=REPO_ROOT)
+            self.assertTrue(ok["passed"], ok)
+            self.assertEqual([], ok["mismatches"])
+            self.assertEqual(ok["stats"]["chunks"], live_payload["stats"]["chunks"])
+
+            index_path.write_text(json.dumps(stale, ensure_ascii=False), encoding="utf-8")
+            bad = check_saved_index(index_path, repo_root=REPO_ROOT)
+            self.assertFalse(bad["passed"])
+            self.assertTrue(any("stats.chunks" in d for d in bad["mismatches"]), bad)
+            self.assertTrue(any("chunks[0].text" in d for d in bad["mismatches"]), bad)
+
+    def test_rag_index_check_missing_and_corrupt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = Path(tmp) / "missing-index.json"
+            result = check_saved_index(missing, repo_root=REPO_ROOT)
+            self.assertFalse(result["passed"])
+            self.assertIn("RAG index not found", result["error"])
+            self.assertIn("missing-index.json", result["error"])
+
+            corrupt = Path(tmp) / "corrupt-index.json"
+            corrupt.write_text("{not valid json", encoding="utf-8")
+            result = check_saved_index(corrupt, repo_root=REPO_ROOT)
+            self.assertFalse(result["passed"])
+            self.assertIn("invalid RAG index JSON", result["error"])
+            self.assertIn("corrupt-index.json", result["error"])
+
+            not_object = Path(tmp) / "list-index.json"
+            not_object.write_text("[]", encoding="utf-8")
+            result = check_saved_index(not_object, repo_root=REPO_ROOT)
+            self.assertFalse(result["passed"])
+            self.assertIn("expected JSON object", result["error"])
+            self.assertIn("list-index.json", result["error"])
 
 
 if __name__ == "__main__":

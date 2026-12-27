@@ -53,14 +53,14 @@ evidence / revisit-if。
   `docs/value-dashboard.md` 一致。
 - 度量：`度量.py` 仅填写真实观测；未采集项保持 `insufficient-data`、`H=null`，
   **禁止填 0 或估造**。
-- 远程 CI：常规 Sprint 要求连续两次 12/12 jobs success，收集 run JSON、作业摘要、
+- 远程 CI：常规 Sprint 要求连续两次 13/13 jobs success，收集 run JSON、作业摘要、
   artifact 抽取与 token 校验日志。
 
 ## 提交与收口
 
 1. `git status --short` 检查；只 `git add <明确路径>`，禁止 `git add -A`。
 2. `git commit`、`git push origin main`（本环境 PowerShell 执行，WSL 直接 push 可能挂起）。
-3. `gh run view <id> --json status,conclusion,jobs` 检查 12/12；
+3. `gh run view <id> --json status,conclusion,jobs` 检查 13/13；
    `gh run download <id> -n <artifact>` 抽取 `ourairports-benchmark.txt`。
 4. 回填 `.csiv/state.json`、`执行报告.md`、`ci-two-green.json` 与设计过程 `RELEASE`。
 5. 记录 issue/复盘/度量，再提交收口并推送；最终用 `present_files` 交付文档。

@@ -453,6 +453,102 @@ def build_index(
     return KnowledgeIndex(chunks, config=config, repo_root=repo_root)
 
 
+def _display_path(path: Path, repo_root: Path) -> str:
+    try:
+        return Path(path).resolve().relative_to(Path(repo_root).resolve()).as_posix()
+    except (OSError, ValueError):
+        return str(path)
+
+
+def compare_payloads(
+    expected: Any,
+    actual: Any,
+    *,
+    path: str = "",
+    max_diffs: int = 50,
+) -> list[str]:
+    """Return deterministic dotted-path differences between two JSON payloads."""
+    diffs: list[str] = []
+
+    def walk(exp: Any, act: Any, where: str) -> None:
+        if len(diffs) >= max_diffs:
+            return
+        label = where or "<root>"
+        if type(exp) is not type(act):
+            diffs.append(f"{label}: type {type(exp).__name__} != {type(act).__name__}")
+            return
+        if isinstance(exp, dict):
+            exp_keys = sorted(exp.keys())
+            act_keys = sorted(act.keys())
+            for key in exp_keys:
+                if key not in act:
+                    diffs.append(f"{where + '.' if where else ''}{key}: missing key")
+                else:
+                    walk(exp[key], act[key], f"{where + '.' if where else ''}{key}")
+            for key in act_keys:
+                if key not in exp:
+                    diffs.append(f"{where + '.' if where else ''}{key}: unexpected key")
+            return
+        if isinstance(exp, list):
+            if len(exp) != len(act):
+                diffs.append(f"{label}: length {len(exp)} != {len(act)}")
+            for i in range(min(len(exp), len(act))):
+                walk(exp[i], act[i], f"{label}[{i}]")
+            return
+        if exp != act:
+            exp_s = repr(exp)
+            act_s = repr(act)
+            if len(exp_s) > 120:
+                exp_s = exp_s[:117] + "..."
+            if len(act_s) > 120:
+                act_s = act_s[:117] + "..."
+            diffs.append(f"{label}: {exp_s} != {act_s}")
+
+    walk(expected, actual, path)
+    return diffs[:max_diffs]
+
+
+def check_saved_index(
+    index_path: Path,
+    repo_root: Path = REPO_ROOT,
+    config_path: Path = DEFAULT_CONFIG,
+    *,
+    max_diffs: int = 50,
+) -> dict[str, Any]:
+    """Compare a saved RAG index payload with a live build (read-only)."""
+    display = _display_path(index_path, repo_root)
+    result: dict[str, Any] = {
+        "check": "rag-index",
+        "passed": False,
+        "index": display,
+        "stats": {},
+        "mismatches": [],
+        "error": None,
+    }
+    try:
+        raw = Path(index_path).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        result["error"] = f"RAG index not found: {display}"
+        return result
+    except OSError as exc:
+        result["error"] = f"cannot read RAG index: {display}: {exc}"
+        return result
+    try:
+        saved = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        result["error"] = f"invalid RAG index JSON: {display}: {exc}"
+        return result
+    if not isinstance(saved, dict):
+        result["error"] = f"invalid RAG index JSON: {display}: expected JSON object"
+        return result
+    live_payload = build_index(repo_root, config_path).to_payload()
+    diffs = compare_payloads(live_payload, saved, max_diffs=max_diffs)
+    result["stats"] = live_payload["stats"]
+    result["mismatches"] = diffs
+    result["passed"] = not diffs
+    return result
+
+
 def _print_hits(hits: list[SearchHit]) -> None:
     if not hits:
         print("no results")
@@ -480,6 +576,9 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("stats", help="show corpus stats")
     s.add_argument("--json", action="store_true")
     s.add_argument("--index", type=Path, default=None)
+
+    c = sub.add_parser("check", help="check saved index.json against a live build")
+    c.add_argument("--index", type=Path, default=Path(__file__).resolve().parent / "index.json")
 
     args = parser.parse_args(argv)
     if args.command == "query":
@@ -518,6 +617,22 @@ def main(argv: list[str] | None = None) -> int:
                 f"vocabulary={stats['vocabulary']} avg_tokens={stats['avg_tokens']}"
             )
         return 0
+    if args.command == "check":
+        result = check_saved_index(args.index, repo_root=args.repo_root, config_path=args.config)
+        if result["passed"]:
+            stats = result["stats"]
+            print(
+                f"RAG INDEX CHECK OK index={result['index']} sources={stats['sources']} "
+                f"chunks={stats['chunks']} vocabulary={stats['vocabulary']}"
+            )
+            return 0
+        if result["error"]:
+            print(f"RAG INDEX CHECK FAIL: {result['error']}")
+            return 2
+        print(f"RAG INDEX CHECK FAIL index={result['index']} mismatches={len(result['mismatches'])}")
+        for diff in result["mismatches"]:
+            print(f" - {diff}")
+        return 1
     return 2
 
 

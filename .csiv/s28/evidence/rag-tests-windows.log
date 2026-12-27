@@ -1,0 +1,25 @@
+﻿python : test_build_save_load_roundtrip (__main__.TestRagCorpus.test_build_save_load_roundtrip) ... ok
+所在位置 行:1 字符: 462
++ ... TS=$LASTEXITCODE"; python agent/rag/tests/test_rag.py -v *>&1 | Tee-O ...
++                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_build_save...undtrip) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_corpus_stats (__main__.TestRagCorpus.test_corpus_stats) ... ok
+test_csiv_process_query (__main__.TestRagCorpus.test_csiv_process_query) ... ok
+test_h3_spherical_index_query (__main__.TestRagCorpus.test_h3_spherical_index_query) ... ok
+test_ourairports_query (__main__.TestRagCorpus.test_ourairports_query) ... ok
+test_postgis_connection_pool_query (__main__.TestRagCorpus.test_postgis_connection_pool_query) ... ok
+test_rag_index_check_missing_and_corrupt (__main__.TestRagCorpus.test_rag_index_check_missing_and_corrupt) ... ok
+test_rag_index_check_roundtrip_and_stale_detection (__main__.TestRagCorpus.test_rag_index_check_roundtrip_and_stale_det
+ection) ... ok
+test_search_empty_query_returns_empty (__main__.TestRagCorpus.test_search_empty_query_returns_empty) ... ok
+test_chunk_markdown_splits_heading_and_respects_max_chars (__main__.TestTokenizerAndChunking.test_chunk_markdown_splits
+_heading_and_respects_max_chars) ... ok
+test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams (__main__.TestTokenizerAndChunking.test_mixed_tokenizer_keeps_id
+entifiers_and_cjk_bigrams) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 3.527s
+
+OK

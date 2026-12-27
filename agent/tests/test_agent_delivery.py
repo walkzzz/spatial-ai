@@ -12,7 +12,7 @@ RAG_DIR = AGENT_DIR / "rag"
 if str(RAG_DIR) not in sys.path:
     sys.path.insert(0, str(RAG_DIR))
 
-from rag import build_index  # noqa: E402
+from rag import build_index, check_saved_index, compare_payloads  # noqa: E402
 
 
 def read_frontmatter(text: str) -> dict:
@@ -187,14 +187,33 @@ class TestAgentManifestAndKnowledge(unittest.TestCase):
         self.assertEqual([], validate_knowledge(AGENT_DIR))
 
     def test_rag_index_is_current(self):
-        live = build_index(REPO_ROOT)
         index_path = AGENT_DIR / "rag" / "index.json"
         self.assertTrue(index_path.is_file(), "agent/rag/index.json missing; run python agent/rag/rag.py build")
+        result = check_saved_index(index_path, repo_root=REPO_ROOT)
+        self.assertTrue(result["passed"], result)
+        self.assertEqual([], result["mismatches"])
         saved = json.loads(index_path.read_text(encoding="utf-8"))
         self.assertEqual(saved["repo_root"], ".")
-        self.assertEqual(saved["stats"]["chunks"], live.stats()["chunks"])
-        self.assertEqual(saved["stats"]["sources"], live.stats()["sources"])
-        self.assertEqual(len(saved["chunks"]), live.stats()["chunks"])
+        self.assertEqual(saved["stats"]["chunks"], result["stats"]["chunks"])
+
+    def test_negative_rag_index_stale_and_missing(self):
+        live_payload = build_index(REPO_ROOT).to_payload()
+        self.assertEqual([], compare_payloads(live_payload, build_index(REPO_ROOT).to_payload()))
+        stale = json.loads(json.dumps(live_payload))
+        stale["chunks"][0]["text"] = stale["chunks"][0]["text"] + "\nstale-negative-fixture"
+        diffs = compare_payloads(live_payload, stale)
+        self.assertTrue(any("chunks[0].text" in d for d in diffs), diffs)
+        with tempfile.TemporaryDirectory() as tmp:
+            index_path = Path(tmp) / "index.json"
+            index_path.write_text(json.dumps(stale, ensure_ascii=False), encoding="utf-8")
+            result = check_saved_index(index_path, repo_root=REPO_ROOT)
+            self.assertFalse(result["passed"])
+            self.assertTrue(any("chunks[0].text" in d for d in result["mismatches"]), result)
+            missing = Path(tmp) / "missing-index.json"
+            result = check_saved_index(missing, repo_root=REPO_ROOT)
+            self.assertFalse(result["passed"])
+            self.assertIn("RAG index not found", result["error"])
+            self.assertIn("missing-index.json", result["error"])
 
     def test_negative_missing_skill_frontmatter(self):
         tmp, root = _make_temp_repo()
@@ -399,9 +418,15 @@ class TestMcpServer(unittest.TestCase):
             {"jsonrpc": "2.0", "id": 8, "method": "resources/read", "params": {"uri": "spatialai://rules/rules.json"}},
             {"jsonrpc": "2.0", "id": 9, "method": "resources/read", "params": {"uri": "spatialai://ledger/value-ledger.json"}},
             {"jsonrpc": "2.0", "id": 10, "method": "resources/read", "params": {"uri": "spatialai://knowledge/manifest.json"}},
-            {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": {"uri": "spatialai://rules/unknown.txt"}},
-            {"jsonrpc": "2.0", "id": 12, "method": "resources/read", "params": {"uri": "spatialai://ledger/unknown.json"}},
-            {"jsonrpc": "2.0", "id": 13, "method": "tools/call", "params": {"name": "no_such_tool", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 11, "method": "resources/read", "params": {"uri": "spatialai://agent/manifest.json"}},
+            {"jsonrpc": "2.0", "id": 12, "method": "resources/read", "params": {"uri": "spatialai://agent/README.md"}},
+            {"jsonrpc": "2.0", "id": 13, "method": "resources/read", "params": {"uri": "spatialai://rag/config.json"}},
+            {"jsonrpc": "2.0", "id": 14, "method": "resources/read", "params": {"uri": "spatialai://rules/unknown.txt"}},
+            {"jsonrpc": "2.0", "id": 15, "method": "resources/read", "params": {"uri": "spatialai://ledger/unknown.json"}},
+            {"jsonrpc": "2.0", "id": 16, "method": "resources/read", "params": {"uri": "spatialai://agent/unknown.json"}},
+            {"jsonrpc": "2.0", "id": 17, "method": "resources/read", "params": {"uri": "spatialai://rag/unknown.json"}},
+            {"jsonrpc": "2.0", "id": 18, "method": "tools/call", "params": {"name": "check_rag_index", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 19, "method": "tools/call", "params": {"name": "no_such_tool", "arguments": {}}},
         ]
         payload = "\n".join(json.dumps(m, ensure_ascii=False) for m in messages) + "\n"
         proc = subprocess.run(
@@ -419,12 +444,13 @@ class TestMcpServer(unittest.TestCase):
             if line.strip():
                 obj = json.loads(line)
                 responses[obj.get("id")] = obj
-        self.assertEqual(len(responses), 13, proc.stdout)
+        self.assertEqual(len(responses), 19, proc.stdout)
 
         tools = {t["name"] for t in responses[2]["result"]["tools"]}
-        self.assertEqual(len(tools), 10)
+        self.assertEqual(len(tools), 11)
         self.assertIn("get_value_ledger", tools)
         self.assertIn("run_doc_audit", tools)
+        self.assertIn("check_rag_index", tools)
 
         ledger_all = responses[3]["result"]
         self.assertFalse(ledger_all["isError"])
@@ -452,7 +478,7 @@ class TestMcpServer(unittest.TestCase):
         audit_data = json.loads(audit["content"][0]["text"])
         self.assertTrue(audit_data["passed"], audit_data)
         self.assertEqual(audit_data["returncode"], 0)
-        self.assertIn("S27 DOC AUDIT OK", audit_data["output_tail"])
+        self.assertIn("S28 DOC AUDIT OK", audit_data["output_tail"])
 
         uris = {r["uri"] for r in responses[7]["result"]["resources"]}
         for uri in [
@@ -460,6 +486,9 @@ class TestMcpServer(unittest.TestCase):
             "spatialai://rules/README.md",
             "spatialai://rules/rules.json",
             "spatialai://ledger/value-ledger.json",
+            "spatialai://agent/manifest.json",
+            "spatialai://agent/README.md",
+            "spatialai://rag/config.json",
         ]:
             self.assertIn(uri, uris)
 
@@ -475,9 +504,173 @@ class TestMcpServer(unittest.TestCase):
         self.assertGreaterEqual(len(kb_manifest["documents"]), 6)
         self.assertEqual(responses[10]["result"]["contents"][0]["mimeType"], "application/json")
 
-        self.assertEqual(responses[11]["error"]["code"], -32602)
-        self.assertEqual(responses[12]["error"]["code"], -32602)
-        self.assertEqual(responses[13]["error"]["code"], -32602)
+        agent_manifest = json.loads(responses[11]["result"]["contents"][0]["text"])
+        self.assertEqual(agent_manifest["task_id"], "S28-AGENT-CI-AND-RAG-HARDENING")
+        self.assertEqual(agent_manifest["version"], "1.2.0")
+        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.2.0")
+        self.assertEqual(responses[11]["result"]["contents"][0]["mimeType"], "application/json")
+
+        agent_readme = responses[12]["result"]["contents"][0]["text"]
+        self.assertIn("SpatialAI Agent", agent_readme)
+        self.assertEqual(responses[12]["result"]["contents"][0]["mimeType"], "text/markdown")
+
+        rag_config = json.loads(responses[13]["result"]["contents"][0]["text"])
+        self.assertIn("bm25", rag_config)
+        self.assertEqual(responses[13]["result"]["contents"][0]["mimeType"], "application/json")
+
+        for rid in (14, 15, 16, 17, 19):
+            self.assertEqual(responses[rid]["error"]["code"], -32602, responses[rid])
+
+        rag_check = responses[18]["result"]
+        self.assertFalse(rag_check["isError"], rag_check)
+        rag_check_data = json.loads(rag_check["content"][0]["text"])
+        self.assertEqual(rag_check_data["check"], "rag-index")
+        self.assertTrue(rag_check_data["passed"], rag_check_data)
+        self.assertEqual([], rag_check_data["mismatches"])
+        self.assertGreater(rag_check_data["stats"]["chunks"], 0)
+
+    def test_negative_mcp_invalid_params_and_prompts(self):
+        server = AGENT_DIR / "mcp" / "server.py"
+        messages = [
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}},
+            },
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": []},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/list", "params": []},
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": []},
+            },
+            {"jsonrpc": "2.0", "id": 5, "method": "resources/read", "params": {"uri": 123}},
+            {"jsonrpc": "2.0", "id": 6, "method": "resources/read", "params": {}},
+            {"jsonrpc": "2.0", "id": 7, "method": "resources/read", "params": {"uri": "spatialai://rag/../config.json"}},
+            {"jsonrpc": "2.0", "id": 8, "method": "resources/read", "params": {"uri": "spatialai://agent/unknown.json"}},
+            {"jsonrpc": "2.0", "id": 9, "method": "prompts/get", "params": {"name": "no_such_prompt", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 10, "method": "prompts/get", "params": {"name": "project-onboarding", "arguments": []}},
+            {
+                "jsonrpc": "2.0",
+                "id": 11,
+                "method": "tools/call",
+                "params": {"name": "get_document", "arguments": {"path": "/etc/passwd"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 12,
+                "method": "tools/call",
+                "params": {"name": "get_skill", "arguments": {"name": "../spatial-ai"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 13,
+                "method": "tools/call",
+                "params": {"name": "get_value_ledger", "arguments": {"seam": ""}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 14,
+                "method": "tools/call",
+                "params": {"name": "run_project_check", "arguments": {"check": "bogus"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 15,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": {"query": ""}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 16,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": {"query": "x", "top_k": "abc"}},
+            },
+        ]
+        payload = "\n".join(json.dumps(m, ensure_ascii=False) for m in messages) + "\n"
+        proc = subprocess.run(
+            [sys.executable, str(server)],
+            input=payload,
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            timeout=90,
+            cwd=str(REPO_ROOT),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        responses = {}
+        for line in proc.stdout.splitlines():
+            if line.strip():
+                obj = json.loads(line)
+                responses[obj.get("id")] = obj
+        self.assertEqual(len(responses), 16, proc.stdout)
+
+        for rid in range(2, 11):
+            self.assertEqual(responses[rid]["error"]["code"], -32602, responses[rid])
+        for rid in range(11, 17):
+            result = responses[rid]["result"]
+            self.assertTrue(result["isError"], (rid, result))
+
+    def test_mcp_agent_rag_resources_and_rag_check(self):
+        server = AGENT_DIR / "mcp" / "server.py"
+        messages = [
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}},
+            },
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "check_rag_index", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 3, "method": "resources/read", "params": {"uri": "spatialai://agent/manifest.json"}},
+            {"jsonrpc": "2.0", "id": 4, "method": "resources/read", "params": {"uri": "spatialai://agent/README.md"}},
+            {"jsonrpc": "2.0", "id": 5, "method": "resources/read", "params": {"uri": "spatialai://rag/config.json"}},
+            {"jsonrpc": "2.0", "id": 6, "method": "resources/read", "params": {"uri": "spatialai://agent/missing.json"}},
+            {"jsonrpc": "2.0", "id": 7, "method": "prompts/get", "params": {"name": "project-onboarding"}},
+        ]
+        payload = "\n".join(json.dumps(m, ensure_ascii=False) for m in messages) + "\n"
+        proc = subprocess.run(
+            [sys.executable, str(server)],
+            input=payload,
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            timeout=90,
+            cwd=str(REPO_ROOT),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        responses = {}
+        for line in proc.stdout.splitlines():
+            if line.strip():
+                obj = json.loads(line)
+                responses[obj.get("id")] = obj
+        self.assertEqual(len(responses), 7, proc.stdout)
+
+        rag_check = responses[2]["result"]
+        self.assertFalse(rag_check["isError"], rag_check)
+        rag_data = json.loads(rag_check["content"][0]["text"])
+        self.assertEqual(rag_data["check"], "rag-index")
+        self.assertTrue(rag_data["passed"], rag_data)
+        self.assertGreater(rag_data["stats"]["chunks"], 0)
+
+        manifest = json.loads(responses[3]["result"]["contents"][0]["text"])
+        self.assertEqual(manifest["task_id"], "S28-AGENT-CI-AND-RAG-HARDENING")
+        self.assertEqual(manifest["version"], "1.2.0")
+        self.assertEqual(responses[3]["result"]["contents"][0]["mimeType"], "application/json")
+
+        readme = responses[4]["result"]["contents"][0]
+        self.assertEqual(readme["mimeType"], "text/markdown")
+        self.assertIn("SpatialAI Agent", readme["text"])
+
+        config_text = responses[5]["result"]["contents"][0]
+        self.assertEqual(config_text["mimeType"], "application/json")
+        config = json.loads(config_text["text"])
+        self.assertIn("bm25", config)
+
+        self.assertEqual(responses[6]["error"]["code"], -32602)
+        prompt_text = responses[7]["result"]["messages"][0]["content"]["text"]
+        self.assertIn("SpatialAI", prompt_text)
 
     def _tools(self):
         return [
@@ -491,6 +684,7 @@ class TestMcpServer(unittest.TestCase):
             "run_project_check",
             "get_value_ledger",
             "run_doc_audit",
+            "check_rag_index",
         ]
 
 

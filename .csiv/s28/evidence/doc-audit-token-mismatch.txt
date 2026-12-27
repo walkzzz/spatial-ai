@@ -1,0 +1,1 @@
+python .csiv/s28/doc_audit.py 首跑 rc=1：rag.py 动态生成 "[{i}]" 路径而审计断言字面 chunks[；overview §4.30 标题缺任务号 S28-AGENT-CI-AND-RAG-HARDENING；Cursor 规则缺字面 S28。将审计断言改为 "[{i}]"，标题补任务号，Cursor 句子补 (S28 freshness gate)/(S28 doc audit)。

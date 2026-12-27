@@ -66,12 +66,14 @@ python scripts/value_dashboard.py --check
 
 ## CI（`.github/workflows/ci.yml`）
 
-当前 12 个作业，覆盖：GCC/Clang 零依赖构建与测试、clang-format、覆盖率与健康度、
+当前 **12 个作业定义**（`build-and-test` matrix 展开为 2 个运行作业，共 **13 个运行作业**），覆盖：GCC/Clang 零依赖构建与测试、clang-format、Agent 交付包独立检查（`agent-delivery`）、覆盖率与健康度、
 Ceres/GTSAM/H3/R*-tree 可选后端、PostGIS 真库（PostgreSQL 16 + PostGIS 3.4 服务容器）、
 结构化 latent、VLA/VLN、3DGS PLY 等。关键门禁包括：
 
 - `SPATIALAI_WARNINGS_AS_ERRORS=ON`；
 - 测试全部通过（JUnit 报告）；
+- `agent-delivery` 独立作业：RAG `build`/`check`、交付测试 14 项、RAG 测试 11 项、`S28 DOC AUDIT OK`；
+- `format` 作业只执行 clang-format（Agent 检查已迁出，便于区分失败归因）；
 - OurAirports 公开基准在两个后端作业中运行并上传 `ourairports-benchmark.txt`；
 - 可选后端作业允许发现失败但显式后端测试与基准判据必须通过；
 - macOS 验证独立在工作流 `macos.yml`（手动 + 周调度），避免托管 runner 排队取消。

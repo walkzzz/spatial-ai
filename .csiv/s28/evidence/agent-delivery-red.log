@@ -1,0 +1,11 @@
+﻿python : Traceback (most recent call last):
+所在位置 行:1 字符: 137
++ ... STEXITCODE; python agent\tests\test_agent_delivery.py -v *> .csiv\s28 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 15, in <module>
+    from rag import build_index, check_saved_index, compare_payloads  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ImportError: cannot import name 'check_saved_index' from 'rag' (D:\forWorkbuddy\spatial-ai\agent\rag\rag.py)

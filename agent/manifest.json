@@ -1,9 +1,9 @@
 {
   "name": "spatial-ai-agent",
-  "version": "1.1.0",
-  "task_id": "S27-AGENT-TOOLS-AND-NEGATIVE-GATES",
+  "version": "1.2.0",
+  "task_id": "S28-AGENT-CI-AND-RAG-HARDENING",
   "date": "2026-12-27",
-  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S27 增强只读工具、结构化 Resources 与负向门禁）。",
+  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S28 独立 agent-delivery CI 作业、check_rag_index 只读工具、RAG check 门禁、agent/rag 结构化 Resources 与参数加固）。",
   "entrypoints": {
     "mcp_server": "agent/mcp/server.py",
     "rag_cli": "agent/rag/rag.py",
@@ -22,7 +22,7 @@
     "transport": "stdio",
     "protocol": "json-rpc-2.0",
     "server_name": "spatial-ai-agent",
-    "server_version": "1.1.0",
+    "server_version": "1.2.0",
     "tools": [
       "search_knowledge",
       "get_document",
@@ -33,7 +33,8 @@
       "git_status",
       "run_project_check",
       "get_value_ledger",
-      "run_doc_audit"
+      "run_doc_audit",
+      "check_rag_index"
     ],
     "resources": [
       "spatialai://knowledge/<file>",
@@ -41,7 +42,10 @@
       "spatialai://skill/<name>",
       "spatialai://rules/README.md",
       "spatialai://rules/rules.json",
-      "spatialai://ledger/value-ledger.json"
+      "spatialai://ledger/value-ledger.json",
+      "spatialai://agent/manifest.json",
+      "spatialai://agent/README.md",
+      "spatialai://rag/config.json"
     ],
     "prompts": [
       "project-onboarding",
@@ -97,8 +101,9 @@
   "validation": {
     "agent_tests": "python agent/tests/test_agent_delivery.py",
     "rag_build": "python agent/rag/rag.py build",
+    "rag_check": "python agent/rag/rag.py check",
     "rag_stats": "python agent/rag/rag.py stats",
-    "doc_audit": "python .csiv/s27/doc_audit.py",
+    "doc_audit": "python .csiv/s28/doc_audit.py",
     "mcp_smoke": "python agent/tests/test_agent_delivery.py -v"
   }
 }

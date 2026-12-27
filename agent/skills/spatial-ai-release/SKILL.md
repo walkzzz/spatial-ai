@@ -41,7 +41,7 @@ description: SpatialAI 的受控工程收口与发布 Skill。用于按 CSIV 流
    - 先 `git status --short`，只显式 `git add <本次文件>`，禁止 `git add -A`。
    - PowerShell 执行 `git commit` / `git push origin main`（WSL 直接 push 在本环境可能挂起）。
    - 用 `gh run view <id> --json ...` 与 `gh run download <id> -n <artifact>` 收集证据；
-     记录两条连续 12/12 jobs success 的 run id、artifact 抽取与 token 校验。
+     记录两条连续 13/13 jobs success 的 run id、artifact 抽取与 token 校验。
    - 回填 `.csiv/state.json`、执行报告 CI 段与设计过程 `RELEASE` 条目，再提交收口。
 7. **交付**
    - 用 `present_files` 交付最终报告/执行报告/过程概要等文档；确认工作树没有本次遗漏文件。
@@ -54,7 +54,9 @@ description: SpatialAI 的受控工程收口与发布 Skill。用于按 CSIV 流
 - `度量.py` 缺少 c/d/e/τ/tfb/f 时输出 `status=insufficient-data`、`H=null`，rc=3 是预期口径。
 - 设计过程台账只改 `.csiv/设计过程.jsonl`（单一持有），渲染用
   `设计过程.py <root> --render --out .csiv/设计过程.md`，不要手改 md 作为事实源。
-- CI 当前 12 个作业；改动 GitHub workflow 后核对作业数与断言行，避免破坏
+- CI 当前 12 个作业定义（`build-and-test` matrix 展开为 13 个运行作业），其中
+  `agent-delivery` 独立执行 RAG build/check、交付/RAG 测试与 S28 文档审计，`format`
+  只做 clang-format；改动 GitHub workflow 后核对作业数与断言行，避免破坏
   `ourairports-benchmark.txt` artifact 的上传/提取。
 - 若不涉及 Git/CI，至少在交付前运行：`python agent/tests/test_agent_delivery.py`、
-  `python agent/rag/rag.py build` 与相关 C++ 测试。
+  `python agent/rag/rag.py build`、`python agent/rag/rag.py check` 与相关 C++ 测试。

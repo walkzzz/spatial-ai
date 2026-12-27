@@ -24,6 +24,7 @@ cmake --preset ci && cmake --build --preset ci -j && ctest --preset ci
 
 # Agent 交付包自检
 python agent/tests/test_agent_delivery.py
+python agent/rag/rag.py check
 python agent/rag/rag.py query "PostGIS 连接池 临时表隔离" --top-k 5
 ```
 
@@ -35,10 +36,11 @@ python agent/rag/rag.py query "PostGIS 连接池 临时表隔离" --top-k 5
 4. 不擅自扩大能力宣称、提升成熟度等级或修改版本号。
 5. 不 vendor 大数据集；公开数据用固定 commit/SHA-256 脚本拉取。
 6. 只提交本次任务相关文件；该仓库历史未跟踪文件较多，禁止 `git add -A`。
-7. 修改文档后运行对应审计（如 `.csiv/s27/doc_audit.py`、`scripts/value_dashboard.py --check`）。
+7. 修改文档后运行对应审计（如 `.csiv/s28/doc_audit.py`、`scripts/value_dashboard.py --check`）。
 8. 收口需有真实命令、退出码/摘要与证据；不把未采集指标填 0。
 9. Agent 资产修改后运行 `python agent/tests/test_agent_delivery.py`、
-   `python agent/rag/rag.py build` 与 `python .csiv/s27/doc_audit.py`（刷新 `agent/rag/index.json`）。
+   `python agent/rag/rag.py build`、`python agent/rag/rag.py check` 与
+   `python .csiv/s28/doc_audit.py`（刷新 `agent/rag/index.json`）。
 
 ## Agent 资产地图
 

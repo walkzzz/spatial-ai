@@ -1,0 +1,1 @@
+sync_publish.py --mode auto 返回 same-version-different-content：主 Skill 目录残留 1.48.0 运行时文件 （.csiv/待补字段.json、scripts/测试与证据/结果.json），本地 124 文件 vs 远端回执 122 文件。将两个旧文件移至 E:\Temp\System\csiv_stale_1.48.0\ 后，--mode check 恢复 status=up-to-date 1.50.1；WSL 项目副本 doctor.sh 输出 DOCTOR PASS。

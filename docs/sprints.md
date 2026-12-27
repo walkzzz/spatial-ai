@@ -511,6 +511,13 @@
 - **结果摘要**：Agent 交付包从「可读可查」增强到「可查价值台账 + 可跑文档门禁 + 负向资产有测试钉住」；MCP 仍只读/固定白名单执行，RAG 仍为离线 BM25，不新增第三方依赖。
 - **Θ 修订**：确立「MCP 新增工具必须固定路径/固定脚本且不接受用户命令、未知 key 返回 isError、未知资源返回 -32602；Agent 资产负向测试只在临时副本突变且校验器必须点名失败项；Agent manifest 与 MCP 实现/测试/文档四处同步」口径。
 
+### S28（2026-12-27，S28-AGENT-CI-AND-RAG-HARDENING）
+- **上游信号**：S27 后续候选明确列出「Agent 检查扩展到独立 CI job」「负向测试扩展到 RAG/资源/MCP 参数错误」「更多结构化资源」；用户要求继续按 CSIV 无阻塞推进下一 Sprint。
+- **Delivery**：`.github/workflows/ci.yml` 新增独立 `agent-delivery` 作业（checkout + setup-python 3.12：RAG `build --out /tmp/rag-index.json`、RAG `check`、交付测试 14 项、RAG 测试 11 项、`S28 DOC AUDIT OK`），`format` 作业仅保留 clang-format（12 个 job 定义 / matrix 展开 13 个运行 job）✅；`agent/rag/rag.py` 新增 `compare_payloads`/`check_saved_index`/`check` 子命令（一致退 0 `RAG INDEX CHECK OK`、陈旧退 1 点名差异字段、缺失/损坏退 2）✅；`agent/mcp/server.py` 升级 1.2.0，新增只读 `check_rag_index` 工具、`spatialai://agent/manifest.json`/`agent/README.md`/`rag/config.json` Resources，非对象 `params`/`arguments`/`uri` 与非法资源/提示词返回 `-32602` ✅；交付测试 14 项、RAG 11 项、负向证明 6 类 ✅；`agent/manifest.json` 同步 S28/1.2.0/11 tools/9 资源模式；更新 Agent README/KB 03/05/06/Skills/AGENTS/Cursor 与报告/overview/roadmap/README/README.zh/CHANGELOG；不改 C++ 源码/测试/基准，不引入第三方依赖，不 vendor 数据，不做版本 bump，`ISpatialIndex` 维持 L2 ✅。
+- **DoD**：RAG 11/11（Windows/WSL）✅、交付 14/14（Windows/WSL）✅、负向证明 6 类点名失败 `NEGATIVE_PROOF_OVERALL=0` ✅、`RAG INDEX CHECK OK` ✅、`S28 DOC AUDIT OK` ✅、CI 配置 12 定义/13 运行 job 且 `agent-delivery` 含 build/check/tests/audit、`format` 仅 clang-format ✅、既有 `spatialai_tests` 159 test(s), 0 failure(s) ✅、设计过程 42 条（S28 6 条）check/render rc=0、问题 strict 关闭、度量 `insufficient-data` 不填 0、自我迭代仅提案；远程 CI 两绿回填 ✅。
+- **结果摘要**：Agent 交付检查与 C++ 格式检查在 CI 中独立归因；RAG 索引新鲜度具备可独立复跑的 CLI 与 MCP 只读工具；MCP 参数边界显式返回 `-32602`，负向测试覆盖 RAG 索引陈旧/缺失、MCP 非法参数与越权资源。
+- **Θ 修订**：确立「Agent 检查使用独立 `agent-delivery` CI 作业，不混入 clang-format；RAG 索引检查函数在 `rag.py` 单一持有，CLI/MCP/交付测试共用；MCP 协议入参类型错误返回 `-32602`、工具级非法参数返回 `isError`；负向测试只操作临时副本/内存夹具并必须点名坏项」口径。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。

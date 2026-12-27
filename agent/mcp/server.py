@@ -28,10 +28,10 @@ RAG_DIR = AGENT_ROOT / "rag"
 if str(RAG_DIR) not in sys.path:
     sys.path.insert(0, str(RAG_DIR))
 
-from rag import KnowledgeIndex, build_index  # noqa: E402
+from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.1.0"
+SERVER_VERSION = "1.2.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -144,7 +144,12 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S27 documentation/manifest audit script (.csiv/s27/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S28 documentation/manifest audit script (.csiv/s28/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "check_rag_index",
+        "description": "Check the saved agent/rag/index.json against a live offline BM25 build and report field-level mismatches without writing files.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
 ]
@@ -337,6 +342,30 @@ def _knowledge_resources() -> list[dict[str, Any]]:
             "mimeType": "application/json",
         }
     )
+    resources.append(
+        {
+            "uri": "spatialai://agent/manifest.json",
+            "name": "Agent delivery manifest",
+            "description": "Structured manifest for MCP tools, skills, RAG, rules and knowledge",
+            "mimeType": "application/json",
+        }
+    )
+    resources.append(
+        {
+            "uri": "spatialai://agent/README.md",
+            "name": "Agent delivery README",
+            "description": "Agent delivery package usage and component guide",
+            "mimeType": "text/markdown",
+        }
+    )
+    resources.append(
+        {
+            "uri": "spatialai://rag/config.json",
+            "name": "RAG configuration",
+            "description": "Offline BM25 RAG corpus sources, weights and chunking parameters",
+            "mimeType": "application/json",
+        }
+    )
     return resources
 
 
@@ -345,6 +374,8 @@ def _resource_mime(name: str) -> str:
 
 
 def _resource_read(uri: str) -> dict[str, Any]:
+    if not isinstance(uri, str) or not uri.strip():
+        raise ValueError("resource uri must be a non-empty string")
     parsed = urlparse(uri)
     if parsed.scheme != "spatialai":
         raise ValueError(f"unsupported resource URI: {uri}")
@@ -368,6 +399,16 @@ def _resource_read(uri: str) -> dict[str, Any]:
         if name != "value-ledger.json":
             raise ValueError("invalid ledger resource name")
         path = REPO_ROOT / "docs" / name
+    elif parsed.netloc == "agent":
+        name = parsed.path.lstrip("/")
+        if name not in {"manifest.json", "README.md"}:
+            raise ValueError("invalid agent resource name")
+        path = AGENT_ROOT / name
+    elif parsed.netloc == "rag":
+        name = parsed.path.lstrip("/")
+        if name != "config.json":
+            raise ValueError("invalid rag resource name")
+        path = AGENT_ROOT / "rag" / name
     else:
         raise ValueError(f"unsupported resource namespace: {parsed.netloc}")
     if not path.is_file():
@@ -558,7 +599,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s27" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s28" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]
@@ -584,6 +625,10 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
             },
             is_error=proc.returncode != 0,
         )
+
+    if name == "check_rag_index":
+        result = check_saved_index(AGENT_ROOT / "rag" / "index.json", repo_root=REPO_ROOT)
+        return _tool_result(result, is_error=not result["passed"])
 
     if name == "run_project_check":
         check = args.get("check", "")
@@ -632,7 +677,9 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
 def handle_request(message: dict[str, Any]) -> dict[str, Any] | None:
     msg_id = message.get("id")
     method = message.get("method")
-    params = message.get("params") or {}
+    params = message.get("params")
+    if params is None:
+        params = {}
 
     # notifications (no id) get no response
     if msg_id is None:
@@ -643,6 +690,9 @@ def handle_request(message: dict[str, Any]) -> dict[str, Any] | None:
 
     def err(code: int, text: str) -> dict[str, Any]:
         return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": text}}
+
+    if not isinstance(params, dict):
+        return err(-32602, "params must be an object")
 
     if method == "initialize":
         protocol = params.get("protocolVersion") or DEFAULT_PROTOCOL_VERSION
@@ -668,7 +718,11 @@ def handle_request(message: dict[str, Any]) -> dict[str, Any] | None:
         return ok({"tools": TOOLS})
     if method == "tools/call":
         name = params.get("name", "")
-        arguments = params.get("arguments") or {}
+        arguments = params.get("arguments")
+        if arguments is None:
+            arguments = {}
+        if not isinstance(arguments, dict):
+            return err(-32602, "arguments must be an object")
         if name not in {tool["name"] for tool in TOOLS}:
             return err(-32602, f"unknown tool: {name}")
         try:
@@ -681,7 +735,9 @@ def handle_request(message: dict[str, Any]) -> dict[str, Any] | None:
     if method == "resources/templates/list":
         return ok({"resourceTemplates": []})
     if method == "resources/read":
-        uri = params.get("uri", "")
+        uri = params.get("uri")
+        if not isinstance(uri, str) or not uri.strip():
+            return err(-32602, "uri must be a non-empty string")
         try:
             return ok(_resource_read(uri))
         except (ValueError, FileNotFoundError, OSError) as exc:
@@ -690,7 +746,11 @@ def handle_request(message: dict[str, Any]) -> dict[str, Any] | None:
         return ok({"prompts": PROMPTS})
     if method == "prompts/get":
         name = params.get("name", "")
-        prompt_args = params.get("arguments") or {}
+        prompt_args = params.get("arguments")
+        if prompt_args is None:
+            prompt_args = {}
+        if not isinstance(prompt_args, dict):
+            return err(-32602, "prompt arguments must be an object")
         if name == "project-onboarding":
             text = (
                 "You are working in the SpatialAI C++17 repository. First call "

@@ -12,7 +12,7 @@
 | Rules | `agent/rules/README.md` + `rules.json` | 完整规则目录与机器可读清单 |
 | 根入口 | `AGENTS.md` | 根级 Agent 指令 |
 | Cursor 入口 | `.cursor/rules/spatial-ai.mdc` | Cursor alwaysApply 规则 |
-| 测试 | `agent/tests/test_agent_delivery.py` | 11 项自检：RAG、MCP 协议/资源、Skills/Rules/KB 与负向突变 |
+| 测试 | `agent/tests/test_agent_delivery.py` | 14 项自检：RAG、MCP 协议/资源/参数错误、Skills/Rules/KB 与负向突变 |
 
 ## MCP 启动与配置
 
@@ -48,15 +48,19 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `run_project_check(check, build_dir="build")`：运行白名单检查（`agent-tests` 或 `ctest`）。
 - `get_value_ledger(seam=None)`：读取 `docs/value-ledger.json`，返回接缝等级、判据登记、
   实测摘要、缺口与下一步；传 `seam` 时只返回匹配接缝，未知接缝返回 `isError`。
-- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s27/doc_audit.py`，返回 `returncode` /
+- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s28/doc_audit.py`，返回 `returncode` /
   `passed` / `output_tail`；不接受用户命令或路径参数。
+- `check_rag_index()`：将已保存 `agent/rag/index.json` 与实时离线 BM25 构建逐字段比较，
+  只读返回 `{check:"rag-index", passed, stats, mismatches, error}`；索引缺失/损坏返回 `isError`。
 
 ### MCP Resources / Prompts
 
 - Resources：`spatialai://knowledge/<file>`、`spatialai://knowledge/manifest.json`、
   `spatialai://skill/<name>`、`spatialai://rules/README.md`、
-  `spatialai://rules/rules.json`、`spatialai://ledger/value-ledger.json`。
-  未知资源名返回 JSON-RPC `-32602`。
+  `spatialai://rules/rules.json`、`spatialai://ledger/value-ledger.json`、
+  `spatialai://agent/manifest.json`、`spatialai://agent/README.md`、
+  `spatialai://rag/config.json`。
+  未知资源、非法 URI/参数类型与越权路径返回 JSON-RPC `-32602`；工具级非法参数返回 `isError`。
 - Prompts：`project-onboarding`、`gis-change-checklist`。
 
 ## RAG 使用
@@ -66,12 +70,14 @@ python agent/rag/rag.py stats
 python agent/rag/rag.py query "PostGIS 连接池 临时表隔离" --top-k 5
 python agent/rag/rag.py query "OurAirports airports.csv" --top-k 3 --json
 python agent/rag/rag.py build
+python agent/rag/rag.py check
 ```
 
 RAG 默认语料：`agent/knowledge/*.md`、`agent/skills/*/SKILL.md`、
 `agent/rules/*.md`、`docs/*.md` 与根级 `README.md` / `CHANGELOG.md` /
 `CONTRIBUTING.md` / `AGENTS.md`。默认实时构建（无需外部服务）；`build` 生成
-`agent/rag/index.json` 供检查或加载。
+`agent/rag/index.json` 供检查或加载；`check` 将该索引与实时构建逐字段比较
+（一致退 0、陈旧退 1 并点名差异字段、缺失/损坏退 2）。
 
 检索实现：Markdown 标题分节 + 段落切块 + BM25（k1=1.5, b=0.75）+ 标题/路径/短语加权。
 ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文混合查询。它是确定性离线
@@ -84,8 +90,11 @@ ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文�
 - Agent 启动时先读取 `AGENTS.md` 与 `agent/rules/README.md`；Cursor 自动加载
   `.cursor/rules/spatial-ai.mdc`。
 - Agent 资产修改后运行 `python agent/tests/test_agent_delivery.py`、刷新 RAG 索引
-  `python agent/rag/rag.py build`，并运行 `python .csiv/s27/doc_audit.py`；负向测试通过
-  临时副本突变 Skills/Rules/知识库/Manifest 断言校验器点名失败，不修改真实资产。
+  `python agent/rag/rag.py build`、再运行 `python agent/rag/rag.py check` 与
+  `python .csiv/s28/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
+  RAG 索引陈旧/缺失与 MCP 非法参数/越权资源断言校验器点名失败，不修改真实资产。
+- CI 的 `agent-delivery` 独立作业执行 RAG build/check、交付测试 14 项、RAG 测试 11 项与
+  `S28 DOC AUDIT OK`；`format` 作业只做 clang-format。
 
 ## 常见问题
 
