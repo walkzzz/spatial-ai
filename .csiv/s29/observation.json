@@ -1,0 +1,6 @@
+{
+  "sprint": "S29-AGENT-BENCHMARK-SUMMARY",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s29/evidence/benchmark-tests-wsl.log 5/5; agent-delivery-wsl.log 15/15; rag-tests-wsl.log 11/11; negative-proof.log 7/7 NEGATIVE_PROOF_OVERALL=0; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s); verify.log VERIFY_S29_OVERALL=0",
+  "notes": "S29 仅汇总既有公开基准证据与 Agent/MCP 工具，不新增数据集或重跑基准；Agent 工具调用量/检索命中率/diff coverage/escape rate/feedback minutes/flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}
