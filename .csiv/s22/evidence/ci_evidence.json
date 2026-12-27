@@ -1,6 +1,6 @@
 {
-  "status": "one-green-recorded",
-  "two_green": false,
+  "status": "two-consecutive-green",
+  "two_green": true,
   "runs": [
     {
       "run_id": "52041802435",
@@ -13,7 +13,19 @@
       "summary": ".csiv/s22/evidence/ci-jobs-summary.txt",
       "benchmark_extract": ".csiv/s22/evidence/ci-geography-persistent-benchmark-extract.txt",
       "note": "postgis-backend geography persistent benchmark step passed; CI sphere build 1881.42331 ms / reopen 10.890328 ms / P50 0.6869, 4.3893, 0.4400, 0.3665 ms; spheroid build 1861.08137 ms / reopen 10.629413 ms / P50 1.1886, 11.4587, 0.4335, 0.6900 ms; geography_persistent_available=1 geography_spheroid_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok"
+    },
+    {
+      "run_id": "52042329642",
+      "head": "5fd9ee409ce9f553eb314fe323e825a254ad67d2",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs_total": 12,
+      "jobs_success": 12,
+      "artifact": "postgis-geography-persistent-benchmark.txt",
+      "summary": ".csiv/s22/evidence/ci-jobs-summary-2.txt",
+      "benchmark_extract": ".csiv/s22/evidence/ci-geography-persistent-benchmark-extract-2.txt",
+      "note": "postgis-backend geography persistent benchmark step passed; CI sphere build 1883.889084 ms / reopen 10.616448 ms / P50 0.7022, 4.3348, 0.4461, 0.3797 ms; spheroid build 1868.001595 ms / reopen 10.394261 ms / P50 1.1599, 11.7538, 0.4331, 0.6664 ms; geography_persistent_available=1 geography_spheroid_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok"
     }
   ],
-  "note": "run 52041802435 (a08cf0c) 12/12 jobs success; postgis-geography-persistent-benchmark.txt artifact uploaded."
+  "note": "consecutive runs 52041802435 (a08cf0c) and 52042329642 (5fd9ee4) both 12/12 jobs success; postgis-geography-persistent-benchmark.txt artifact uploaded in both."
 }
