@@ -1,7 +1,7 @@
-python.exe : test_knowledge_manifest_matches_files (__main__.TestAgentManifestAndKnowledge.test_knowledge_manifest_matc
+﻿python.exe : test_knowledge_manifest_matches_files (__main__.TestAgentManifestAndKnowledge.test_knowledge_manifest_matc
 hes_files) ... ok
-所在位置 行:1 字符: 164
-+ ... lse); $a = (& python agent\tests\test_agent_delivery.py -v 2>&1 | Out ...
+所在位置 行:1 字符: 44
++ ... patial-ai'; & python agent\tests\test_agent_delivery.py -v *>&1 | Out ...
 +                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
     + CategoryInfo          : NotSpecified: (test_knowledge_...s_files) ... ok:String) [], RemoteException
     + FullyQualifiedErrorId : NativeCommandError
@@ -13,6 +13,6 @@ test_skills_frontmatter_and_names (__main__.TestAgentManifestAndKnowledge.test_s
 test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... ok
 
 ----------------------------------------------------------------------
-Ran 6 tests in 0.666s
+Ran 6 tests in 0.622s
 
 OK

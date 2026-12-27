@@ -2,7 +2,7 @@ import argparse
 import json
 from pathlib import Path
 
-ROOT = Path('/mnt/d/forWorkbuddy/spatial-ai')
+ROOT = Path(__file__).resolve().parents[2]
 state_path = ROOT / '.csiv/state.json'
 old = {}
 if state_path.exists():
@@ -40,7 +40,10 @@ state = {
         'rag_tests_windows': '9/9 OK',
         'agent_tests_wsl': '6/6 OK',
         'rag_tests_wsl': '9/9 OK',
-        'rag_stats': 'sources=49 chunks=1011 vocabulary=19764',
+        'rag_stats': ', '.join(
+            f'{k}={v}'
+            for k, v in json.loads((ROOT / 'agent/rag/index.json').read_text(encoding='utf-8'))['stats'].items()
+        ),
         'doc_audit': 'S26 DOC AUDIT OK',
         'ci_config': '11 workflow job definitions / 12 runtime jobs; format job runs agent delivery and rag tests',
         'cpp_baseline': 'ctest 1/1 target; spatialai_tests 159 test(s), 0 failure(s)',

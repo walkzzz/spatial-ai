@@ -17,7 +17,7 @@
 | MCP Resources | 同上 | `spatialai://knowledge/<file>`、`spatialai://skill/<name>` |
 | MCP Prompts | 同上 | `project-onboarding`、`gis-change-checklist` |
 | Skills（3） | `agent/skills/*/SKILL.md` | `spatial-ai`（项目工作流）、`spatial-ai-gis`（GIS/PostGIS/基准）、`spatial-ai-release`（CSIV 收口/发布） |
-| 离线 RAG | `agent/rag/rag.py`、`config.json`、`index.json` | BM25（k1=1.5, b=0.75）+ 标题/路径/短语加权；中英文混合分词；`query`/`build`/`stats` CLI 与 Python API；语料 49 个来源、1015 块、词汇 19801（以最终 `rag-stats.log` 为准） |
+| 离线 RAG | `agent/rag/rag.py`、`config.json`、`index.json` | BM25（k1=1.5, b=0.75）+ 标题/路径/短语加权；中英文混合分词；`query`/`build`/`stats` CLI 与 Python API；语料 49 个来源；chunk/词汇统计以最终 `rag-stats.log` 为准 |
 | Rules | `AGENTS.md`、`.cursor/rules/spatial-ai.mdc`、`agent/rules/README.md`、`rules.json` | R1–R12 规则目录、根入口、Cursor alwaysApply 入口与机器可读清单 |
 | 知识库（6 篇） | `agent/knowledge/01..06-*.md` + `manifest.json` | 项目概览、架构模块、构建测试 CI、GIS/PostGIS/数据集、CSIV 流程门禁、Agent 工具链 |
 | 交付清单/文档 | `agent/manifest.json`、`agent/README.md` | 组件入口、MCP 工具、验证命令、快速开始与维护约定 |
@@ -67,11 +67,11 @@ MCP 客户端配置示例：
 | VM-2601 | 交付包测试（Windows） | 6/6 OK（manifest/Skills/Rules/KB/RAG 索引、MCP 协议往返 13 响应、越权拒绝、未知方法 `-32601`） | `.csiv/s26/evidence/agent-delivery-windows.log` |
 | VM-2602 | RAG 单测（Windows） | 9/9 OK（分词、切块、语料统计、PostGIS/H3/OurAirports/CSIV 查询、索引往返、空查询） | `.csiv/s26/evidence/rag-tests-windows.log` |
 | VM-2603 | WSL/Linux 兼容 | `run_agent_delivery_tests.sh` 退出码 0，交付 6/6 + RAG 9/9 + 索引刷新 | `.csiv/s26/evidence/agent-delivery-wsl.log`、`rag-tests-wsl.log` |
-| VM-2604 | 索引统计与新鲜度 | `sources=49 chunks=1015 vocabulary=19801`（以最终日志为准）；`index.json` 与实时语料一致 | `.csiv/s26/evidence/rag-stats.log`、`rag-build.log` |
+| VM-2604 | 索引统计与新鲜度 | `sources=49`，chunk/词汇统计以最终 `rag-stats.log` 为准；`index.json` 与实时语料一致 | `.csiv/s26/evidence/rag-stats.log`、`rag-build.log` |
 | VM-2605 | 文档与清单审计 | `S26 DOC AUDIT OK` | `.csiv/s26/evidence/doc-audit.log` |
 | VM-2606 | CI 配置 | workflow YAML 可解析、11 个 job 定义（`build-and-test` matrix 展开 12 个运行 job）、format 作业包含 Agent/RAG 测试步骤 | `.csiv/s26/evidence/ci-config-check.log` |
 | VM-2607 | C++ 基线未回归 | `ctest --test-dir build/s25-zero-bench` 1/1 CTest target 通过；直接运行 `spatialai_tests` 输出 `159 test(s), 0 failure(s)`（无 C++ 源码改动） | `.csiv/s26/evidence/cpp-baseline-ctest.log` |
-| VM-2608 | 远程 CI 两绿 | 连续两次 12/12 jobs success，format 作业 Agent delivery 步骤成功 | `.csiv/s26/evidence/ci-two-green.json`、`ci-run-*.json`、`ci-jobs-summary-run*.txt` |
+| VM-2608 | 远程 CI 两绿 | 首绿 run `52090022373`（head `310a70f`，12/12 jobs success，format 作业 Agent delivery package 步骤通过）；第二绿待收口提交后回填 | `.csiv/s26/evidence/ci-run-52090022373.json`、`ci-run-52090022373-format.log`、`ci-two-green.json` |
 
 验证边界：本轮未改 C++ 生产代码/测试/基准，因此未重跑全部四套 C++ 构建与 PostGIS 基准；仅对既有零依赖构建做 ctest 回归。PostgreSQL/PostGIS 服务未参与 Agent 交付包测试。
 
