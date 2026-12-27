@@ -1,0 +1,58 @@
+﻿python : test_knowledge_manifest_matches_files (__main__.TestAgentManifestAndKnowledge.test_knowledge_manifest_matches_
+files) ... ok
+所在位置 行:1 字符: 44
++ ... patial-ai'; python agent\tests\test_agent_delivery.py -v 2>&1 | Tee-O ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_knowledge_...s_files) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_manifest_entrypoints_exist (__main__.TestAgentManifestAndKnowledge.test_manifest_entrypoints_exist) ... ok
+test_negative_knowledge_manifest_missing_file (__main__.TestAgentManifestAndKnowledge.test_negative_knowledge_manifest_
+missing_file) ... ok
+test_negative_manifest_missing_entrypoint (__main__.TestAgentManifestAndKnowledge.test_negative_manifest_missing_entryp
+oint) ... ok
+test_negative_missing_skill_frontmatter (__main__.TestAgentManifestAndKnowledge.test_negative_missing_skill_frontmatter
+) ... ok
+test_negative_rules_missing_rule_id (__main__.TestAgentManifestAndKnowledge.test_negative_rules_missing_rule_id) ... FA
+IL
+test_rag_index_is_current (__main__.TestAgentManifestAndKnowledge.test_rag_index_is_current) ... ok
+test_rules_catalog_and_entrypoints (__main__.TestAgentManifestAndKnowledge.test_rules_catalog_and_entrypoints) ... ok
+test_skills_frontmatter_and_names (__main__.TestAgentManifestAndKnowledge.test_skills_frontmatter_and_names) ... ok
+test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources) ... FAIL
+test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... FAIL
+
+======================================================================
+FAIL: test_negative_rules_missing_rule_id (__main__.TestAgentManifestAndKnowledge.test_negative_rules_missing_rule_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 218, in test_negative_rules_missing_rule_i
+d
+    self.assertTrue(any("rules ids mismatch" in e and "R12" in e for e in errors), errors)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : ["rules ids mismatch: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10',
+ 'R11']", 'manifest rules ids mismatch']
+
+======================================================================
+FAIL: test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 424, in test_mcp_extended_tools_and_resour
+ces
+    self.assertEqual(len(tools), 10)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 8 != 10
+
+======================================================================
+FAIL: test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 324, in test_mcp_stdio_protocol_roundtrip
+    self.assertIn(expected, tools)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+AssertionError: 'get_value_ledger' not found in ['search_knowledge', 'get_document', 'list_modules', 'get_project_statu
+s', 'list_skills', 'get_skill', 'git_status', 'run_project_check']
+
+----------------------------------------------------------------------
+Ran 11 tests in 7.728s
+
+FAILED (failures=3)

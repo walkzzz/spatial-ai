@@ -12,7 +12,7 @@
 | Rules | `agent/rules/README.md` + `rules.json` | 完整规则目录与机器可读清单 |
 | 根入口 | `AGENTS.md` | 根级 Agent 指令 |
 | Cursor 入口 | `.cursor/rules/spatial-ai.mdc` | Cursor alwaysApply 规则 |
-| 测试 | `agent/tests/test_agent_delivery.py` | RAG、MCP 协议、Skills/Rules/KB 自检 |
+| 测试 | `agent/tests/test_agent_delivery.py` | 11 项自检：RAG、MCP 协议/资源、Skills/Rules/KB 与负向突变 |
 
 ## MCP 启动与配置
 
@@ -46,10 +46,17 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `list_skills()` / `get_skill(name)`：读取项目 Skills。
 - `git_status()`：只读 git 状态。
 - `run_project_check(check, build_dir="build")`：运行白名单检查（`agent-tests` 或 `ctest`）。
+- `get_value_ledger(seam=None)`：读取 `docs/value-ledger.json`，返回接缝等级、判据登记、
+  实测摘要、缺口与下一步；传 `seam` 时只返回匹配接缝，未知接缝返回 `isError`。
+- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s27/doc_audit.py`，返回 `returncode` /
+  `passed` / `output_tail`；不接受用户命令或路径参数。
 
 ### MCP Resources / Prompts
 
-- Resources：`spatialai://knowledge/<file>` 与 `spatialai://skill/<name>`。
+- Resources：`spatialai://knowledge/<file>`、`spatialai://knowledge/manifest.json`、
+  `spatialai://skill/<name>`、`spatialai://rules/README.md`、
+  `spatialai://rules/rules.json`、`spatialai://ledger/value-ledger.json`。
+  未知资源名返回 JSON-RPC `-32602`。
 - Prompts：`project-onboarding`、`gis-change-checklist`。
 
 ## RAG 使用
@@ -76,8 +83,9 @@ ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文�
   Skills 使用 YAML front matter（`name`、`description`）。
 - Agent 启动时先读取 `AGENTS.md` 与 `agent/rules/README.md`；Cursor 自动加载
   `.cursor/rules/spatial-ai.mdc`。
-- Skills/Rules 修改后运行 `python agent/tests/test_agent_delivery.py`，并刷新 RAG 索引：
-  `python agent/rag/rag.py build`。
+- Agent 资产修改后运行 `python agent/tests/test_agent_delivery.py`、刷新 RAG 索引
+  `python agent/rag/rag.py build`，并运行 `python .csiv/s27/doc_audit.py`；负向测试通过
+  临时副本突变 Skills/Rules/知识库/Manifest 断言校验器点名失败，不修改真实资产。
 
 ## 常见问题
 

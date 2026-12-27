@@ -1,0 +1,1 @@
+agent/tests/test_agent_delivery.py 首次 RED 运行 test_negative_rules_missing_rule_id 失败：validate_rules 仅输出 rules ids mismatch: [R1..R11]，未点名缺失的 R12，负向用例无法直接证明门禁指出坏项；改为 missing_ids = [rid for rid in expected if rid not in ids] 并在错误文案追加 missing={missing_ids}。

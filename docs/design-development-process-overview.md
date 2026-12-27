@@ -1,9 +1,9 @@
 ﻿# SpatialAI 设计开发过程概要
 
-> 本文回答「每个 sprint（S0–S26）是怎么从问题走到设计、实现与验收的」。
+> 本文回答「每个 sprint（S0–S27）是怎么从问题走到设计、实现与验收的」。
 > 上游方向见 [roadmap.md](roadmap.md)，逐 sprint 台账见 [sprints.md](sprints.md)，决断记录见 [decisions.md](decisions.md)，
-> 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s26-agent-intelligence-delivery-report.md](s26-agent-intelligence-delivery-report.md)（S26）与 [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)（S25）。
-> 更新日期：2026-12-27（S26 收口，补全 S0–S26 逐版本设计过程）。
+> 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s27-agent-tools-and-negative-gates-report.md](s27-agent-tools-and-negative-gates-report.md)（S27）、[s26-agent-intelligence-delivery-report.md](s26-agent-intelligence-delivery-report.md)（S26）与 [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)（S25）。
+> 更新日期：2026-12-27（S27 收口，补全 S0–S27 逐版本设计过程）。
 
 ## 1. 项目定位与总体架构
 
@@ -36,7 +36,7 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 - **诚实口径**：所有延迟报 P50/P85/P95；不把正确性验证写成性能优势；不因首轮失败下调预登记阈值；
   未采集的度量保持 `null` 并如实标注 `insufficient-data`；价值等级按完成定义从严判定。
 
-## 3. S0–S26 演进概要
+## 3. S0–S27 演进概要
 
 | 版本 | 日期 | 阶段/主线 | 结果与关键证据 |
 |---|---|---|---|
@@ -67,12 +67,13 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 | S24 | 2026-12-27 | OurAirports 第二公开真实数据集 | 零依赖 RFC4180 CSV 解析器 + 固定 commit/SHA-256 拉取脚本（86,611 机场，缓存不 vendor）+ `bench_spatial_index_airports`（Flat/RStarTree/RStarTreeBulkLoad + 可选平面 PostGIS）；159/170；两套 parity/加速/构建判据 `overall_criterion=ok`；不动后端/`Auto`（D26） |
 | S25 | 2026-12-27 | OurAirports PostGIS 后端与生命周期对照 | 仅扩展 `bench_spatial_index_airports`：平面 `PostGISPersistent`、geography 球面/椭球临时与持久化、独立 Haversine/Vincenty 参考与连接池临时表隔离/复用探针；159/170；`postgis_persistent_built_rows=86611`、`postgis_geography_persistent_parity=ok`、`postgis_pool_criterion=ok`、`overall_criterion=ok`；不改库实现/`Auto`、不设 PostGIS 速度阈值（D27） |
 | S26 | 2026-12-27 | Agent 智能体交付包（MCP / Skills / RAG / Rules / 知识库） | 新增 `agent/` 项目 Agent 资产包：零依赖 stdio MCP 服务（8 tools/resources/prompts）、3 个 Skills、离线 BM25 RAG + 预构建索引、R1–R12 Rules（根 `AGENTS.md` + Cursor 入口）、6 篇结构化知识库；交付测试 6 项 + RAG 测试 9 项 Windows/WSL 通过；CI `format` 作业追加 Agent 检查（12 jobs 不变）；不改 C++ 源码，`ISpatialIndex` 维持 L2 |
+| S27 | 2026-12-27 | Agent 只读工具、结构化 Resources 与负向门禁 | MCP 升级 1.1.0：新增 `get_value_ledger`/`run_doc_audit` 与 rules/manifest/ledger 4 类结构化资源；交付测试 11 项（4 项临时副本负向突变）+ RAG 9 项；S27 文档审计接入 CI `format` 作业（12 运行 job 不变）；不改 C++ 源码，`ISpatialIndex` 维持 L2 |
 
-> 版本编号说明：S0–S26 是主线迭代号；`CI-FIX` 与 `S6-HARDEN`、`HARDEN-GP`、`HARDEN-GSS` 是挂靠在 S5/S6 之后的基础设施/加固轮，
+> 版本编号说明：S0–S27 是主线迭代号；`CI-FIX` 与 `S6-HARDEN`、`HARDEN-GP`、`HARDEN-GSS` 是挂靠在 S5/S6 之后的基础设施/加固轮，
 > 不单独占用主线编号，其设计过程并入 §4.6 与 §4.7 的对应段落。S0–S3 无独立报告，过程依据 `docs/sprints.md` 与 `docs/decisions.md` D1–D5；
 > S4 起每轮均有 `docs/sN-*-report.md` 与 `.csiv/sN/` 过程工件。
 
-## 4. 各版本设计开发过程（S0–S26）
+## 4. 各版本设计开发过程（S0–S27）
 
 ### 4.1 版本共性节律与预登记
 
@@ -592,9 +593,21 @@ S1 起每个主线版本遵循同一受控节律，并在 S15 之后进一步固
 - **过程问题与纠偏**：记录并 `--strict` 关闭 4 项 minor：知识库架构/GIS 文档把 GIS 头文件名写成不存在的 `geohash.hpp`/`coordinates.hpp`/`spatial_index.hpp`（实际为 `geo.hpp`、`geonames.hpp`、`index.hpp`、`ourairports.hpp`、`spherical_index.hpp`）；MCP 单测错误断言 `spatial_index.hpp`；`doc_audit.py` 硬编码 WSL 路径在 Windows Python 下失败；CI 作业审计把 matrix 展开数（12 运行 job）当成 YAML 定义数（实际 11 个 job 定义）。均已修正并由测试/审计钉住，累计关闭 116/116、blocking=false。
 - **验证**：Windows Python 交付 6/6 + RAG 9/9；WSL Python3 交付 6/6 + RAG 9/9 + `rag.py build` 刷新索引（sources=49，统计以 `.csiv/s26/evidence/rag-stats.log` 为准）；`ctest --test-dir build/s25-zero-bench` 1/1 target 通过且 `spatialai_tests` 输出 `159 test(s), 0 failure(s)`（无 C++ 源码改动）；`doc_audit.py`（S26）通过；设计过程 30 条（S26 6 条）check/render rc=0；度量 `insufficient-data`、`loopValue.rate=0.5172`（closed=116, asseted=60）、自我迭代仅 34 条提案未应用；CI 连续两绿 run `52090022373` / `52090526766` 均 12/12 jobs success（含 format 作业 Agent delivery 步骤，交付 6/6、RAG 9/9）；详见 `.csiv/s26/` 与 `docs/s26-agent-intelligence-delivery-report.md`。
 
+### 4.29 S27 — Agent 只读工具、结构化 Resources 与负向门禁（2026-12-27）
+
+- **上游信号**：S26 收口后下一轮候选明确列出 MCP 只读 `doc_audit`/更多 Resources 与 Skills/Rules 负向测试；用户指示按 CSIV 继续开发。
+- **范围限定**：仅修改 `agent/**`（MCP server/manifest/tests/README）、根 `AGENTS.md`、`.cursor/rules/spatial-ai.mdc`、CI `format` 作业与文档/CSIV；不改 C++ 源码/测试/基准，不 vendor 数据，不做项目版本 bump，`ISpatialIndex` 维持 L2，CI 保持 11 个 job 定义/12 个运行 job。
+- **规格/预登记**：`.csiv/s27/规格卡.md` 锁定 S27-R1..R7 与不变式；`任务卡.md` 拆分 T1–T6；`验证矩阵.md` 登记 VM-2701..2708；CSIV 1.50.1 `成熟度.py` 定级 M1（无门禁、适配有效）。
+- **实现**：
+  - **MCP**：`agent/mcp/server.py` 升级 `1.1.0`。新增 `get_value_ledger(seam?)`：读取 `docs/value-ledger.json` 返回更新日期/Sprint/接缝摘要（等级、判据、实测、缺口、下一步、证据数），按 `seam` 精确过滤，未知接缝 `isError`；新增 `run_doc_audit()`：固定执行 `.csiv/s27/doc_audit.py`（cwd 仓库根、120 s 超时），返回 returncode/passed/output_tail，非零或缺脚本 `isError`。Resources 新增 `spatialai://knowledge/manifest.json`、`spatialai://rules/README.md`、`spatialai://rules/rules.json`、`spatialai://ledger/value-ledger.json`；rules/ledger 命名空间白名单，未知资源名转 `-32602`。
+  - **负向门禁**：`agent/tests/test_agent_delivery.py` 重构正向校验器并扩展到 11 项：4 项临时副本突变（去 Skills front matter、删 R12、知识库清单加 `99-missing.md`、manifest 入口改不存在路径）断言校验器点名失败；MCP 往返检查 10 tools，并新增价值台账过滤/未知 seam、`run_doc_audit`、4 个结构化资源读取与 JSON 解析、未知 rules/ledger 资源和未知工具 `-32602` 断言。
+  - **文档/CI**：`agent/manifest.json` 更新为 task_id S27、version 1.1.0、10 tools、6 条资源模式与 `doc_audit` 验证命令；`agent/README.md`、`agent/knowledge/06-agent-tooling-and-mcp.md`、`agent/skills/spatial-ai/SKILL.md`、`AGENTS.md`、`.cursor/rules/spatial-ai.mdc` 同步事实；`.csiv/s27/doc_audit.py` 审计交付文件/manifest/server token/Skills/Rules/KB/报告与联动文档/CI 作业数与 format 步骤；CI `format` 作业追加 `python .csiv/s27/doc_audit.py`。
+- **过程问题与纠偏**：CSIV `sync_publish.py --mode auto` 在 Windows 上将 1.50.1 安装到嵌套 `@user_c9c99682/...` 路径并 verify-failed；核对嵌套 doctor PASS 后备份主目录（`E:\Temp\System\csiv_main_backup_1.48.0.zip`）并以 1.50.1 覆盖主目录，check 恢复 up-to-date；已用 `记录问题.py`/`关闭问题.py --strict` 关闭 issue `ISS-issuesjsonl-c24f4782`。TDD RED 首次运行 3 failures，其中 `validate_rules` 错误文案未点名缺失 R12，修正为 `missing=[R12]` 并以测试钉住。
+- **验证**：交付测试 11/11（Windows/WSL）、RAG 9/9、`S27 DOC AUDIT OK`、`ctest --test-dir build/s25-zero-bench` 1/1 且 `spatialai_tests` 159 test(s), 0 failure(s)（无 C++ 改动）、设计过程台账 check/render → 详见 `.csiv/s27/evidence/`；远程 CI 两绿待推送后回填。
+
 ## 5. 交付前验证与质量门禁
 
-S25/S26 收口把前面的验证经验与 Agent 交付检查固化为可复跑门禁：
+S25/S26/S27 收口把前面的验证经验、Agent 交付检查与文档门禁固化为可复跑门禁：
 
 1. **测试矩阵**：零依赖、全后端 `/WX`、Clang 18、ASan/UBSan 四套构建；测试计数与关键 `[PASS]` 用例由 `verify.sh` 逐项校验。
 2. **真实依赖与公开数据**：PostGIS 真实服务 + GeoNames 固定 commit/SHA-256；探针、基准与回归日志必须落盘。
@@ -605,13 +618,13 @@ S25/S26 收口把前面的验证经验与 Agent 交付检查固化为可复跑�
    `度量.py` 未采集指标保持 `null`（`insufficient-data` 退出码 3 属口径预期）；自我迭代只提案不应用。
 6. **CI**：推送后 `gh run view` 确认 12/12 jobs 成功，并至少连续两次全绿；保存 job 摘要与持久化基准摘录。
 
-## 6. 当前状态与后续（2026-12-27 S26）
+## 6. 当前状态与后续（2026-12-27 S27）
 
-- **主线位置**：S0–S26 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
+- **主线位置**：S0–S27 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
   三处 ≥L1、两处 ≥L2，接缝覆盖率 60%、价值兑现率 60%、判据登记率 100%。
-- **测试计数**：全后端 170 项（零依赖 159 项）；四套构建矩阵与 `/WX` 通过；Agent 交付包测试 6 项 + RAG 测试 9 项在 Windows/WSL 均通过。
+- **测试计数**：全后端 170 项（零依赖 159 项）；四套构建矩阵与 `/WX` 通过；Agent 交付包测试 11 项（含 4 项负向突变）+ RAG 测试 9 项在 Windows/WSL 均通过。
 - **值口径**：PostGIS 三个显式后端（平面、球面 geography、WGS84 椭球）、平面/geography 持久化事务后端（S20/S22 球面与椭球）以及 S21 四类 PostGIS 后端共享进程级连接池、S23 显式 `RStarTreeBulkLoad` 外部 STR 批量装载后端均以公开 GeoNames 基准验证 parity/生命周期/构建判据；S24 在第二公开真实数据集 OurAirports 86,611 机场上以 degree/metric 两套基准验证 memory 后端 parity/查询加速/构建判据，并追加平面 PostGIS parity 对照；S25 在同一 86,611 机场基准上扩展平面持久化、geography 球面/椭球临时与持久化、独立 Haversine/Vincenty 参考与连接池临时表隔离/复用探针，`postgis_persistent_built_rows=86611`、`postgis_geography_persistent_parity=ok`、`postgis_geography_spheroid_persistent_parity=ok`、`postgis_pool_criterion=ok`、`overall_criterion=ok`；S26 交付 `agent/` 项目 Agent 智能体包（MCP/Skills/RAG/Rules/知识库），CI `format` 作业加入 Agent delivery 检查，C++ 源码与接口语义不变；所有「慢于 Flat」的结果如实披露，不设速度阈值、不宣称速度优势。
-- **S26 交付与下一步候选**：Agent 交付包入口 `agent/README.md`，清单 `agent/manifest.json`，报告 `docs/s26-agent-intelligence-delivery-report.md`。后续候选：MCP 增加只读 `benchmark_summary`/`doc_audit` 工具与更多 Resources；RAG 增加可选 embedding 后端插件（默认仍离线零依赖）；Agent 检查扩展到其他 CI 作业或独立 job；增加 Skills/Rules 负向测试；S25 遗留的完整 geography 函数面、`Auto` 切换策略、外部/跨进程/异步连接池、bulk-load 查询延迟回退、新数据集/刷新与更大规模压力仍按 `docs/value-ledger.json` 评估。
+- **S27 交付与下一步候选**：Agent 交付包入口 `agent/README.md`，清单 `agent/manifest.json`，报告 `docs/s27-agent-tools-and-negative-gates-report.md`。后续候选：MCP 增加只读 `benchmark_summary` 工具、更多结构化资源；RAG 增加可选 embedding 后端插件（默认仍离线零依赖）；Agent 检查扩展到其他 CI 作业或独立 job；负向测试扩展到 RAG/资源/MCP 参数错误；S25 遗留的完整 geography 函数面、`Auto` 切换策略、外部/跨进程/异步连接池、bulk-load 查询延迟回退、新数据集/刷新与更大规模压力仍按 `docs/value-ledger.json` 评估。
 
 ## 7. 复现命令
 
@@ -632,6 +645,11 @@ python3 scripts/value_dashboard.py --check
 python agent/tests/test_agent_delivery.py -v
 python agent/rag/tests/test_rag.py -v
 wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s26/verify.sh
+
+# 6) S27 Agent 工具与负向门禁验证（Windows 或 WSL）
+python agent/tests/test_agent_delivery.py -v
+python .csiv/s27/doc_audit.py
+wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s27/verify.sh
 ```
 
 ## 8. 参考文档
@@ -653,6 +671,7 @@ wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s26/verify.sh
   [s24-ourairports-second-dataset-report.md](s24-ourairports-second-dataset-report.md)、
   [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)、
   [s26-agent-intelligence-delivery-report.md](s26-agent-intelligence-delivery-report.md)、
+  [s27-agent-tools-and-negative-gates-report.md](s27-agent-tools-and-negative-gates-report.md)、
   [agent/README.md](../agent/README.md)
 
 

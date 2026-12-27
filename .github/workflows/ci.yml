@@ -849,3 +849,4 @@ jobs:
           python agent/rag/rag.py build --out /tmp/rag-index.json
           python agent/tests/test_agent_delivery.py -v
           python agent/rag/tests/test_rag.py -v
+          python .csiv/s27/doc_audit.py

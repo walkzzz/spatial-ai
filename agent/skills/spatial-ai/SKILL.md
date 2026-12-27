@@ -47,6 +47,7 @@ description: SpatialAI C++17 空间智能框架的项目工作流 Skill。用于
    ```bash
    python agent/tests/test_agent_delivery.py
    python agent/rag/rag.py build
+   python .csiv/s27/doc_audit.py
    ```
 
 ## 架构分层速记
@@ -72,6 +73,8 @@ description: SpatialAI C++17 空间智能框架的项目工作流 Skill。用于
 - `list_skills` / `get_skill`：发现并读取项目 Skills。
 - `git_status`：只读查看工作区状态。
 - `run_project_check`：运行白名单检查（`agent-tests` 或指定 `build*` 目录的 `ctest`）。
+- `get_value_ledger`：读取价值台账接缝等级/判据/实测/缺口/下一步，可按 `seam` 过滤。
+- `run_doc_audit`：执行固定 S27 文档/清单/CI 审计脚本并返回退出码与输出尾部。
 
 ## 完成前检查
 

@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.0.0"
+SERVER_VERSION = "1.1.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -130,6 +130,22 @@ TOOLS: list[dict[str, Any]] = [
             "required": ["check"],
             "additionalProperties": False,
         },
+    },
+    {
+        "name": "get_value_ledger",
+        "description": "Read the SpatialAI value ledger (docs/value-ledger.json): seam levels, criterion registration, measured evidence, gaps and next actions. Optionally filter by seam name.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "seam": {"type": "string", "description": "Optional exact seam name, e.g. ISpatialIndex"},
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "run_doc_audit",
+        "description": "Run the fixed S27 documentation/manifest audit script (.csiv/s27/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
 ]
 
@@ -289,7 +305,43 @@ def _knowledge_resources() -> list[dict[str, Any]]:
                 "mimeType": "text/markdown",
             }
         )
+    resources.append(
+        {
+            "uri": "spatialai://knowledge/manifest.json",
+            "name": "Knowledge base manifest",
+            "description": "Structured manifest of agent/knowledge documents",
+            "mimeType": "application/json",
+        }
+    )
+    resources.append(
+        {
+            "uri": "spatialai://rules/README.md",
+            "name": "Rules catalog",
+            "description": "Complete agent rules catalog R1-R12",
+            "mimeType": "text/markdown",
+        }
+    )
+    resources.append(
+        {
+            "uri": "spatialai://rules/rules.json",
+            "name": "Machine-readable rules",
+            "description": "Machine-readable R1-R12 rule list",
+            "mimeType": "application/json",
+        }
+    )
+    resources.append(
+        {
+            "uri": "spatialai://ledger/value-ledger.json",
+            "name": "Value ledger",
+            "description": "Seam capability levels, criteria, measured evidence and gaps",
+            "mimeType": "application/json",
+        }
+    )
     return resources
+
+
+def _resource_mime(name: str) -> str:
+    return "application/json" if name.lower().endswith(".json") else "text/markdown"
 
 
 def _resource_read(uri: str) -> dict[str, Any]:
@@ -306,6 +358,16 @@ def _resource_read(uri: str) -> dict[str, Any]:
         if not re.match(r"^[a-z0-9][a-z0-9-]*$", name):
             raise ValueError("invalid skill name")
         path = AGENT_ROOT / "skills" / name / "SKILL.md"
+    elif parsed.netloc == "rules":
+        name = parsed.path.lstrip("/")
+        if name not in {"README.md", "rules.json"}:
+            raise ValueError("invalid rules resource name")
+        path = AGENT_ROOT / "rules" / name
+    elif parsed.netloc == "ledger":
+        name = parsed.path.lstrip("/")
+        if name != "value-ledger.json":
+            raise ValueError("invalid ledger resource name")
+        path = REPO_ROOT / "docs" / name
     else:
         raise ValueError(f"unsupported resource namespace: {parsed.netloc}")
     if not path.is_file():
@@ -314,7 +376,7 @@ def _resource_read(uri: str) -> dict[str, Any]:
         "contents": [
             {
                 "uri": uri,
-                "mimeType": "text/markdown",
+                "mimeType": _resource_mime(path.name),
                 "text": path.read_text(encoding="utf-8", errors="replace"),
             }
         ]
@@ -453,6 +515,76 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
             }
         )
 
+    if name == "get_value_ledger":
+        seam_filter = args.get("seam")
+        if seam_filter is not None and (not isinstance(seam_filter, str) or not seam_filter.strip()):
+            return _tool_result("seam must be a non-empty string", is_error=True)
+        ledger_path = REPO_ROOT / "docs" / "value-ledger.json"
+        if not ledger_path.is_file():
+            return _tool_result(f"value ledger not found: {ledger_path}", is_error=True)
+        try:
+            data = json.loads(ledger_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as exc:
+            return _tool_result(f"failed to parse value ledger: {exc}", is_error=True)
+        seams = data.get("seams", [])
+        if seam_filter is not None:
+            selected = [s for s in seams if s.get("seam") == seam_filter]
+            if not selected:
+                return _tool_result(f"seam not found: {seam_filter}", is_error=True)
+        else:
+            selected = seams
+        summary = []
+        for seam in selected:
+            summary.append(
+                {
+                    "seam": seam.get("seam"),
+                    "module": seam.get("module"),
+                    "level": seam.get("level"),
+                    "criterion_id": seam.get("criterion_id"),
+                    "criterion_met": seam.get("criterion_met"),
+                    "measured": seam.get("measured"),
+                    "gap": seam.get("gap"),
+                    "next_action": seam.get("next_action"),
+                    "evidence_count": len(seam.get("evidence", [])),
+                }
+            )
+        return _tool_result(
+            {
+                "updated": data.get("updated"),
+                "sprint": data.get("sprint"),
+                "count": len(summary),
+                "seams": summary,
+            }
+        )
+
+    if name == "run_doc_audit":
+        script = REPO_ROOT / ".csiv" / "s27" / "doc_audit.py"
+        if not script.is_file():
+            return _tool_result(f"doc audit script not found: {script}", is_error=True)
+        cmd = [sys.executable, str(script)]
+        try:
+            proc = subprocess.run(
+                cmd,
+                cwd=str(REPO_ROOT),
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                capture_output=True,
+                timeout=120,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            return _tool_result(f"doc audit failed to start: {exc}", is_error=True)
+        output = (proc.stdout or "") + (proc.stderr or "")
+        return _tool_result(
+            {
+                "check": "doc-audit",
+                "returncode": proc.returncode,
+                "passed": proc.returncode == 0,
+                "output_tail": output[-12000:],
+            },
+            is_error=proc.returncode != 0,
+        )
+
     if name == "run_project_check":
         check = args.get("check", "")
         if check == "agent-tests":
@@ -525,8 +657,8 @@ def handle_request(message: dict[str, Any]) -> dict[str, Any] | None:
                 "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
                 "instructions": (
                     "SpatialAI project agent server. Use search_knowledge for docs/RAG, "
-                    "list_modules/get_project_status for repository facts, and read skills/rules "
-                    "before making changes."
+                    "list_modules/get_project_status/get_value_ledger for repository facts, "
+                    "run_doc_audit for documentation gates, and read skills/rules before making changes."
                 ),
             }
         )

@@ -82,8 +82,12 @@ Windows 使用 `python`，WSL/Linux 使用 `python3` 与对应路径（如
 | `list_skills` / `get_skill` | 发现/读取 `agent/skills` |
 | `git_status` | 只读 git 分支/HEAD/变更列表 |
 | `run_project_check` | 运行白名单检查：`agent-tests` 或 `ctest`（`build*` 目录） |
+| `get_value_ledger` | 读取 `docs/value-ledger.json`：接缝等级/判据/实测/缺口/下一步，可按 `seam` 过滤 |
+| `run_doc_audit` | 执行固定 S27 文档/清单/CI 审计脚本 `.csiv/s27/doc_audit.py` |
 
-Resources：`spatialai://knowledge/<file>`、`spatialai://skill/<name>`；
+Resources：`spatialai://knowledge/<file>`、`spatialai://knowledge/manifest.json`、
+`spatialai://skill/<name>`、`spatialai://rules/README.md`、`spatialai://rules/rules.json`、
+`spatialai://ledger/value-ledger.json`；
 Prompts：`project-onboarding`、`gis-change-checklist`。
 
 ### 2. Skills（`agent/skills/`）
@@ -122,16 +126,20 @@ CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 
 ```bash
 python agent/tests/test_agent_delivery.py -v
 python agent/rag/tests/test_rag.py -v
+python .csiv/s27/doc_audit.py
 bash agent/tests/run_agent_delivery_tests.sh
 ```
 
-测试覆盖：
+测试覆盖（交付测试 11 项）：
 
-- MCP：`initialize`、`tools/list`、`tools/call`（RAG/读文档/模块/状态/越权拒绝）、
-  `resources/list`/`read`、`ping`、未知方法 `-32601`。
+- MCP：`initialize`、`tools/list`（10 个工具）、`tools/call`（RAG/读文档/模块/状态/越权拒绝/
+  价值台账/文档审计）、`resources/list`/`read`（含 rules/ledger/manifest）、`ping`、
+  未知方法 `-32601`、未知资源/工具 `-32602`。
 - RAG：语料统计、PostGIS/H3/OurAirports/CSIV 检索命中、索引保存加载往返、路径边界。
 - 交付一致性：Skills front matter、Rules 数量与入口文件、知识库 manifest 完整性、
   Agent manifest 路径存在性。
+- 负向门禁：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
+  manifest 缺入口，校验器均须点名失败（不改动真实仓库资产）。
 
 ## 维护约定
 

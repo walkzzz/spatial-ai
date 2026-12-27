@@ -504,6 +504,13 @@
 - **结果摘要**：SpatialAI 具备可交付给外部 Agent/IDE 的 MCP + Skills + RAG + Rules + 知识库资产包；默认离线、零第三方 Python 依赖；生成式回答由 MCP 客户端侧模型完成，RAG 为确定性 BM25 而非向量检索（限制已披露）。
 - **Θ 修订**：确立「Agent 交付包零第三方 Python 依赖 + MCP 只读/白名单执行 + RAG 索引由构建脚本生成且 CI 校验新鲜度 + Rules 根入口/完整目录/Cursor/JSON 四处一致 + 知识库引用模块头文件必须与 `modules/*/include` 实际目录核对」口径；过程问题记录并关闭。
 
+### S27（2026-12-27，S27-AGENT-TOOLS-AND-NEGATIVE-GATES）
+- **上游信号**：S26 后续候选明确列出「MCP 增加只读 `doc_audit` 工具与更多 Resources」与「增加 Skills/Rules 负向测试」；用户要求继续按 CSIV 推进下一 Sprint。
+- **Delivery**：`agent/mcp/server.py` 升级至 1.1.0，新增 `get_value_ledger(seam?)`（读 `docs/value-ledger.json`，按接缝精确过滤，未知接缝 `isError`）与 `run_doc_audit()`（固定执行 `.csiv/s27/doc_audit.py`，返回 rc/passed/output_tail）✅；Resources 新增 `spatialai://knowledge/manifest.json`、`spatialai://rules/README.md`、`spatialai://rules/rules.json`、`spatialai://ledger/value-ledger.json`（按后缀返回 JSON/Markdown，未知资源 `-32602`）✅；`agent/tests/test_agent_delivery.py` 扩展为 11 项（4 项临时副本负向突变：缺 front matter、缺 R12、知识库清单缺文件、manifest 缺入口）✅；`agent/manifest.json` 同步 10 tools/结构化资源/version 1.1.0 ✅；`.csiv/s27/doc_audit.py` 与 CI `format` 作业接入 ✅；不改 C++ 源码/测试/基准，不 vendor 数据，不做版本 bump，`ISpatialIndex` 维持 L2，CI 保持 11 个 job 定义/12 个运行 job ✅。
+- **DoD**：交付测试 11/11（Windows/WSL）待验证、RAG 9/9 待验证、`S27 DOC AUDIT OK` 待验证、格式/脚本检查待验证、既有 `spatialai_tests` 159 test(s), 0 failure(s) 待验证、设计过程台账与问题记录待收口、远程 CI 两绿待推送后回填。
+- **结果摘要**：Agent 交付包从「可读可查」增强到「可查价值台账 + 可跑文档门禁 + 负向资产有测试钉住」；MCP 仍只读/固定白名单执行，RAG 仍为离线 BM25，不新增第三方依赖。
+- **Θ 修订**：确立「MCP 新增工具必须固定路径/固定脚本且不接受用户命令、未知 key 返回 isError、未知资源返回 -32602；Agent 资产负向测试只在临时副本突变且校验器必须点名失败项；Agent manifest 与 MCP 实现/测试/文档四处同步」口径。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。
