@@ -1,5 +1,5 @@
-﻿[PASS] missing_skill_frontmatter
-  error: missing frontmatter: E:\Temp\System\tmpeyx3c9xy\m1\agent\skills\spatial-ai\SKILL.md
+[PASS] missing_skill_frontmatter
+  error: missing frontmatter: /tmp/tmpk8175qes/m1/agent/skills/spatial-ai/SKILL.md
 [PASS] rules_missing_R12
   error: rules ids mismatch: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11']; missing=['R12']
   error: manifest rules ids mismatch
@@ -11,5 +11,5 @@
 [PASS] rag_index_stale_chunk_text
   error: chunks[0].text: '本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见\n`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），\n交付包入口见 `agent/READ... != '本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见\n`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），\n交付包入口见 `agent/READ...
 [PASS] rag_index_missing_path
-  error: RAG index not found: E:\Temp\System\tmpeyx3c9xy\missing-index.json
+  error: RAG index not found: /tmp/tmpk8175qes/missing-index.json
 NEGATIVE_PROOF_OVERALL=0

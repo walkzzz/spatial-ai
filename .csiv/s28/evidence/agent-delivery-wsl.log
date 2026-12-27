@@ -14,6 +14,6 @@ test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protoco
 test_negative_mcp_invalid_params_and_prompts (__main__.TestMcpServer.test_negative_mcp_invalid_params_and_prompts) ... ok
 
 ----------------------------------------------------------------------
-Ran 14 tests in 6.223s
+Ran 14 tests in 5.846s
 
 OK

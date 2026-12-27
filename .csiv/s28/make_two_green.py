@@ -1,0 +1,34 @@
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+EV = ROOT / '.csiv/s28/evidence'
+runs = []
+for rid, label in [(52106175566, 'b18b918'), (52106982930, '89699f8')]:
+    p = EV / f'ci-run-{rid}.json'
+    data = json.loads(p.read_text(encoding='utf-8-sig'))
+    jobs = data.get('jobs', [])
+    ok = sum(1 for j in jobs if j.get('conclusion') == 'success')
+    assert data.get('conclusion') == 'success' and data.get('status') == 'completed', (rid, data.get('status'), data.get('conclusion'))
+    assert len(jobs) == 13 and ok == 13, (rid, len(jobs), ok)
+    runs.append({
+        'id': str(rid),
+        'head': label,
+        'head_full': data['headSha'],
+        'status': data['status'],
+        'conclusion': data['conclusion'],
+        'attempt': data.get('attempt'),
+        'jobs_total': len(jobs),
+        'jobs_success': ok,
+        'url': data['url'],
+    })
+out = {
+    'status': 'success',
+    'two_green': True,
+    'verified_at': '2026-12-27',
+    'runs': runs,
+}
+p = EV / 'ci-two-green.json'
+p.write_text(json.dumps(out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+print('wrote', p)
+print('runs', [(r['id'], r['head'], r['jobs_success'], r['jobs_total'], r['attempt']) for r in runs])

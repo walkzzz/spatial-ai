@@ -7,7 +7,7 @@
   "task_card": ".csiv/s28/任务卡.md",
   "verification_matrix": ".csiv/s28/验证矩阵.md",
   "base_commit": "ce2ee91",
-  "head": "b18b9185ee992c8aa75ceb9a0a831659c2d9ec4b",
+  "head": "89699f88fbd09f85439cfdd2bd82e919ade4d308",
   "status": "done",
   "skill_version": "1.50.1 (CSIV ledger checked; design-process 43 records total / 7 S28 incl. RED/RELEASE/RETRO; metrics insufficient-data; issues 121/121 closed; blocking=false)",
   "started_at": "2026-12-27",
@@ -17,8 +17,8 @@
     "rag_tests_windows": "11/11 OK",
     "agent_tests_wsl": "14/14 OK",
     "rag_tests_wsl": "11/11 OK",
-    "rag_stats": "sources=51, chunks=1051, vocabulary=20363, avg_tokens=216.206",
-    "rag_check": "RAG INDEX CHECK OK index=agent/rag/index.json sources=51 chunks=1050 vocabulary=20359",
+    "rag_stats": "sources=51, chunks=1051, vocabulary=20365, avg_tokens=216.272",
+    "rag_check": "RAG INDEX CHECK OK index=agent/rag/index.json sources=51 chunks=1051 vocabulary=20363",
     "negative_proof": "6/6 PASS NEGATIVE_PROOF_OVERALL=0",
     "doc_audit": "S28 DOC AUDIT OK checks=87 jobs=12 runtime_jobs=13",
     "ci_config": "12 workflow job definitions / 13 runtime jobs; agent-delivery runs RAG build/check, delivery 14, RAG 11, S28 doc_audit; format only clang-format",
@@ -26,9 +26,33 @@
     "verify_s28": "VERIFY_S28_OVERALL=0"
   },
   "remote_ci": {
-    "status": "pending",
-    "two_green": false,
-    "runs": []
+    "status": "success",
+    "two_green": true,
+    "verified_at": "2026-12-27",
+    "runs": [
+      {
+        "id": "52106175566",
+        "head": "b18b918",
+        "head_full": "b18b9185ee992c8aa75ceb9a0a831659c2d9ec4b",
+        "status": "completed",
+        "conclusion": "success",
+        "attempt": 1,
+        "jobs_total": 13,
+        "jobs_success": 13,
+        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52106175566"
+      },
+      {
+        "id": "52106982930",
+        "head": "89699f8",
+        "head_full": "89699f88fbd09f85439cfdd2bd82e919ade4d308",
+        "status": "completed",
+        "conclusion": "success",
+        "attempt": 1,
+        "jobs_total": 13,
+        "jobs_success": 13,
+        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52106982930"
+      }
+    ]
   },
   "retro": {
     "issues_total": 121,

@@ -63,7 +63,7 @@
 | VM-2807 | 既有 C++ 基线不回归 | `spatialai_tests 159 test(s), 0 failure(s)` | `.csiv/s28/evidence/cpp-baseline-ctest.log` |
 | VM-2808 | WSL 全链验证 | `VERIFY_S28_OVERALL=0` | `.csiv/s28/evidence/` |
 | VM-2809 | CSIV 设计过程/复盘/度量/自我迭代/state | 通过（度量缺项保持 `insufficient-data`） | `.csiv/s28/evidence/`、`.csiv/state.json` |
-| VM-2810 | 远程 CI 连续两绿 13/13 | 首绿 run `52106175566` 13/13 success（attempt 1）；第二绿待收口提交后回填 | `.csiv/s28/evidence/ci-run-52106175566.json`、`ci-run-52106175566-agent-delivery.log` |
+| VM-2810 | 远程 CI 连续两绿 13/13 | 连续两绿 13/13：run `52106175566`（`b18b918`，attempt 1）与 `52106982930`（`89699f8`，attempt 1） | `.csiv/s28/evidence/ci-two-green.json`、`ci-run-52106175566.json`、`ci-run-52106982930.json` |
 
 ## 4. TDD 与负向证据
 
@@ -80,4 +80,4 @@
 ## 6. 远程 CI
 
 - 首绿：run `52106175566`（head `b18b918`，attempt 1）**13/13 jobs success**；`agent-delivery` 独立日志含 `RAG INDEX CHECK OK`、`Ran 14 tests`、`Ran 11 tests`、`S28 DOC AUDIT OK`；`format` 仅 clang-format；证据 `.csiv/s28/evidence/ci-run-52106175566.json`、`ci-jobs-summary-run52106175566.txt`、`ci-run-52106175566-agent-delivery.log`、`ci-run-52106175566-format.log`。
-- 第二绿：待收口提交推送后回填 run id、13/13 jobs success 与 `.csiv/s28/evidence/ci-two-green.json`。
+- 第二绿：run `52106982930`（head `89699f8`，attempt 1）**13/13 jobs success**；`agent-delivery` 日志同样含 `RAG INDEX CHECK OK`、`Ran 14 tests`、`Ran 11 tests`、`S28 DOC AUDIT OK`；`format` 仅 clang-format；证据 `.csiv/s28/evidence/ci-run-52106982930.json`、`ci-jobs-summary-run52106982930.txt`、`ci-run-52106982930-agent-delivery.log`、`ci-run-52106982930-format.log`。汇总见 `.csiv/s28/evidence/ci-two-green.json`（`two_green=true`）。
