@@ -1,0 +1,13 @@
+dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+flat_backend=flat available=1 queries=100 insert_ms=1.561444 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.12874 radius1deg_ms_p85=0.13772365 radius1deg_ms_p95=0.1497435 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.12299 bbox2deg_ms_p85=0.17128165 bbox2deg_ms_p95=0.2064774 nearest_ms_p50=0.111223 nearest_ms_p85=0.12107665 nearest_ms_p95=0.12732965
+pool_backend=postgis_persistent table=spatialai_bench_pool_119964940216 available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=1.550264 finalize_ms=998.097154 build_ms=999.647418 reopen_ms=9.708936 dropped=1 radius1deg_hits_avg=217.65 radius1deg_ms_p50=0.340025 radius1deg_ms_p85=0.8675356 radius1deg_ms_p95=1.2067875 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.3445785 bbox2deg_ms_p85=0.79772565 bbox2deg_ms_p95=1.0708809 nearest_ms_p50=0.2499165 nearest_ms_p85=0.2870106 nearest_ms_p95=0.32343605
+pool_config_max=4 pool_checkout_timeout_ms=3000 pool_idle_timeout_ms=60000 pool_max_lifetime_ms=300000
+pool_created=1 pool_reused=3 pool_closed=0 pool_discarded=0 pool_timed_out=0 pool_in_use=0 pool_idle=1
+temp_isolation_ok=ok
+reopen_count_ok=ok
+pool_reuse_ok=ok
+postgis_pool_available=1
+postgis_pool_expected=1
+parity=ok
+availability_criterion=ok
+criterion=ok

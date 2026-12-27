@@ -1,0 +1,19 @@
+{
+  "status": "one-green-recorded",
+  "two_green": false,
+  "runs": [
+    {
+      "run_id": "52041802435",
+      "head": "a08cf0cb4d2f2c4545f756c81b8aa00dc3f5eac7",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs_total": 12,
+      "jobs_success": 12,
+      "artifact": "postgis-geography-persistent-benchmark.txt",
+      "summary": ".csiv/s22/evidence/ci-jobs-summary.txt",
+      "benchmark_extract": ".csiv/s22/evidence/ci-geography-persistent-benchmark-extract.txt",
+      "note": "postgis-backend geography persistent benchmark step passed; CI sphere build 1881.42331 ms / reopen 10.890328 ms / P50 0.6869, 4.3893, 0.4400, 0.3665 ms; spheroid build 1861.08137 ms / reopen 10.629413 ms / P50 1.1886, 11.4587, 0.4335, 0.6900 ms; geography_persistent_available=1 geography_spheroid_persistent_available=1 reopen_count_ok=ok parity=ok criterion=ok"
+    }
+  ],
+  "note": "run 52041802435 (a08cf0c) 12/12 jobs success; postgis-geography-persistent-benchmark.txt artifact uploaded."
+}
