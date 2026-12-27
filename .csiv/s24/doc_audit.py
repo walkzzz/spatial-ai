@@ -112,8 +112,9 @@ for token in ('raw.githubusercontent.com', 'codeload.github.com', 'api.github.co
     if token not in fetch_sh:
         errors.append('fetch_ourairports_global.sh missing token: ' + token)
 ci_yml = text('.github/workflows/ci.yml')
-for token in ('52069379192', '52070512821', '403', 'codeload.github.com',
-              'ci-ourairports-rstar-benchmark-extract.txt', '109/109'):
+for token in ('52069379192', '52070512821', '52071085876', '403', 'codeload.github.com',
+              'ci-ourairports-rstar-benchmark-extract.txt', 'ci-ourairports-rstar-benchmark-extract-run3.txt',
+              '109/109', '连续两绿'):
     if token not in text('docs/s24-ourairports-second-dataset-report.md'):
         errors.append('S24 report missing CI 403/fallback token: ' + token)
 for token in ('fetch_ourairports_global.sh', 'bench_spatial_index_airports',
@@ -212,6 +213,12 @@ for token in ('libspatialindex-dev', '1.9.3-3build1', 'OurAirports', '6dfdbfb11d
               'ee6189b7f993f706271d5b12b9b8fd867c5676bb1d9d33b992a04985a71e909a', '86611'):
     if token not in text('docs/environment-matrix.md'):
         errors.append('environment-matrix.md missing S24 token: ' + token)
+for token in ('52069379192', '52070512821', '403', 'codeload.github.com'):
+    if token not in text('docs/design-development-process-overview.md'):
+        errors.append('process overview missing S24 CI token: ' + token)
+for token in ('52071085876', '连续两绿', '109/109'):
+    if token not in text('docs/design-development-process-overview.md'):
+        errors.append('process overview missing S24 two-green token: ' + token)
 dp = pathlib.Path('.csiv/设计过程.jsonl')
 if dp.exists():
     phases = set()

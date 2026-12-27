@@ -1,5 +1,5 @@
 dataset=benchmarks/data/airports.csv airports=86611 accepted=86611 skipped=0 queries=100 airport_queries=80 uniform_queries=20
-backend=flat available=1 queries=100 insert_ms=0.763419 finalize_ms=4.8e-05 build_ms=0.763467 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.086698 radius1deg_ms_p85=0.1018388 radius1deg_ms_p95=0.1129626 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.0863575 bbox2deg_ms_p85=0.142361 bbox2deg_ms_p95=0.1546929 nearest_ms_p50=0.082917 nearest_ms_p85=0.12620455 nearest_ms_p95=0.2051209
+backend=flat available=1 queries=100 insert_ms=1.220463 finalize_ms=5e-05 build_ms=1.220513 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.074615 radius1deg_ms_p85=0.11051715 radius1deg_ms_p95=0.14595145 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.103883 bbox2deg_ms_p85=0.15205425 bbox2deg_ms_p95=0.1983342 nearest_ms_p50=0.063971 nearest_ms_p85=0.07334255 nearest_ms_p95=0.0846654
 backend=rstar available=0
 backend=rstar_bulk available=0
 rstar_available=0
@@ -9,7 +9,7 @@ parity=ok
 availability_criterion=ok
 criterion=ok
 metric_scale=10000 metric_airports=86611 metric_queries=100
-metric_backend=flat available=1 queries=100 insert_ms=0.799892 finalize_ms=4.2e-05 build_ms=0.799934 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.067381 radius1deg_ms_p85=0.08958975 radius1deg_ms_p95=0.09745115 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.100979 bbox2deg_ms_p85=0.15325355 bbox2deg_ms_p95=0.1930321 nearest_ms_p50=0.0891915 nearest_ms_p85=0.1024831 nearest_ms_p95=0.1256681
+metric_backend=flat available=1 queries=100 insert_ms=0.802645 finalize_ms=4.4e-05 build_ms=0.802689 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.06664 radius1deg_ms_p85=0.0980379 radius1deg_ms_p95=0.11959295 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.0920895 bbox2deg_ms_p85=0.1446507 bbox2deg_ms_p95=0.14929835 nearest_ms_p50=0.065832 nearest_ms_p85=0.10210555 nearest_ms_p95=0.11808855
 metric_backend=rstar available=0
 metric_backend=rstar_bulk available=0
 metric_rstar_available=0

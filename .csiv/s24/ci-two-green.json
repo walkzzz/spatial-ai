@@ -1,0 +1,33 @@
+{
+  "status": "two-consecutive-green",
+  "two_green": true,
+  "runs": [
+    {
+      "run_id": "52070512821",
+      "head": "36c5a75f0d803a8a9dd405b53e8200946daf2142",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs_total": 12,
+      "jobs_success": 12,
+      "artifact": "ourairports-benchmark.txt",
+      "summary": ".csiv/s24/evidence/ci-jobs-summary-run2.txt",
+      "benchmark_extract": ".csiv/s24/evidence/ci-ourairports-postgis-benchmark-extract.txt",
+      "benchmark_extract_rstar": ".csiv/s24/evidence/ci-ourairports-rstar-benchmark-extract.txt",
+      "note": "修复提交 36c5a75 推送后 12/12 jobs success；spatialindex-backend 与 postgis-backend 的 Fetch public OurAirports airports dataset 步骤均通过；spatialindex-backend artifact: airports=86611 accepted=86611 skipped=0 rstar_available=1 rstar_bulk_available=1 rstar_bulk_expected=1 build_speedup=3.038997626 metric_build_speedup=3.075987472 criterion=ok metric_criterion=ok overall_criterion=ok; postgis-backend artifact: postgis_dsn=configured postgis_available=1 postgis_expected=1 postgis_criterion=ok overall_criterion=ok（该作业未链接 libspatialindex，rstar_available=0 expected=0 合法）；CI 首轮 run 52069379192（head bf55497）曾因未认证 GitHub API 403 失败，已由三级多端点回退修复。"
+    },
+    {
+      "run_id": "52071085876",
+      "head": "15be36f1915abf0d0e2be57bc1da9a349097dd7d",
+      "status": "completed",
+      "conclusion": "success",
+      "jobs_total": 12,
+      "jobs_success": 12,
+      "artifact": "ourairports-benchmark.txt",
+      "summary": ".csiv/s24/evidence/ci-jobs-summary-run3.txt",
+      "benchmark_extract": ".csiv/s24/evidence/ci-ourairports-postgis-benchmark-extract-run3.txt",
+      "benchmark_extract_rstar": ".csiv/s24/evidence/ci-ourairports-rstar-benchmark-extract-run3.txt",
+      "note": "首绿记录提交 15be36f 推送后第二个连续 12/12 jobs success；spatialindex-backend artifact: airports=86611 accepted=86611 skipped=0 rstar_available=1 rstar_bulk_available=1 rstar_bulk_expected=1 build_speedup=3.00480085 metric_build_speedup=3.095781867 criterion=ok metric_criterion=ok overall_criterion=ok; postgis-backend artifact: postgis_dsn=configured postgis_available=1 postgis_expected=1 postgis_criterion=ok overall_criterion=ok（rstar_available=0 expected=0 合法）；两后端 OurAirports 拉取/基准/artifact 校验再次全通过。"
+    }
+  ],
+  "note": "two consecutive green runs: 52070512821 (36c5a75) and 52071085876 (15be36f), both 12/12 jobs success; first run 52069379192 failed on API 403 and was fixed by multi-endpoint fetch fallback."
+}

@@ -40,6 +40,8 @@ sources = [
 for job, extract_name, required in sources:
     artifact = art_dir / job / 'ourairports-benchmark.txt'
     extract = ev / extract_name
+    if suffix:
+        extract = ev / (extract_name[:-4] + suffix + '.txt')
     if not artifact.exists():
         print('artifact missing:', artifact)
         continue
