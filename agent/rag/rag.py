@@ -259,11 +259,101 @@ def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError(f"invalid RAG config: {path}: expected JSON object")
+    validate_rag_config(data)
     return data
 
 
 def _is_number(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _is_finite_number(value: Any) -> bool:
+    return _is_number(value) and math.isfinite(float(value))
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def validate_rag_config(config: dict[str, Any]) -> None:
+    """Validate RAG chunking/BM25/source structure and name the failing field."""
+    if not isinstance(config, dict):
+        raise ValueError("invalid RAG config: expected JSON object")
+    chunk_chars = config.get("chunk_chars", 1200)
+    if not _is_int(chunk_chars) or not (1 <= chunk_chars <= 100000):
+        raise ValueError("chunk_chars must be an integer between 1 and 100000")
+    chunk_overlap = config.get("chunk_overlap", 120)
+    if not _is_int(chunk_overlap) or chunk_overlap < 0:
+        raise ValueError("chunk_overlap must be a non-negative integer")
+    if chunk_overlap >= chunk_chars:
+        raise ValueError("chunk_overlap must be smaller than chunk_chars")
+    bm25 = config.get("bm25", {})
+    if not isinstance(bm25, dict):
+        raise ValueError("bm25 must be a JSON object")
+    k1 = bm25.get("k1", 1.5)
+    if not _is_finite_number(k1) or float(k1) < 0.0:
+        raise ValueError("bm25.k1 must be a finite number greater than or equal to 0")
+    b = bm25.get("b", 0.75)
+    if not _is_finite_number(b) or not (0.0 <= float(b) <= 1.0):
+        raise ValueError("bm25.b must be a finite number between 0 and 1")
+    if "sources" in config:
+        sources = config["sources"]
+        if not isinstance(sources, list):
+            raise ValueError("sources must be a list")
+        for i, source in enumerate(sources):
+            if not isinstance(source, dict):
+                raise ValueError(f"sources[{i}] must be a JSON object")
+            root = source.get("root")
+            if not isinstance(root, str):
+                raise ValueError(f"sources[{i}].root must be a string")
+            patterns = source.get("patterns")
+            if not isinstance(patterns, list):
+                raise ValueError(f"sources[{i}].patterns must be a list")
+            for j, pattern in enumerate(patterns):
+                if not isinstance(pattern, str) or not pattern.strip():
+                    raise ValueError(f"sources[{i}].patterns[{j}] must be a non-empty string")
+            if "weight" in source:
+                weight = source["weight"]
+                if not _is_finite_number(weight) or float(weight) <= 0.0:
+                    raise ValueError(f"sources[{i}].weight must be a finite number greater than 0")
+
+
+CHUNK_REQUIRED_FIELDS = {"id", "path", "title", "heading", "line_start", "line_end", "text"}
+CHUNK_ALLOWED_FIELDS = CHUNK_REQUIRED_FIELDS | {"weight"}
+
+
+def validate_index_payload(payload: Any) -> None:
+    """Validate a saved RAG index payload before constructing Chunk objects."""
+    if not isinstance(payload, dict):
+        raise ValueError("invalid RAG index: expected JSON object")
+    chunks = payload.get("chunks", [])
+    if not isinstance(chunks, list):
+        raise ValueError("invalid RAG index: chunks must be a list")
+    for i, item in enumerate(chunks):
+        prefix = f"invalid RAG index chunks[{i}]"
+        if not isinstance(item, dict):
+            raise ValueError(f"{prefix}: expected JSON object")
+        missing = sorted(CHUNK_REQUIRED_FIELDS - set(item))
+        if missing:
+            raise ValueError(f"{prefix}: missing field: {missing[0]}")
+        extra = sorted(set(item) - CHUNK_ALLOWED_FIELDS)
+        if extra:
+            raise ValueError(f"{prefix}: unexpected field: {extra[0]}")
+        for field in ("id", "path", "title", "heading", "text"):
+            value = item[field]
+            if not isinstance(value, str):
+                raise ValueError(f"{prefix}.{field}: must be a string")
+            if not value.strip():
+                raise ValueError(f"{prefix}.{field}: must be a non-empty string")
+        for field in ("line_start", "line_end"):
+            value = item[field]
+            if not _is_int(value) or value < 0:
+                raise ValueError(f"{prefix}.{field}: must be a non-negative integer")
+        if item["line_end"] < item["line_start"]:
+            raise ValueError(f"{prefix}.line_start: must be <= line_end")
+        weight = item.get("weight", 1.0)
+        if not _is_finite_number(weight) or float(weight) <= 0.0:
+            raise ValueError(f"{prefix}.weight: must be a finite number greater than 0")
 
 
 def build_embedding_runtime(config: dict[str, Any] | None) -> dict[str, Any]:
@@ -343,6 +433,7 @@ class KnowledgeIndex:
     ) -> None:
         self.repo_root = Path(repo_root)
         self.config = config or {"bm25": {"k1": 1.5, "b": 0.75}}
+        validate_rag_config(self.config)
         self.chunks: list[Chunk] = list(chunks)
         self.embedding_runtime = build_embedding_runtime(self.config)
         self.embedding_backend = (
@@ -491,8 +582,17 @@ class KnowledgeIndex:
         payload: dict[str, Any],
         repo_root: Path = REPO_ROOT,
     ) -> "KnowledgeIndex":
-        chunks = [Chunk(**item) for item in payload.get("chunks", [])]
-        return cls(chunks, payload.get("config"), repo_root=repo_root)
+        validate_index_payload(payload)
+        chunks = [
+            Chunk(**{**item, "weight": item.get("weight", 1.0)})
+            for item in payload.get("chunks", [])
+        ]
+        config = payload.get("config")
+        if config is None:
+            config = {"bm25": {"k1": 1.5, "b": 0.75}}
+        elif not isinstance(config, dict):
+            raise ValueError("invalid RAG index: config must be a JSON object")
+        return cls(chunks, config, repo_root=repo_root)
 
     @classmethod
     def load(cls, path: Path, repo_root: Path = REPO_ROOT) -> "KnowledgeIndex":

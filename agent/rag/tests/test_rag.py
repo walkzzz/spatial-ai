@@ -337,6 +337,133 @@ class TestRagEmbeddingBackends(unittest.TestCase):
             self.assertIn("RAG ERROR", proc.stdout)
             self.assertIn("missing_backend", proc.stdout)
 
+    def test_rag_config_structure_validation(self):
+        base = {
+            "version": 1,
+            "sources": [{"root": "docs", "patterns": ["*.md"], "weight": 1.0}],
+            "chunk_chars": 800,
+            "chunk_overlap": 80,
+            "bm25": {"k1": 1.5, "b": 0.75},
+            "embedding": self._disabled_embedding(),
+        }
+        cases = [
+            (dict(base, chunk_chars=0), "chunk_chars"),
+            (dict(base, chunk_chars=True), "chunk_chars"),
+            (dict(base, chunk_overlap=-1), "chunk_overlap"),
+            (dict(base, chunk_overlap=800), "chunk_overlap"),
+            (dict(base, bm25=[]), "bm25 must be a JSON object"),
+            (dict(base, bm25={"k1": float("nan"), "b": 0.75}), "bm25.k1"),
+            (dict(base, bm25={"k1": 1.5, "b": 1.5}), "bm25.b"),
+            (dict(base, sources="docs"), "sources must be a list"),
+            (dict(base, sources=[{"root": 1, "patterns": ["*.md"]}]), "sources[0].root"),
+            (dict(base, sources=[{"root": "docs", "patterns": "*.md"}]), "sources[0].patterns"),
+            (dict(base, sources=[{"root": "docs", "patterns": [""]}]), "sources[0].patterns[0]"),
+            (dict(base, sources=[{"root": "docs", "patterns": ["*.md"], "weight": 0}]), "sources[0].weight"),
+            (dict(base, sources=[{"root": "docs", "patterns": ["*.md"], "weight": float("inf")}]), "sources[0].weight"),
+        ]
+        for cfg, token in cases:
+            with self.subTest(token=token):
+                with self.assertRaises(ValueError) as ctx:
+                    KnowledgeIndex([], config=cfg)
+                self.assertIn(token, str(ctx.exception))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._make_tiny_repo(root)
+            good_cfg = self._write_config(root / "good.json", self._disabled_embedding())
+            bad_cfg = self._write_config(root / "bad-chunk.json", self._disabled_embedding())
+            cfg = json.loads(bad_cfg.read_text(encoding="utf-8"))
+            cfg["chunk_chars"] = 0
+            bad_cfg.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+            index_path = root / "index.json"
+            build_index(root, good_cfg).save(index_path)
+
+            checked = check_saved_index(index_path, repo_root=root, config_path=bad_cfg)
+            self.assertFalse(checked["passed"])
+            self.assertIn("invalid RAG config", checked["error"])
+            self.assertIn("chunk_chars", checked["error"])
+
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(RAG_DIR / "rag.py"),
+                    "--config",
+                    str(bad_cfg),
+                    "build",
+                    "--out",
+                    str(root / "bad-index.json"),
+                ],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=60,
+                cwd=str(REPO_ROOT),
+            )
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn("RAG ERROR", proc.stdout)
+            self.assertIn("chunk_chars", proc.stdout)
+            self.assertNotIn("Traceback", proc.stderr)
+
+    def test_rag_index_payload_validation_and_cli(self):
+        valid = {
+            "version": 2,
+            "config": {"bm25": {"k1": 1.5, "b": 0.75}},
+            "chunks": [
+                {
+                    "id": "docs/a.md#1",
+                    "path": "docs/a.md",
+                    "title": "A",
+                    "heading": "A",
+                    "line_start": 1,
+                    "line_end": 2,
+                    "text": "hello",
+                    "weight": 1.0,
+                }
+            ],
+        }
+        loaded = KnowledgeIndex.from_payload(copy.deepcopy(valid))
+        self.assertEqual(loaded.stats()["chunks"], 1)
+        self.assertEqual(loaded.chunks[0].path, "docs/a.md")
+
+        def mutated(fn):
+            payload = copy.deepcopy(valid)
+            fn(payload)
+            return payload
+
+        cases = [
+            ([], "expected JSON object"),
+            ({"chunks": "x"}, "chunks must be a list"),
+            ({"chunks": ["x"]}, "chunks[0]: expected JSON object"),
+            (mutated(lambda p: p["chunks"][0].pop("text")), "missing field: text"),
+            (mutated(lambda p: p["chunks"][0].update(extra=1)), "unexpected field: extra"),
+            (mutated(lambda p: p["chunks"][0].update(text="")), "chunks[0].text"),
+            (mutated(lambda p: p["chunks"][0].update(line_start=3)), "chunks[0].line_start"),
+            (mutated(lambda p: p["chunks"][0].update(line_end=True)), "chunks[0].line_end"),
+            (mutated(lambda p: p["chunks"][0].update(weight=0)), "chunks[0].weight"),
+            (mutated(lambda p: p["chunks"][0].update(weight=float("nan"))), "chunks[0].weight"),
+        ]
+        for payload, token in cases:
+            with self.subTest(token=token):
+                with self.assertRaises(ValueError) as ctx:
+                    KnowledgeIndex.from_payload(payload)
+                self.assertIn(token, str(ctx.exception))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad-index.json"
+            bad.write_text(json.dumps({"chunks": [{"id": "x"}]}), encoding="utf-8")
+            proc = subprocess.run(
+                [sys.executable, str(RAG_DIR / "rag.py"), "stats", "--index", str(bad)],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=60,
+                cwd=str(REPO_ROOT),
+            )
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn("RAG ERROR", proc.stdout)
+            self.assertIn("chunks[0]", proc.stdout)
+            self.assertNotIn("Traceback", proc.stderr)
+
     def test_embedding_config_drift_detected_by_check(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

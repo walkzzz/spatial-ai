@@ -1,0 +1,352 @@
+﻿python : test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) 
+... 
+所在位置 行:1 字符: 103
++ ... | Out-Null; python agent/rag/tests/test_rag.py TestRagEmbeddingBacken ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_rag_config...alidation) ... :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'chunk_chars') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'chunk_chars') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'chunk_overlap') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'chunk_overlap') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'bm25 must be a JSON object') ... ERROR
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'bm25.k1') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'bm25.b') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'sources must be a list') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'sources[0].root') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'sources[0].patterns') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'sources[0].patterns[0]') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'sources[0].weight') ... FAIL
+  test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (token=
+'sources[0].weight') ... FAIL
+test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) ... ERROR
+test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cli)
+ ... 
+  test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cl
+i) (token='expected JSON object') ... ERROR
+  test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cl
+i) (token='chunks must be a list') ... ERROR
+  test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cl
+i) (token='chunks[0]: expected JSON object') ... ERROR
+  test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cl
+i) (token='missing field: text') ... ERROR
+  test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cl
+i) (token='unexpected field: extra') ... ERROR
+  test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cl
+i) (token='chunks[0].text') ... FAIL
+  test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cl
+i) (token='chunks[0].line_start') ... FAIL
+  test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cl
+i) (token='chunks[0].line_end') ... FAIL
+  test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cl
+i) (token='chunks[0].weight') ... FAIL
+  test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cl
+i) (token='chunks[0].weight') ... FAIL
+test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cli)
+ ... FAIL
+
+======================================================================
+ERROR: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (t
+oken='bm25 must be a JSON object')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 367, in test_rag_config_structure_validation
+    KnowledgeIndex([], config=cfg)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 368, in __init__
+    self.k1 = float(bm25.get("k1", 1.5))
+                    ^^^^^^^^
+AttributeError: 'list' object has no attribute 'get'
+
+======================================================================
+ERROR: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 383, in test_rag_config_structure_validation
+    self.assertIn("invalid RAG config", checked["error"])
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Doubao\User Data\sandbox_runtime\bases\c98c5042338ed152c6f10ecd8591889f\py
+thon\Lib\unittest\case.py", line 1189, in assertIn
+    if member not in container:
+       ^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: argument of type 'NoneType' is not a container or iterable
+
+======================================================================
+ERROR: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_a
+nd_cli) (token='expected JSON object')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 448, in test_rag_index_payload_validation_and_cli
+    KnowledgeIndex.from_payload(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 494, in from_payload
+    chunks = [Chunk(**item) for item in payload.get("chunks", [])]
+                                        ^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'get'
+
+======================================================================
+ERROR: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_a
+nd_cli) (token='chunks must be a list')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 448, in test_rag_index_payload_validation_and_cli
+    KnowledgeIndex.from_payload(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 494, in from_payload
+    chunks = [Chunk(**item) for item in payload.get("chunks", [])]
+              ~~~~~^^^^^^^^
+TypeError: rag.Chunk() argument after ** must be a mapping, not str
+
+======================================================================
+ERROR: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_a
+nd_cli) (token='chunks[0]: expected JSON object')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 448, in test_rag_index_payload_validation_and_cli
+    KnowledgeIndex.from_payload(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 494, in from_payload
+    chunks = [Chunk(**item) for item in payload.get("chunks", [])]
+              ~~~~~^^^^^^^^
+TypeError: rag.Chunk() argument after ** must be a mapping, not str
+
+======================================================================
+ERROR: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_a
+nd_cli) (token='missing field: text')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 448, in test_rag_index_payload_validation_and_cli
+    KnowledgeIndex.from_payload(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 494, in from_payload
+    chunks = [Chunk(**item) for item in payload.get("chunks", [])]
+              ~~~~~^^^^^^^^
+TypeError: Chunk.__init__() missing 1 required positional argument: 'text'
+
+======================================================================
+ERROR: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_a
+nd_cli) (token='unexpected field: extra')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 448, in test_rag_index_payload_validation_and_cli
+    KnowledgeIndex.from_payload(payload)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 494, in from_payload
+    chunks = [Chunk(**item) for item in payload.get("chunks", [])]
+              ~~~~~^^^^^^^^
+TypeError: Chunk.__init__() got an unexpected keyword argument 'extra'
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='chunk_chars')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='chunk_chars')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='chunk_overlap')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='chunk_overlap')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='bm25.k1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='bm25.b')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='sources must be a list')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='sources[0].root')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='sources[0].patterns')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='sources[0].patterns[0]')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='sources[0].weight')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) (to
+ken='sources[0].weight')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 366, in test_rag_config_structure_validation
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_an
+d_cli) (token='chunks[0].text')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 447, in test_rag_index_payload_validation_and_cli
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_an
+d_cli) (token='chunks[0].line_start')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 447, in test_rag_index_payload_validation_and_cli
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_an
+d_cli) (token='chunks[0].line_end')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 447, in test_rag_index_payload_validation_and_cli
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_an
+d_cli) (token='chunks[0].weight')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 447, in test_rag_index_payload_validation_and_cli
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_an
+d_cli) (token='chunks[0].weight')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 447, in test_rag_index_payload_validation_and_cli
+    with self.assertRaises(ValueError) as ctx:
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_an
+d_cli)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 462, in test_rag_index_payload_validation_and_cli
+    self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1 != 2 : Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 757, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 681, in main
+    return _execute(args)
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 711, in _execute
+    KnowledgeIndex.load(args.index, repo_root=args.repo_root)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 500, in load
+    return cls.from_payload(payload, repo_root=repo_root)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\forWorkbuddy\spatial-ai\agent\rag\rag.py", line 494, in from_payload
+    chunks = [Chunk(**item) for item in payload.get("chunks", [])]
+              ~~~~~^^^^^^^^
+TypeError: Chunk.__init__() missing 6 required positional arguments: 'path', 'title', 'heading', 'line_start', 'line_en
+d', and 'text'
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 2.408s
+
+FAILED (failures=18, errors=7)

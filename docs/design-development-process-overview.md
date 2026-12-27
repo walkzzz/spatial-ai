@@ -1,9 +1,9 @@
 ﻿# SpatialAI 设计开发过程概要
 
-> 本文回答「每个 sprint（S0–S30）是怎么从问题走到设计、实现与验收的」。
+> 本文回答「每个 sprint（S0–S31）是怎么从问题走到设计、实现与验收的」。
 > 上游方向见 [roadmap.md](roadmap.md)，逐 sprint 台账见 [sprints.md](sprints.md)，决断记录见 [decisions.md](decisions.md)，
-> 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s30-agent-rag-embedding-plugin-report.md](s30-agent-rag-embedding-plugin-report.md)（S30）、[s29-agent-benchmark-summary-report.md](s29-agent-benchmark-summary-report.md)（S29）、[s28-agent-ci-and-rag-hardening-report.md](s28-agent-ci-and-rag-hardening-report.md)（S28）、[s27-agent-tools-and-negative-gates-report.md](s27-agent-tools-and-negative-gates-report.md)（S27）、[s26-agent-intelligence-delivery-report.md](s26-agent-intelligence-delivery-report.md)（S26）与 [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)（S25）。
-> 更新日期：2026-12-27（S30 收口，覆盖 S0–S30 逐版本设计过程）。
+> 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s31-agent-boundary-hardening-report.md](s31-agent-boundary-hardening-report.md)（S31）、[s30-agent-rag-embedding-plugin-report.md](s30-agent-rag-embedding-plugin-report.md)（S30）、[s29-agent-benchmark-summary-report.md](s29-agent-benchmark-summary-report.md)（S29）、[s28-agent-ci-and-rag-hardening-report.md](s28-agent-ci-and-rag-hardening-report.md)（S28）、[s27-agent-tools-and-negative-gates-report.md](s27-agent-tools-and-negative-gates-report.md)（S27）、[s26-agent-intelligence-delivery-report.md](s26-agent-intelligence-delivery-report.md)（S26）与 [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)（S25）。
+> 更新日期：2026-12-27（S31 收口，覆盖 S0–S31 逐版本设计过程）。
 
 ## 1. 项目定位与总体架构
 
@@ -36,7 +36,7 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 - **诚实口径**：所有延迟报 P50/P85/P95；不把正确性验证写成性能优势；不因首轮失败下调预登记阈值；
   未采集的度量保持 `null` 并如实标注 `insufficient-data`；价值等级按完成定义从严判定。
 
-## 3. S0–S30 演进概要
+## 3. S0–S31 演进概要
 
 | 版本 | 日期 | 阶段/主线 | 结果与关键证据 |
 |---|---|---|---|
@@ -70,13 +70,14 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 | S27 | 2026-12-27 | Agent 只读工具、结构化 Resources 与负向门禁 | MCP 升级 1.1.0：新增 `get_value_ledger`/`run_doc_audit` 与 rules/manifest/ledger 4 类结构化资源；交付测试 11 项（4 项临时副本负向突变）+ RAG 9 项；S27 文档审计接入 CI `format` 作业（12 运行 job 不变）；不改 C++ 源码，`ISpatialIndex` 维持 L2 |
 | S28 | 2026-12-27 | Agent CI 独立作业与 RAG 新鲜度加固 | 新增独立 `agent-delivery` CI 作业（12 job 定义 / matrix 展开 13 运行 job）并把 Agent 检查迁出 `format`；RAG 新增 `check` 子命令与结构化逐字段比较；MCP 升级 1.2.0：新增 `check_rag_index` 只读工具、`spatialai://agent/*` 与 `spatialai://rag/config.json` Resources、非对象 `params`/`arguments`/`uri` 参数 `-32602` 加固；交付测试 14 项 + RAG 测试 11 项（含索引陈旧/缺失与 MCP 非法参数负向）；不改 C++ 源码，`ISpatialIndex` 维持 L2 |
 | S29 | 2026-12-27 | Agent 基准汇总与 MCP `benchmark_summary` | 新增 `agent/benchmark_summary.py` + `agent/benchmark-summary.json`（4 份公开基准证据 -> 4 suites，带来源 SHA-256）；CLI `build`/`check`（陈旧点名字段、缺失/损坏退 2）；MCP 升级 1.3.0 新增只读 `get_benchmark_summary` 与 `spatialai://benchmarks/summary.json`；交付测试 15 项 + benchmark 5 项 + 7 类负向证明；`agent-delivery` CI 追加 benchmark check/tests；不改 C++ 源码，`ISpatialIndex` 维持 L2 |
+| S31 | 2026-12-27 | Agent MCP / RAG 边界加固与负向门禁扩展 | MCP 1.5.0：工具按 `inputSchema` 校验（必填/未知/类型/enum/范围，bool 不算数值）、`prompts/get` 拒绝未知参数与非字符串 `goal`、`resources/read` 拒绝 query/fragment/params/百分号/非规范路径；RAG 配置结构与索引载荷显式校验并点名 `chunks[i].field`、CLI 退 2 无 traceback；RAG 20 项 + 交付 17 项 + 15 类负向证明；不改 C++ 源码，`ISpatialIndex` 维持 L2 |
 | S30 | 2026-12-27 | Agent RAG 可选嵌入后端插件 | 新增 `agent/rag/embeddings/`（默认 `none` + 零依赖确定性 `hashed_ngram` 特征哈希）；`config.json` 增 `embedding` 块默认关闭；`INDEX_VERSION=2`、`embedding-info` CLI、混合打分 `embedding_score` 与 `config.embedding.*` 漂移点名字段；MCP 1.4.0（12 tools/10 资源模式/17 资源条目不变）；RAG 18 项 + 交付 16 项 + 9 类负向证明；`agent-delivery` CI 追加 `embedding-info` 与 S30 审计；不改 C++ 源码，`ISpatialIndex` 维持 L2 |
 
 > 版本编号说明：S0–S28 是主线迭代号；`CI-FIX` 与 `S6-HARDEN`、`HARDEN-GP`、`HARDEN-GSS` 是挂靠在 S5/S6 之后的基础设施/加固轮，
 > 不单独占用主线编号，其设计过程并入 §4.6 与 §4.7 的对应段落。S0–S3 无独立报告，过程依据 `docs/sprints.md` 与 `docs/decisions.md` D1–D5；
 > S4 起每轮均有 `docs/sN-*-report.md` 与 `.csiv/sN/` 过程工件。
 
-## 4. 各版本设计开发过程（S0–S30）
+## 4. 各版本设计开发过程（S0–S31）
 
 ### 4.1 版本共性节律与预登记
 
@@ -653,9 +654,25 @@ S1 起每个主线版本遵循同一受控节律，并在 S15 之后进一步固
 - **验证**：本地全链 `verify.sh` 通过：RAG 18/18、交付 16/16、benchmark 5/5、负向证明 9/9 `NEGATIVE_PROOF_OVERALL=0`、`RAG INDEX CHECK OK index=agent/rag/index.json sources=53`（chunks/vocabulary 以索引文件为准）、`embedding-info` 默认 disabled/none、`S30 DOC AUDIT OK checks=277 jobs=12 runtime_jobs=13`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、C++ 基线 `spatialai_tests 159 test(s), 0 failure(s)`、`VERIFY_S30_OVERALL=0`。
 - **远程 CI**：首绿 run `52125388552`（head `caa91ea`，attempt 1）13/13 jobs success，`agent-delivery` 日志含 `RAG INDEX CHECK OK`、`embedding enabled=false active=false backend=none`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、`Ran 16 tests`/`Ran 5 tests`/`Ran 18 tests`、`S30 DOC AUDIT OK checks=277 jobs=12 runtime_jobs=13`，`format` 仅 clang-format；第二绿 run `52125983838`（head `1619c38`，attempt 1）13/13 jobs success，同样包含上述全部门禁 token，汇总 `.csiv/s30/evidence/ci-two-green.json`（`two_green=true`）；最终 HEAD run 见 `.csiv/s30/执行报告.md` §6。
 
+### 4.33 S31 — Agent MCP / RAG 边界加固与负向门禁扩展（2026-12-27，S31-AGENT-BOUNDARY-HARDENING）
+
+- **上游信号**：S30 收口候选「负向测试扩展到 RAG 配置/资源/提示词更多边界」；MCP 工具虽然声明 `inputSchema`，但处理器各自零散校验，额外字段被静默忽略、`bool` 可被 `int()` 强转；`prompts/get` 忽略多余参数并把 `goal` 强转字符串；`resources/read` 对 query/fragment 静默忽略；RAG 非法配置与损坏索引载荷会静默产出空索引或抛未命名 `TypeError`/`KeyError` 直至 CLI traceback。
+- **范围限定**：仅修改 `agent/**`、`.csiv/s31/**`、`.github/workflows/ci.yml`、Agent README/KB/Skills、根文档与过程概要；不改 `modules/`、`apps/`、`tests/`、`benchmarks/`、`scripts/` 的 C++ 源码/测试/基准，不引入第三方 Python 依赖，不联网/不下载模型，不 vendor 数据，不做项目版本 bump，`ISpatialIndex` 维持 L2；CI 维持 **12 个 job 定义/13 个运行 job**，`format` 仍仅 clang-format。
+- **规格/预登记**：`.csiv/s31/规格卡.md` 锁定 S31-R1..R7 与不变式；`任务卡.md` 拆分 T1–T7；`验证矩阵.md` 登记 VM-3101..3110；设计过程记录 SPECIFY/PLAN/RED/GREEN。
+- **实现**：
+  - **MCP 工具 schema 校验**：`call_tool` 入口按 `TOOLS[*].inputSchema` 校验 `required`、`additionalProperties: false`、`type`（`bool` 不算 integer/number）、`enum`、`minimum`/`maximum`；违约返回 `isError=true` 的工具结果并点名工具与字段（`invalid arguments for <tool>: unknown argument: <key>`、`missing required argument: <key>`、`<field> must be ...`）；`arguments` 非对象与未知工具仍保持 JSON-RPC `-32602`。
+  - **MCP 提示词参数**：`prompts/get` 要求 `name` 非空字符串；按 `PROMPTS` 声明拒绝未知参数（`project-onboarding` 仅无参数，`gis-change-checklist` 仅可选 `goal`）；`goal` 出现时必须为字符串，否则 `-32602` 点名 `prompt argument goal must be a string`。
+  - **MCP 资源 URI**：`resources/read` 严格拒绝 query/fragment/`;` 路径参数、路径 `%` 转义、双斜杠、尾斜杠、无前导斜杠、反斜杠与控制字符，返回 `-32602` 命名原因；保留既有 scheme/netloc/白名单与越权拒绝。
+  - **RAG 配置校验**：新增 `validate_rag_config` 并接入 `load_config` 与 `KnowledgeIndex.__init__`，校验 `chunk_chars`（1..100000 非 bool 整数）、`chunk_overlap`（非负且小于 `chunk_chars`）、`bm25`（对象；`k1` 有限 ≥0；`b` 有限 0..1）与 `sources`（列表，每项 `root` 字符串、`patterns` 非空字符串列表、`weight` 有限正数），错误点名字段。
+  - **RAG 索引载荷校验**：`KnowledgeIndex.load/from_payload` 新增 `validate_index_payload`，校验顶层对象、`chunks` 列表、每项对象且只含已知字段、必填字段与类型、行号非负且顺序正确、`weight` 有限正数；损坏载荷抛含 `chunks[i]` 与字段名的 `ValueError`，CLI 经 `RAG ERROR:` 退 2 且无 traceback；保持 `INDEX_VERSION=2` 与默认 BM25 行为不变。
+  - **MCP/清单/测试/负向**：`agent/mcp/server.py` 升 `1.5.0` 并切 `.csiv/s31/doc_audit.py`；`agent/manifest.json` 同步 S31/1.5.0；RAG 测试 18→20 项、交付测试 16→17 项（新增 MCP 23 条消息边界用例与 RAG 配置/载荷边界用例）；`.csiv/s31/negative_proof.py` 由 9 类扩至 15 类（新增提示词未知参数、非字符串 `goal`、资源 URI 严格性、工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引载荷），全部点名失败 `NEGATIVE_PROOF_OVERALL=0`。
+  - **CI/文档**：`agent-delivery` 作业切到 `.csiv/s31/doc_audit.py`（job 数不变）；新增 S31 报告/overview §4.33/roadmap/sprints/README/README.zh/CHANGELOG/AGENTS/Cursor/Agent README/KB 03/05/06/Skills 更新与 RAG 索引重建。
+- **验证**：本地全链 `verify.sh`：`RAG 20/20`、`交付 17/17`、`benchmark 5/5`、负向证明 15/15 `NEGATIVE_PROOF_OVERALL=0`、`RAG INDEX CHECK OK`、`S31 DOC AUDIT OK jobs=12 runtime_jobs=13`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、C++ 基线 `spatialai_tests 159 test(s), 0 failure(s)`、`VERIFY_S31_OVERALL=0`。
+- **远程 CI**：连续两绿 13/13 jobs success 证据与最终 HEAD run 回填于 `.csiv/s31/执行报告.md` §6 与 `.csiv/s31/evidence/ci-two-green.json`；`agent-delivery` 日志须含 `RAG INDEX CHECK OK`、`embedding enabled=false`、`BENCHMARK SUMMARY CHECK OK suites=4 sources=4`、`Ran 17 tests`/`Ran 5 tests`/`Ran 20 tests`、`S31 DOC AUDIT OK`，`format` 仅 clang-format。
+
 ## 5. 交付前验证与质量门禁
 
-S25/S26/S27/S28/S29/S30 收口把前面的验证经验、Agent 交付检查与文档门禁固化为可复跑门禁：
+S25/S26/S27/S28/S29/S30/S31 收口把前面的验证经验、Agent 交付检查与文档门禁固化为可复跑门禁：
 
 1. **测试矩阵**：零依赖、全后端 `/WX`、Clang 18、ASan/UBSan 四套构建；测试计数与关键 `[PASS]` 用例由 `verify.sh` 逐项校验。
 2. **真实依赖与公开数据**：PostGIS 真实服务 + GeoNames 固定 commit/SHA-256；探针、基准与回归日志必须落盘。
@@ -664,15 +681,15 @@ S25/S26/S27/S28/S29/S30 收口把前面的验证经验、Agent 交付检查与�
    `value_dashboard.py --check` 与 benchmark token；`verify.sh` 汇总所有 rc 必须为 0。
 5. **过程门禁**：问题记录到 `.csiv/issues.jsonl`，`--strict` 关闭且处置含沉淀物；人工复盘结论只追加到本轮指纹存档；
    `度量.py` 未采集指标保持 `null`（`insufficient-data` 退出码 3 属口径预期）；自我迭代只提案不应用。
-6. **CI**：推送后 `gh run view` 确认 13/13 jobs 成功，并至少连续两次全绿；`agent-delivery` 独立作业与 `format` 作业分别归因；S29 起 `agent-delivery` 同时执行 `benchmark_summary.py check` 与 benchmark 单测，S30 起追加 `rag.py embedding-info` 与可选嵌入/配置漂移测试；保存 job 摘要、持久化基准摘录与 Agent 作业日志。
+6. **CI**：推送后 `gh run view` 确认 13/13 jobs 成功，并至少连续两次全绿；`agent-delivery` 独立作业与 `format` 作业分别归因；S29 起 `agent-delivery` 同时执行 `benchmark_summary.py check` 与 benchmark 单测，S30 起追加 `rag.py embedding-info` 与可选嵌入/配置漂移测试；S31 起 Agent 边界测试（MCP 工具 schema、提示词参数、资源 URI、RAG 配置/索引载荷）与 15 类负向证明纳入本地/CI 门禁；保存 job 摘要、持久化基准摘录与 Agent 作业日志。
 
-## 6. 当前状态与后续（2026-12-27 S30）
+## 6. 当前状态与后续（2026-12-27 S31）
 
-- **主线位置**：S0–S30 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
+- **主线位置**：S0–S31 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
   三处 ≥L1、两处 ≥L2，接缝覆盖率 60%、价值兑现率 60%、判据登记率 100%。
-- **测试计数**：全后端 170 项（零依赖 159 项）；四套构建矩阵与 `/WX` 通过；Agent 交付包测试 16 项 + benchmark 汇总测试 5 项 + RAG 测试 18 项在 Windows/WSL 均通过、负向证明 9 类。
-- **值口径**：PostGIS 三个显式后端（平面、球面 geography、WGS84 椭球）、平面/geography 持久化事务后端（S20/S22 球面与椭球）以及 S21 四类 PostGIS 后端共享进程级连接池、S23 显式 `RStarTreeBulkLoad` 外部 STR 批量装载后端均以公开 GeoNames 基准验证 parity/生命周期/构建判据；S24 在第二公开真实数据集 OurAirports 86,611 机场上以 degree/metric 两套基准验证 memory 后端 parity/查询加速/构建判据，并追加平面 PostGIS parity 对照；S25 在同一 86,611 机场基准上扩展平面持久化、geography 球面/椭球临时与持久化、独立 Haversine/Vincenty 参考与连接池临时表隔离/复用探针，`postgis_persistent_built_rows=86611`、`postgis_geography_persistent_parity=ok`、`postgis_geography_spheroid_persistent_parity=ok`、`postgis_pool_criterion=ok`、`overall_criterion=ok`；S26 交付 `agent/` 项目 Agent 智能体包（MCP/Skills/RAG/Rules/知识库），S27 增加只读工具/结构化资源/负向突变，S28 将 Agent 检查迁入独立 `agent-delivery` CI 作业并加入 RAG 索引新鲜度 `check` 门禁与 MCP 参数加固，S29 将 S14/S15/S25 公开基准证据整理为 `agent/benchmark-summary.json` 并新增 `get_benchmark_summary` 只读工具/`spatialai://benchmarks/summary.json` Resource 与基准新鲜度门禁，S30 为 RAG 增加可选嵌入后端插件接缝与零依赖确定性 `hashed_ngram` 混合检索、`embedding-info` CLI 与 `config.embedding.*` 漂移门禁（默认关闭保持 BM25 零回归），C++ 源码与接口语义不变；所有「慢于 Flat」的结果如实披露，不设速度阈值、不宣称速度优势。
-- **S30 交付与下一步候选**：Agent 交付包入口 `agent/README.md`，清单 `agent/manifest.json`，RAG 嵌入插件 `agent/rag/embeddings/`，报告 `docs/s30-agent-rag-embedding-plugin-report.md`。后续候选：Agent 检查扩展到其他 CI 作业；负向测试扩展到 RAG 配置/资源/提示词更多边界；将嵌入插件接入真实但可离线运行的向量后端（需先完成依赖/索引格式/基准 ADR）；将 benchmark 汇总扩展到更多公开基准或字段版本升级（需同步测试/文档）；S25 遗留的完整 geography 函数面、`Auto` 切换策略、外部/跨进程/异步连接池、bulk-load 查询延迟回退、新数据集/刷新与更大规模压力仍按 `docs/value-ledger.json` 评估。
+- **测试计数**：全后端 170 项（零依赖 159 项）；四套构建矩阵与 `/WX` 通过；Agent 交付包测试 17 项 + benchmark 汇总测试 5 项 + RAG 测试 20 项在 Windows/WSL 均通过、负向证明 15 类。
+- **值口径**：PostGIS 三个显式后端（平面、球面 geography、WGS84 椭球）、平面/geography 持久化事务后端（S20/S22 球面与椭球）以及 S21 四类 PostGIS 后端共享进程级连接池、S23 显式 `RStarTreeBulkLoad` 外部 STR 批量装载后端均以公开 GeoNames 基准验证 parity/生命周期/构建判据；S24 在第二公开真实数据集 OurAirports 86,611 机场上以 degree/metric 两套基准验证 memory 后端 parity/查询加速/构建判据，并追加平面 PostGIS parity 对照；S25 在同一 86,611 机场基准上扩展平面持久化、geography 球面/椭球临时与持久化、独立 Haversine/Vincenty 参考与连接池临时表隔离/复用探针，`postgis_persistent_built_rows=86611`、`postgis_geography_persistent_parity=ok`、`postgis_geography_spheroid_persistent_parity=ok`、`postgis_pool_criterion=ok`、`overall_criterion=ok`；S26 交付 `agent/` 项目 Agent 智能体包（MCP/Skills/RAG/Rules/知识库），S27 增加只读工具/结构化资源/负向突变，S28 将 Agent 检查迁入独立 `agent-delivery` CI 作业并加入 RAG 索引新鲜度 `check` 门禁与 MCP 参数加固，S29 将 S14/S15/S25 公开基准证据整理为 `agent/benchmark-summary.json` 并新增 `get_benchmark_summary` 只读工具/`spatialai://benchmarks/summary.json` Resource 与基准新鲜度门禁，S30 为 RAG 增加可选嵌入后端插件接缝与零依赖确定性 `hashed_ngram` 混合检索、`embedding-info` CLI 与 `config.embedding.*` 漂移门禁（默认关闭保持 BM25 零回归），S31 加固 MCP 工具 schema/提示词参数/资源 URI 边界与 RAG 配置结构/索引载荷校验、扩展负向证明至 15 类（C++ 源码与接口语义不变）；所有「慢于 Flat」的结果如实披露，不设速度阈值、不宣称速度优势。
+- **S31 交付与下一步候选**：Agent 交付包入口 `agent/README.md`，清单 `agent/manifest.json`，RAG 嵌入插件 `agent/rag/embeddings/`，报告 `docs/s31-agent-boundary-hardening-report.md`。后续候选：Agent 检查扩展到其他 CI 作业（保持 `format` 纯 clang-format）；MCP 校验关键字扩展（`pattern`/`minLength`/`allOf`）与新工具契约测试；RAG 检索质量与索引格式演进（需 ADR 与基准判据）；将嵌入插件接入真实但可离线运行的向量后端（需先完成依赖/索引格式/延迟基准 ADR）；将 benchmark 汇总扩展到更多公开基准或字段版本升级；S25 遗留的完整 geography 函数面、`Auto` 切换策略、外部/跨进程/异步连接池、bulk-load 查询延迟回退、新数据集/刷新与更大规模压力仍按 `docs/value-ledger.json` 评估。
 
 ## 7. 复现命令
 
@@ -720,6 +737,13 @@ python agent/rag/tests/test_rag.py -v
 python agent/tests/test_agent_delivery.py -v
 python .csiv/s30/doc_audit.py
 wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s30/verify.sh
+
+# 10) S31 Agent MCP/RAG 边界加固验证（Windows 或 WSL）
+python agent/tests/test_agent_delivery.py -v
+python agent/rag/tests/test_rag.py -v
+python .csiv/s31/negative_proof.py
+python .csiv/s31/doc_audit.py
+wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s31/verify.sh
 ```
 
 ## 8. 参考文档
@@ -745,6 +769,7 @@ wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s30/verify.sh
   [s28-agent-ci-and-rag-hardening-report.md](s28-agent-ci-and-rag-hardening-report.md)、
   [s29-agent-benchmark-summary-report.md](s29-agent-benchmark-summary-report.md)、
   [s30-agent-rag-embedding-plugin-report.md](s30-agent-rag-embedding-plugin-report.md)、
+  [s31-agent-boundary-hardening-report.md](s31-agent-boundary-hardening-report.md)、
   [agent/README.md](../agent/README.md)
 
 

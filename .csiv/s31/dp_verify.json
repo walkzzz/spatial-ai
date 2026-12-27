@@ -1,0 +1,7 @@
+{
+  "phase": "VERIFY",
+  "decision": "独立验证完成：.csiv/s31/doc_audit.py 落地并切 CI，全部文档/README/KB/Skills 与 RAG 索引同步；WSL 全链 verify.sh 通过，输出 VERIFY_S31_OVERALL=0（RAG 20/20、交付 17/17、benchmark 5/5、负向 15/15、S31 DOC AUDIT OK checks=276 jobs=12 runtime_jobs=13、C++ 基线 159 test(s) 0 failure(s)）。",
+  "alternatives": "A：只跑 Windows 本地测试不跑 WSL 全链；弃因：无法验证 CI 同等路径与 C++ 基线，证据不完整。B：把 S31 审计并入 s30 脚本只改版本号；弃因：会破坏历史 S30 指纹证据且无法独立断言 S31 边界 token。C：跳过 RAG 索引重建；弃因：文档被索引，交付测试与 rag check 会点名陈旧。",
+  "evidence": "wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s31/verify.sh -> VERIFY_S31_OVERALL=0；python .csiv/s31/doc_audit.py -> S31 DOC AUDIT OK checks=276 jobs=12 runtime_jobs=13；python agent/rag/rag.py check -> RAG INDEX CHECK OK index=agent/rag/index.json sources=54 chunks=1114 vocabulary=21134",
+  "revisit_if": "若远程 CI 任一 job 失败、或文档/索引再次改动，回到 VERIFY 复跑 verify.sh、doc_audit 与 rag.py check。"
+}

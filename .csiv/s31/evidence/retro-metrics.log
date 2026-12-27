@@ -1,0 +1,38 @@
+﻿=== 设计过程台账校验 ===
+design_process_rc=0
+{"status": "ok", "path": "/mnt/d/forWorkbuddy/spatial-ai/.csiv/设计过程.jsonl", "records": 64, "corrupt_lines": [], "violations": [], "hint": "每条要能回答三问：定了什么 / 弃了什么及为什么 / 凭什么（可重跑的证据）。全长但空洞的台账比没有更难 review。"}
+design_process_render_rc=0
+=== 事后复盘 ===
+retro_rc=0
+{"issues": 0, "counts": {"blocker": 0, "major": 0, "minor": 0, "nit": 0}, "closed": 127, "closed_counts": {"blocker": 0, "major": 28, "minor": 77, "nit": 22}, "total_all": 127, "blocking": false, "report": "/mnt/d/forWorkbuddy/spatial-ai/.csiv/复盘报告.md"}
+=== 度量 ===
+metrics_rc=3
+{"status": "insufficient-data", "risk": "b2b", "thresholds": {"name": "B2B SaaS / 中风险", "c": 0.8, "e": 0.08, "tfb": 10.0, "f": 0.02}, "thresholdSource": {"status": "absent"}, "measured_at": "2026-12-27T15:58:26Z", "week": null, "H": null, "band": null, "values": {"p": 1.0, "c": null, "d": null, "e": null, "tau": null, "tfb": null, "f": null}, "missing": ["c", "d", "e", "tau", "tfb", "f"], "carried": {}, "weightsUsed": null, "weightRenormalized": false, "hint": "补 p（通过率）、cΔ（变更覆盖率）与 e（逃逸率）后再算；理论 11.4：不把「无数据」填成 0，也不许少一项就重新归一化", "loopValue": {"rate": 0.5591, "closed": 127, "asseted": 71, "note": "闭环增值良好"}}
+=== 自我迭代（提案，不应用） ===
+self_iter_rc=0
+      "at": "2026-12-27T15:58:26Z"
+    },
+    {
+      "kind": "guard",
+      "file": "scripts/doctor.sh",
+      "action": "增加禁止跳过加载自检的断言",
+      "id": "PROP-033",
+      "at": "2026-12-27T15:58:26Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-1aa67fb0: 运行全套测试.py 第14行断言消息在 q() 定义前引用 q，SKILL 根解析失败时报 NameError 而非清晰错误",
+      "id": "PROP-034",
+      "at": "2026-12-27T15:58:26Z"
+    },
+    {
+      "kind": "doc",
+      "file": "references/经验库.md",
+      "action": "记录问题 ISS-issuesjsonl-d16e0a02: Edit 工具对 docs/testing-system.md 的多行中文替换连续报 Native execution failed，单行替换正常",
+      "id": "PROP-035",
+      "at": "2026-12-27T15:58:26Z"
+    }
+  ]
+}
+design_process=0 render=0 retro=0 metrics=3 self_iter=0

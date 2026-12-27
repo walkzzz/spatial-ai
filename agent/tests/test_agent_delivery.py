@@ -205,9 +205,9 @@ class TestAgentManifestAndKnowledge(unittest.TestCase):
         self.assertGreater(embedding.get("weight", 0), 0)
         self.assertGreaterEqual(embedding.get("min_similarity", -1), 0)
         manifest = _load_json(AGENT_DIR / "manifest.json")
-        self.assertEqual(manifest["task_id"], "S30-AGENT-RAG-EMBEDDING-PLUGIN")
-        self.assertEqual(manifest["version"], "1.4.0")
-        self.assertEqual(manifest["mcp"]["server_version"], "1.4.0")
+        self.assertEqual(manifest["task_id"], "S31-AGENT-BOUNDARY-HARDENING")
+        self.assertEqual(manifest["version"], "1.5.0")
+        self.assertEqual(manifest["mcp"]["server_version"], "1.5.0")
         rag = manifest.get("rag", {})
         self.assertIn("embedding", rag)
         self.assertEqual(rag["embedding"].get("default"), "none")
@@ -500,7 +500,7 @@ class TestMcpServer(unittest.TestCase):
         audit_data = json.loads(audit["content"][0]["text"])
         self.assertTrue(audit_data["passed"], audit_data)
         self.assertEqual(audit_data["returncode"], 0)
-        self.assertIn("S30 DOC AUDIT OK", audit_data["output_tail"])
+        self.assertIn("S31 DOC AUDIT OK", audit_data["output_tail"])
 
         uris = {r["uri"] for r in responses[7]["result"]["resources"]}
         for uri in [
@@ -528,9 +528,9 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(responses[10]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_manifest = json.loads(responses[11]["result"]["contents"][0]["text"])
-        self.assertEqual(agent_manifest["task_id"], "S30-AGENT-RAG-EMBEDDING-PLUGIN")
-        self.assertEqual(agent_manifest["version"], "1.4.0")
-        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.4.0")
+        self.assertEqual(agent_manifest["task_id"], "S31-AGENT-BOUNDARY-HARDENING")
+        self.assertEqual(agent_manifest["version"], "1.5.0")
+        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.5.0")
         self.assertEqual(responses[11]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_readme = responses[12]["result"]["contents"][0]["text"]
@@ -681,8 +681,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertGreater(rag_data["stats"]["chunks"], 0)
 
         manifest = json.loads(responses[3]["result"]["contents"][0]["text"])
-        self.assertEqual(manifest["task_id"], "S30-AGENT-RAG-EMBEDDING-PLUGIN")
-        self.assertEqual(manifest["version"], "1.4.0")
+        self.assertEqual(manifest["task_id"], "S31-AGENT-BOUNDARY-HARDENING")
+        self.assertEqual(manifest["version"], "1.5.0")
         self.assertEqual(responses[3]["result"]["contents"][0]["mimeType"], "application/json")
 
         readme = responses[4]["result"]["contents"][0]
@@ -744,7 +744,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = responses[2]["result"]["tools"]
         self.assertEqual(len(tools), 12)
-        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.4.0")
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.5.0")
         names = {t["name"] for t in tools}
         self.assertIn("get_benchmark_summary", names)
 
@@ -771,6 +771,188 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(resource["mimeType"], "application/json")
         resource_data = json.loads(resource["text"])
         self.assertEqual(len(resource_data["suites"]), 4)
+
+    def test_mcp_boundary_validation_hardening(self):
+        server = AGENT_DIR / "mcp" / "server.py"
+        messages = [
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": {"query": "PostGIS", "top_k": 2}},
+            },
+            {"jsonrpc": "2.0", "id": 3, "method": "resources/read", "params": {"uri": "spatialai://knowledge/manifest.json"}},
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "prompts/get",
+                "params": {"name": "gis-change-checklist", "arguments": {"goal": "PostGIS geography"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 5,
+                "method": "tools/call",
+                "params": {"name": "list_modules", "arguments": {"extra": 1}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 6,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": {"query": "x", "top_k": True}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 7,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": {"query": "x", "top_k": 0}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 8,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": {}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 9,
+                "method": "tools/call",
+                "params": {"name": "get_document", "arguments": {"path": "README.md", "max_chars": "x"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 10,
+                "method": "tools/call",
+                "params": {"name": "run_project_check", "arguments": {"check": "bogus"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 11,
+                "method": "tools/call",
+                "params": {"name": "get_value_ledger", "arguments": {"seam": 123}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 12,
+                "method": "resources/read",
+                "params": {"uri": "spatialai://knowledge/manifest.json?x=1"},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 13,
+                "method": "resources/read",
+                "params": {"uri": "spatialai://knowledge/manifest.json#frag"},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 14,
+                "method": "resources/read",
+                "params": {"uri": "spatialai://knowledge/manifest%2Ejson"},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 15,
+                "method": "resources/read",
+                "params": {"uri": "spatialai://knowledge//manifest.json"},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 16,
+                "method": "resources/read",
+                "params": {"uri": "spatialai://knowledge/manifest.json/"},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 17,
+                "method": "resources/read",
+                "params": {"uri": "spatialai://knowledge/manifest.json;v=1"},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 18,
+                "method": "prompts/get",
+                "params": {"name": "project-onboarding", "arguments": {"extra": "x"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 19,
+                "method": "prompts/get",
+                "params": {"name": "gis-change-checklist", "arguments": {"goal": 123}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 20,
+                "method": "prompts/get",
+                "params": {"name": "gis-change-checklist", "arguments": {"goal": None}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 21,
+                "method": "prompts/get",
+                "params": {"name": "gis-change-checklist", "arguments": {"unknown": "x"}},
+            },
+            {"jsonrpc": "2.0", "id": 22, "method": "prompts/get", "params": {"name": "", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 23, "method": "prompts/get", "params": {"name": 123, "arguments": {}}},
+        ]
+        payload = "\n".join(json.dumps(m, ensure_ascii=False) for m in messages) + "\n"
+        proc = subprocess.run(
+            [sys.executable, str(server)],
+            input=payload,
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            timeout=90,
+            cwd=str(REPO_ROOT),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        responses = {}
+        for line in proc.stdout.splitlines():
+            if line.strip():
+                obj = json.loads(line)
+                responses[obj.get("id")] = obj
+        self.assertEqual(len(responses), 23, proc.stdout)
+
+        for rid in (2, 3, 4):
+            self.assertNotIn("error", responses[rid], responses[rid])
+            self.assertFalse(responses[rid]["result"].get("isError", False), responses[rid])
+
+        tool_errors = {
+            5: "unknown argument: extra",
+            6: "top_k must be integer",
+            7: "top_k must be >= 1",
+            8: "missing required argument: query",
+            9: "max_chars must be integer",
+            10: "check must be one of",
+            11: "seam must be string",
+        }
+        for rid, token in tool_errors.items():
+            result = responses[rid]["result"]
+            self.assertTrue(result["isError"], (rid, result))
+            self.assertIn(token, result["content"][0]["text"], (rid, result))
+
+        jsonrpc_errors = {
+            12: "query, fragment or params",
+            13: "query, fragment or params",
+            14: "percent escapes",
+            15: "invalid resource URI path",
+            16: "invalid resource URI path",
+            17: "query, fragment or params",
+            18: "unknown prompt argument: extra",
+            19: "prompt argument goal must be a string",
+            20: "prompt argument goal must be a string",
+            21: "unknown prompt argument: unknown",
+            22: "prompt name must be a non-empty string",
+            23: "prompt name must be a non-empty string",
+        }
+        for rid, token in jsonrpc_errors.items():
+            error = responses[rid]["error"]
+            self.assertEqual(error["code"], -32602, (rid, responses[rid]))
+            self.assertIn(token, error["message"], (rid, error))
 
     def _tools(self):
         return [

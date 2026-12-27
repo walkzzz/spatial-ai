@@ -1,66 +1,42 @@
 {
-  "task_id": "S30-AGENT-RAG-EMBEDDING-PLUGIN",
+  "task_id": "S31-AGENT-BOUNDARY-HARDENING",
   "tier": "M",
   "stage": "DONE",
-  "goal": "为离线 RAG 增加可选嵌入后端插件接缝与零依赖确定性 hashed_ngram 混合检索，默认关闭以保持纯 BM25 行为不变；补齐配置校验、embedding-info CLI、索引配置漂移门禁、MCP 1.4.0、manifest、测试、9 类负向证明、CI、文档与 CSIV 全链收口；不引入第三方依赖/网络/模型，不改 C++ 源码/测试/基准，不 vendor 数据，不做项目版本 bump，ISpatialIndex 维持 L2。",
-  "spec": ".csiv/s30/规格卡.md",
-  "task_card": ".csiv/s30/任务卡.md",
-  "verification_matrix": ".csiv/s30/验证矩阵.md",
-  "base_commit": "51fbce2",
-  "head": "1619c38",
+  "goal": "加固 Agent 交付包 MCP 工具 schema/提示词/资源 URI 边界与 RAG 配置结构/索引载荷校验，扩展 RAG 20 项/交付 17 项测试与 15 类负向证明；MCP/清单升至 1.5.0，CI 切 S31 审计，文档与 RAG 索引同步并完成 CSIV 两绿收口；不引入第三方依赖/网络/模型，不改 C++ 源码/测试/基准，不 vendor 数据，不做项目版本 bump，ISpatialIndex 维持 L2。",
+  "spec": ".csiv/s31/规格卡.md",
+  "task_card": ".csiv/s31/任务卡.md",
+  "verification_matrix": ".csiv/s31/验证矩阵.md",
+  "base_commit": "1f756cd",
+  "head": "pending",
   "status": "done",
-  "skill_version": "1.50.1 (CSIV ledger checked; design-process records include S30 SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO/VERIFY addendum; metrics insufficient-data; issues closed; blocking=false)",
+  "skill_version": "1.50.1 (CSIV ledger checked; design-process records include S31 SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO; metrics insufficient-data; issues closed; blocking=false)",
   "started_at": "2026-12-27",
   "finished_at": "2026-12-27",
   "verify": {
-    "rag_tests_windows": "18/18 OK",
-    "rag_tests_wsl": "18/18 OK",
-    "agent_tests_windows": "16/16 OK (manifest/skills/rules/knowledge/rag freshness/rag embedding default/mcp 12 tools 17 resources + invalid params negatives)",
-    "agent_tests_wsl": "16/16 OK",
+    "rag_tests_windows": "20/20 OK",
+    "rag_tests_wsl": "20/20 OK",
+    "agent_tests_windows": "17/17 OK (manifest/skills/rules/knowledge/rag freshness/rag embedding default/mcp 12 tools 17 resources/boundary schema prompts resources/rag config index payload negatives)",
+    "agent_tests_wsl": "17/17 OK",
     "benchmark_tests_windows": "5/5 OK",
     "benchmark_tests_wsl": "5/5 OK",
-    "rag_stats": "sources=53, chunks=1095, vocabulary=20827, avg_tokens=216.355",
-    "rag_check": "RAG INDEX CHECK OK index=agent/rag/index.json sources=53 chunks=1095 vocabulary=20827",
+    "rag_stats": "sources=54, chunks=1114, vocabulary=21134, avg_tokens=217.268",
+    "rag_check": "RAG INDEX CHECK OK index=agent/rag/index.json sources=54 chunks=1114 vocabulary=21134",
     "rag_embedding_info": "embedding enabled=false active=false backend=none weight=0.5 min_similarity=0.15 kind=none; available=hashed_ngram,none",
     "benchmark_summary_check": "BENCHMARK SUMMARY CHECK OK suites=4 sources=4",
-    "negative_proof": "9/9 PASS NEGATIVE_PROOF_OVERALL=0",
-    "doc_audit": "S30 DOC AUDIT OK checks=277 jobs=12 runtime_jobs=13",
-    "ci_config": "12 workflow job definitions / 13 runtime jobs; agent-delivery runs RAG build/check, embedding-info, benchmark check, delivery 16, benchmark 5, RAG 18, S30 doc_audit; format only clang-format",
+    "negative_proof": "15/15 PASS NEGATIVE_PROOF_OVERALL=0",
+    "doc_audit": "S31 DOC AUDIT OK jobs=12 runtime_jobs=13",
+    "ci_config": "12 workflow job definitions / 13 runtime jobs; agent-delivery runs RAG build/check, embedding-info, benchmark check, delivery 17, benchmark 5, RAG 20, S31 doc_audit; format only clang-format",
     "cpp_baseline": "ctest 1/1 target; spatialai_tests 159 test(s), 0 failure(s)",
-    "verify_s30": "VERIFY_S30_OVERALL=0"
+    "verify_s31": "VERIFY_S31_OVERALL=0"
   },
   "remote_ci": {
-    "status": "success",
-    "two_green": true,
-    "verified_at": "2026-12-27",
-    "runs": [
-      {
-        "id": "52125388552",
-        "head": "caa91ea",
-        "head_full": "caa91ea9283a6ac9a1c8cdff31706821af372a10",
-        "status": "completed",
-        "conclusion": "success",
-        "attempt": 1,
-        "jobs_total": 13,
-        "jobs_success": 13,
-        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52125388552"
-      },
-      {
-        "id": "52125983838",
-        "head": "1619c38",
-        "head_full": "1619c382368f9cd4c073cb5d0febd75440b41882",
-        "status": "completed",
-        "conclusion": "success",
-        "attempt": 1,
-        "jobs_total": 13,
-        "jobs_success": 13,
-        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52125983838"
-      }
-    ]
+    "status": "pending",
+    "two_green": false,
+    "runs": []
   },
   "retro": {
-    "issues_total": 125,
-    "issues_closed": 125,
+    "issues_total": 127,
+    "issues_closed": 127,
     "round_new": {
       "blocker": 0,
       "major": 0,
@@ -317,8 +293,8 @@
   "retrospective": {
     "status": "done",
     "issues_path": ".csiv/issues.json",
-    "closed": 125,
-    "total_all": 125,
+    "closed": 127,
+    "total_all": 127,
     "blocking": false
   }
 }

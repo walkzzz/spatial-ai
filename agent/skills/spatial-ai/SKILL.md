@@ -50,7 +50,8 @@ description: SpatialAI C++17 空间智能框架的项目工作流 Skill。用于
    python agent/rag/rag.py check
    python agent/rag/rag.py embedding-info
    python agent/benchmark_summary.py check
-   python .csiv/s30/doc_audit.py
+   python .csiv/s31/doc_audit.py
+   python .csiv/s31/negative_proof.py
    ```
 
 ## 架构分层速记
@@ -77,7 +78,8 @@ description: SpatialAI C++17 空间智能框架的项目工作流 Skill。用于
 - `git_status`：只读查看工作区状态。
 - `run_project_check`：运行白名单检查（`agent-tests` 或指定 `build*` 目录的 `ctest`）。
 - `get_value_ledger`：读取价值台账接缝等级/判据/实测/缺口/下一步，可按 `seam` 过滤。
-- `run_doc_audit`：执行固定 S30 文档/清单/CI 审计脚本并返回退出码与输出尾部。
+- `run_doc_audit`：执行固定 S31 文档/清单/CI 审计脚本并返回退出码与输出尾部。
+- 边界契约（S31）：`tools/call` 按 `inputSchema` 校验必填/未知/type/enum/min/max（bool 不算数值）并以 `isError=true` 点名；`prompts/get` 拒绝未知参数与非字符串 `goal`；`resources/read` 拒绝 query/fragment/参数/百分号/非规范路径；RAG 配置结构与索引载荷错误点名 `chunks[i].field` 且 CLI 退 2 无 traceback。
 - `check_rag_index`：只读比对 `agent/rag/index.json` 与实时构建，返回 `passed/stats/mismatches`。
 - `get_benchmark_summary`：只读读取 `agent/benchmark-summary.json`（可按 `suite` 精确过滤，未知 suite `isError`）。
 

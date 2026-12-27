@@ -38,20 +38,20 @@ python agent/rag/rag.py query "PostGIS 连接池 临时表隔离" --top-k 5
 4. 不擅自扩大能力宣称、提升成熟度等级或修改版本号。
 5. 不 vendor 大数据集；公开数据用固定 commit/SHA-256 脚本拉取。
 6. 只提交本次任务相关文件；该仓库历史未跟踪文件较多，禁止 `git add -A`。
-7. 修改文档后运行对应审计（如 `.csiv/s30/doc_audit.py`、`scripts/value_dashboard.py --check`）。
+7. 修改文档后运行对应审计（如 `.csiv/s31/doc_audit.py`、`scripts/value_dashboard.py --check`）。
 8. 收口需有真实命令、退出码/摘要与证据；不把未采集指标填 0。
 9. Agent 资产修改后运行 `python agent/tests/test_agent_delivery.py`、
    `python agent/rag/rag.py build`、`python agent/rag/rag.py check`、
    `python agent/rag/rag.py embedding-info`、`python agent/benchmark_summary.py check`
-   与 `python .csiv/s30/doc_audit.py`（刷新 `agent/rag/index.json`）。
+   与 `python .csiv/s31/doc_audit.py`（刷新 `agent/rag/index.json`）。
 
 ## Agent 资产地图
 
-- `agent/mcp/server.py`：stdio MCP 服务（tools/resources/prompts；含只读 `get_benchmark_summary` 与 `spatialai://benchmarks/summary.json`；`search_knowledge` 支持可选嵌入混合检索）。
+- `agent/mcp/server.py`：stdio MCP 服务（tools/resources/prompts；含只读 `get_benchmark_summary` 与 `spatialai://benchmarks/summary.json`；`search_knowledge` 支持可选嵌入混合检索；S31 工具 schema/提示词/资源 URI 边界校验）。
 - `agent/benchmark_summary.py` / `agent/benchmark-summary.json`：公开基准证据的机器可读汇总与新鲜度检查（S29）。
 - `agent/rag/embeddings/`：可选嵌入后端插件（默认 `none`；内置确定性特征哈希 `hashed_ngram`，S30）。
 - `agent/skills/`：`spatial-ai`、`spatial-ai-gis`、`spatial-ai-release`。
-- `agent/rag/rag.py`：离线 BM25 RAG（可选 `embedding` 混合打分）；配置 `agent/rag/config.json`；索引 `agent/rag/index.json`。
+- `agent/rag/rag.py`：离线 BM25 RAG（可选 `embedding` 混合打分；S31 配置结构与索引载荷校验）；配置 `agent/rag/config.json`；索引 `agent/rag/index.json`。
 - `agent/knowledge/`：结构化知识库（manifest 见 `agent/knowledge/manifest.json`）。
 - `agent/rules/`：规则目录与机器可读规则。
 - `.cursor/rules/spatial-ai.mdc`：Cursor 规则入口。

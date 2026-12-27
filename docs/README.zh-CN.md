@@ -82,9 +82,10 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 148 个单�
 [s27-agent-tools-and-negative-gates-report.md](s27-agent-tools-and-negative-gates-report.md)（S27：新增只读 MCP 工具 `get_value_ledger`/`run_doc_audit` 与 rules/知识库清单/价值台账结构化 Resources，交付包测试扩展为 11 项并加入 4 项临时副本负向突变测试，S27 文档审计接入 CI `format` 作业；不改 C++ 源码，`ISpatialIndex` 维持 L2）、
 [s28-agent-ci-and-rag-hardening-report.md](s28-agent-ci-and-rag-hardening-report.md)（S28：独立 `agent-delivery` CI 作业、RAG `check` 索引新鲜度门禁与 `check_rag_index` MCP 工具、`spatialai://agent/*`/`spatialai://rag/config.json` 结构化 Resources、非对象参数 `-32602` 加固，交付测试 14 项 + RAG 测试 11 项，不改 C++ 源码，`ISpatialIndex` 维持 L2）、
 [s29-agent-benchmark-summary-report.md](s29-agent-benchmark-summary-report.md)（S29：新增 `agent/benchmark_summary.py` 与机器可读 `agent/benchmark-summary.json`（S14/S15/S25 四份公开基准证据 -> 4 suites/4 sources，带来源 SHA-256），CLI `build`/`check` 新鲜度门禁，MCP 1.3.0 新增只读 `get_benchmark_summary` 与 `spatialai://benchmarks/summary.json` Resource，benchmark 测试 5 项 + 交付测试 15 项 + 7 类负向证明，不改 C++ 源码，`ISpatialIndex` 维持 L2）、
+[s31-agent-boundary-hardening-report.md](s31-agent-boundary-hardening-report.md)（S31：MCP 升级 1.5.0，工具按 `inputSchema` 校验必填/未知/type/enum/min/max（bool 不算数值），`prompts/get` 拒绝未知参数与非字符串 `goal`，`resources/read` 严格拒绝 query/fragment/参数/百分号/非规范路径；RAG 新增配置结构与索引载荷校验并点名 `chunks[i].field`、CLI 退 2 无 traceback；RAG 测试 20 项 + 交付测试 17 项 + 15 类负向证明；不改 C++ 源码，`ISpatialIndex` 维持 L2）、
 [s30-agent-rag-embedding-plugin-report.md](s30-agent-rag-embedding-plugin-report.md)（S30：新增可选 RAG 嵌入后端插件接缝 `agent/rag/embeddings/` 与零依赖确定性特征哈希 `hashed_ngram`（默认 `enabled=false/backend=none`，纯 BM25 行为不变），启用时混合打分并返回 `embedding_score`，新增 `embedding-info` CLI、配置校验与 `config.embedding.*` 漂移点名字段（`INDEX_VERSION=2`），MCP 1.4.0，RAG 测试 18 项 + 交付测试 16 项 + 9 类负向证明，不改 C++ 源码，`ISpatialIndex` 维持 L2）、
 [agent/README.md](../agent/README.md)（Agent 交付包快速开始：MCP、Skills、RAG、Rules、知识库与测试）、
-[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S30 演进、门禁与证据体系、复现入口）。
+[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S31 演进、门禁与证据体系、复现入口）。
 
 ## 如何接入真实模型（扩展点）
 

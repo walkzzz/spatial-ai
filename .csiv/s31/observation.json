@@ -1,0 +1,6 @@
+{
+  "sprint": "S31-AGENT-BOUNDARY-HARDENING",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s31/evidence/rag-tests-wsl.log 20/20; agent-delivery-wsl.log 17/17; benchmark-tests-wsl.log 5/5; negative-proof.log 15/15 NEGATIVE_PROOF_OVERALL=0; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s); verify.log VERIFY_S31_OVERALL=0; Windows 侧同命令 20/20、17/17、5/5 OK",
+  "notes": "S31 加固 Agent MCP 工具 schema/提示词/资源 URI 边界与 RAG 配置结构/索引载荷校验并扩展 15 类负向证明；默认检索行为、工具/资源数量与 C++ 基线不变；Agent 工具调用量、检索命中率、diff coverage、escape rate、feedback minutes、flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

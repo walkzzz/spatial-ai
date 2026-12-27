@@ -1,0 +1,7 @@
+{
+  "phase": "GREEN",
+  "decision": "以最小标准库实现完成边界加固：server.py 增加 schema 校验/提示词参数校验/严格资源路径并升级 1.5.0，rag.py 增加 validate_rag_config 与 validate_index_payload 并接入所有加载入口；新增 RAG 20/20 与 MCP 边界测试通过，原合法请求行为保持不变。",
+  "alternatives": "A：只在 MCP 层校验而不改 RAG 加载入口；弃因：CLI/索引路径仍会抛未捕获 TypeError，边界未闭环。B：把 schema 违约改为 JSON-RPC -32602 错误；弃因：会改变现有工具调用错误返回约定与既有测试预期，本次保持 isError 工具结果并点名字段。C：放宽测试断言以保留旧行为；弃因：违反收紧判据与 TDD 纪律。",
+  "evidence": "python agent/rag/tests/test_rag.py -> Ran 20 tests OK；python agent/tests/test_agent_delivery.py TestMcpServer.test_mcp_boundary_validation_hardening -v -> OK；python agent/tests/test_agent_delivery.py -> Ran 17 tests，仅 test_mcp_extended_tools_and_resources 因 .csiv/s31/doc_audit.py 尚未创建失败（等待 T5 门禁脚本落地）。",
+  "revisit_if": "若 S31 doc_audit/文档落地后仍有 MCP 边界或合法请求回归失败，回到 GREEN 最小修复并重新确认全部判据。"
+}

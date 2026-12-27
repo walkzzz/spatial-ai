@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.4.0"
+SERVER_VERSION = "1.5.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -144,7 +144,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S30 documentation/manifest audit script (.csiv/s30/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S31 documentation/manifest audit script (.csiv/s31/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -183,6 +183,11 @@ PROMPTS: list[dict[str, Any]] = [
     },
 ]
 
+PROMPT_ARGUMENT_TYPES: dict[str, dict[str, str]] = {
+    "project-onboarding": {},
+    "gis-change-checklist": {"goal": "string"},
+}
+
 _INDEX: KnowledgeIndex | None = None
 
 
@@ -208,6 +213,79 @@ def _is_within(path: Path, root: Path) -> bool:
         return True
     except ValueError:
         return False
+
+
+def _schema_type_ok(value: Any, expected: str) -> bool:
+    if expected == "string":
+        return isinstance(value, str)
+    if expected == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if expected == "number":
+        return isinstance(value, (int, float)) and not isinstance(value, bool)
+    if expected == "boolean":
+        return isinstance(value, bool)
+    if expected == "object":
+        return isinstance(value, dict)
+    if expected == "array":
+        return isinstance(value, list)
+    return True
+
+
+def _validate_tool_arguments(tool: dict[str, Any], arguments: dict[str, Any]) -> str | None:
+    schema = tool.get("inputSchema") or {}
+    properties = schema.get("properties") or {}
+    for required in schema.get("required", []):
+        if required not in arguments:
+            return f"missing required argument: {required}"
+    for key in sorted(arguments):
+        if key not in properties:
+            if schema.get("additionalProperties") is False:
+                return f"unknown argument: {key}"
+            continue
+        value = arguments[key]
+        spec = properties.get(key) or {}
+        expected = spec.get("type")
+        if isinstance(expected, str) and not _schema_type_ok(value, expected):
+            return f"{key} must be {expected}"
+        if "enum" in spec and value not in spec["enum"]:
+            choices = ", ".join(str(choice) for choice in spec["enum"])
+            return f"{key} must be one of: {choices}"
+        if expected in {"integer", "number"}:
+            if "minimum" in spec and value < spec["minimum"]:
+                return f"{key} must be >= {spec['minimum']}"
+            if "maximum" in spec and value > spec["maximum"]:
+                return f"{key} must be <= {spec['maximum']}"
+    return None
+
+
+def _validate_prompt_arguments(name: str, arguments: dict[str, Any]) -> str | None:
+    allowed = PROMPT_ARGUMENT_TYPES.get(name)
+    if allowed is None:
+        return f"unknown prompt: {name}"
+    for key in sorted(arguments):
+        if key not in allowed:
+            return f"unknown prompt argument: {key}"
+    for key, expected in allowed.items():
+        if key in arguments and expected == "string" and not isinstance(arguments[key], str):
+            return f"prompt argument {key} must be a string"
+    return None
+
+
+def _strict_resource_path(parsed: Any) -> str:
+    if parsed.query or parsed.fragment or parsed.params or ";" in parsed.path:
+        raise ValueError("resource URI must not include query, fragment or params")
+    path = parsed.path
+    if "%" in path:
+        raise ValueError("resource URI must not contain percent escapes")
+    if (
+        not path.startswith("/")
+        or path.startswith("//")
+        or path.endswith("/")
+        or "\\" in path
+        or any(ord(ch) < 32 or ord(ch) == 127 for ch in path)
+    ):
+        raise ValueError("invalid resource URI path")
+    return path[1:]
 
 
 def _resolve_allowed_path(raw_path: str) -> Path:
@@ -401,38 +479,32 @@ def _resource_read(uri: str) -> dict[str, Any]:
     parsed = urlparse(uri)
     if parsed.scheme != "spatialai":
         raise ValueError(f"unsupported resource URI: {uri}")
+    name = _strict_resource_path(parsed)
     if parsed.netloc == "knowledge":
-        name = parsed.path.lstrip("/")
         if "/" in name or "\\" in name or name in {"", ".", ".."}:
             raise ValueError("invalid knowledge resource name")
         path = AGENT_ROOT / "knowledge" / name
     elif parsed.netloc == "skill":
-        name = parsed.path.lstrip("/")
         if not re.match(r"^[a-z0-9][a-z0-9-]*$", name):
             raise ValueError("invalid skill name")
         path = AGENT_ROOT / "skills" / name / "SKILL.md"
     elif parsed.netloc == "rules":
-        name = parsed.path.lstrip("/")
         if name not in {"README.md", "rules.json"}:
             raise ValueError("invalid rules resource name")
         path = AGENT_ROOT / "rules" / name
     elif parsed.netloc == "ledger":
-        name = parsed.path.lstrip("/")
         if name != "value-ledger.json":
             raise ValueError("invalid ledger resource name")
         path = REPO_ROOT / "docs" / name
     elif parsed.netloc == "agent":
-        name = parsed.path.lstrip("/")
         if name not in {"manifest.json", "README.md"}:
             raise ValueError("invalid agent resource name")
         path = AGENT_ROOT / name
     elif parsed.netloc == "rag":
-        name = parsed.path.lstrip("/")
         if name != "config.json":
             raise ValueError("invalid rag resource name")
         path = AGENT_ROOT / "rag" / name
     elif parsed.netloc == "benchmarks":
-        name = parsed.path.lstrip("/")
         if name != "summary.json":
             raise ValueError("invalid benchmarks resource name")
         path = AGENT_ROOT / "benchmark-summary.json"
@@ -452,7 +524,18 @@ def _resource_read(uri: str) -> dict[str, Any]:
 
 
 def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
-    args: dict[str, Any] = arguments or {}
+    if arguments is None:
+        args: dict[str, Any] = {}
+    elif isinstance(arguments, dict):
+        args = arguments
+    else:
+        return _tool_result("arguments must be an object", is_error=True)
+    tool = next((item for item in TOOLS if item["name"] == name), None)
+    if tool is None:
+        raise KeyError(name)
+    argument_error = _validate_tool_arguments(tool, args)
+    if argument_error is not None:
+        return _tool_result(f"invalid arguments for {name}: {argument_error}", is_error=True)
     if name == "search_knowledge":
         query = args.get("query", "")
         if not isinstance(query, str) or not query.strip():
@@ -626,7 +709,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s30" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s31" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]
@@ -773,6 +856,8 @@ def handle_request(message: dict[str, Any]) -> dict[str, Any] | None:
         return ok({"tools": TOOLS})
     if method == "tools/call":
         name = params.get("name", "")
+        if not isinstance(name, str) or not name.strip():
+            return err(-32602, "tool name must be a non-empty string")
         arguments = params.get("arguments")
         if arguments is None:
             arguments = {}
@@ -801,11 +886,18 @@ def handle_request(message: dict[str, Any]) -> dict[str, Any] | None:
         return ok({"prompts": PROMPTS})
     if method == "prompts/get":
         name = params.get("name", "")
+        if not isinstance(name, str) or not name.strip():
+            return err(-32602, "prompt name must be a non-empty string")
         prompt_args = params.get("arguments")
         if prompt_args is None:
             prompt_args = {}
         if not isinstance(prompt_args, dict):
             return err(-32602, "prompt arguments must be an object")
+        if name not in PROMPT_ARGUMENT_TYPES:
+            return err(-32602, f"unknown prompt: {name}")
+        argument_error = _validate_prompt_arguments(name, prompt_args)
+        if argument_error is not None:
+            return err(-32602, argument_error)
         if name == "project-onboarding":
             text = (
                 "You are working in the SpatialAI C++17 repository. First call "

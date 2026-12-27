@@ -1,0 +1,54 @@
+﻿python : test_mcp_boundary_validation_hardening (__main__.TestMcpServer.test_mcp_boundary_validation_hardening) ... FAI
+L
+所在位置 行:1 字符: 326
++ ... STEXITCODE; python agent/tests/test_agent_delivery.py TestMcpServer.t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_mcp_bounda...ening) ... FAIL:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+======================================================================
+FAIL: test_mcp_boundary_validation_hardening (__main__.TestMcpServer.test_mcp_boundary_validation_hardening)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 935, in test_mcp_boundary_validation_harde
+ning
+    self.assertTrue(result["isError"], (rid, result))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : (5, {'content': [{'type': 'text', 'text': '{\n  "root": "D:\\\\forWorkbuddy\\\\spat
+ial-ai",\n  "count": 9,\n  "modules": [\n    {\n      "name": "core",\n      "target": "SpatialAI::core",\n      "descr
+iption": "foundations: Vec3/Mat3/Pose, Status/StatusOr, logging, config, version",\n      "headers": [\n        "module
+s/core/include/spatialai/core/config.hpp",\n        "modules/core/include/spatialai/core/log.hpp",\n        "modules/co
+re/include/spatialai/core/status.hpp",\n        "modules/core/include/spatialai/core/types.hpp"\n      ],\n      "heade
+r_count": 4\n    },\n    {\n      "name": "embodied",\n      "target": "SpatialAI::embodied",\n      "description": "em
+bodied navigation: occupancy grid, A* planner",\n      "headers": [\n        "modules/embodied/include/spatialai/embodi
+ed/grid_map.hpp",\n        "modules/embodied/include/spatialai/embodied/planner.hpp",\n        "modules/embodied/includ
+e/spatialai/embodied/vla.hpp"\n      ],\n      "header_count": 3\n    },\n    {\n      "name": "generation",\n      "ta
+rget": "SpatialAI::generation",\n      "description": "spatial generation: generator interface, SDS, structured latent"
+,\n      "headers": [\n        "modules/generation/include/spatialai/generation/generation.hpp"\n      ],\n      "heade
+r_count": 1\n    },\n    {\n      "name": "geometry",\n      "target": "SpatialAI::geometry",\n      "description": "ge
+ometric kernel: pinhole camera, SO(3)/SE(3)",\n      "headers": [\n        "modules/geometry/include/spatialai/geometry
+/camera.hpp",\n        "modules/geometry/include/spatialai/geometry/se3.hpp"\n      ],\n      "header_count": 2\n    },
+\n    {\n      "name": "gis",\n      "target": "SpatialAI::gis",\n      "description": "geospatial data and retrieval: 
+geohash, WGS84/ECEF, spatial index backends",\n      "headers": [\n        "modules/gis/include/spatialai/gis/geo.hpp",
+\n        "modules/gis/include/spatialai/gis/geonames.hpp",\n        "modules/gis/include/spatialai/gis/index.hpp",\n  
+      "modules/gis/include/spatialai/gis/ourairports.hpp",\n        "modules/gis/include/spatialai/gis/spherical_index.
+hpp"\n      ],\n      "header_count": 5\n    },\n    {\n      "name": "perception",\n      "target": "SpatialAI::percep
+tion",\n      "description": "spatial perception: depth->cloud, voxel grid, ICP, 3D NMS",\n      "headers": [\n        
+"modules/perception/include/spatialai/perception/depth.hpp",\n        "modules/perception/include/spatialai/perception/
+pointcloud.hpp"\n      ],\n      "header_count": 2\n    },\n    {\n      "name": "reasoning",\n      "target": "Spatial
+AI::reasoning",\n      "description": "spatial reasoning: qualitative relations, 3D scene graph",\n      "headers": [\n
+        "modules/reasoning/include/spatialai/reasoning/scene_graph.hpp",\n        "modules/reasoning/include/spatialai/
+reasoning/spatial.hpp"\n      ],\n      "header_count": 2\n    },\n    {\n      "name": "reconstruction",\n      "targe
+t": "SpatialAI::reconstruction",\n      "description": "3D reconstruction: triangulation, reprojection, Gaussian splats
+/3DGS PLY",\n      "headers": [\n        "modules/reconstruction/include/spatialai/reconstruction/representation.hpp",\
+n        "modules/reconstruction/include/spatialai/reconstruction/triangulation.hpp"\n      ],\n      "header_count": 2
+\n    },\n    {\n      "name": "slam",\n      "target": "SpatialAI::slam",\n      "description": "SLAM and multi-view g
+eometry: odometry, pose graph, IMU, GTSAM/Ceres backends",\n      "headers": [\n        "modules/slam/include/spatialai
+/slam/g2o.hpp",\n        "modules/slam/include/spatialai/slam/imu.hpp",\n        "modules/slam/include/spatialai/slam/s
+lam.hpp"\n      ],\n      "header_count": 3\n    }\n  ]\n}'}], 'isError': False})
+
+----------------------------------------------------------------------
+Ran 1 test in 0.561s
+
+FAILED (failures=1)
