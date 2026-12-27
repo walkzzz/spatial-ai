@@ -1,0 +1,6 @@
+{
+  "sprint": "S26-AGENT-INTELLIGENCE-DELIVERY",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s26/evidence/agent-delivery-windows.log 6/6; rag-tests-windows.log 9/9; agent-delivery-wsl.log 6/6; rag-tests-wsl.log 9/9; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s)",
+  "notes": "Agent 使用率、检索命中率、diff coverage、escape rate、feedback minutes、flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

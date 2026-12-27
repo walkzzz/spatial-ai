@@ -1,0 +1,81 @@
+---
+name: spatial-ai
+description: SpatialAI C++17 空间智能框架的项目工作流 Skill。用于理解模块架构、构建与测试仓库、定位文档/知识库、选择项目内 Agent 工具，以及在保持零依赖基线的约束下完成代码或文档修改。
+---
+
+# SpatialAI 项目工作流
+
+## 何时使用
+
+- 需要在 SpatialAI 仓库中定位模块、接口、测试或文档。
+- 需要执行配置、构建、测试、格式或质量门禁。
+- 需要为 SpatialAI 实现变更并给出可复现验证证据。
+- 需要调用项目 MCP 服务或离线 RAG 搜索项目知识。
+
+## 项目核心事实
+
+- C++17 + CMake ≥ 3.20；默认构建**零第三方依赖**。
+- 九个模块：`core`、`geometry`、`perception`、`reasoning`、`generation`、
+  `reconstruction`、`slam`、`embodied`、`gis`。
+- 公开头文件位于 `modules/<name>/include/spatialai/<name>/`；目标名
+  `SpatialAI::<name>`。
+- 单元测试在 `tests/test_*.cpp`；CLI 在 `apps/spatialai_cli`；基准在 `benchmarks/`。
+- 可选后端：Eigen、OpenCV、Ceres、GTSAM、libspatialindex、PostGIS/libpq、H3、
+  Open3D。所有 `SPATIALAI_WITH_*` 都必须允许未安装时优雅降级。
+
+## 首选工作流
+
+1. **检索事实**：调用 MCP `search_knowledge(query)`，或运行：
+   ```bash
+   python agent/rag/rag.py query "<问题或 API 名>" --top-k 5
+   ```
+2. **读规则与契约**：阅读 `AGENTS.md`、`agent/rules/README.md`，以及目标模块头文件与
+   `docs/modules.md` / `docs/architecture.md`。
+3. **最小构建验证**：
+   ```bash
+   cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+   cmake --build build -j
+   ctest --test-dir build --output-on-failure
+   ```
+4. **项目门禁**（改动较大或提交前）：
+   ```bash
+   ./scripts/format.sh
+   ./scripts/check.sh
+   ```
+   或 `cmake --preset ci && cmake --build --preset ci -j && ctest --preset ci`。
+5. **Agent 资产自检**（修改 `agent/`、`AGENTS.md`、`.cursor/` 后必须运行）：
+   ```bash
+   python agent/tests/test_agent_delivery.py
+   python agent/rag/rag.py build
+   ```
+
+## 架构分层速记
+
+`core` ← `geometry` / `reasoning` / `generation` / `embodied` / `gis`；
+`perception`、`reconstruction`、`slam` 依赖 `core` + `geometry`；
+`apps`、`examples`、`benchmarks` 是唯一可链接全部模块的顶层。
+领域模块互为兄弟，不应互相依赖；模块边界是后端替换缝。
+
+## 编码约定
+
+- 公共 API 不跨边界抛异常，返回 `Status`/`StatusOr`；错误分支写单测。
+- 新增公共 API 必须在 `tests/` 中补测试，并同步 `docs/testing-system.md` 等文档。
+- 保留零依赖构建：可选库代码用 `SPATIALAI_HAS_*` / `SPATIALAI_USE_*` 守卫。
+- 提交信息使用 `feat:`、`fix:`、`docs:`、`build:`、`test:`、`refactor:`。
+- 只显式暂存本次文件，禁止 `git add -A`（仓库有大量历史未跟踪文件）。
+
+## MCP 工具映射
+
+- `search_knowledge`：检索 `agent/knowledge`、`agent/skills`、`agent/rules`、`docs/` 与根文档。
+- `get_document`：读取允许范围内的文档（禁止路径穿越）。
+- `list_modules` / `get_project_status`：获取模块与当前 Sprint 状态事实。
+- `list_skills` / `get_skill`：发现并读取项目 Skills。
+- `git_status`：只读查看工作区状态。
+- `run_project_check`：运行白名单检查（`agent-tests` 或指定 `build*` 目录的 `ctest`）。
+
+## 完成前检查
+
+- [ ] 已运行相关测试且记录真实退出码/摘要。
+- [ ] 文档与代码事实一致，没有引入未授权版本号/能力宣称。
+- [ ] `git status --short` 只包含本次改动；未覆盖历史存档。
+- [ ] 若修改 Agent 资产，`python agent/tests/test_agent_delivery.py` 通过且 RAG 索引已刷新。

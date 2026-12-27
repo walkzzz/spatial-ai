@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "owner": "SpatialAI project",
+  "canonical_markdown": "agent/rules/README.md",
+  "root_entrypoint": "AGENTS.md",
+  "cursor_entrypoint": ".cursor/rules/spatial-ai.mdc",
+  "rules": [
+    {"id": "R1", "level": "MUST", "statement": "先建立仓库事实再修改", "verification": "阅读 docs/CMakeLists.txt/tests/.csiv/state.json"},
+    {"id": "R2", "level": "MUST", "statement": "保持默认 C++17 零依赖构建通过", "verification": "cmake + build + ctest"},
+    {"id": "R3", "level": "MUST", "statement": "公共 API 使用 Status/StatusOr，不抛异常并覆盖错误路径", "verification": "单元测试与代码评审"},
+    {"id": "R4", "level": "MUST", "statement": "新增或修改公开 API 必须补充单元测试", "verification": "ctest 与文档同步"},
+    {"id": "R5", "level": "MUST", "statement": "格式、告警与 CI 门禁通过", "verification": "scripts/format.sh 与 ci preset"},
+    {"id": "R6", "level": "MUST NOT", "statement": "不擅自修改版本号、成熟度或能力宣称", "verification": "diff 检查"},
+    {"id": "R7", "level": "MUST NOT", "statement": "不 vendor 大型公开数据集", "verification": "固定 commit/SHA-256 拉取脚本"},
+    {"id": "R8", "level": "MUST", "statement": "仅显式暂存本次相关文件，禁止 git add -A", "verification": "git status --short"},
+    {"id": "R9", "level": "MUST", "statement": "基准结论如实披露，不填 0/不造指标", "verification": "日志 token 与度量输出"},
+    {"id": "R10", "level": "MUST", "statement": "Agent 修改后运行交付测试并刷新 RAG 索引", "verification": "python agent/tests/test_agent_delivery.py; python agent/rag/rag.py build"},
+    {"id": "R11", "level": "MUST", "statement": "收口需有真实命令、退出码与证据", "verification": "verify/CI 日志与状态文件"},
+    {"id": "R12", "level": "MUST", "statement": "遵守安全与权限边界，不写入密钥", "verification": "diff 与提交范围检查"}
+  ]
+}

@@ -1,0 +1,1 @@
+agent/knowledge/02-architecture-and-modules.md 与 04-gis-postgis-and-datasets.md 初稿把 GIS 头文件写成 geohash.hpp/coordinates.hpp/spatial_index.hpp，但实际 modules/gis/include/spatialai/gis 为 geo.hpp/geonames.hpp/index.hpp/ourairports.hpp/spherical_index.hpp；对照 modules 实际目录后修正。

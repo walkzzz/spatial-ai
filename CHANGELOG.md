@@ -667,3 +667,5 @@ All notable changes to this project are documented here. The format follows
   testing-system/README/README.zh-CN/ledger/dashboard/process overview
   (`docs/design-development-process-overview.md`) updated; evidence in
   `.csiv/s25/`.
+
+- S26: project-local Agent delivery package (`MCP` / `Skills` / `RAG` / `Rules` / `Knowledge Base`) — adds `agent/mcp/server.py` (zero-dependency stdio JSON-RPC 2.0 server with 8 tools, knowledge/skill resources, and onboarding/GIS prompts), three project skills (`spatial-ai`, `spatial-ai-gis`, `spatial-ai-release`), offline BM25 RAG (`agent/rag/rag.py` + `config.json` + prebuilt `index.json`), R1–R12 rules (`AGENTS.md`, `.cursor/rules/spatial-ai.mdc`, `agent/rules/README.md` + `rules.json`), and a six-document structured knowledge base (`agent/knowledge/` + `manifest.json`); CI `format` job now runs Agent delivery and RAG tests (12 jobs unchanged); no C++ production/test/benchmark source changes, no dataset vendoring, no version bump, `ISpatialIndex` stays L2. Report `docs/s26-agent-intelligence-delivery-report.md`, package README `agent/README.md`, manifest `agent/manifest.json`, evidence in `.csiv/s26/`.

@@ -1,0 +1,1 @@
+agent/tests/test_agent_delivery.py 首次运行时 test_mcp_stdio_protocol_roundtrip 断言 any(h.endswith('spatial_index.hpp')) 失败，实际 GIS 头文件为 index.hpp；修改断言为 index.hpp 后 6/6 通过。

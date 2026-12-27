@@ -1,9 +1,9 @@
-# SpatialAI 设计开发过程概要
+﻿# SpatialAI 设计开发过程概要
 
-> 本文回答「每个 sprint（S0–S25）是怎么从问题走到设计、实现与验收的」。
+> 本文回答「每个 sprint（S0–S26）是怎么从问题走到设计、实现与验收的」。
 > 上游方向见 [roadmap.md](roadmap.md)，逐 sprint 台账见 [sprints.md](sprints.md)，决断记录见 [decisions.md](decisions.md)，
-> 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)。
-> 更新日期：2026-12-27（S25 收口，补全 S0–S25 逐版本设计过程）。
+> 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s26-agent-intelligence-delivery-report.md](s26-agent-intelligence-delivery-report.md)（S26）与 [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)（S25）。
+> 更新日期：2026-12-27（S26 收口，补全 S0–S26 逐版本设计过程）。
 
 ## 1. 项目定位与总体架构
 
@@ -36,7 +36,7 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 - **诚实口径**：所有延迟报 P50/P85/P95；不把正确性验证写成性能优势；不因首轮失败下调预登记阈值；
   未采集的度量保持 `null` 并如实标注 `insufficient-data`；价值等级按完成定义从严判定。
 
-## 3. S0–S25 演进概要
+## 3. S0–S26 演进概要
 
 | 版本 | 日期 | 阶段/主线 | 结果与关键证据 |
 |---|---|---|---|
@@ -66,12 +66,13 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 | S23 | 2026-12-27 | RStarTree 外部 STR 批量装载 | 显式 `RStarTreeBulkLoad`（`rstar_bulk`）复用 S16 自适应分桶 + `createAndBulkLoadNewRTree(BLM_STR, RV_RSTAR)`；156/167；build 2.8–3.0× 快、查询 P50 如实披露略慢；ASan 修复 `getData`/流载荷泄漏；公开基准 parity/`criterion=ok`（D25） |
 | S24 | 2026-12-27 | OurAirports 第二公开真实数据集 | 零依赖 RFC4180 CSV 解析器 + 固定 commit/SHA-256 拉取脚本（86,611 机场，缓存不 vendor）+ `bench_spatial_index_airports`（Flat/RStarTree/RStarTreeBulkLoad + 可选平面 PostGIS）；159/170；两套 parity/加速/构建判据 `overall_criterion=ok`；不动后端/`Auto`（D26） |
 | S25 | 2026-12-27 | OurAirports PostGIS 后端与生命周期对照 | 仅扩展 `bench_spatial_index_airports`：平面 `PostGISPersistent`、geography 球面/椭球临时与持久化、独立 Haversine/Vincenty 参考与连接池临时表隔离/复用探针；159/170；`postgis_persistent_built_rows=86611`、`postgis_geography_persistent_parity=ok`、`postgis_pool_criterion=ok`、`overall_criterion=ok`；不改库实现/`Auto`、不设 PostGIS 速度阈值（D27） |
+| S26 | 2026-12-27 | Agent 智能体交付包（MCP / Skills / RAG / Rules / 知识库） | 新增 `agent/` 项目 Agent 资产包：零依赖 stdio MCP 服务（8 tools/resources/prompts）、3 个 Skills、离线 BM25 RAG + 预构建索引、R1–R12 Rules（根 `AGENTS.md` + Cursor 入口）、6 篇结构化知识库；交付测试 6 项 + RAG 测试 9 项 Windows/WSL 通过；CI `format` 作业追加 Agent 检查（12 jobs 不变）；不改 C++ 源码，`ISpatialIndex` 维持 L2 |
 
-> 版本编号说明：S0–S25 是主线迭代号；`CI-FIX` 与 `S6-HARDEN`、`HARDEN-GP`、`HARDEN-GSS` 是挂靠在 S5/S6 之后的基础设施/加固轮，
+> 版本编号说明：S0–S26 是主线迭代号；`CI-FIX` 与 `S6-HARDEN`、`HARDEN-GP`、`HARDEN-GSS` 是挂靠在 S5/S6 之后的基础设施/加固轮，
 > 不单独占用主线编号，其设计过程并入 §4.6 与 §4.7 的对应段落。S0–S3 无独立报告，过程依据 `docs/sprints.md` 与 `docs/decisions.md` D1–D5；
 > S4 起每轮均有 `docs/sN-*-report.md` 与 `.csiv/sN/` 过程工件。
 
-## 4. 各版本设计开发过程（S0–S25）
+## 4. 各版本设计开发过程（S0–S26）
 
 ### 4.1 版本共性节律与预登记
 
@@ -576,9 +577,24 @@ S1 起每个主线版本遵循同一受控节律，并在 S15 之后进一步固
 - **公开基准（权威日志 `.csiv/s25/evidence/ourairports-public.log`，109 行，`overall_criterion=ok`）**：`airports=86611 accepted=86611 skipped=0 queries=100 airport_queries=80 uniform_queries=20`；memory degree 与 metric 两套判据保持 `ok`（degree Flat build 1.018554 ms、RStarTree 8.779911 ms、Bulk 3.876872 ms，`build_speedup=2.26468942 radius_speedup=13.03310014 bbox_speedup=19.85830922`；metric `metric_build_speedup=2.618549836 metric_radius_speedup=13.47129111 metric_bbox_speedup=21.46475545`）；平面 PostGIS 临时 build 650.548283 ms、P50 0.392327/0.337156/0.23946 ms；平面持久化 build 1701.920007 ms、重开 6.422217 ms、`postgis_persistent_built_rows=86611`、`postgis_persistent_parity=ok`；geography 球面/椭球临时 build 1145.18484/1251.629024 ms（P50 0.4646895/2.069527/0.332322/0.329243 与 0.6945485/4.743215/0.349743/0.6559165 ms）；geography 持久化球面/椭球 build 3673.333019/3669.87358 ms、重开 6.686036/6.159361 ms、`postgis_geography_persistent_parity=ok`、`postgis_geography_spheroid_persistent_parity=ok`；独立参考 `reference_backend=bruteforce_spherical` 434.166473 ms、`reference_backend=bruteforce_wgs84_vincenty` 2843.730786 ms；连接池 `postgis_pool_created=1 postgis_pool_reused=10 postgis_pool_in_use=0 postgis_pool_temp_isolation_ok=ok postgis_pool_reuse_ok=ok postgis_pool_criterion=ok`；零依赖/无 DSN 全部新后端 `available=0 expected=0 parity=ok criterion=ok` 且 `overall_criterion=ok`。如实披露 PostGIS 构建/查询慢于进程内 Flat/RStarTree，不设速度阈值。
 - **收敛**：`ISpatialIndex` 维持 **L2**，关闭「第二数据集未覆盖 geography/spheroid/persistent/pool 后端」gap；`docs/s25-ourairports-postgis-backends-report.md`、ADR D27、§29 环境矩阵、执行报告与过程问题闭环落盘；剩余 gap：完整 geography 函数面、外部/跨进程/异步连接池、`Auto` 后端切换策略、bulk-load 查询延迟回退、新数据集/数据刷新与更大规模压力。
 
+### 4.28 S26 — Agent 智能体交付包：MCP / Skills / RAG / Rules / 知识库（2026-12-27）
+
+- **上游信号**：用户要求「我的项目需要交付 agent 智能体（mcp, skills, rag, rules, 知识库）」，项目此前没有根级 `AGENTS.md`、项目 Skills、MCP 入口、离线 RAG 或结构化知识库。
+- **范围限定**：仅新增 `agent/**`、根级 `AGENTS.md`、`.cursor/rules/spatial-ai.mdc`，CI `format` 作业追加 Agent 检查，配套文档/CSIV；不改 C++ 生产代码/测试/基准，不 vendor 数据，不做版本 bump，`ISpatialIndex` 维持 L2；保持 12 个 CI job 不变。
+- **规格/预登记**：`.csiv/s26/规格卡.md` 锁定 S26-R1..R7（MCP、Skills、RAG、Rules、知识库、测试/CI、文档收口）与不变式；`任务卡.md` 拆分 T1–T6；`验证矩阵.md` 登记 VM-2601..2608。预检确认仓库无既有 Agent 资产，锁定零第三方 Python 依赖。
+- **实现**：
+  - **MCP**：`agent/mcp/server.py` 为纯标准库 stdio JSON-RPC 2.0 服务，支持 `initialize`/`ping`/`tools/list`/`tools/call`/`resources/list`/`resources/read`/`prompts/list`/`prompts/get`；8 个工具（`search_knowledge`、`get_document`、`list_modules`、`get_project_status`、`list_skills`、`get_skill`、`git_status`、`run_project_check`）；资源 `spatialai://knowledge/<file>` / `spatialai://skill/<name>`；prompts `project-onboarding` / `gis-change-checklist`；读取路径限制在知识库/Skills/Rules/docs 与根文档，拒绝绝对路径、路径穿越与非允许后缀；`run_project_check` 仅允许 `agent-tests` 与 `build*` 目录的 `ctest`。
+  - **RAG**：`agent/rag/rag.py` 离线 BM25（k1=1.5, b=0.75）+ 标题/路径/短语加权，Markdown 标题分节 + 段落切块（1200 字符/120 overlap），ASCII 标识符保留完整词与下划线子词、中文 bigram；语料覆盖 `agent/knowledge`、`agent/skills`、`agent/rules`、`docs` 与根文档；CLI `query`/`build`/`stats` 与 `KnowledgeIndex` API；`agent/rag/index.json` 预构建且去除机器绝对路径；MCP `search_knowledge` 共用同一实现。
+  - **Skills**：`agent/skills/spatial-ai/SKILL.md`（项目工作流）、`spatial-ai-gis/SKILL.md`（GIS/PostGIS/公开数据集/基准）、`spatial-ai-release/SKILL.md`（CSIV 收口/CI 两绿）；均含 YAML front matter（name/description）与可执行命令/边界。
+  - **Rules**：根级 `AGENTS.md`（摘要+命令+资产地图）、`.cursor/rules/spatial-ai.mdc`（alwaysApply 入口）、`agent/rules/README.md`（R1–R12 完整规则）、`agent/rules/rules.json`（机器可读清单）。
+  - **知识库**：`agent/knowledge/01-project-overview.md`、`02-architecture-and-modules.md`、`03-build-test-and-ci.md`、`04-gis-postgis-and-datasets.md`、`05-csiv-workflow-and-gates.md`、`06-agent-tooling-and-mcp.md`，以及 `manifest.json` 与 `agent/manifest.json` 交付清单、`agent/README.md` 快速开始。
+  - **测试/CI**：`agent/tests/test_agent_delivery.py`（6 项：清单/入口、Skills、Rules、知识库、RAG 索引新鲜度、MCP 协议往返 13 响应含越权拒绝/未知方法 `-32601`）；`agent/rag/tests/test_rag.py`（9 项：分词、切块、语料统计、PostGIS/H3/OurAirports/CSIV 检索、索引保存加载往返、空查询）；`.github/workflows/ci.yml` `format` 作业追加 `agent/rag/rag.py build --out /tmp/rag-index.json`、`agent/tests/test_agent_delivery.py -v`、`agent/rag/tests/test_rag.py -v`，作业数仍为 12。
+- **过程问题与纠偏**：记录并 `--strict` 关闭 4 项 minor：知识库架构/GIS 文档把 GIS 头文件名写成不存在的 `geohash.hpp`/`coordinates.hpp`/`spatial_index.hpp`（实际为 `geo.hpp`、`geonames.hpp`、`index.hpp`、`ourairports.hpp`、`spherical_index.hpp`）；MCP 单测错误断言 `spatial_index.hpp`；`doc_audit.py` 硬编码 WSL 路径在 Windows Python 下失败；CI 作业审计把 matrix 展开数（12 运行 job）当成 YAML 定义数（实际 11 个 job 定义）。均已修正并由测试/审计钉住，累计关闭 116/116、blocking=false。
+- **验证**：Windows Python 交付 6/6 + RAG 9/9；WSL Python3 交付 6/6 + RAG 9/9 + `rag.py build` 刷新索引（sources=49 chunks=1015 vocabulary=19801）；`ctest --test-dir build/s25-zero-bench` 1/1 target 通过且 `spatialai_tests` 输出 `159 test(s), 0 failure(s)`（无 C++ 源码改动）；`doc_audit.py`（S26）通过；设计过程 30 条（S26 6 条）check/render rc=0；度量 `insufficient-data`、`loopValue.rate=0.5172`（closed=116, asseted=60）、自我迭代仅 34 条提案未应用；CI 连续两绿 12/12（含 format 作业 Agent delivery 步骤）；详见 `.csiv/s26/` 与 `docs/s26-agent-intelligence-delivery-report.md`。
+
 ## 5. 交付前验证与质量门禁
 
-S25 收口把前面各轮的验证经验固化为可复跑门禁：
+S25/S26 收口把前面的验证经验与 Agent 交付检查固化为可复跑门禁：
 
 1. **测试矩阵**：零依赖、全后端 `/WX`、Clang 18、ASan/UBSan 四套构建；测试计数与关键 `[PASS]` 用例由 `verify.sh` 逐项校验。
 2. **真实依赖与公开数据**：PostGIS 真实服务 + GeoNames 固定 commit/SHA-256；探针、基准与回归日志必须落盘。
@@ -589,15 +605,13 @@ S25 收口把前面各轮的验证经验固化为可复跑门禁：
    `度量.py` 未采集指标保持 `null`（`insufficient-data` 退出码 3 属口径预期）；自我迭代只提案不应用。
 6. **CI**：推送后 `gh run view` 确认 12/12 jobs 成功，并至少连续两次全绿；保存 job 摘要与持久化基准摘录。
 
-## 6. 当前状态与后续（2026-12-27 S25）
+## 6. 当前状态与后续（2026-12-27 S26）
 
-- **主线位置**：S0–S25 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
+- **主线位置**：S0–S26 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
   三处 ≥L1、两处 ≥L2，接缝覆盖率 60%、价值兑现率 60%、判据登记率 100%。
-- **测试计数**：全后端 170 项（零依赖 159 项）；四套构建矩阵与 `/WX` 通过。
-- **值口径**：PostGIS 三个显式后端（平面、球面 geography、WGS84 椭球）、平面/geography 持久化事务后端（S20/S22 球面与椭球）以及 S21 四类 PostGIS 后端共享进程级连接池、S23 显式 `RStarTreeBulkLoad` 外部 STR 批量装载后端均以公开 GeoNames 基准验证 parity/生命周期/构建判据；S24 在第二公开真实数据集 OurAirports 86,611 机场上以 degree/metric 两套基准验证 memory 后端 parity/查询加速/构建判据，并追加平面 PostGIS parity 对照；S25 在同一 86,611 机场基准上扩展平面持久化、geography 球面/椭球临时与持久化、独立 Haversine/Vincenty 参考与连接池临时表隔离/复用探针，`postgis_persistent_built_rows=86611`、`postgis_geography_persistent_parity=ok`、`postgis_geography_spheroid_persistent_parity=ok`、`postgis_pool_criterion=ok`、`overall_criterion=ok`；
-  所有「慢于 Flat」的结果如实披露，不设速度阈值、不宣称速度优势。
-- **S25 遗留与下一步候选**：完整 geography 函数面、`Auto` 后端切换策略、外部/跨进程/异步连接池与流水线租借；bulk-load 查询 P50 慢于逐桶 `RStarTree`（已披露），如后续以查询延迟为优先目标应单独评估；第二数据集已覆盖平面持久化/geography 临时与持久化/连接池生命周期，后续可评估更多 PostGIS 函数面、数据集刷新或更大规模压力；
-  `ISpatialIndex` 下一步仍按 `docs/value-ledger.json` 的 `next_action` 评估。
+- **测试计数**：全后端 170 项（零依赖 159 项）；四套构建矩阵与 `/WX` 通过；Agent 交付包测试 6 项 + RAG 测试 9 项在 Windows/WSL 均通过。
+- **值口径**：PostGIS 三个显式后端（平面、球面 geography、WGS84 椭球）、平面/geography 持久化事务后端（S20/S22 球面与椭球）以及 S21 四类 PostGIS 后端共享进程级连接池、S23 显式 `RStarTreeBulkLoad` 外部 STR 批量装载后端均以公开 GeoNames 基准验证 parity/生命周期/构建判据；S24 在第二公开真实数据集 OurAirports 86,611 机场上以 degree/metric 两套基准验证 memory 后端 parity/查询加速/构建判据，并追加平面 PostGIS parity 对照；S25 在同一 86,611 机场基准上扩展平面持久化、geography 球面/椭球临时与持久化、独立 Haversine/Vincenty 参考与连接池临时表隔离/复用探针，`postgis_persistent_built_rows=86611`、`postgis_geography_persistent_parity=ok`、`postgis_geography_spheroid_persistent_parity=ok`、`postgis_pool_criterion=ok`、`overall_criterion=ok`；S26 交付 `agent/` 项目 Agent 智能体包（MCP/Skills/RAG/Rules/知识库），CI `format` 作业加入 Agent delivery 检查，C++ 源码与接口语义不变；所有「慢于 Flat」的结果如实披露，不设速度阈值、不宣称速度优势。
+- **S26 交付与下一步候选**：Agent 交付包入口 `agent/README.md`，清单 `agent/manifest.json`，报告 `docs/s26-agent-intelligence-delivery-report.md`。后续候选：MCP 增加只读 `benchmark_summary`/`doc_audit` 工具与更多 Resources；RAG 增加可选 embedding 后端插件（默认仍离线零依赖）；Agent 检查扩展到其他 CI 作业或独立 job；增加 Skills/Rules 负向测试；S25 遗留的完整 geography 函数面、`Auto` 切换策略、外部/跨进程/异步连接池、bulk-load 查询延迟回退、新数据集/刷新与更大规模压力仍按 `docs/value-ledger.json` 评估。
 
 ## 7. 复现命令
 
@@ -613,6 +627,11 @@ bash scripts/fetch_ourairports_global.sh --verify-only && ./build/s25-postgis/be
 
 # 4) 价值看板一致性检查
 python3 scripts/value_dashboard.py --check
+
+# 5) S26 Agent 交付包验证（Windows 或 WSL）
+python agent/tests/test_agent_delivery.py -v
+python agent/rag/tests/test_rag.py -v
+wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s26/verify.sh
 ```
 
 ## 8. 参考文档
@@ -632,6 +651,8 @@ python3 scripts/value_dashboard.py --check
   [s22-postgis-geography-persistent-txn-report.md](s22-postgis-geography-persistent-txn-report.md)、
   [s23-rstar-bulk-load-report.md](s23-rstar-bulk-load-report.md)、
   [s24-ourairports-second-dataset-report.md](s24-ourairports-second-dataset-report.md)、
-  [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)
+  [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)、
+  [s26-agent-intelligence-delivery-report.md](s26-agent-intelligence-delivery-report.md)、
+  [agent/README.md](../agent/README.md)
 
 

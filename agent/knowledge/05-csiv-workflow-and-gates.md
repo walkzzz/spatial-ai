@@ -1,0 +1,75 @@
+# CSIV 受控工程流程与门禁
+
+## 流程模型
+
+SpatialAI 使用 CSIV（Controlled SDD/TDD/Cybernetics Engineering）闭环：
+
+```
+SPECIFY → PLAN → TASK → RED → GREEN → REFACTOR → VERIFY → RELEASE → OPERATE → RETRO → DONE
+```
+
+核心原则：先规格/预登记判据，再让目标测试真实变红（RED），最小改动转绿（GREEN），
+独立验证（VERIFY），带证据发布（RELEASE），最后复盘与度量（RETRO）。
+
+## 工程档案
+
+| 路径 | 内容 |
+|---|---|
+| `.csiv/s<NN>/规格卡.md` | What/Why、需求 ID、非目标 |
+| `.csiv/s<NN>/任务卡.md` | 任务拆分与边界 |
+| `.csiv/s<NN>/验证矩阵.md` | VM 条目与可重跑证据 |
+| `.csiv/s<NN>/verify.sh` | Sprint 全链验证脚本 |
+| `.csiv/s<NN>/evidence/` | 命令日志、基准输出、CI artifact 抽取 |
+| `.csiv/s<NN>/执行报告.md` | 预检、RED→GREEN、验证表、问题/复盘/度量/CI |
+| `.csiv/issues.jsonl` | 发现即记录的问题台账（追加式） |
+| `.csiv/设计过程.jsonl` | 设计岔路、弃案、证据、revisit 条件（单一持有） |
+| `.csiv/复盘报告.md` | 滚动复盘报告；指纹存档永不覆盖 |
+| `.csiv/state.json` | 当前 Sprint 状态、验证摘要、CI 状态、历史 |
+
+## 常用工具
+
+脚本位于 `.csiv/tools/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering/scripts/`：
+
+```bash
+python3 .csiv/tools/.../scripts/设计过程.py . --check
+python3 .csiv/tools/.../scripts/设计过程.py . --render --out .csiv/设计过程.md
+python3 .csiv/tools/.../scripts/设计过程.py . --add --task-id <ID> --phase <PHASE> \
+  --decision "..." --alternatives "A：...；弃因：..." --evidence "命令 -> 结果" --revisit-if "..."
+
+python3 .csiv/tools/.../scripts/事后复盘.py . --skill <skill-root> --task-id <ID> --level M
+python3 .csiv/tools/.../scripts/度量.py . --input .csiv/s<NN>/observation.json --write
+python3 .csiv/tools/.../scripts/自我迭代.py . --skill <skill-root>
+```
+
+问题关闭使用 `关闭问题.py <root> <ID> --resolution "..."`（`--strict` 要求 resolution
+含用例/规则/门禁/阈值关键词）。设计过程 `--add` 需要 decision / alternatives（含弃因）/
+evidence / revisit-if。
+
+## 质量门禁
+
+- C++：零依赖构建、`/WX`、Clang、ASan/UBSan、clang-format、ctest 全绿。
+- 文档：Sprint 的 `doc_audit.py` 校验报告引用、测试计数、token 与设计过程。
+- 价值：`scripts/value_dashboard.py --check` 验证 `docs/value-ledger.json` 与
+  `docs/value-dashboard.md` 一致。
+- 度量：`度量.py` 仅填写真实观测；未采集项保持 `insufficient-data`、`H=null`，
+  **禁止填 0 或估造**。
+- 远程 CI：常规 Sprint 要求连续两次 12/12 jobs success，收集 run JSON、作业摘要、
+  artifact 抽取与 token 校验日志。
+
+## 提交与收口
+
+1. `git status --short` 检查；只 `git add <明确路径>`，禁止 `git add -A`。
+2. `git commit`、`git push origin main`（本环境 PowerShell 执行，WSL 直接 push 可能挂起）。
+3. `gh run view <id> --json status,conclusion,jobs` 检查 12/12；
+   `gh run download <id> -n <artifact>` 抽取 `ourairports-benchmark.txt`。
+4. 回填 `.csiv/state.json`、`执行报告.md`、`ci-two-green.json` 与设计过程 `RELEASE`。
+5. 记录 issue/复盘/度量，再提交收口并推送；最终用 `present_files` 交付文档。
+
+## 历史经验
+
+- 公开数据拉取要 raw → codeload → API 多端点回退并每步 SHA-256 校验，避免 runner IP
+  被 GitHub API 403 限流。
+- token 校验区分整行与带前缀子串，避免假红；重定向日志要 flush stdout 防止 libpq
+  NOTICE 交错。
+- 历史未跟踪文件不可 `git add -A`；旧复盘存档不可覆盖。
+- 自我迭代仅生成提案，不自动 `--apply`（除非用户明确要求并完成全套回归）。

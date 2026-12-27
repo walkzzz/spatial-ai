@@ -1,0 +1,21 @@
+---
+description: SpatialAI project rules for coding, testing and agent delivery
+alwaysApply: true
+---
+
+# SpatialAI Cursor Rules
+
+Read and follow the canonical project rules:
+
+- `AGENTS.md` — concise root-level rules and commands.
+- `agent/rules/README.md` — full rule catalog (R1–R12).
+- `agent/skills/spatial-ai/SKILL.md` — project workflow skill.
+
+Key expectations:
+
+1. Keep the default C++17 build zero-dependency and warning-clean.
+2. Public API changes require unit tests; use `Status`/`StatusOr`, no exceptions across APIs.
+3. Do not bump versions, raise capability claims, or vendor datasets unless explicitly requested.
+4. Stage explicit file paths only; the repository has many historical untracked files (`git add -A` is forbidden).
+5. After changing Agent assets, run `python agent/tests/test_agent_delivery.py` and refresh the RAG index with `python agent/rag/rag.py build`.
+6. When changing docs, run the project's doc audit and value dashboard check where applicable.

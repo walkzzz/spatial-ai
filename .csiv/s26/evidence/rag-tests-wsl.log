@@ -1,0 +1,14 @@
+test_build_save_load_roundtrip (__main__.TestRagCorpus.test_build_save_load_roundtrip) ... ok
+test_corpus_stats (__main__.TestRagCorpus.test_corpus_stats) ... ok
+test_csiv_process_query (__main__.TestRagCorpus.test_csiv_process_query) ... ok
+test_h3_spherical_index_query (__main__.TestRagCorpus.test_h3_spherical_index_query) ... ok
+test_ourairports_query (__main__.TestRagCorpus.test_ourairports_query) ... ok
+test_postgis_connection_pool_query (__main__.TestRagCorpus.test_postgis_connection_pool_query) ... ok
+test_search_empty_query_returns_empty (__main__.TestRagCorpus.test_search_empty_query_returns_empty) ... ok
+test_chunk_markdown_splits_heading_and_respects_max_chars (__main__.TestTokenizerAndChunking.test_chunk_markdown_splits_heading_and_respects_max_chars) ... ok
+test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams (__main__.TestTokenizerAndChunking.test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.839s
+
+OK

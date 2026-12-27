@@ -1,0 +1,88 @@
+# 构建、测试与 CI
+
+## 前置条件
+
+- CMake ≥ 3.20
+- C++17 编译器（GCC ≥ 9、Clang ≥ 10、MSVC ≥ 2019）
+- 可选：Ninja、ccache、vcpkg/Conan、Eigen、OpenCV、Ceres、GTSAM、
+  libspatialindex、PostGIS/libpq、H3、Open3D
+
+默认构建不需要任何第三方库。
+
+## 推荐命令
+
+```bash
+# 最小 Release 构建与测试
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+
+# Presets
+cmake --preset ci && cmake --build --preset ci -j && ctest --preset ci
+cmake --preset release && cmake --build --preset release -j && ctest --preset release
+```
+
+`CMakePresets.json` 包含：`debug`、`release`、`relwithdebinfo`、`ci`、`ceres`、
+`gtsam`、`spatialindex`、`asan`、`coverage`、`vcpkg`、`unix-makefiles`。
+
+## 关键 CMake 选项
+
+| 选项 | 默认 | 含义 |
+|---|---|---|
+| `SPATIALAI_BUILD_SHARED_LIBS` | OFF | 构建共享库 |
+| `SPATIALAI_BUILD_APPS` | ON | 构建 `spatialai_cli` |
+| `SPATIALAI_BUILD_EXAMPLES` | ON | 构建示例 |
+| `SPATIALAI_BUILD_TESTS` | ON | 构建并注册单元测试 |
+| `SPATIALAI_BUILD_BENCHMARKS` | OFF | 构建基准 |
+| `SPATIALAI_WITH_POSTGIS` | ON | 允许发现 PostgreSQL/PostGIS（libpq） |
+| `SPATIALAI_WITH_SPATIALINDEX` | ON | 允许发现 libspatialindex |
+| `SPATIALAI_WARNINGS_AS_ERRORS` | OFF | `-Werror` |
+| `SPATIALAI_ENABLE_SANITIZERS` | OFF | ASan + UBSan |
+
+`SPATIALAI_WITH_*` 只允许发现；实际是否启用由 configure 时的 `SPATIALAI_HAS_*` 决定。
+
+## 质量与格式
+
+```bash
+./scripts/format.sh                 # clang-format 就地格式化
+./scripts/check.sh                  # 格式 + Release 构建 + ctest + 健康报告
+./scripts/check.sh --coverage       # 额外构建 gcov 与变更覆盖率
+python scripts/quality_metrics.py --self-test
+python scripts/value_dashboard.py --check
+```
+
+`scripts/check.sh` 写出 `quality-report.json`；门禁配置在
+`scripts/quality_gates.json`，指标计算在 `scripts/quality_metrics.py`。
+
+## 测试分层与计数（S25 基线）
+
+- 单元层：`tests/test_*.cpp`；零依赖/Clang/ASan 构建 **159** 项，全后端 `/WX`
+  （启用 GTSAM 等）**170** 项。
+- 接口层：mock 后端注入测试验证模块接缝可替换性。
+- 端到端：`spatialai_cli demo` 退出码 0。
+- 静态/格式：`clang-format` 零差异、`-Werror` 零告警。
+
+具体计数随 Sprint 演进；修改测试后必须同步 `docs/testing-system.md` 与 Sprint 报告。
+
+## CI（`.github/workflows/ci.yml`）
+
+当前 12 个作业，覆盖：GCC/Clang 零依赖构建与测试、clang-format、覆盖率与健康度、
+Ceres/GTSAM/H3/R*-tree 可选后端、PostGIS 真库（PostgreSQL 16 + PostGIS 3.4 服务容器）、
+结构化 latent、VLA/VLN、3DGS PLY 等。关键门禁包括：
+
+- `SPATIALAI_WARNINGS_AS_ERRORS=ON`；
+- 测试全部通过（JUnit 报告）；
+- OurAirports 公开基准在两个后端作业中运行并上传 `ourairports-benchmark.txt`；
+- 可选后端作业允许发现失败但显式后端测试与基准判据必须通过；
+- macOS 验证独立在工作流 `macos.yml`（手动 + 周调度），避免托管 runner 排队取消。
+
+## 基准构建
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DSPATIALAI_BUILD_BENCHMARKS=ON
+cmake --build build -j
+./build/benchmarks/bench_spatial_index_airports benchmarks/data/airports.csv 100
+```
+
+公开数据集通过 `scripts/fetch_geonames_global.sh` 与
+`scripts/fetch_ourairports_global.sh` 按固定 commit/SHA-256 拉取，不 vendor。

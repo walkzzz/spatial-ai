@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "root": "agent/knowledge",
+      "patterns": ["*.md"],
+      "weight": 1.35
+    },
+    {
+      "root": "agent/skills",
+      "patterns": ["*/SKILL.md"],
+      "weight": 1.2
+    },
+    {
+      "root": "agent/rules",
+      "patterns": ["*.md"],
+      "weight": 1.1
+    },
+    {
+      "root": "docs",
+      "patterns": ["*.md"],
+      "weight": 1.0
+    },
+    {
+      "root": "",
+      "patterns": ["README.md", "CHANGELOG.md", "CONTRIBUTING.md", "AGENTS.md"],
+      "weight": 0.95
+    }
+  ],
+  "chunk_chars": 1200,
+  "chunk_overlap": 120,
+  "bm25": {
+    "k1": 1.5,
+    "b": 0.75
+  }
+}

@@ -1,0 +1,1 @@
+doc_audit.py 初版要求 ci.yml YAML 中 12 个顶层 job，但实际是 11 个 job 定义（build-and-test 含 g++/clang++ matrix 展开为 2 个运行 job，共 12 个 GitHub Actions job）；改为核对 11 个定义 + matrix + 12 运行 job。

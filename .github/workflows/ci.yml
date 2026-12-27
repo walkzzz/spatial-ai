@@ -844,3 +844,8 @@ jobs:
           files=$(find modules apps examples tests benchmarks \
             -type f \( -name '*.hpp' -o -name '*.h' -o -name '*.cpp' -o -name '*.cc' \))
           clang-format --dry-run --Werror ${files}
+      - name: Agent delivery package
+        run: |
+          python agent/rag/rag.py build --out /tmp/rag-index.json
+          python agent/tests/test_agent_delivery.py -v
+          python agent/rag/tests/test_rag.py -v

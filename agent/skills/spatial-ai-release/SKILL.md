@@ -1,0 +1,60 @@
+---
+name: spatial-ai-release
+description: SpatialAI 的受控工程收口与发布 Skill。用于按 CSIV 流程把变更从规格/任务/验证矩阵推进到 RED→GREEN→VERIFY→文档同步→问题与复盘→提交推送→CI 两绿与最终交付。
+---
+
+# SpatialAI 受控工程收口（CSIV）
+
+## 何时使用
+
+- 完成一个 Sprint / 迭代并需要提交、推送、CI 取证。
+- 需要同步规格卡、任务卡、验证矩阵、执行报告、复盘与设计过程台账。
+- 需要把文档、价值台账、看板与状态文件收口到同一事实。
+
+## 标准收口流程
+
+1. **规格与预登记**（实现前）
+   - `.csiv/s<NN>/{规格卡.md,任务卡.md,验证矩阵.md}` 写清目标、非目标、可验证判据。
+   - 先记录 RED 证据（旧二进制/旧输出对新 token 或新测试失败），红灯期间不改生产代码。
+2. **GREEN 与验证**
+   - 实现最小改动，运行最小充分测试，再跑四套/项目矩阵。
+   - 记录命令、退出码、测试计数、基准 token、ASan/格式结果到 `.csiv/s<NN>/evidence/`。
+3. **问题与设计过程**
+   - 每发现一个流程/工具/门禁问题，立即追加 `.csiv/issues.jsonl`；修复后用
+     `关闭问题.py --strict` 关闭（resolution 需含用例/规则/门禁/阈值关键词）。
+   - 每个影响结构/判据/接口/流程的决定即时写入 `.csiv/设计过程.jsonl`：
+     `设计过程.py <root> --add --task-id <ID> --phase <PHASE> --decision ... --alternatives ... --evidence ... --revisit-if ...`。
+4. **文档与台账**
+   - 更新 `docs/s<NN>-*-report.md`、`docs/decisions.md`、`docs/environment-matrix.md`、
+     `docs/build.md`、`docs/modules.md`、`docs/roadmap.md`、`docs/sprints.md`、
+     `docs/testing-system.md`、`docs/design-development-process-overview.md`、
+     `README.md`、`docs/README.zh-CN.md`、`CHANGELOG.md`。
+   - 若涉及价值台账：更新 `docs/value-ledger.json`，运行
+     `python scripts/value_dashboard.py` 重新生成 `docs/value-dashboard.md`，再
+     `--check`。
+   - 运行该 Sprint 的 `doc_audit.py` / `verify.sh`，确认全链 rc=0。
+5. **CSIV 复盘与度量**
+   - `事后复盘.py <root> --skill <skill-root> --task-id <ID> --level <M|L>`。
+   - `度量.py <root> --input <observation.json> --write`：缺项保持 `insufficient-data`，禁止填 0。
+   - `自我迭代.py <root> --skill <skill-root>` 仅提案；不要擅自 `--apply`。
+6. **提交、推送、CI 两绿**
+   - 先 `git status --short`，只显式 `git add <本次文件>`，禁止 `git add -A`。
+   - PowerShell 执行 `git commit` / `git push origin main`（WSL 直接 push 在本环境可能挂起）。
+   - 用 `gh run view <id> --json ...` 与 `gh run download <id> -n <artifact>` 收集证据；
+     记录两条连续 12/12 jobs success 的 run id、artifact 抽取与 token 校验。
+   - 回填 `.csiv/state.json`、执行报告 CI 段与设计过程 `RELEASE` 条目，再提交收口。
+7. **交付**
+   - 用 `present_files` 交付最终报告/执行报告/过程概要等文档；确认工作树没有本次遗漏文件。
+
+## 本仓库注意事项
+
+- 历史未跟踪文件很多（`.csiv/s18..s24`、`.csiv/复盘报告-S*.md`、`benchmarks/data/airports.csv`、
+  `.csiv/issues.jsonl.bak` 等），**绝不能** `git add -A`。
+- `.csiv/tools/.../关闭问题.py --strict` 的 resolution 必须提到用例/规则/门禁/阈值。
+- `度量.py` 缺少 c/d/e/τ/tfb/f 时输出 `status=insufficient-data`、`H=null`，rc=3 是预期口径。
+- 设计过程台账只改 `.csiv/设计过程.jsonl`（单一持有），渲染用
+  `设计过程.py <root> --render --out .csiv/设计过程.md`，不要手改 md 作为事实源。
+- CI 当前 12 个作业；改动 GitHub workflow 后核对作业数与断言行，避免破坏
+  `ourairports-benchmark.txt` artifact 的上传/提取。
+- 若不涉及 Git/CI，至少在交付前运行：`python agent/tests/test_agent_delivery.py`、
+  `python agent/rag/rag.py build` 与相关 C++ 测试。

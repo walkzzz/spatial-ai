@@ -1,0 +1,4 @@
+workflow_jobs=11
+runtime_jobs=12
+has_agent_step=True
+jobs=build-and-test,ceres-backend,gtsam-backend,spatialindex-backend,postgis-backend,h3-backend,radiance-field,generation-latent,vln-simulation,quality-metrics,format

@@ -1,0 +1,633 @@
+#!/usr/bin/env python3
+"""SpatialAI MCP server (stdio, JSON-RPC 2.0, zero third-party dependencies).
+
+Supported MCP methods:
+- initialize, notifications/initialized, ping
+- tools/list, tools/call
+- resources/list, resources/read, resources/templates/list
+- prompts/list, prompts/get
+
+Run:
+    python agent/mcp/server.py
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+AGENT_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = AGENT_ROOT.parent
+RAG_DIR = AGENT_ROOT / "rag"
+if str(RAG_DIR) not in sys.path:
+    sys.path.insert(0, str(RAG_DIR))
+
+from rag import KnowledgeIndex, build_index  # noqa: E402
+
+SERVER_NAME = "spatial-ai-agent"
+SERVER_VERSION = "1.0.0"
+DEFAULT_PROTOCOL_VERSION = "2024-11-05"
+
+ALLOWED_READ_ROOTS = [
+    AGENT_ROOT / "knowledge",
+    AGENT_ROOT / "skills",
+    AGENT_ROOT / "rules",
+    REPO_ROOT / "docs",
+]
+ALLOWED_ROOT_FILES = [
+    REPO_ROOT / "README.md",
+    REPO_ROOT / "CHANGELOG.md",
+    REPO_ROOT / "CONTRIBUTING.md",
+    REPO_ROOT / "AGENTS.md",
+]
+ALLOWED_SUFFIXES = {".md", ".mdc", ".json", ".txt"}
+MAX_READ_CHARS = 24000
+
+MODULE_DESCRIPTIONS = {
+    "core": "foundations: Vec3/Mat3/Pose, Status/StatusOr, logging, config, version",
+    "geometry": "geometric kernel: pinhole camera, SO(3)/SE(3)",
+    "perception": "spatial perception: depth->cloud, voxel grid, ICP, 3D NMS",
+    "reasoning": "spatial reasoning: qualitative relations, 3D scene graph",
+    "generation": "spatial generation: generator interface, SDS, structured latent",
+    "reconstruction": "3D reconstruction: triangulation, reprojection, Gaussian splats/3DGS PLY",
+    "slam": "SLAM and multi-view geometry: odometry, pose graph, IMU, GTSAM/Ceres backends",
+    "embodied": "embodied navigation: occupancy grid, A* planner",
+    "gis": "geospatial data and retrieval: geohash, WGS84/ECEF, spatial index backends",
+}
+
+TOOLS: list[dict[str, Any]] = [
+    {
+        "name": "search_knowledge",
+        "description": "Search the SpatialAI docs/knowledge base/skills/rules with offline BM25 RAG. Returns ranked chunks with path, heading, line range and snippet.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": {"type": "string", "description": "Natural-language or API-keyword query"},
+                "top_k": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5},
+            },
+            "required": ["query"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "get_document",
+        "description": "Read a Markdown/JSON deliverable inside the allowed knowledge/docs/skills/rules roots. Rejects path traversal and non-allowed files.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Repo-relative path, e.g. docs/build.md"},
+                "max_chars": {"type": "integer", "minimum": 1, "maximum": 24000, "default": 8000},
+            },
+            "required": ["path"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "list_modules",
+        "description": "List SpatialAI modules, CMake targets and public headers discovered from modules/*/include.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "get_project_status",
+        "description": "Return repository branch/head, module/doc counts and the current .csiv/state.json summary.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "list_skills",
+        "description": "List project-local Skills under agent/skills with name, description and path.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "get_skill",
+        "description": "Read one project-local Skill (agent/skills/<name>/SKILL.md).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"name": {"type": "string", "description": "Skill directory name, e.g. spatial-ai-gis"}},
+            "required": ["name"],
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "git_status",
+        "description": "Read-only git status summary (branch, head, changed files) for the repository.",
+        "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "run_project_check",
+        "description": "Run a whitelisted local check: 'agent-tests' (Agent delivery tests) or 'ctest' (existing build directory).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "check": {"type": "string", "enum": ["agent-tests", "ctest"]},
+                "build_dir": {"type": "string", "default": "build", "description": "Repo-relative build* directory for ctest"},
+            },
+            "required": ["check"],
+            "additionalProperties": False,
+        },
+    },
+]
+
+PROMPTS: list[dict[str, Any]] = [
+    {
+        "name": "project-onboarding",
+        "description": "Guide an agent through SpatialAI architecture, build, tests and project-local tools.",
+        "arguments": [],
+    },
+    {
+        "name": "gis-change-checklist",
+        "description": "Checklist for making a GIS/PostGIS or spatial-index change with validation and evidence.",
+        "arguments": [
+            {"name": "goal", "description": "Optional change goal", "required": False},
+        ],
+    },
+]
+
+_INDEX: KnowledgeIndex | None = None
+
+
+def get_index() -> KnowledgeIndex:
+    global _INDEX
+    if _INDEX is None:
+        _INDEX = build_index(REPO_ROOT)
+    return _INDEX
+
+
+def _json_text(payload: Any) -> str:
+    return json.dumps(payload, ensure_ascii=False, indent=2)
+
+
+def _tool_result(payload: Any, is_error: bool = False) -> dict[str, Any]:
+    text = payload if isinstance(payload, str) else _json_text(payload)
+    return {"content": [{"type": "text", "text": text}], "isError": is_error}
+
+
+def _is_within(path: Path, root: Path) -> bool:
+    try:
+        path.relative_to(root)
+        return True
+    except ValueError:
+        return False
+
+
+def _resolve_allowed_path(raw_path: str) -> Path:
+    if not isinstance(raw_path, str) or not raw_path.strip():
+        raise ValueError("path must be a non-empty string")
+    candidate = raw_path.strip().replace("\\", "/")
+    if candidate.startswith("/") or re.match(r"^[A-Za-z]:", candidate):
+        raise ValueError("absolute paths are not allowed")
+    path = (REPO_ROOT / candidate).resolve()
+    if not _is_within(path, REPO_ROOT.resolve()):
+        raise ValueError("path escapes repository root")
+    if path.suffix.lower() not in ALLOWED_SUFFIXES:
+        raise ValueError(f"file suffix not allowed: {path.suffix or '<none>'}")
+    allowed = any(_is_within(path, root.resolve()) for root in ALLOWED_READ_ROOTS)
+    allowed = allowed or any(path == f.resolve() for f in ALLOWED_ROOT_FILES)
+    if not allowed:
+        raise ValueError("path is outside allowed knowledge/docs/skills/rules roots")
+    if not path.is_file():
+        raise FileNotFoundError(f"file not found: {raw_path}")
+    return path
+
+
+def _read_text_limited(path: Path, max_chars: int) -> str:
+    text = path.read_text(encoding="utf-8", errors="replace")
+    if max_chars <= 0:
+        max_chars = 8000
+    max_chars = min(max_chars, MAX_READ_CHARS)
+    if len(text) > max_chars:
+        return text[:max_chars] + f"\n\n…[truncated at {max_chars} chars]"
+    return text
+
+
+def _run_git(args: list[str], timeout: int = 10) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", *args],
+        cwd=str(REPO_ROOT),
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+        timeout=timeout,
+    )
+
+
+def _parse_frontmatter(text: str) -> dict[str, str]:
+    meta: dict[str, str] = {}
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---":
+        return meta
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        if ":" in line:
+            key, value = line.split(":", 1)
+            meta[key.strip()] = value.strip().strip("\"'")
+    return meta
+
+
+def _list_skills() -> list[dict[str, Any]]:
+    skills: list[dict[str, Any]] = []
+    skills_dir = AGENT_ROOT / "skills"
+    if not skills_dir.exists():
+        return skills
+    for skill_md in sorted(skills_dir.glob("*/SKILL.md")):
+        text = skill_md.read_text(encoding="utf-8", errors="replace")
+        meta = _parse_frontmatter(text)
+        skills.append(
+            {
+                "name": meta.get("name", skill_md.parent.name),
+                "description": meta.get("description", ""),
+                "path": skill_md.relative_to(REPO_ROOT).as_posix(),
+            }
+        )
+    return skills
+
+
+def _knowledge_resources() -> list[dict[str, Any]]:
+    resources: list[dict[str, Any]] = []
+    manifest_path = AGENT_ROOT / "knowledge" / "manifest.json"
+    entries: list[dict[str, Any]] = []
+    if manifest_path.exists():
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+            entries = data.get("documents", [])
+        except json.JSONDecodeError:
+            entries = []
+    if entries:
+        for entry in entries:
+            file_name = entry.get("file", "")
+            resources.append(
+                {
+                    "uri": f"spatialai://knowledge/{file_name}",
+                    "name": entry.get("title", file_name),
+                    "description": entry.get("description", ""),
+                    "mimeType": "text/markdown",
+                }
+            )
+    else:
+        for path in sorted((AGENT_ROOT / "knowledge").glob("*.md")):
+            resources.append(
+                {
+                    "uri": f"spatialai://knowledge/{path.name}",
+                    "name": path.stem,
+                    "description": "SpatialAI knowledge base document",
+                    "mimeType": "text/markdown",
+                }
+            )
+    for skill in _list_skills():
+        resources.append(
+            {
+                "uri": f"spatialai://skill/{skill['name']}",
+                "name": f"Skill: {skill['name']}",
+                "description": skill["description"],
+                "mimeType": "text/markdown",
+            }
+        )
+    return resources
+
+
+def _resource_read(uri: str) -> dict[str, Any]:
+    parsed = urlparse(uri)
+    if parsed.scheme != "spatialai":
+        raise ValueError(f"unsupported resource URI: {uri}")
+    if parsed.netloc == "knowledge":
+        name = parsed.path.lstrip("/")
+        if "/" in name or "\\" in name or name in {"", ".", ".."}:
+            raise ValueError("invalid knowledge resource name")
+        path = AGENT_ROOT / "knowledge" / name
+    elif parsed.netloc == "skill":
+        name = parsed.path.lstrip("/")
+        if not re.match(r"^[a-z0-9][a-z0-9-]*$", name):
+            raise ValueError("invalid skill name")
+        path = AGENT_ROOT / "skills" / name / "SKILL.md"
+    else:
+        raise ValueError(f"unsupported resource namespace: {parsed.netloc}")
+    if not path.is_file():
+        raise FileNotFoundError(f"resource not found: {uri}")
+    return {
+        "contents": [
+            {
+                "uri": uri,
+                "mimeType": "text/markdown",
+                "text": path.read_text(encoding="utf-8", errors="replace"),
+            }
+        ]
+    }
+
+
+def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
+    args: dict[str, Any] = arguments or {}
+    if name == "search_knowledge":
+        query = args.get("query", "")
+        if not isinstance(query, str) or not query.strip():
+            return _tool_result("query must be a non-empty string", is_error=True)
+        top_k = args.get("top_k", 5)
+        try:
+            top_k = max(1, min(int(top_k), 20))
+        except (TypeError, ValueError):
+            return _tool_result("top_k must be an integer", is_error=True)
+        hits = [h.to_dict() for h in get_index().search(query, top_k)]
+        return _tool_result({"query": query, "count": len(hits), "results": hits})
+
+    if name == "get_document":
+        raw_path = args.get("path", "")
+        try:
+            max_chars = int(args.get("max_chars", 8000))
+            path = _resolve_allowed_path(raw_path)
+            content = _read_text_limited(path, max_chars)
+        except (ValueError, FileNotFoundError, OSError) as exc:
+            return _tool_result(str(exc), is_error=True)
+        return _tool_result(
+            {
+                "path": path.relative_to(REPO_ROOT).as_posix(),
+                "chars": len(content),
+                "content": content,
+            }
+        )
+
+    if name == "list_modules":
+        modules: list[dict[str, Any]] = []
+        modules_dir = REPO_ROOT / "modules"
+        if modules_dir.exists():
+            for module_dir in sorted(p for p in modules_dir.iterdir() if p.is_dir()):
+                name_key = module_dir.name
+                include_dir = module_dir / "include"
+                headers = []
+                if include_dir.exists():
+                    headers = [
+                        p.relative_to(REPO_ROOT).as_posix()
+                        for p in sorted(include_dir.rglob("*.hpp"))
+                    ]
+                modules.append(
+                    {
+                        "name": name_key,
+                        "target": f"SpatialAI::{name_key}",
+                        "description": MODULE_DESCRIPTIONS.get(name_key, ""),
+                        "headers": headers,
+                        "header_count": len(headers),
+                    }
+                )
+        return _tool_result({"root": str(REPO_ROOT), "count": len(modules), "modules": modules})
+
+    if name == "get_project_status":
+        state_path = REPO_ROOT / ".csiv" / "state.json"
+        state_summary: dict[str, Any] = {}
+        if state_path.exists():
+            try:
+                state = json.loads(state_path.read_text(encoding="utf-8"))
+                remote_ci = state.get("remote_ci", {})
+                retro = state.get("retro", {})
+                state_summary = {
+                    "task_id": state.get("task_id"),
+                    "tier": state.get("tier"),
+                    "stage": state.get("stage"),
+                    "status": state.get("status"),
+                    "base_commit": state.get("base_commit"),
+                    "head": state.get("head"),
+                    "started_at": state.get("started_at"),
+                    "finished_at": state.get("finished_at"),
+                    "remote_ci_status": remote_ci.get("status"),
+                    "remote_ci_two_green": remote_ci.get("two_green"),
+                    "issues_closed": retro.get("issues_closed"),
+                    "issues_total": retro.get("issues_total"),
+                }
+            except (json.JSONDecodeError, OSError):
+                state_summary = {"error": "failed to parse .csiv/state.json"}
+        branch = head = ""
+        try:
+            branch = _run_git(["rev-parse", "--abbrev-ref", "HEAD"]).stdout.strip()
+            head = _run_git(["rev-parse", "HEAD"]).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            pass
+        return _tool_result(
+            {
+                "repo_root": str(REPO_ROOT),
+                "branch": branch,
+                "git_head": head,
+                "module_count": len([p for p in (REPO_ROOT / "modules").glob("*") if p.is_dir()]),
+                "doc_count": len(list((REPO_ROOT / "docs").glob("*.md"))),
+                "skill_count": len(_list_skills()),
+                "csiv_state": state_summary,
+            }
+        )
+
+    if name == "list_skills":
+        skills = _list_skills()
+        return _tool_result({"count": len(skills), "skills": skills})
+
+    if name == "get_skill":
+        skill_name = args.get("name", "")
+        if not isinstance(skill_name, str) or not re.match(r"^[a-z0-9][a-z0-9-]*$", skill_name):
+            return _tool_result("invalid skill name", is_error=True)
+        skill_md = AGENT_ROOT / "skills" / skill_name / "SKILL.md"
+        if not skill_md.is_file():
+            return _tool_result(f"skill not found: {skill_name}", is_error=True)
+        text = skill_md.read_text(encoding="utf-8", errors="replace")
+        return _tool_result(
+            {
+                "name": skill_name,
+                "path": skill_md.relative_to(REPO_ROOT).as_posix(),
+                "content": text,
+            }
+        )
+
+    if name == "git_status":
+        try:
+            branch = _run_git(["rev-parse", "--abbrev-ref", "HEAD"]).stdout.strip()
+            head = _run_git(["rev-parse", "HEAD"]).stdout.strip()
+            status = _run_git(["status", "--porcelain"]).stdout.splitlines()
+        except (OSError, subprocess.SubprocessError) as exc:
+            return _tool_result(f"git status failed: {exc}", is_error=True)
+        return _tool_result(
+            {
+                "branch": branch,
+                "head": head,
+                "changed_count": len(status),
+                "changed_files": status[:200],
+            }
+        )
+
+    if name == "run_project_check":
+        check = args.get("check", "")
+        if check == "agent-tests":
+            cmd = [sys.executable, str(AGENT_ROOT / "tests" / "test_agent_delivery.py")]
+        elif check == "ctest":
+            build_dir_raw = str(args.get("build_dir", "build")).replace("\\", "/")
+            if not re.match(r"^[A-Za-z0-9._/-]+$", build_dir_raw) or ".." in Path(build_dir_raw).parts:
+                return _tool_result("invalid build_dir", is_error=True)
+            build_dir = (REPO_ROOT / build_dir_raw).resolve()
+            if not _is_within(build_dir, REPO_ROOT.resolve()) or not build_dir.name.startswith("build"):
+                return _tool_result("build_dir must be a repo-relative build* directory", is_error=True)
+            if not build_dir.is_dir():
+                return _tool_result(f"build directory not found: {build_dir_raw}", is_error=True)
+            cmd = ["ctest", "--test-dir", str(build_dir), "--output-on-failure"]
+        else:
+            return _tool_result("unsupported check; use 'agent-tests' or 'ctest'", is_error=True)
+        try:
+            proc = subprocess.run(
+                cmd,
+                cwd=str(REPO_ROOT),
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                capture_output=True,
+                timeout=180,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            return _tool_result(f"check failed to start: {exc}", is_error=True)
+        output = (proc.stdout or "") + (proc.stderr or "")
+        tail = output[-12000:]
+        return _tool_result(
+            {
+                "check": check,
+                "command": cmd,
+                "returncode": proc.returncode,
+                "passed": proc.returncode == 0,
+                "output_tail": tail,
+            },
+            is_error=proc.returncode != 0,
+        )
+
+    raise KeyError(name)
+
+
+def handle_request(message: dict[str, Any]) -> dict[str, Any] | None:
+    msg_id = message.get("id")
+    method = message.get("method")
+    params = message.get("params") or {}
+
+    # notifications (no id) get no response
+    if msg_id is None:
+        return None
+
+    def ok(result: Any) -> dict[str, Any]:
+        return {"jsonrpc": "2.0", "id": msg_id, "result": result}
+
+    def err(code: int, text: str) -> dict[str, Any]:
+        return {"jsonrpc": "2.0", "id": msg_id, "error": {"code": code, "message": text}}
+
+    if method == "initialize":
+        protocol = params.get("protocolVersion") or DEFAULT_PROTOCOL_VERSION
+        return ok(
+            {
+                "protocolVersion": protocol,
+                "capabilities": {
+                    "tools": {"listChanged": False},
+                    "resources": {"subscribe": False, "listChanged": False},
+                    "prompts": {"listChanged": False},
+                },
+                "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
+                "instructions": (
+                    "SpatialAI project agent server. Use search_knowledge for docs/RAG, "
+                    "list_modules/get_project_status for repository facts, and read skills/rules "
+                    "before making changes."
+                ),
+            }
+        )
+    if method == "ping":
+        return ok({})
+    if method == "tools/list":
+        return ok({"tools": TOOLS})
+    if method == "tools/call":
+        name = params.get("name", "")
+        arguments = params.get("arguments") or {}
+        if name not in {tool["name"] for tool in TOOLS}:
+            return err(-32602, f"unknown tool: {name}")
+        try:
+            result = call_tool(name, arguments)
+        except Exception as exc:  # defensive boundary for tool execution
+            return err(-32603, f"tool execution failed: {exc}")
+        return ok(result)
+    if method == "resources/list":
+        return ok({"resources": _knowledge_resources()})
+    if method == "resources/templates/list":
+        return ok({"resourceTemplates": []})
+    if method == "resources/read":
+        uri = params.get("uri", "")
+        try:
+            return ok(_resource_read(uri))
+        except (ValueError, FileNotFoundError, OSError) as exc:
+            return err(-32602, str(exc))
+    if method == "prompts/list":
+        return ok({"prompts": PROMPTS})
+    if method == "prompts/get":
+        name = params.get("name", "")
+        prompt_args = params.get("arguments") or {}
+        if name == "project-onboarding":
+            text = (
+                "You are working in the SpatialAI C++17 repository. First call "
+                "get_project_status, list_modules and search_knowledge for the task. "
+                "Read agent/skills/spatial-ai/SKILL.md and AGENTS.md, keep the zero-dependency "
+                "build green, add tests for public API changes, and verify with the commands in "
+                "the skill before claiming completion."
+            )
+            return ok(
+                {
+                    "description": "SpatialAI project onboarding prompt",
+                    "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
+                }
+            )
+        if name == "gis-change-checklist":
+            goal = str(prompt_args.get("goal", "")).strip()
+            text = (
+                "Use agent/skills/spatial-ai-gis/SKILL.md. "
+                + (f"Goal: {goal}. " if goal else "")
+                + "Inspect the explicit backend/API, check zero-dependency behavior, run the "
+                "relevant C++ tests and public benchmark, verify parity/reopen/availability "
+                "tokens, and record evidence without adding unstable speed thresholds."
+            )
+            return ok(
+                {
+                    "description": "GIS/PostGIS change checklist prompt",
+                    "messages": [{"role": "user", "content": {"type": "text", "text": text}}],
+                }
+            )
+        return err(-32602, f"unknown prompt: {name}")
+    return err(-32601, f"method not found: {method}")
+
+
+def serve() -> int:
+    stdin = sys.stdin.buffer
+    stdout = sys.stdout.buffer
+    while True:
+        line = stdin.readline()
+        if not line:
+            break
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            message = json.loads(line.decode("utf-8"))
+        except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+            response = {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32700, "message": f"parse error: {exc}"},
+            }
+            stdout.write((json.dumps(response, ensure_ascii=False) + "\n").encode("utf-8"))
+            stdout.flush()
+            continue
+        if not isinstance(message, dict):
+            response = {
+                "jsonrpc": "2.0",
+                "id": None,
+                "error": {"code": -32600, "message": "invalid request"},
+            }
+            stdout.write((json.dumps(response, ensure_ascii=False) + "\n").encode("utf-8"))
+            stdout.flush()
+            continue
+        response = handle_request(message)
+        if response is not None:
+            stdout.write((json.dumps(response, ensure_ascii=False) + "\n").encode("utf-8"))
+            stdout.flush()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(serve())

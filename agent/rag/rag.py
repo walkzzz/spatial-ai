@@ -1,0 +1,525 @@
+#!/usr/bin/env python3
+"""SpatialAI 离线 RAG / 知识检索核心（仅使用 Python 标准库）。
+
+特性：
+- 递归收集 agent/knowledge、agent/skills、agent/rules、docs 与根级文档；
+- 按 Markdown 标题分节，再按段落切块（带行号区间）；
+- BM25 + 标题/路径加权 + 短语命中加权；
+- 支持从仓库实时构建，也支持保存/加载紧凑的 index.json；
+- 中英文混合 tokenizer：ASCII 标识符保留完整词与下划线子词，中文按 bigram；
+- 不依赖网络、第三方包或向量数据库，离线可复现。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import sys
+import unicodedata
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Iterable
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG = Path(__file__).resolve().parent / "config.json"
+INDEX_VERSION = 1
+
+ASCII_TOKEN_RE = re.compile(r"[a-z0-9_]+")
+CJK_RUN_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]+")
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+
+ASCII_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has",
+    "have", "in", "is", "it", "its", "of", "on", "or", "that", "the", "this",
+    "to", "was", "were", "with", "will", "can", "not", "no", "yes", "we",
+    "you", "your", "our", "if", "then", "than", "but", "into", "how", "what",
+    "why", "when", "where", "which", "who", "all", "any", "each", "per",
+}
+
+
+@dataclass
+class Chunk:
+    id: str
+    path: str
+    title: str
+    heading: str
+    line_start: int
+    line_end: int
+    text: str
+    weight: float = 1.0
+
+
+@dataclass
+class SearchHit:
+    path: str
+    title: str
+    heading: str
+    line_start: int
+    line_end: int
+    score: float
+    snippet: str
+    weight: float
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "path": self.path,
+            "title": self.title,
+            "heading": self.heading,
+            "line_start": self.line_start,
+            "line_end": self.line_end,
+            "score": round(self.score, 6),
+            "snippet": self.snippet,
+            "weight": self.weight,
+        }
+
+
+def normalize_text(text: str) -> str:
+    return unicodedata.normalize("NFKC", text).lower()
+
+
+def tokenize(text: str) -> list[str]:
+    """Mixed Chinese/English tokenizer used for indexing and querying."""
+    normalized = normalize_text(text)
+    tokens: list[str] = []
+    for match in ASCII_TOKEN_RE.finditer(normalized):
+        token = match.group(0)
+        if token in ASCII_STOPWORDS:
+            continue
+        tokens.append(token)
+        if "_" in token and len(token) > 3:
+            for part in token.split("_"):
+                if part and part not in ASCII_STOPWORDS and part != token:
+                    tokens.append(part)
+    for run in CJK_RUN_RE.findall(normalized):
+        if len(run) == 1:
+            tokens.append(run)
+        else:
+            for i in range(len(run) - 1):
+                tokens.append(run[i : i + 2])
+    return tokens
+
+
+def _strip_frontmatter(lines: list[str]) -> tuple[list[str], int]:
+    """Return lines after optional YAML frontmatter and the 0-based start index."""
+    if not lines or lines[0].strip() != "---":
+        return lines, 0
+    for i in range(1, min(len(lines), 80)):
+        if lines[i].strip() == "---":
+            return lines[i + 1 :], i + 1
+    return lines, 0
+
+
+def _slice_long_text(text: str, max_chars: int, overlap: int) -> list[str]:
+    text = text.strip()
+    if not text:
+        return []
+    if len(text) <= max_chars:
+        return [text]
+    pieces: list[str] = []
+    start = 0
+    step = max(1, max_chars - overlap)
+    while start < len(text):
+        end = min(len(text), start + max_chars)
+        piece = text[start:end].strip()
+        if piece:
+            pieces.append(piece)
+        if end >= len(text):
+            break
+        start += step
+    return pieces
+
+
+def _split_block(
+    block_text: str,
+    max_chars: int,
+    overlap: int,
+) -> list[tuple[str, int, int]]:
+    """Split a section body into chunks with approximate relative line spans."""
+    lines = block_text.splitlines()
+    chunks: list[tuple[str, int, int]] = []
+    buf: list[str] = []
+    buf_start = 0
+    buf_len = 0
+
+    def flush(end_line: int) -> None:
+        nonlocal buf, buf_len
+        if not buf:
+            return
+        text = "\n".join(buf).strip()
+        if text:
+            chunks.append((text, buf_start, end_line))
+        buf = []
+        buf_len = 0
+
+    for idx, line in enumerate(lines):
+        stripped = line.strip()
+        if not stripped:
+            if buf:
+                buf.append("")
+            continue
+        if len(line) > max_chars:
+            flush(idx)
+            for piece in _slice_long_text(line, max_chars, overlap):
+                chunks.append((piece, idx, idx))
+            continue
+        addition = len(line) + 1
+        if buf and buf_len + addition > max_chars:
+            flush(idx - 1)
+            buf_start = idx
+        if not buf:
+            buf_start = idx
+        buf.append(line)
+        buf_len += addition
+    flush(len(lines) - 1)
+    return chunks
+
+
+def chunk_markdown(
+    text: str,
+    path: str,
+    weight: float,
+    max_chars: int = 1200,
+    overlap: int = 120,
+) -> list[Chunk]:
+    raw_lines = text.splitlines()
+    lines, offset = _strip_frontmatter(raw_lines)
+    title = Path(path).stem
+    for line in lines:
+        m = HEADING_RE.match(line)
+        if m and len(m.group(1)) == 1:
+            title = m.group(2).strip()
+            break
+
+    # group by heading while ignoring headings inside fenced code blocks
+    sections: list[tuple[str, str, int, list[str]]] = []
+    current_heading = ""
+    current_lines: list[str] = []
+    current_start = 0
+    in_fence = False
+
+    def flush_section(end_idx: int) -> None:
+        nonlocal current_lines
+        body = "\n".join(current_lines).strip()
+        if body:
+            sections.append((current_heading, body, current_start, current_lines[:]))
+        current_lines = []
+
+    for idx, line in enumerate(lines):
+        abs_line = idx + 1 + offset
+        if FENCE_RE.match(line):
+            in_fence = not in_fence
+            current_lines.append(line)
+            continue
+        m = None if in_fence else HEADING_RE.match(line)
+        if m:
+            flush_section(abs_line - 1)
+            current_heading = m.group(2).strip()
+            current_start = abs_line
+            continue
+        if not current_lines:
+            current_start = abs_line
+        current_lines.append(line)
+    flush_section(len(lines) + offset)
+
+    chunks: list[Chunk] = []
+    seq = 0
+    for heading, body, start_line, body_lines in sections:
+        for piece, rel_start, rel_end in _split_block(body, max_chars, overlap):
+            line_start = start_line + rel_start
+            line_end = max(line_start, start_line + rel_end)
+            full_heading = heading or title
+            seq += 1
+            chunks.append(
+                Chunk(
+                    id=f"{path}#{seq}",
+                    path=path,
+                    title=title,
+                    heading=full_heading,
+                    line_start=line_start,
+                    line_end=line_end,
+                    text=piece,
+                    weight=weight,
+                )
+            )
+    return chunks
+
+
+def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def discover_files(repo_root: Path, config: dict[str, Any]) -> list[tuple[Path, str, float]]:
+    files: dict[str, tuple[Path, float]] = {}
+    for source in config.get("sources", []):
+        root = repo_root / source["root"] if source["root"] else repo_root
+        if not root.exists():
+            continue
+        weight = float(source.get("weight", 1.0))
+        for pattern in source.get("patterns", []):
+            for path in sorted(root.glob(pattern)):
+                if not path.is_file():
+                    continue
+                rel = path.relative_to(repo_root).as_posix()
+                if rel not in files:
+                    files[rel] = (path, weight)
+                else:
+                    files[rel] = (path, max(files[rel][1], weight))
+    return [(p, rel, w) for rel, (p, w) in sorted(files.items())]
+
+
+class KnowledgeIndex:
+    def __init__(
+        self,
+        chunks: Iterable[Chunk],
+        config: dict[str, Any] | None = None,
+        repo_root: Path = REPO_ROOT,
+    ) -> None:
+        self.repo_root = Path(repo_root)
+        self.config = config or {"bm25": {"k1": 1.5, "b": 0.75}}
+        self.chunks: list[Chunk] = list(chunks)
+        self.chunk_tokens: list[list[str]] = []
+        self.doc_sources: list[str] = sorted({c.path for c in self.chunks})
+        self.df: dict[str, int] = {}
+        total_len = 0
+        for c in self.chunks:
+            heading_tokens = tokenize(c.title + " " + c.heading)
+            path_tokens = tokenize(c.path.replace("/", " ").replace(".", " ").replace("-", " "))
+            body_tokens = tokenize(c.text)
+            tokens = body_tokens + heading_tokens * 2 + path_tokens
+            self.chunk_tokens.append(tokens)
+            total_len += len(tokens)
+            for term in set(tokens):
+                self.df[term] = self.df.get(term, 0) + 1
+        self.avgdl = (total_len / len(self.chunks)) if self.chunks else 0.0
+        bm25 = self.config.get("bm25", {})
+        self.k1 = float(bm25.get("k1", 1.5))
+        self.b = float(bm25.get("b", 0.75))
+
+    def stats(self) -> dict[str, Any]:
+        return {
+            "repo_root": str(self.repo_root),
+            "sources": len(self.doc_sources),
+            "chunks": len(self.chunks),
+            "vocabulary": len(self.df),
+            "avg_tokens": round(self.avgdl, 3),
+            "files": self.doc_sources,
+        }
+
+    def search(self, query: str, top_k: int = 5) -> list[SearchHit]:
+        query = (query or "").strip()
+        if not query or not self.chunks:
+            return []
+        top_k = max(1, min(int(top_k), 20))
+        q_tokens = tokenize(query)
+        if not q_tokens:
+            return []
+        q_counts: dict[str, int] = {}
+        for t in q_tokens:
+            q_counts[t] = q_counts.get(t, 0) + 1
+        n_docs = len(self.chunks)
+        q_norm = normalize_text(query)
+        q_compact = re.sub(r"\s+", "", q_norm)
+
+        scored: list[tuple[float, int, SearchHit]] = []
+        for idx, (chunk, tokens) in enumerate(zip(self.chunks, self.chunk_tokens)):
+            if not tokens:
+                continue
+            tf: dict[str, int] = {}
+            for t in tokens:
+                tf[t] = tf.get(t, 0) + 1
+            dl = len(tokens)
+            score = 0.0
+            matched = 0
+            for term, qf in q_counts.items():
+                f = tf.get(term, 0)
+                if f <= 0:
+                    continue
+                matched += 1
+                df = self.df.get(term, 0)
+                idf = math.log(1.0 + (n_docs - df + 0.5) / (df + 0.5))
+                denom = f + self.k1 * (1.0 - self.b + self.b * dl / max(self.avgdl, 1e-9))
+                score += idf * (f * (self.k1 + 1.0) / denom) * (1.0 + 0.15 * (qf - 1))
+            if matched == 0:
+                continue
+            # phrase bonuses make exact API / concept queries rank higher
+            haystack = normalize_text(chunk.heading + "\n" + chunk.text)
+            hay_compact = re.sub(r"\s+", "", haystack)
+            if q_compact and q_compact in hay_compact:
+                score += 2.2
+            elif q_norm in haystack:
+                score += 1.6
+            if not any(term in normalize_text(chunk.heading) for term in q_counts):
+                score *= 0.94
+            score *= chunk.weight
+            hit = SearchHit(
+                path=chunk.path,
+                title=chunk.title,
+                heading=chunk.heading,
+                line_start=chunk.line_start,
+                line_end=chunk.line_end,
+                score=score,
+                snippet=make_snippet(chunk.text, q_tokens),
+                weight=chunk.weight,
+            )
+            scored.append((score, idx, hit))
+        scored.sort(key=lambda item: (-item[0], item[1]))
+        return [item[2] for item in scored[:top_k]]
+
+    def to_payload(self) -> dict[str, Any]:
+        return {
+            "version": INDEX_VERSION,
+            "repo_root": ".",
+            "config": self.config,
+            "stats": {k: v for k, v in self.stats().items() if k not in ("files", "repo_root")},
+            "chunks": [
+                {
+                    "id": c.id,
+                    "path": c.path,
+                    "title": c.title,
+                    "heading": c.heading,
+                    "line_start": c.line_start,
+                    "line_end": c.line_end,
+                    "text": c.text,
+                    "weight": c.weight,
+                }
+                for c in self.chunks
+            ],
+        }
+
+    def save(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            json.dumps(self.to_payload(), ensure_ascii=False, separators=(",", ":")) + "\n",
+            encoding="utf-8",
+        )
+
+    @classmethod
+    def from_payload(
+        cls,
+        payload: dict[str, Any],
+        repo_root: Path = REPO_ROOT,
+    ) -> "KnowledgeIndex":
+        chunks = [Chunk(**item) for item in payload.get("chunks", [])]
+        return cls(chunks, payload.get("config"), repo_root=repo_root)
+
+    @classmethod
+    def load(cls, path: Path, repo_root: Path = REPO_ROOT) -> "KnowledgeIndex":
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        return cls.from_payload(payload, repo_root=repo_root)
+
+
+def make_snippet(text: str, query_tokens: list[str], width: int = 320) -> str:
+    collapsed = re.sub(r"\s+", " ", text).strip()
+    if len(collapsed) <= width:
+        return collapsed
+    lowered = collapsed.lower()
+    pos = -1
+    for token in query_tokens:
+        if len(token) < 2:
+            continue
+        found = lowered.find(token)
+        if found >= 0:
+            pos = found
+            break
+    if pos < 0:
+        return collapsed[:width].rstrip() + "…"
+    start = max(0, pos - 90)
+    end = min(len(collapsed), start + width)
+    snippet = collapsed[start:end].strip()
+    if start > 0:
+        snippet = "…" + snippet
+    if end < len(collapsed):
+        snippet = snippet + "…"
+    return snippet
+
+
+def build_index(
+    repo_root: Path = REPO_ROOT,
+    config_path: Path = DEFAULT_CONFIG,
+) -> KnowledgeIndex:
+    config = load_config(config_path)
+    max_chars = int(config.get("chunk_chars", 1200))
+    overlap = int(config.get("chunk_overlap", 120))
+    chunks: list[Chunk] = []
+    for path, rel, weight in discover_files(repo_root, config):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        chunks.extend(chunk_markdown(text, rel, weight, max_chars, overlap))
+    return KnowledgeIndex(chunks, config=config, repo_root=repo_root)
+
+
+def _print_hits(hits: list[SearchHit]) -> None:
+    if not hits:
+        print("no results")
+        return
+    for i, hit in enumerate(hits, 1):
+        print(f"{i}. [{hit.score:.4f}] {hit.path}:{hit.line_start}-{hit.line_end} — {hit.heading}")
+        print(f"   {hit.snippet}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="SpatialAI offline RAG / knowledge search")
+    parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
+    parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    q = sub.add_parser("query", help="query the knowledge base")
+    q.add_argument("query")
+    q.add_argument("--top-k", type=int, default=5)
+    q.add_argument("--json", action="store_true")
+    q.add_argument("--index", type=Path, default=None)
+
+    b = sub.add_parser("build", help="build and write index.json")
+    b.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "index.json")
+
+    s = sub.add_parser("stats", help="show corpus stats")
+    s.add_argument("--json", action="store_true")
+    s.add_argument("--index", type=Path, default=None)
+
+    args = parser.parse_args(argv)
+    if args.command == "query":
+        index = (
+            KnowledgeIndex.load(args.index, repo_root=args.repo_root)
+            if args.index
+            else build_index(args.repo_root, args.config)
+        )
+        hits = index.search(args.query, args.top_k)
+        if args.json:
+            print(json.dumps([h.to_dict() for h in hits], ensure_ascii=False, indent=2))
+        else:
+            _print_hits(hits)
+        return 0 if hits else 1
+    if args.command == "build":
+        index = build_index(args.repo_root, args.config)
+        index.save(args.out)
+        stats = index.stats()
+        print(
+            f"index written: {args.out} sources={stats['sources']} chunks={stats['chunks']} "
+            f"vocabulary={stats['vocabulary']}"
+        )
+        return 0
+    if args.command == "stats":
+        index = (
+            KnowledgeIndex.load(args.index, repo_root=args.repo_root)
+            if args.index
+            else build_index(args.repo_root, args.config)
+        )
+        stats = index.stats()
+        if args.json:
+            print(json.dumps(stats, ensure_ascii=False, indent=2))
+        else:
+            print(
+                f"sources={stats['sources']} chunks={stats['chunks']} "
+                f"vocabulary={stats['vocabulary']} avg_tokens={stats['avg_tokens']}"
+            )
+        return 0
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,1 @@
+python .csiv/s26/doc_audit.py 初始把 ROOT 写死 /mnt/d/forWorkbuddy/spatial-ai，在 Windows Python 下读取 manifest 为空并 JSONDecodeError；改为 Path(__file__).resolve().parents[2] 后跨平台通过。

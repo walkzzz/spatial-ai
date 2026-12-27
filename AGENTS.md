@@ -1,0 +1,50 @@
+# AGENTS.md — SpatialAI 项目 Agent 规则入口
+
+本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见
+`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），
+交付包入口见 `agent/README.md`。
+
+## 项目事实
+
+- 语言与构建：C++17 + CMake ≥ 3.20；默认构建**零第三方依赖**。
+- 模块：`core`、`geometry`、`perception`、`reasoning`、`generation`、
+  `reconstruction`、`slam`、`embodied`、`gis`，目标名 `SpatialAI::<module>`。
+- 公开头文件：`modules/<name>/include/spatialai/<name>/`。
+- 单元测试：`tests/test_*.cpp`；CLI：`apps/spatialai_cli`。
+- 可选后端：Eigen、OpenCV、Ceres、GTSAM、libspatialindex、PostGIS/libpq、H3、
+  Open3D；必须保持未安装时默认零依赖构建可通过。
+
+## 常用命令
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+cmake --preset ci && cmake --build --preset ci -j && ctest --preset ci
+
+# Agent 交付包自检
+python agent/tests/test_agent_delivery.py
+python agent/rag/rag.py query "PostGIS 连接池 临时表隔离" --top-k 5
+```
+
+## 硬规则（与 agent/rules/README.md 同步）
+
+1. 先读事实与契约，再修改；不要把猜测写成现状。
+2. 保持零依赖构建、`-Werror` 与格式检查通过；新增公开 API 必须带测试。
+3. 公共 API 不抛异常，使用 `Status`/`StatusOr`；错误分支需覆盖。
+4. 不擅自扩大能力宣称、提升成熟度等级或修改版本号。
+5. 不 vendor 大数据集；公开数据用固定 commit/SHA-256 脚本拉取。
+6. 只提交本次任务相关文件；该仓库历史未跟踪文件较多，禁止 `git add -A`。
+7. 修改文档后运行对应审计（如 `.csiv/s25/doc_audit.py`、`scripts/value_dashboard.py --check`）。
+8. 收口需有真实命令、退出码/摘要与证据；不把未采集指标填 0。
+9. Agent 资产修改后运行 `python agent/tests/test_agent_delivery.py` 与
+   `python agent/rag/rag.py build`（刷新 `agent/rag/index.json`）。
+
+## Agent 资产地图
+
+- `agent/mcp/server.py`：stdio MCP 服务（tools/resources/prompts）。
+- `agent/skills/`：`spatial-ai`、`spatial-ai-gis`、`spatial-ai-release`。
+- `agent/rag/rag.py`：离线 BM25 RAG；配置 `agent/rag/config.json`；索引 `agent/rag/index.json`。
+- `agent/knowledge/`：结构化知识库（manifest 见 `agent/knowledge/manifest.json`）。
+- `agent/rules/`：规则目录与机器可读规则。
+- `.cursor/rules/spatial-ai.mdc`：Cursor 规则入口。

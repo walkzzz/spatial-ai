@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "name": "SpatialAI Agent Knowledge Base",
+  "documents": [
+    {
+      "file": "01-project-overview.md",
+      "title": "SpatialAI 项目概览",
+      "description": "项目定位、目录结构、九个模块、关键基线与快速命令",
+      "tags": ["overview", "modules", "quickstart"]
+    },
+    {
+      "file": "02-architecture-and-modules.md",
+      "title": "架构与模块参考",
+      "description": "分层依赖、模块头文件职责、后端接缝、API 约定与扩展步骤",
+      "tags": ["architecture", "modules", "api", "seams"]
+    },
+    {
+      "file": "03-build-test-and-ci.md",
+      "title": "构建、测试与 CI",
+      "description": "CMake 命令与选项、质量门禁、测试计数、CI 作业与基准构建",
+      "tags": ["build", "cmake", "tests", "ci", "quality"]
+    },
+    {
+      "file": "04-gis-postgis-and-datasets.md",
+      "title": "GIS、PostGIS 与公开数据集",
+      "description": "GIS 能力、空间索引后端、PostGIS 运行、GeoNames/OurAirports 与基准判据",
+      "tags": ["gis", "postgis", "spatial-index", "benchmark", "datasets"]
+    },
+    {
+      "file": "05-csiv-workflow-and-gates.md",
+      "title": "CSIV 受控工程流程与门禁",
+      "description": "规格/RED/GREEN/VERIFY/RELEASE/RETRO 闭环、过程档案、工具与提交收口",
+      "tags": ["csiv", "process", "gates", "retro", "release"]
+    },
+    {
+      "file": "06-agent-tooling-and-mcp.md",
+      "title": "Agent 工具链：MCP、Skills、RAG、Rules 与知识库",
+      "description": "Agent 交付包结构、MCP 启动与工具、RAG CLI、Skills/Rules 使用与排障",
+      "tags": ["agent", "mcp", "rag", "skills", "rules", "knowledge"]
+    }
+  ]
+}

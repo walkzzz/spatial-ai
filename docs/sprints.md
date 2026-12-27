@@ -1,4 +1,4 @@
-# SpatialAI Sprints — 可执行迭代计划
+﻿# SpatialAI Sprints — 可执行迭代计划
 
 > 配套 [roadmap.md](roadmap.md)（方向）与 [testing-system.md](testing-system.md)（快环质量）。
 > 本文把 roadmap 的慢环目标拆成快环可执行的迭代，并定义节奏、角色与门禁。
@@ -496,6 +496,13 @@
 - **DoD**：零依赖+bench（`PostGIS=OFF`、`SpatialIndex=OFF`，`/WX`）**159/159** ✅、PostGIS+Ceres+GTSAM+libspatialindex `/WX`+bench（DSN 已设）**170/170** ✅、Clang 18+PostGIS `/WX`（SpatialIndex=OFF）**159/159** ✅、Debug ASan/UBSan + libspatialindex（PostGIS=OFF）**159/159** 无泄漏 ✅；3 项 `ourairports_*` 用例全 `[PASS]`；全仓格式 0 ✅；`check_tokens.py` postgis 62 / zero 50 token 全过 ✅；公开基准 memory 判据保持 `ok`，PostGIS 平面临时/持久化、geography 球面/椭球临时/持久化 `available=1 expected=1 parity=ok reopen_count_ok=ok dropped=1 criterion=ok`，连接池 `created=1 reused=10 in_use=0 temp_isolation_ok=ok reuse_ok=ok criterion=ok`，`overall_criterion=ok` ✅；零依赖/无 PostGIS 允许 `available=0 expected=0 parity=ok criterion=ok` 且 `overall_criterion=ok` ✅；S23/S16/S22 回归 rc=0 ✅；价值看板 `ISpatialIndex=L2` 与五项指标不变、`--check` rc=0 ✅。
 - **结果摘要**：`ISpatialIndex` 维持 **L2**，OurAirports 第二数据集基准扩展到平面持久化、geography 球面/椭球临时与持久化、独立地理参考与连接池生命周期；不改库实现/`Auto`，不设速度阈值，如实披露 PostGIS 构建与查询慢于进程内 Flat/RStarTree；剩余 gap 为完整 geography 函数面、外部/跨进程/异步连接池、`Auto` 后端切换策略与 bulk-load 查询延迟回退。
 - **Θ 修订**：确立「第二数据集 PostGIS 扩展只改基准与门禁、不改库实现；独立球面/Vincenty 暴力参考作为 geography 真值；持久化以销毁后同名重开行数/查询 parity 验证；连接池探针验证临时表隔离与复用且在末行汇总；零依赖允许 available=0 expected=0 但总判据仍须 ok」口径（[decisions.md](decisions.md) D27）；过程问题记录并关闭。
+
+### S26（2026-12-27，S26-AGENT-INTELLIGENCE-DELIVERY）
+- **上游信号**：用户要求「我的项目需要交付 agent 智能体（mcp, skills, rag, rules, 知识库）」；仓库此前无根级 `AGENTS.md`、项目 Skills、MCP 入口、离线 RAG 与结构化知识库。
+- **Delivery**：新增 `agent/` 交付包：零第三方 Python 依赖的 stdio JSON-RPC 2.0 MCP 服务（8 tools：`search_knowledge`/`get_document`/`list_modules`/`get_project_status`/`list_skills`/`get_skill`/`git_status`/`run_project_check`；resources `spatialai://knowledge|skill`；prompts `project-onboarding`/`gis-change-checklist`；路径白名单与越权拒绝）✅；离线 BM25 RAG（`agent/rag/rag.py` + `config.json` + 预构建 `index.json`，`query`/`build`/`stats` CLI 与 API，语料覆盖知识库/Skills/Rules/docs/根文档）✅；3 个 Skills（`spatial-ai`/`spatial-ai-gis`/`spatial-ai-release`）✅；R1–R12 Rules（根 `AGENTS.md`、`.cursor/rules/spatial-ai.mdc`、`agent/rules/README.md` + `rules.json`）✅；6 篇结构化知识库 + `manifest.json` + `agent/manifest.json` + `agent/README.md` ✅；交付测试 6 项 + RAG 测试 9 项在 Windows/WSL 通过 ✅；CI `format` 作业追加 Agent delivery/RAG 步骤（11 个 job 定义、`build-and-test` matrix 展开 12 个运行 job 不变）✅；不改 C++ 源码/测试/基准，不 vendor 数据，不做版本 bump，`ISpatialIndex` 维持 L2 ✅；报告 [s26-agent-intelligence-delivery-report.md](s26-agent-intelligence-delivery-report.md) + 执行报告 + README/README.zh/CHANGELOG/roadmap/过程概要更新 ✅。
+- **DoD**：交付测试 6/6（Windows/WSL）✅、RAG 9/9（Windows/WSL）✅、RAG 索引与实时语料一致（`sources=49 chunks=1015 vocabulary=19801`）✅、`S26 DOC AUDIT OK` ✅、CI 配置 11 定义/12 运行 job 且 format 作业含 Agent 步骤 ✅、既有 `spatialai_tests` 159 test(s), 0 failure(s) ✅、设计过程 30 条（S26 6 条）check/render rc=0 ✅、4 项 minor 问题 strict 关闭（累计 116/116，blocking=false）✅、度量 `insufficient-data` 不填 0、自我迭代仅提案 ✅。
+- **结果摘要**：SpatialAI 具备可交付给外部 Agent/IDE 的 MCP + Skills + RAG + Rules + 知识库资产包；默认离线、零第三方 Python 依赖；生成式回答由 MCP 客户端侧模型完成，RAG 为确定性 BM25 而非向量检索（限制已披露）。
+- **Θ 修订**：确立「Agent 交付包零第三方 Python 依赖 + MCP 只读/白名单执行 + RAG 索引由构建脚本生成且 CI 校验新鲜度 + Rules 根入口/完整目录/Cursor/JSON 四处一致 + 知识库引用模块头文件必须与 `modules/*/include` 实际目录核对」口径；过程问题记录并关闭。
 
 ## 5. 回溯案例对照（来自理论第 12 章）
 

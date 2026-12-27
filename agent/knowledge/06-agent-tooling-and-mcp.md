@@ -1,0 +1,89 @@
+# Agent 工具链：MCP、Skills、RAG、Rules 与知识库
+
+## 交付包结构
+
+| 组件 | 路径 | 说明 |
+|---|---|---|
+| MCP server | `agent/mcp/server.py` | stdio JSON-RPC 2.0，支持 tools/resources/prompts |
+| Skills | `agent/skills/*/SKILL.md` | 项目工作流、GIS、发布收口 Skills |
+| RAG | `agent/rag/rag.py` | 离线 BM25 检索，支持 CLI 与 Python API |
+| RAG 配置/索引 | `agent/rag/config.json` / `index.json` | 语料来源权重、切块参数与预构建索引 |
+| Knowledge Base | `agent/knowledge/*.md` + `manifest.json` | 结构化项目知识 |
+| Rules | `agent/rules/README.md` + `rules.json` | 完整规则目录与机器可读清单 |
+| 根入口 | `AGENTS.md` | 根级 Agent 指令 |
+| Cursor 入口 | `.cursor/rules/spatial-ai.mdc` | Cursor alwaysApply 规则 |
+| 测试 | `agent/tests/test_agent_delivery.py` | RAG、MCP 协议、Skills/Rules/KB 自检 |
+
+## MCP 启动与配置
+
+服务器只需要 Python 3 标准库，无需安装 `mcp` 包：
+
+```bash
+python agent/mcp/server.py
+```
+
+MCP 客户端（Claude Desktop / Cursor / 其他 stdio 客户端）配置示例：
+
+```json
+{
+  "mcpServers": {
+    "spatial-ai": {
+      "command": "python",
+      "args": ["<REPO_ROOT>/agent/mcp/server.py"]
+    }
+  }
+}
+```
+
+Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径。
+
+### MCP Tools
+
+- `search_knowledge(query, top_k=5)`：RAG 检索项目知识/文档/Skills/Rules。
+- `get_document(path, max_chars=8000)`：读取允许范围内文档，拒绝路径穿越与越权后缀。
+- `list_modules()`：列出模块、`SpatialAI::<name>` 目标与公开头文件。
+- `get_project_status()`：读取 git 分支/HEAD、模块/文档计数与 `.csiv/state.json` 摘要。
+- `list_skills()` / `get_skill(name)`：读取项目 Skills。
+- `git_status()`：只读 git 状态。
+- `run_project_check(check, build_dir="build")`：运行白名单检查（`agent-tests` 或 `ctest`）。
+
+### MCP Resources / Prompts
+
+- Resources：`spatialai://knowledge/<file>` 与 `spatialai://skill/<name>`。
+- Prompts：`project-onboarding`、`gis-change-checklist`。
+
+## RAG 使用
+
+```bash
+python agent/rag/rag.py stats
+python agent/rag/rag.py query "PostGIS 连接池 临时表隔离" --top-k 5
+python agent/rag/rag.py query "OurAirports airports.csv" --top-k 3 --json
+python agent/rag/rag.py build
+```
+
+RAG 默认语料：`agent/knowledge/*.md`、`agent/skills/*/SKILL.md`、
+`agent/rules/*.md`、`docs/*.md` 与根级 `README.md` / `CHANGELOG.md` /
+`CONTRIBUTING.md` / `AGENTS.md`。默认实时构建（无需外部服务）；`build` 生成
+`agent/rag/index.json` 供检查或加载。
+
+检索实现：Markdown 标题分节 + 段落切块 + BM25（k1=1.5, b=0.75）+ 标题/路径/短语加权。
+ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文混合查询。它是确定性离线
+检索，不包含生成式大模型调用；大模型由 MCP 客户端侧提供。
+
+## Skills 与 Rules 使用
+
+- 将 `agent/skills/<name>/SKILL.md` 复制或挂载到 Agent 的 Skills 目录即可被识别；
+  Skills 使用 YAML front matter（`name`、`description`）。
+- Agent 启动时先读取 `AGENTS.md` 与 `agent/rules/README.md`；Cursor 自动加载
+  `.cursor/rules/spatial-ai.mdc`。
+- Skills/Rules 修改后运行 `python agent/tests/test_agent_delivery.py`，并刷新 RAG 索引：
+  `python agent/rag/rag.py build`。
+
+## 常见问题
+
+- **MCP 无响应**：确认客户端用换行分隔 JSON 的 stdio 传输，并查看 stderr；服务器
+  不向 stdout 打印日志。
+- **RAG 检索不到新文档**：确认文件在 `agent/rag/config.json` 的 sources 范围内；
+  重新运行 `python agent/rag/rag.py build` 或直接实时查询。
+- **Windows 中文乱码**：使用 UTF-8 终端；MCP 内部以 UTF-8 字节读写。
+- **测试失败**：先运行 `python agent/tests/test_agent_delivery.py -v` 查看具体断言。
