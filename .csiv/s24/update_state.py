@@ -23,7 +23,7 @@ if not any(h.get('task_id') == 'S24-OURAIRPORTS-SECOND-DATASET' for h in history
         'task_id': 'S24-OURAIRPORTS-SECOND-DATASET',
         'commit': head,
         'report': '.csiv/s24/执行报告.md',
-        'counts': {'blocker': 0, 'major': 1, 'minor': 1, 'nit': 1},
+        'counts': {'blocker': 0, 'major': 2, 'minor': 1, 'nit': 1},
     })
 else:
     for h in history:
@@ -45,7 +45,7 @@ state = {
     'stage': 'DONE',
     'goal': ('为 ISpatialIndex 补齐第二公开真实数据集 OurAirports airports.csv：新增零依赖 RFC4180 CSV 解析器 '
              '（AirportPoint/OurairportsLoadStats/parse_ourairports_airports/load_ourairports_airports）、固定 commit/blob/SHA-256/bytes/lines '
-             '拉取脚本与 86,611 机场公开基准（Flat/RStarTree/RStarTreeBulkLoad，可选平面 PostGIS parity）；新增 3 项测试使零依赖/Clang/ASan 159、'
+             '拉取脚本（固定 commit，raw 直链 -> codeload tarball -> GitHub API blob 多端点回退，每步 SHA-256 校验）与 86,611 机场公开基准（Flat/RStarTree/RStarTreeBulkLoad，可选平面 PostGIS parity）；新增 3 项测试使零依赖/Clang/ASan 159、'
              '全后端 /WX 170；CI 两个后端作业接入拉取/基准/artifact；不改任何后端实现与 Auto、不 vendor 数据、不做版本 bump；ISpatialIndex 维持 L2。'),
     'spec': '.csiv/s24/规格卡.md',
     'task_card': '.csiv/s24/任务卡.md',
@@ -54,7 +54,7 @@ state = {
     'head': head,
     'status': 'done',
     'skill_version': ('1.48.0 (canonical user skill verified up-to-date in Windows; WSL sync_publish auto verify-failed on shared path was environment/path quirk; '
-                      'doctor PASS; maturity M1 gate_fit effective; metrics insufficient-data; design-process ledger 17 records total / 6 S24)'),
+                      'doctor PASS; maturity M1 gate_fit effective; metrics insufficient-data; design-process ledger 18 records total / 7 S24)'),
     'started_at': '2026-12-27',
     'finished_at': '2026-12-27',
     'verify': {
@@ -95,23 +95,23 @@ state = {
                 'flat_build_ms': 0.929264,
                 'rstar_build_ms': 9.622770,
                 'rstar_bulk_build_ms': 4.001182,
-                'build_speedup': 2.580848042,
-                'radius_speedup': 12.32588348,
-                'bbox_speedup': 16.17453064,
-                'p50_ms': {'radius1deg': {'flat': 0.064526, 'rstar': 0.005235, 'rstar_bulk': 0.0078455},
-                           'bbox2deg': {'flat': 0.0814145, 'rstar': 0.0050335, 'rstar_bulk': 0.007443},
-                           'nearest': {'flat': 0.06492, 'rstar': 0.0078605, 'rstar_bulk': 0.0098445}},
+                'build_speedup': 2.404981828,
+                'radius_speedup': 24.49877412,
+                'bbox_speedup': 14.46715777,
+                'p50_ms': {'radius1deg': {'flat': 0.1149115, 'rstar': 0.0046905, 'rstar_bulk': 0.005031},
+                           'bbox2deg': {'flat': 0.0824845, 'rstar': 0.0057015, 'rstar_bulk': 0.0065705},
+                           'nearest': {'flat': 0.065445, 'rstar': 0.0071795, 'rstar_bulk': 0.0162445}},
             },
             'metric': {
                 'flat_build_ms': 0.922676,
                 'rstar_build_ms': 8.643916,
                 'rstar_bulk_build_ms': 3.222127,
-                'build_speedup': 2.706752337,
-                'radius_speedup': 22.6431631,
-                'bbox_speedup': 12.00565135,
-                'p50_ms': {'radius1deg': {'flat': 0.103083, 'rstar': 0.0045525, 'rstar_bulk': 0.007},
-                           'bbox2deg': {'flat': 0.082851, 'rstar': 0.006901, 'rstar_bulk': 0.0067695},
-                           'nearest': {'flat': 0.067407, 'rstar': 0.0088485, 'rstar_bulk': 0.008715}},
+                'build_speedup': 2.682673898,
+                'radius_speedup': 15.02262757,
+                'bbox_speedup': 15.67381664,
+                'p50_ms': {'radius1deg': {'flat': 0.065063, 'rstar': 0.004331, 'rstar_bulk': 0.00511},
+                           'bbox2deg': {'flat': 0.0759945, 'rstar': 0.0048485, 'rstar_bulk': 0.0052015},
+                           'nearest': {'flat': 0.065343, 'rstar': 0.0072935, 'rstar_bulk': 0.0084775}},
             },
             'postgis': {
                 'dsn': 'configured', 'available': 1, 'expected': 1,
@@ -145,30 +145,30 @@ state = {
                             'value_realization_rate': 0.6, 'criterion_registration_rate': 1.0},
         'metrics': {'status': 'insufficient-data', 'p': 1.0, 'h': None,
                     'missing': ['c', 'd', 'e', 'tau', 'tfb', 'f'],
-                    'loop_value_rate': 0.4815, 'loop_value_closed': 108, 'loop_value_asseted': 52,
+                    'loop_value_rate': 0.4862, 'loop_value_closed': 109, 'loop_value_asseted': 53,
                     'note': 'only pass rate p=1.0 collected; diff coverage / defect density / escape rate / MTTR / feedback / flaky not collected, not filled with 0'},
         'summary': '.csiv/s24/evidence/verify-summary.txt',
         'report': '.csiv/s24/执行报告.md',
         'clang': '159/159 Clang 18+PostGIS (SpatialIndex=OFF, /WX); repo-wide clang-format clean',
-        'design_process': '.csiv/设计过程.jsonl (17 records total, 6 S24: SPECIFY/PLAN/GREEN/VERIFY/VERIFY addendum/RETRO, --check rc=0, --render rc=0)',
+        'design_process': '.csiv/设计过程.jsonl (18 records total, 7 S24: SPECIFY/PLAN/GREEN/VERIFY/VERIFY addendum/RETRO/RELEASE CI 403 fix, --check rc=0, --render rc=0)',
     },
     'remote_ci': remote_ci,
     'retro': {
-        'issues_total': 108,
+        'issues_total': 109,
         'issues_open': 0,
-        'issues_closed': 108,
-        'counts': {'blocker': 0, 'major': 26, 'minor': 61, 'nit': 21},
-        'round_new': {'blocker': 0, 'major': 1, 'minor': 1, 'nit': 1},
+        'issues_closed': 109,
+        'counts': {'blocker': 0, 'major': 27, 'minor': 61, 'nit': 21},
+        'round_new': {'blocker': 0, 'major': 2, 'minor': 1, 'nit': 1},
         'blocking': False,
-        'iterations_proposals': 32,
+        'iterations_proposals': 33,
         'applied': 0,
-        'reports': ['.csiv/复盘报告.md', '.csiv/复盘报告-S24-OURAIRPORTS-SECOND-DATASET-f29a1f9d.md'],
+        'reports': ['.csiv/复盘报告.md', '.csiv/复盘报告-S24-OURAIRPORTS-SECOND-DATASET-598988aa.md'],
     },
     'history': history,
     'retrospective': {
         'status': 'done',
         'issues_path': '.csiv/issues.json',
-        'counts': {'blocker': 0, 'major': 1, 'minor': 1, 'nit': 1},
+        'counts': {'blocker': 0, 'major': 2, 'minor': 1, 'nit': 1},
     },
 }
 p.write_text(json.dumps(state, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

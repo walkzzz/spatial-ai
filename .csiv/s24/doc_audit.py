@@ -112,7 +112,8 @@ for token in ('raw.githubusercontent.com', 'codeload.github.com', 'api.github.co
     if token not in fetch_sh:
         errors.append('fetch_ourairports_global.sh missing token: ' + token)
 ci_yml = text('.github/workflows/ci.yml')
-for token in ('52069379192', '403', 'codeload.github.com'):
+for token in ('52069379192', '52070512821', '403', 'codeload.github.com',
+              'ci-ourairports-rstar-benchmark-extract.txt', '109/109'):
     if token not in text('docs/s24-ourairports-second-dataset-report.md'):
         errors.append('S24 report missing CI 403/fallback token: ' + token)
 for token in ('fetch_ourairports_global.sh', 'bench_spatial_index_airports',

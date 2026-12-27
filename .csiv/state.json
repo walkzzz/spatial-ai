@@ -2,14 +2,14 @@
   "task_id": "S24-OURAIRPORTS-SECOND-DATASET",
   "tier": "M",
   "stage": "DONE",
-  "goal": "为 ISpatialIndex 补齐第二公开真实数据集 OurAirports airports.csv：新增零依赖 RFC4180 CSV 解析器 （AirportPoint/OurairportsLoadStats/parse_ourairports_airports/load_ourairports_airports）、固定 commit/blob/SHA-256/bytes/lines 拉取脚本与 86,611 机场公开基准（Flat/RStarTree/RStarTreeBulkLoad，可选平面 PostGIS parity）；新增 3 项测试使零依赖/Clang/ASan 159、全后端 /WX 170；CI 两个后端作业接入拉取/基准/artifact；不改任何后端实现与 Auto、不 vendor 数据、不做版本 bump；ISpatialIndex 维持 L2。",
+  "goal": "为 ISpatialIndex 补齐第二公开真实数据集 OurAirports airports.csv：新增零依赖 RFC4180 CSV 解析器 （AirportPoint/OurairportsLoadStats/parse_ourairports_airports/load_ourairports_airports）、固定 commit/blob/SHA-256/bytes/lines 拉取脚本（固定 commit，raw 直链 -> codeload tarball -> GitHub API blob 多端点回退，每步 SHA-256 校验）与 86,611 机场公开基准（Flat/RStarTree/RStarTreeBulkLoad，可选平面 PostGIS parity）；新增 3 项测试使零依赖/Clang/ASan 159、全后端 /WX 170；CI 两个后端作业接入拉取/基准/artifact；不改任何后端实现与 Auto、不 vendor 数据、不做版本 bump；ISpatialIndex 维持 L2。",
   "spec": ".csiv/s24/规格卡.md",
   "task_card": ".csiv/s24/任务卡.md",
   "verification_matrix": ".csiv/s24/验证矩阵.md",
   "base_commit": "0b2438e",
-  "head": "pending",
+  "head": "36c5a75f0d803a8a9dd405b53e8200946daf2142",
   "status": "done",
-  "skill_version": "1.48.0 (canonical user skill verified up-to-date in Windows; WSL sync_publish auto verify-failed on shared path was environment/path quirk; doctor PASS; maturity M1 gate_fit effective; metrics insufficient-data; design-process ledger 17 records total / 6 S24)",
+  "skill_version": "1.48.0 (canonical user skill verified up-to-date in Windows; WSL sync_publish auto verify-failed on shared path was environment/path quirk; doctor PASS; maturity M1 gate_fit effective; metrics insufficient-data; design-process ledger 18 records total / 7 S24)",
   "started_at": "2026-12-27",
   "finished_at": "2026-12-27",
   "verify": {
@@ -50,24 +50,24 @@
         "flat_build_ms": 0.929264,
         "rstar_build_ms": 9.62277,
         "rstar_bulk_build_ms": 4.001182,
-        "build_speedup": 2.580848042,
-        "radius_speedup": 12.32588348,
-        "bbox_speedup": 16.17453064,
+        "build_speedup": 2.404981828,
+        "radius_speedup": 24.49877412,
+        "bbox_speedup": 14.46715777,
         "p50_ms": {
           "radius1deg": {
-            "flat": 0.064526,
-            "rstar": 0.005235,
-            "rstar_bulk": 0.0078455
+            "flat": 0.1149115,
+            "rstar": 0.0046905,
+            "rstar_bulk": 0.005031
           },
           "bbox2deg": {
-            "flat": 0.0814145,
-            "rstar": 0.0050335,
-            "rstar_bulk": 0.007443
+            "flat": 0.0824845,
+            "rstar": 0.0057015,
+            "rstar_bulk": 0.0065705
           },
           "nearest": {
-            "flat": 0.06492,
-            "rstar": 0.0078605,
-            "rstar_bulk": 0.0098445
+            "flat": 0.065445,
+            "rstar": 0.0071795,
+            "rstar_bulk": 0.0162445
           }
         }
       },
@@ -75,24 +75,24 @@
         "flat_build_ms": 0.922676,
         "rstar_build_ms": 8.643916,
         "rstar_bulk_build_ms": 3.222127,
-        "build_speedup": 2.706752337,
-        "radius_speedup": 22.6431631,
-        "bbox_speedup": 12.00565135,
+        "build_speedup": 2.682673898,
+        "radius_speedup": 15.02262757,
+        "bbox_speedup": 15.67381664,
         "p50_ms": {
           "radius1deg": {
-            "flat": 0.103083,
-            "rstar": 0.0045525,
-            "rstar_bulk": 0.007
+            "flat": 0.065063,
+            "rstar": 0.004331,
+            "rstar_bulk": 0.00511
           },
           "bbox2deg": {
-            "flat": 0.082851,
-            "rstar": 0.006901,
-            "rstar_bulk": 0.0067695
+            "flat": 0.0759945,
+            "rstar": 0.0048485,
+            "rstar_bulk": 0.0052015
           },
           "nearest": {
-            "flat": 0.067407,
-            "rstar": 0.0088485,
-            "rstar_bulk": 0.008715
+            "flat": 0.065343,
+            "rstar": 0.0072935,
+            "rstar_bulk": 0.0084775
           }
         }
       },
@@ -180,50 +180,64 @@
         "tfb",
         "f"
       ],
-      "loop_value_rate": 0.4815,
-      "loop_value_closed": 108,
-      "loop_value_asseted": 52,
+      "loop_value_rate": 0.4862,
+      "loop_value_closed": 109,
+      "loop_value_asseted": 53,
       "note": "only pass rate p=1.0 collected; diff coverage / defect density / escape rate / MTTR / feedback / flaky not collected, not filled with 0"
     },
     "summary": ".csiv/s24/evidence/verify-summary.txt",
     "report": ".csiv/s24/执行报告.md",
     "clang": "159/159 Clang 18+PostGIS (SpatialIndex=OFF, /WX); repo-wide clang-format clean",
-    "design_process": ".csiv/设计过程.jsonl (17 records total, 6 S24: SPECIFY/PLAN/GREEN/VERIFY/VERIFY addendum/RETRO, --check rc=0, --render rc=0)"
+    "design_process": ".csiv/设计过程.jsonl (18 records total, 7 S24: SPECIFY/PLAN/GREEN/VERIFY/VERIFY addendum/RETRO/RELEASE CI 403 fix, --check rc=0, --render rc=0)"
   },
   "remote_ci": {
-    "status": "pending",
+    "status": "one-green",
     "two_green": false,
-    "runs": [],
-    "note": "S24 commit/push and CI runs pending; will be backfilled after two consecutive green runs."
+    "runs": [
+      {
+        "run_id": "52070512821",
+        "head": "36c5a75f0d803a8a9dd405b53e8200946daf2142",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs_total": 12,
+        "jobs_success": 12,
+        "artifact": "ourairports-benchmark.txt",
+        "summary": ".csiv/s24/evidence/ci-jobs-summary-run2.txt",
+        "benchmark_extract": ".csiv/s24/evidence/ci-ourairports-postgis-benchmark-extract.txt",
+        "benchmark_extract_rstar": ".csiv/s24/evidence/ci-ourairports-rstar-benchmark-extract.txt",
+        "note": "修复提交 36c5a75 推送后 12/12 jobs success；spatialindex-backend 与 postgis-backend 的 Fetch public OurAirports airports dataset 步骤均通过；spatialindex-backend artifact: airports=86611 accepted=86611 skipped=0 rstar_available=1 rstar_bulk_available=1 rstar_bulk_expected=1 build_speedup=3.038997626 metric_build_speedup=3.075987472 criterion=ok metric_criterion=ok overall_criterion=ok; postgis-backend artifact: postgis_dsn=configured postgis_available=1 postgis_expected=1 postgis_criterion=ok overall_criterion=ok（该作业未链接 libspatialindex，rstar_available=0 expected=0 合法）；CI 首轮 run 52069379192（head bf55497）曾因未认证 GitHub API 403 失败，已由三级多端点回退修复。"
+      }
+    ],
+    "note": "run 52070512821 (36c5a75) 12/12 success; ourairports-benchmark.txt artifacts uploaded by both backend jobs; first green after CI 403 fix."
   },
   "retro": {
-    "issues_total": 108,
+    "issues_total": 109,
     "issues_open": 0,
-    "issues_closed": 108,
+    "issues_closed": 109,
     "counts": {
       "blocker": 0,
-      "major": 26,
+      "major": 27,
       "minor": 61,
       "nit": 21
     },
     "round_new": {
       "blocker": 0,
-      "major": 1,
+      "major": 2,
       "minor": 1,
       "nit": 1
     },
     "blocking": false,
-    "iterations_proposals": 32,
+    "iterations_proposals": 33,
     "applied": 0,
     "reports": [
       ".csiv/复盘报告.md",
-      ".csiv/复盘报告-S24-OURAIRPORTS-SECOND-DATASET-f29a1f9d.md"
+      ".csiv/复盘报告-S24-OURAIRPORTS-SECOND-DATASET-598988aa.md"
     ]
   },
   "history": [
     {
       "task_id": "S24-OURAIRPORTS-SECOND-DATASET",
-      "commit": "pending",
+      "commit": "36c5a75f0d803a8a9dd405b53e8200946daf2142",
       "report": ".csiv/s24/执行报告.md",
       "counts": {
         "blocker": 0,
@@ -458,7 +472,7 @@
     "issues_path": ".csiv/issues.json",
     "counts": {
       "blocker": 0,
-      "major": 1,
+      "major": 2,
       "minor": 1,
       "nit": 1
     }

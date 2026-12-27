@@ -1,0 +1,28 @@
+﻿
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:33:59
+.3117024Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:33:59
+.3117411Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:33:59
+.3117789Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:33:59
+.3118157Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:33:59
+.3118523Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:33:59
+.3118824Z ##[endgroup]
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:33:59
+.3219663Z fetch         airports.csv <- https://api.github.com/repos/davidmegginson/ourairports-data/git/blobs/91e2e52a
+f01ed13da78b56d0bc13031e5ce194e6
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:33:59
+.3761012Z curl: (22) The requested URL returned error: 403
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:34:01
+.3953180Z curl: (22) The requested URL returned error: 403
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:34:03
+.4141096Z curl: (22) The requested URL returned error: 403
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:34:05
+.4330075Z curl: (22) The requested URL returned error: 403
+PostGIS spatial index backend (real PostgreSQL + PostGIS)	Fetch public OurAirports airports dataset	2026-12-27T06:34:05
+.4367542Z ##[error]Process completed with exit code 22.
+
+
