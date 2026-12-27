@@ -166,6 +166,12 @@ for (const auto& airport : *airports) {
 }
 // quoted commas, escaped quotes, embedded newlines, CRLF/LF and UTF-8 BOM are supported;
 // missing required columns / unclosed quotes -> INVALID_ARGUMENT, missing file -> NOT_FOUND
+// S25: OurAirports benchmark now covers PostGIS backends and lifecycle
+// bench_spatial_index_airports reports postgis_persistent_built_rows=86611,
+// postgis_geography_persistent_parity=ok, postgis_geography_spheroid_persistent_parity=ok,
+// postgis_pool_temp_isolation_ok=ok, postgis_pool_criterion=ok, overall_criterion=ok;
+// independent bruteforce_spherical / bruteforce_wgs84_vincenty references and
+// connection-pool lifecycle checks are benchmark-only (no library API change).
 ISpatialIndex& backend = *index;  // H3 uses its own spherical seam; PostGIS/PostGISGeography/PostGISGeographySpheroid/PostGISPersistent are explicit
 auto cities = load_geonames_cities("benchmarks/data/cities1000.txt");  // S12: GeoNames TSV parser
 ```

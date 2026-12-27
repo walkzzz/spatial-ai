@@ -508,6 +508,41 @@ benchmark, validate their applicable tokens and upload
 [s24-ourairports-second-dataset-report.md](s24-ourairports-second-dataset-report.md)
 and §28 of [environment-matrix.md](environment-matrix.md).
 
+## OurAirports PostGIS backends and lifecycle checks (S25)
+
+S25 extends `bench_spatial_index_airports` without touching any library
+production code, parser, backend implementation or `Auto`. On the same 86,611
+OurAirports airports it now adds: planar `PostGISPersistent` (unique table
+`spatialai_bench_airport_p_<ticks>`, destroy/reopen with `reopen_ms` and
+`postgis_persistent_built_rows=86611`), independent brute-force spherical
+Haversine and WGS84 Vincenty references (`reference_backend=`), temporary
+`PostGISGeography` / `PostGISGeographySpheroid` parity against those
+references, persistent `PostGISGeographyPersistent` / `PostGISGeographySpheroidPersistent`
+tables (`_gp_` / `_gpe_` table names, reopen row count and same-mode temporary
+parity), and a connection-pool lifecycle probe (`postgis_pool_created=1`,
+`postgis_pool_reused=10`, `postgis_pool_temp_isolation_ok=ok`,
+`postgis_pool_criterion=ok`). All existing memory/planar criteria remain in
+`overall_criterion=ok`. No PostGIS speed threshold is asserted; recorded
+PostGIS build/query times are slower than in-process Flat/RStarTree and are
+disclosed as such.
+
+```bash
+export SPATIALAI_POSTGIS_DSN="host=127.0.0.1 port=5432 user=spatialai password=spatialai dbname=spatialai_test connect_timeout=3"
+./build/s25-postgis/benchmarks/bench_spatial_index_airports benchmarks/data/airports.csv 100
+python3 .csiv/s25/check_tokens.py --mode postgis --log .csiv/s25/evidence/ourairports-public.log
+```
+
+With PostGIS and DSN configured the benchmark requires every new backend to
+report `available=1 expected=1 parity=ok` (persistent also
+`built_rows=86611 reopened_rows=86611 dropped=1 reopen_count_ok=ok`) and
+`criterion=ok`, and the pool to report `created>=1 reused>=3 in_use=0
+temp_isolation_ok=ok reuse_ok=ok criterion=ok`; zero-dependency/no-DSN builds
+accept `available=0 expected=0 parity=ok criterion=ok` with pool statistics
+zeroed. Both CI backend jobs validate their applicable tokens and upload
+`ourairports-benchmark.txt` (12 jobs total). See
+[s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)
+and §29 of [environment-matrix.md](environment-matrix.md).
+
 ## Radiance field / 3DGS PLY (S4)
 
 S4 needs no third-party dependency; the benchmark reads the bundled deterministic

@@ -1,0 +1,28 @@
+dataset=benchmarks/data/airports.csv airports=86611 accepted=86611 skipped=0 queries=100 airport_queries=80 uniform_queries=20
+backend=flat available=1 queries=100 insert_ms=0.777917 finalize_ms=4.3e-05 build_ms=0.77796 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.0635095 radius1deg_ms_p85=0.07364925 radius1deg_ms_p95=0.1126603 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.086637 bbox2deg_ms_p85=0.13924065 bbox2deg_ms_p95=0.15608515 nearest_ms_p50=0.0640405 nearest_ms_p85=0.07305825 nearest_ms_p95=0.08174395
+backend=rstar available=0
+backend=rstar_bulk available=0
+rstar_available=0
+rstar_bulk_available=0
+rstar_bulk_expected=0
+parity=ok
+availability_criterion=ok
+criterion=ok
+metric_scale=10000 metric_airports=86611 metric_queries=100
+metric_backend=flat available=1 queries=100 insert_ms=0.857008 finalize_ms=4.1e-05 build_ms=0.857049 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.0975845 radius1deg_ms_p85=0.15429175 radius1deg_ms_p95=0.2621672 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.092639 bbox2deg_ms_p85=0.1414744 bbox2deg_ms_p95=0.17047445 nearest_ms_p50=0.0673635 nearest_ms_p85=0.11911905 nearest_ms_p95=0.13418925
+metric_backend=rstar available=0
+metric_backend=rstar_bulk available=0
+metric_rstar_available=0
+metric_rstar_bulk_available=0
+metric_rstar_bulk_expected=0
+metric_parity=ok
+metric_availability_criterion=ok
+metric_criterion=ok
+postgis_dsn=none
+postgis_backend=postgis available=0
+postgis_available=0
+postgis_expected=0
+postgis_parity=ok
+postgis_availability_criterion=ok
+postgis_criterion=ok
+overall_criterion=ok

@@ -644,3 +644,26 @@ All notable changes to this project are documented here. The format follows
 - CLI (`spatialai_cli`), per-module examples and an opt-in benchmark.
 - Presets, clang-format/clang-tidy config, pre-commit, CI workflow, packaging
   manifests (vcpkg + Conan).
+- S25: OurAirports second-dataset PostGIS backends and lifecycle benchmark
+  (`ISpatialIndex` stays **L2**) — `bench_spatial_index_airports` now appends
+  planar `PostGISPersistent` (`spatialai_bench_airport_p_<ticks>`, destroy/reopen
+  and `postgis_persistent_built_rows=86611`), temporary `PostGISGeography` /
+  `PostGISGeographySpheroid` parity against independent brute-force spherical
+  Haversine and WGS84 Vincenty references (`reference_backend=`), persistent
+  `PostGISGeographyPersistent` / `PostGISGeographySpheroidPersistent`
+  (`_gp_`/`_gpe_` tables, reopen row count, same-mode temporary parity), and a
+  connection-pool lifecycle probe (`postgis_pool_created=1`,
+  `postgis_pool_reused=10`, `postgis_pool_in_use=0`,
+  `postgis_pool_temp_isolation_ok=ok`, `postgis_pool_criterion=ok`) with
+  `overall_criterion=ok`. No library production code, parser, backend
+  implementation or `Auto` changes; dataset not vendored; no version bump.
+  Four build matrix passes keep 159/159, 170/170, 159/159 and 159/159 with
+  all 3 `ourairports_*` tests passing; PostGIS build/query times are honestly
+  disclosed as slower than in-process Flat/RStarTree and no PostGIS speed
+  threshold is asserted. Both CI backend jobs validate the new tokens and
+  upload `ourairports-benchmark.txt` (12 jobs total). Report
+  `docs/s25-ourairports-postgis-backends-report.md`, ADR D27,
+  environment-matrix section 29, build/modules/roadmap/sprints/
+  testing-system/README/README.zh-CN/ledger/dashboard/process overview
+  (`docs/design-development-process-overview.md`) updated; evidence in
+  `.csiv/s25/`.

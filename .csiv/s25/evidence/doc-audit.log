@@ -1,0 +1,12 @@
+.csiv/s25/evidence/s25-postgis-tests.log: 170 test(s), 0 failure(s)
+.csiv/s25/evidence/s25-zero-bench-tests.log: 159 test(s), 0 failure(s)
+.csiv/s25/evidence/s25-clang-tests.log: 159 test(s), 0 failure(s)
+.csiv/s25/evidence/s25-asan-tests.log: 159 test(s), 0 failure(s)
+check_tokens postgis rc=0 mode=postgis tokens=62 missing=0 numeric_issues=0
+check_tokens zero rc=0 mode=zero tokens=50 missing=0 numeric_issues=0
+.csiv/s25/evidence/rstar-bulk-regression-postgis.log: ok
+.csiv/s25/evidence/rstar-bulk-regression-zero.log: ok
+.csiv/s25/evidence/rstar-regression-postgis.log: ok
+.csiv/s25/evidence/s22-geo-persist-regression.log: ok
+report refs checked: 11 files
+DOC AUDIT OK

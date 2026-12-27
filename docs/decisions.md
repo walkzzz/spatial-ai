@@ -998,6 +998,21 @@ SLAT 序列化布局 → 另开 ADR 提升 payload 版本或新增后端专用�
 
 ---
 
+## D27 — OurAirports 第二公开数据集 PostGIS 后端对照基准（S25，2026-12-27）
+
+- **背景**: S24 在 OurAirports 86,611 机场上完成平面 memory 后端与可选平面 `PostGIS` 对照，但 D26 revisit trigger 与 `ISpatialIndex.gap` 明确指出第二数据集未覆盖 geography/spheroid/persistent/pool 后端。S25 只扩展基准与 CI 门禁，不改库生产代码/解析器/后端实现/`Auto`，不 vendor 数据，不做版本 bump，`ISpatialIndex` 维持 L2。
+- **Decision**:
+  1. **平面持久化**：在 `bench_spatial_index_airports` 中新增 `PostGISPersistent` 对照，表名 `spatialai_bench_airport_p_<ticks>`（合法小写 ASCII 白名单），构建后销毁成员并以同名重新构造计时 `reopen_ms`，校验 `built_rows=86611 reopened_rows=86611 dropped=1`，再对照 Flat 输出 radius/bbox/nearest；不设速度阈值。
+  2. **独立地理参考与临时 geography**：内置固定球面 `R=6371008.8 m` Haversine 与 WGS84 Vincenty inverse（非收敛回退球面）两种暴力参考，对 86,611 点 × 100 查询计算独立真值；分别对照 `PostGISGeography`（球面临时表）与 `PostGISGeographySpheroid`（WGS84 椭球临时表），比较 100 km/500 km 半径与 2° bbox 的排序 ID checksum 及 nearest 距离容差（球面 1e-3 m、椭球 1e-2 m），`reference_backend=bruteforce_spherical|bruteforce_wgs84_vincenty` 独立成行。
+  3. **geography 持久化**：新增 `PostGISGeographyPersistent`（`_gp_<ticks>`）与 `PostGISGeographySpheroidPersistent`（`_gpe_<ticks>`）普通表对照，构建→销毁→同名重开→查询并 `drop_table()`；与同模式临时 geography 结果 parity（球面 1e-6 m、椭球 1e-2 m），要求持久化 `available=1 expected=1 built_rows=86611 reopened_rows=86611 dropped=1 parity=ok reopen_count_ok=ok criterion=ok`。
+  4. **连接池生命周期**：主程序启动时 `configure_postgis_connection_pool(PostGISConnectionPoolConfig{})` + `reset_postgis_connection_pool()`，先做两次顺序平面临时后端临时表隔离探针（第二实例 size=0 / nearest=-1 / radius 空），结束时输出 `postgis_pool_*` 统计；有 PostGIS+DSN 要求 `created>=1 reused>=3 in_use=0 temp_isolation_ok=ok reuse_ok=ok criterion=ok`，零依赖/无 DSN 允许 `available=0 expected=0` 且判据 ok。
+  5. **CI 与兼容**：`.github/workflows/ci.yml` 的 `spatialindex-backend` 与 `postgis-backend` 作业保留 S24 断言并追加全部新 token 断言（`reference_backend=`、持久化重开计数、pool 阈值用 `grep -Eq`），artifact 仍为 `ourairports-benchmark.txt`，作业总数维持 12；既有 memory/平面 PostGIS 判据、GeoNames 基准、S17–S24 后端语义、`Auto` 与测试计数（零依赖/Clang/ASan 159、全后端 170）不变。
+- **Alternatives**: (a) 修改库实现或新增生产后端 API——本轮缺口在第二数据集证据覆盖而非库能力，改库会扩大风险面，否决；(b) 做第二数据集上的完整 geography 函数面或 `Auto` 切换——超出 S25 非目标，否决；(c) 对 PostGIS 后端设速度阈值或宣称快于进程内后端——跨进程 TCP/WAL/GiST 构建波动大且实测慢于 Flat/RStarTree，否决；(d) vendor OurAirports 数据——12.8 MB 数据膨胀且失去固定 SHA-256 拉取可复现性，否决；(e) 只在基准里打印新后端但不接 CI/文档门禁——无法防止 token 回退，否决；(f) 将新后端加入 `Auto` 或默认启用——改变既有语义且无质量收益，否决。
+- **Consequences**: 基准输出新增 `postgis_persistent_*`、`postgis_geography_*`、`postgis_geography_spheroid_*`、`postgis_geography_persistent_*`、`postgis_geography_spheroid_persistent_*`、`postgis_pool_*`、`reference_backend=` 与 `overall_criterion=ok`；`check_tokens.py` 校验 postgis 62 / zero 50 token；四套构建 159/159、170/170、159/159、159/159，3 项 `ourairports_*` PASS，ASan 无泄漏；公开基准 `.csiv/s25/evidence/ourairports-public.log` 中平面持久化 build 1701.920007 ms、reopen 6.422217 ms，geography 球面/椭球临时 build 1145.18484/1251.629024 ms，持久化 build 3673.333019/3669.87358 ms、reopen 6.686036/6.159361 ms，pool `created=1 reused=10 in_use=0 temp_isolation_ok=ok reuse_ok=ok criterion=ok`，`overall_criterion=ok`；如实披露 PostGIS 构建/查询慢于进程内 Flat/RStarTree，不设速度阈值；报告 [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)。限制：仍无完整 geography 函数面、外部/跨进程/异步连接池、`Auto` 后端切换策略与 bulk-load 查询延迟回退。
+- **Revisit trigger**: 若需在 OurAirports 上扩展更多 PostGIS 函数面、改变查询/持久化表结构/连接池语义、修改基准查询生成/阈值或升级 libspatialindex/PostGIS 主版本，另开 ADR 并复跑 `bench_spatial_index_airports`、`bench_spatial_index_rstar_bulk`、`bench_spatial_index_dataset` 与 S17–S24 回归；若 PostGIS 构建/查询负载或 CI 环境显著漂移，复核预登记判据与文档披露。
+
+---
+
 ## 决断对现有计划的影响
 
 - **不改** Phase 0–3 与 S0–S9 的结构与顺序。

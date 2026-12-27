@@ -1,0 +1,12 @@
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20
+backend=flat available=1 queries=100 insert_ms=1.321737 finalize_ms=4.7e-05 build_ms=1.321784 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.104171 radius1deg_ms_p85=0.1548883 radius1deg_ms_p95=0.24572495 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.1131075 bbox2deg_ms_p85=0.1512646 bbox2deg_ms_p95=0.1651357 nearest_ms_p50=0.099061 nearest_ms_p85=0.1362349 nearest_ms_p95=0.15441385
+backend=rstar available=0
+rstar_available=0
+parity=ok
+metric_scale=10000 metric_cities=135233 metric_queries=100
+metric_backend=flat available=1 queries=100 insert_ms=1.73597 finalize_ms=4.7e-05 build_ms=1.736017 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.1052675 radius1deg_ms_p85=0.1536144 radius1deg_ms_p95=0.2392936 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.113916 bbox2deg_ms_p85=0.15162265 bbox2deg_ms_p95=0.17729475 nearest_ms_p50=0.105179 nearest_ms_p85=0.1222762 nearest_ms_p95=0.1483683
+metric_backend=rstar available=0
+metric_rstar_available=0
+metric_parity=ok
+metric_criterion=ok
+criterion=ok

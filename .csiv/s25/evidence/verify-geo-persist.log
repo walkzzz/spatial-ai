@@ -1,0 +1,21 @@
+NOTICE:  relation "spatialai_bench_geopersist_4305071612" already exists, skipping
+NOTICE:  relation "spatialai_bench_geopersist_4305071612_geom" already exists, skipping
+NOTICE:  relation "spatialai_bench_geopersist_4305071612_geog" already exists, skipping
+NOTICE:  relation "spatialai_bench_geopersist_e_4305078616" already exists, skipping
+NOTICE:  relation "spatialai_bench_geopersist_e_4305078616_geom" already exists, skipping
+NOTICE:  relation "spatialai_bench_geopersist_e_4305078616_geog" already exists, skipping
+dataset=benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+geography_persistent_backend=postgis_geography_persistent table=spatialai_bench_geopersist_4305071612 available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=1.655968 finalize_ms=5169.071231 build_ms=5170.727199 reopen_ms=9.025765 dropped=1 radius100km_hits_avg=335.99 radius100km_ms_p50=0.6873555 radius100km_ms_p85=1.5333082 radius100km_ms_p95=2.17656055 radius500km_hits_avg=4783.81 radius500km_ms_p50=3.62558 radius500km_ms_p85=15.3690906 radius500km_ms_p95=21.42667285 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.4277975 bbox2deg_ms_p85=0.9435211 bbox2deg_ms_p95=1.24623225 nearest_ms_p50=0.3400235 nearest_ms_p85=0.49368035 nearest_ms_p95=0.70265055
+geography_reference_backend=postgis_geography table=- available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=0 finalize_ms=0 build_ms=0 reopen_ms=0 dropped=0 radius100km_hits_avg=335.99 radius100km_ms_p50=0.8309345 radius100km_ms_p85=1.69343495 radius100km_ms_p95=2.747842 radius500km_hits_avg=4783.81 radius500km_ms_p50=4.336607 radius500km_ms_p85=16.75521945 radius500km_ms_p95=23.88886385 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.473658 bbox2deg_ms_p85=0.98554425 bbox2deg_ms_p95=1.49548605 nearest_ms_p50=0.3802125 nearest_ms_p85=0.5457907 nearest_ms_p95=0.7529538
+geography_spheroid_persistent_backend=postgis_geography_spheroid_persistent table=spatialai_bench_geopersist_e_4305078616 available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=1.248603 finalize_ms=5917.857557 build_ms=5919.10616 reopen_ms=9.357802 dropped=1 radius100km_hits_avg=335.7 radius100km_ms_p50=1.0789045 radius100km_ms_p85=3.4726751 radius100km_ms_p95=4.8250183 radius500km_hits_avg=4774.34 radius500km_ms_p50=9.4305965 radius500km_ms_p85=44.84634805 radius500km_ms_p95=62.3388376 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.502942 bbox2deg_ms_p85=0.95679195 bbox2deg_ms_p95=1.28747615 nearest_ms_p50=0.698016 nearest_ms_p85=0.86206855 nearest_ms_p95=1.05365655
+geography_spheroid_reference_backend=postgis_geography_spheroid table=- available=1 queries=100 built_rows=135233 reopened_rows=135233 insert_ms=0 finalize_ms=0 build_ms=0 reopen_ms=0 dropped=0 radius100km_hits_avg=335.7 radius100km_ms_p50=1.2922195 radius100km_ms_p85=3.6332362 radius100km_ms_p95=5.2902475 radius500km_hits_avg=4774.34 radius500km_ms_p50=9.196798 radius500km_ms_p85=42.89035945 radius500km_ms_p95=61.03234145 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.451412 bbox2deg_ms_p85=0.916844 bbox2deg_ms_p95=1.334286 nearest_ms_p50=0.627061 nearest_ms_p85=0.7595969 nearest_ms_p95=0.88837545
+geography_persistent_available=1
+geography_spheroid_persistent_available=1
+geography_persistent_expected=1
+geography_spheroid_persistent_expected=1
+sphere_parity=ok
+spheroid_parity=ok
+reopen_count_ok=ok
+parity=ok
+availability_criterion=ok
+criterion=ok

@@ -1,0 +1,4 @@
+命令：./build/s25-postgis/bench/bench_spatial_index_airports ... > .csiv/s25/evidence/trial-postgis.log 2>&1
+现象：trial-postgis.log 第44/50行附近，libpq stderr 的 NOTICE: relation ... already exists 插入到 stdout 的 postgis_persistent_backend=... 行中间（出现 bbox2deg_hits_avg=138.NOTICE: ... 后同一行续接 69 bbox2deg_ms_p50=...），导致 token 行无法被按行解析。
+原因：stdout 重定向到文件时变为全缓冲，stderr 无缓冲，持久化测量内部 CREATE TABLE IF NOT EXISTS 产生的 NOTICE 与尚未 flush 的 stdout 缓冲交错。
+修复：在三个持久化测量入口（planar persistent、geography persistent、geography spheroid persistent）调用前执行 std::cout.flush()；重跑后 NOTICE 独立成行，ourairports-public.log 全部 token 完整。

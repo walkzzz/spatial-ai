@@ -1,9 +1,9 @@
 # SpatialAI 设计开发过程概要
 
-> 本文回答「每个 sprint（S0–S24）是怎么从问题走到设计、实现与验收的」。
+> 本文回答「每个 sprint（S0–S25）是怎么从问题走到设计、实现与验收的」。
 > 上游方向见 [roadmap.md](roadmap.md)，逐 sprint 台账见 [sprints.md](sprints.md)，决断记录见 [decisions.md](decisions.md)，
-> 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s24-ourairports-second-dataset-report.md](s24-ourairports-second-dataset-report.md)。
-> 更新日期：2026-12-27（S24 收口，补全 S0–S24 逐版本设计过程）。
+> 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)。
+> 更新日期：2026-12-27（S25 收口，补全 S0–S25 逐版本设计过程）。
 
 ## 1. 项目定位与总体架构
 
@@ -36,7 +36,7 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 - **诚实口径**：所有延迟报 P50/P85/P95；不把正确性验证写成性能优势；不因首轮失败下调预登记阈值；
   未采集的度量保持 `null` 并如实标注 `insufficient-data`；价值等级按完成定义从严判定。
 
-## 3. S0–S24 演进概要
+## 3. S0–S25 演进概要
 
 | 版本 | 日期 | 阶段/主线 | 结果与关键证据 |
 |---|---|---|---|
@@ -65,12 +65,13 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 | S22 | 2026-12-27 | PostGIS geography 持久化与事务 | `PostGISGeographyPersistent`/`PostGISGeographySpheroidPersistent` + `IPostGISPersistentIndex`；154/165；普通表 + `_geom`/`_geog` GiST、重开恢复、显式事务；球面/椭球公开基准 parity（D24） |
 | S23 | 2026-12-27 | RStarTree 外部 STR 批量装载 | 显式 `RStarTreeBulkLoad`（`rstar_bulk`）复用 S16 自适应分桶 + `createAndBulkLoadNewRTree(BLM_STR, RV_RSTAR)`；156/167；build 2.8–3.0× 快、查询 P50 如实披露略慢；ASan 修复 `getData`/流载荷泄漏；公开基准 parity/`criterion=ok`（D25） |
 | S24 | 2026-12-27 | OurAirports 第二公开真实数据集 | 零依赖 RFC4180 CSV 解析器 + 固定 commit/SHA-256 拉取脚本（86,611 机场，缓存不 vendor）+ `bench_spatial_index_airports`（Flat/RStarTree/RStarTreeBulkLoad + 可选平面 PostGIS）；159/170；两套 parity/加速/构建判据 `overall_criterion=ok`；不动后端/`Auto`（D26） |
+| S25 | 2026-12-27 | OurAirports PostGIS 后端与生命周期对照 | 仅扩展 `bench_spatial_index_airports`：平面 `PostGISPersistent`、geography 球面/椭球临时与持久化、独立 Haversine/Vincenty 参考与连接池临时表隔离/复用探针；159/170；`postgis_persistent_built_rows=86611`、`postgis_geography_persistent_parity=ok`、`postgis_pool_criterion=ok`、`overall_criterion=ok`；不改库实现/`Auto`、不设 PostGIS 速度阈值（D27） |
 
-> 版本编号说明：S0–S24 是主线迭代号；`CI-FIX` 与 `S6-HARDEN`、`HARDEN-GP`、`HARDEN-GSS` 是挂靠在 S5/S6 之后的基础设施/加固轮，
+> 版本编号说明：S0–S25 是主线迭代号；`CI-FIX` 与 `S6-HARDEN`、`HARDEN-GP`、`HARDEN-GSS` 是挂靠在 S5/S6 之后的基础设施/加固轮，
 > 不单独占用主线编号，其设计过程并入 §4.6 与 §4.7 的对应段落。S0–S3 无独立报告，过程依据 `docs/sprints.md` 与 `docs/decisions.md` D1–D5；
 > S4 起每轮均有 `docs/sN-*-report.md` 与 `.csiv/sN/` 过程工件。
 
-## 4. 各版本设计开发过程（S0–S24）
+## 4. 各版本设计开发过程（S0–S25）
 
 ### 4.1 版本共性节律与预登记
 
@@ -557,9 +558,27 @@ S1 起每个主线版本遵循同一受控节律，并在 S15 之后进一步固
 - **公开基准**：`airports=86611 accepted=86611 skipped=0 queries=100 airport_queries=80 uniform_queries=20`；两套 memory 后端 parity/availability/query/build/criterion 与整体 `overall_criterion=ok`；PostGIS 构建+DSN `postgis_dsn=configured postgis_available=1 postgis_expected=1 postgis_parity=ok postgis_availability_criterion=ok postgis_criterion=ok`；零依赖/无 DSN `available=0 expected=0 parity=ok criterion=ok`；具体耗时/加速见报告与 `ourairports-public.log`。
 - **收敛**：`ISpatialIndex` 维持 **L2**，关闭「公开真实数据集仍仅 GeoNames 一个」gap；`docs/s24-ourairports-second-dataset-report.md`、ADR D26、§28 环境矩阵、执行报告落盘；剩余 gap：完整 geography 函数面、外部/跨进程连接池、`Auto` 后端切换策略、第二数据集上的 geography/spheroid/persistent/pool 对照、bulk-load 查询延迟回退。
 
+### 4.27 S25 — OurAirports PostGIS 后端对照基准（2026-12-27，`ISpatialIndex` 维持 L2）
+
+- **上游信号**：`docs/value-ledger.json` `ISpatialIndex.gap` 与 D26 revisit trigger「第二数据集（OurAirports）仅覆盖平面内存后端与可选平面 PostGIS 对照，未覆盖 geography/spheroid/persistent/pool 后端」；S24 报告 §5 将同一项列为剩余 gap。
+- **范围限定**：仅扩展 `benchmarks/bench_spatial_index_airports.cpp`、CI 与文档/CSIV；不改库生产代码/解析器/后端实现/`Auto`，不 vendor 数据，不做版本 bump；`ISpatialIndex` 维持 L2；不设 PostGIS 速度阈值。
+- **规则与预检（CSIV 1.48.0）**：重读 SKILL.md、同步 `verify-failed`（本地 1.48.0 对远端 1.50.1 的历史共享问题，不手工覆盖）与 `doctor.sh` DOCTOR PASS；锁规格卡 S25-R1..R4、任务卡 T1–T3 与 VM-2501..2507，预登记零依赖/Clang/ASan **159**、全后端 **170**（本轮无新增库测试），公开基准 86,611 机场、80 机场 + 20 全球均匀查询。
+- **RED 证据**：旧 S24 二进制输出（`red-benchmark-postgis.log`、`red-benchmark-zero.log`）对新 token 清单校验失败：`red-tokens-postgis.log` 记录 `mode=postgis tokens=53 missing=36`，`red-tokens-zero.log` 记录 `mode=zero tokens=40 missing=23`；红灯期间未改库生产代码。
+- **实现**：
+  - 平面持久化：`measure_planar_persistent` 使用唯一合法表名 `spatialai_bench_airport_p_<ticks>`，构建→销毁成员→同名重开计时 `reopen_ms`→校验行数→100 查询→`drop_table()`；输出 `postgis_persistent_built_rows=86611`、`reopened_rows=86611`、`dropped=1`、`reopen_count_ok=ok` 与 parity/criterion。
+  - 独立地理参考：内置球面 `R=6371008.8 m` Haversine 与 WGS84 Vincenty inverse（非收敛回退球面）暴力参考，遍历 86,611 点 × 100 查询；`reference_backend=bruteforce_spherical` / `bruteforce_wgs84_vincenty` 独立行，比较 radius 100 km/500 km、bbox 2° checksum 与 nearest 容差（球面 1e-3 m、椭球 1e-2 m）。
+  - 临时 geography：`measure_geo_temp` 对 `PostGISGeography`（球面）与 `PostGISGeographySpheroid`（WGS84 椭球）执行构建/查询并对照独立参考，`postgis_geography_parity=ok` / `postgis_geography_spheroid_parity=ok`。
+  - 持久 geography：`measure_geo_persistent` 使用 `_gp_<ticks>` / `_gpe_<ticks>` 普通表，构建→销毁→同名重开→查询→`drop_table()`，与同模式临时 geography parity（球面 1e-6 m、椭球 1e-2 m），要求 `postgis_geography_persistent_parity=ok`、`postgis_geography_spheroid_persistent_parity=ok`、`reopen_count_ok=ok`、`dropped=1`。
+  - 连接池生命周期：main 启动时 `configure_postgis_connection_pool(PostGISConnectionPoolConfig{})` + `reset_postgis_connection_pool()` + 临时表隔离探针（两次顺序 `make_spatial_index(PostGIS)`，第二实例 `size()==0`、`nearest==-1`、`within_radius` 为空）；末段输出 `postgis_pool_{created,reused,closed,discarded,timed_out,in_use,idle,available,expected,temp_isolation_ok,reuse_ok,criterion}`，要求 `created>=1 reused>=3 in_use==0 temp_isolation_ok=ok reuse_ok=ok criterion=ok`。
+  - 判据/CI：`criteria_ok` 串联既有 memory/平面 PostGIS 与全部新后端，末行 `overall_criterion=ok`；有 PostGIS+DSN 时新后端 `available=1 expected=1 parity=ok`（持久化另 `reopen_count_ok=ok dropped=1`）`criterion=ok`，零依赖/无 DSN 允许 `available=0 expected=0 parity=ok criterion=ok`；`.github/workflows/ci.yml` 两个后端作业追加全部新 token（pool 阈值用 `grep -Eq`），artifact 仍 `ourairports-benchmark.txt`，作业总数 12。
+- **过程问题与纠偏**：记录并 `--strict` 关闭 3 项（major 1 / minor 2）：首次构建 `RangeSnapshot::nearest_ms` 漏声明；libpq `NOTICE:` 与未 flush 的 stdout 交错打断持久化 token 行（三个持久化测量前 `std::cout.flush()`）；`check_tokens.py` 对 dataset 行 token 整行匹配假红（改 `SUBSTRING_TOKENS`）；详见 `.csiv/s25/执行报告.md` 与 `.csiv/issues.jsonl`。
+- **验证**：零依赖 + bench 159/159、PostGIS+Ceres+GTSAM+libspatialindex `/WX`+bench（DSN 已设）170/170、Clang 18+PostGIS 159/159、Debug ASan/UBSan + libspatialindex 159/159 无泄漏；3 项 `ourairports_*` 用例全 PASS；全仓格式 0；`check_tokens.py` postgis 62 / zero 50 token 全过；`verify.sh` 全链 rc=0、`DOC AUDIT OK`、看板 `--check` rc=0；详见 `.csiv/s25/evidence/`。
+- **公开基准（权威日志 `.csiv/s25/evidence/ourairports-public.log`，109 行，`overall_criterion=ok`）**：`airports=86611 accepted=86611 skipped=0 queries=100 airport_queries=80 uniform_queries=20`；memory degree 与 metric 两套判据保持 `ok`（degree Flat build 1.018554 ms、RStarTree 8.779911 ms、Bulk 3.876872 ms，`build_speedup=2.26468942 radius_speedup=13.03310014 bbox_speedup=19.85830922`；metric `metric_build_speedup=2.618549836 metric_radius_speedup=13.47129111 metric_bbox_speedup=21.46475545`）；平面 PostGIS 临时 build 650.548283 ms、P50 0.392327/0.337156/0.23946 ms；平面持久化 build 1701.920007 ms、重开 6.422217 ms、`postgis_persistent_built_rows=86611`、`postgis_persistent_parity=ok`；geography 球面/椭球临时 build 1145.18484/1251.629024 ms（P50 0.4646895/2.069527/0.332322/0.329243 与 0.6945485/4.743215/0.349743/0.6559165 ms）；geography 持久化球面/椭球 build 3673.333019/3669.87358 ms、重开 6.686036/6.159361 ms、`postgis_geography_persistent_parity=ok`、`postgis_geography_spheroid_persistent_parity=ok`；独立参考 `reference_backend=bruteforce_spherical` 434.166473 ms、`reference_backend=bruteforce_wgs84_vincenty` 2843.730786 ms；连接池 `postgis_pool_created=1 postgis_pool_reused=10 postgis_pool_in_use=0 postgis_pool_temp_isolation_ok=ok postgis_pool_reuse_ok=ok postgis_pool_criterion=ok`；零依赖/无 DSN 全部新后端 `available=0 expected=0 parity=ok criterion=ok` 且 `overall_criterion=ok`。如实披露 PostGIS 构建/查询慢于进程内 Flat/RStarTree，不设速度阈值。
+- **收敛**：`ISpatialIndex` 维持 **L2**，关闭「第二数据集未覆盖 geography/spheroid/persistent/pool 后端」gap；`docs/s25-ourairports-postgis-backends-report.md`、ADR D27、§29 环境矩阵、执行报告与过程问题闭环落盘；剩余 gap：完整 geography 函数面、外部/跨进程/异步连接池、`Auto` 后端切换策略、bulk-load 查询延迟回退、新数据集/数据刷新与更大规模压力。
+
 ## 5. 交付前验证与质量门禁
 
-S24 收口把前面各轮的验证经验固化为可复跑门禁：
+S25 收口把前面各轮的验证经验固化为可复跑门禁：
 
 1. **测试矩阵**：零依赖、全后端 `/WX`、Clang 18、ASan/UBSan 四套构建；测试计数与关键 `[PASS]` 用例由 `verify.sh` 逐项校验。
 2. **真实依赖与公开数据**：PostGIS 真实服务 + GeoNames 固定 commit/SHA-256；探针、基准与回归日志必须落盘。
@@ -570,14 +589,14 @@ S24 收口把前面各轮的验证经验固化为可复跑门禁：
    `度量.py` 未采集指标保持 `null`（`insufficient-data` 退出码 3 属口径预期）；自我迭代只提案不应用。
 6. **CI**：推送后 `gh run view` 确认 12/12 jobs 成功，并至少连续两次全绿；保存 job 摘要与持久化基准摘录。
 
-## 6. 当前状态与后续（2026-12-27 S24）
+## 6. 当前状态与后续（2026-12-27 S25）
 
-- **主线位置**：S0–S24 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
+- **主线位置**：S0–S25 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
   三处 ≥L1、两处 ≥L2，接缝覆盖率 60%、价值兑现率 60%、判据登记率 100%。
 - **测试计数**：全后端 170 项（零依赖 159 项）；四套构建矩阵与 `/WX` 通过。
-- **值口径**：PostGIS 三个显式后端（平面、球面 geography、WGS84 椭球）、平面/geography 持久化事务后端（S20/S22 球面与椭球）以及 S21 四类 PostGIS 后端共享进程级连接池、S23 显式 `RStarTreeBulkLoad` 外部 STR 批量装载后端均以公开 GeoNames 基准验证 parity/生命周期/构建判据；S24 在第二公开真实数据集 OurAirports 86,611 机场上以 degree/metric 两套基准验证 memory 后端 parity/查询加速/构建判据，并追加平面 PostGIS parity 对照；
+- **值口径**：PostGIS 三个显式后端（平面、球面 geography、WGS84 椭球）、平面/geography 持久化事务后端（S20/S22 球面与椭球）以及 S21 四类 PostGIS 后端共享进程级连接池、S23 显式 `RStarTreeBulkLoad` 外部 STR 批量装载后端均以公开 GeoNames 基准验证 parity/生命周期/构建判据；S24 在第二公开真实数据集 OurAirports 86,611 机场上以 degree/metric 两套基准验证 memory 后端 parity/查询加速/构建判据，并追加平面 PostGIS parity 对照；S25 在同一 86,611 机场基准上扩展平面持久化、geography 球面/椭球临时与持久化、独立 Haversine/Vincenty 参考与连接池临时表隔离/复用探针，`postgis_persistent_built_rows=86611`、`postgis_geography_persistent_parity=ok`、`postgis_geography_spheroid_persistent_parity=ok`、`postgis_pool_criterion=ok`、`overall_criterion=ok`；
   所有「慢于 Flat」的结果如实披露，不设速度阈值、不宣称速度优势。
-- **S24 遗留与下一步候选**：完整 geography 函数面、`Auto` 后端切换策略、外部/跨进程连接池与异步/流水线租借；第二数据集上的 geography/spheroid/persistent/pool 对照；bulk-load 查询 P50 慢于逐桶 `RStarTree`（已披露），如后续以查询延迟为优先目标应单独评估；
+- **S25 遗留与下一步候选**：完整 geography 函数面、`Auto` 后端切换策略、外部/跨进程/异步连接池与流水线租借；bulk-load 查询 P50 慢于逐桶 `RStarTree`（已披露），如后续以查询延迟为优先目标应单独评估；第二数据集已覆盖平面持久化/geography 临时与持久化/连接池生命周期，后续可评估更多 PostGIS 函数面、数据集刷新或更大规模压力；
   `ISpatialIndex` 下一步仍按 `docs/value-ledger.json` 的 `next_action` 评估。
 
 ## 7. 复现命令
@@ -586,11 +605,11 @@ S24 收口把前面各轮的验证经验固化为可复跑门禁：
 # 1) 启动 PostgreSQL 16 / PostGIS（WSL root 通道）
 wsl.exe -u root -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s18/setup-db.sh
 
-# 2) S24 全链验证（配置、四套矩阵复测、质量门禁、格式化、文档审计与公开基准）
-wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s24/verify.sh
+# 2) S25 全链验证（配置、四套矩阵复测、质量门禁、格式化、文档审计与公开基准）
+wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s25/verify.sh
 
 # 3) 单独复跑公开 OurAirports 基准
-bash scripts/fetch_ourairports_global.sh --verify-only && ./build/s24-postgis/benchmarks/bench_spatial_index_airports benchmarks/data/airports.csv 100
+bash scripts/fetch_ourairports_global.sh --verify-only && ./build/s25-postgis/benchmarks/bench_spatial_index_airports benchmarks/data/airports.csv 100
 
 # 4) 价值看板一致性检查
 python3 scripts/value_dashboard.py --check
@@ -612,6 +631,7 @@ python3 scripts/value_dashboard.py --check
   [s21-postgis-connection-pool-report.md](s21-postgis-connection-pool-report.md)、
   [s22-postgis-geography-persistent-txn-report.md](s22-postgis-geography-persistent-txn-report.md)、
   [s23-rstar-bulk-load-report.md](s23-rstar-bulk-load-report.md)、
-  [s24-ourairports-second-dataset-report.md](s24-ourairports-second-dataset-report.md)
+  [s24-ourairports-second-dataset-report.md](s24-ourairports-second-dataset-report.md)、
+  [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)
 
 

@@ -1,0 +1,109 @@
+NOTICE:  relation "spatialai_bench_airport_p_63387222771707" already exists, skipping
+NOTICE:  relation "spatialai_bench_airport_p_63387222771707_gist" already exists, skipping
+dataset=benchmarks/data/airports.csv airports=86611 accepted=86611 skipped=0 queries=100 airport_queries=80 uniform_queries=20
+backend=flat available=1 queries=100 insert_ms=0.867061 finalize_ms=0.000314 build_ms=0.867375 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.064415 radius1deg_ms_p85=0.0922832 radius1deg_ms_p95=0.13083445 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.079752 bbox2deg_ms_p85=0.1364747 bbox2deg_ms_p95=0.1563753 nearest_ms_p50=0.06457 nearest_ms_p85=0.07178015 nearest_ms_p95=0.07857775
+backend=rstar available=1 queries=100 insert_ms=0.756153 finalize_ms=8.624141 build_ms=9.380294 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.005207 radius1deg_ms_p85=0.00981755 radius1deg_ms_p95=0.01545715 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.004894 bbox2deg_ms_p85=0.0110206 bbox2deg_ms_p95=0.01373395 nearest_ms_p50=0.007748 nearest_ms_p85=0.01038125 nearest_ms_p95=0.01689035
+backend=rstar_bulk available=1 queries=100 insert_ms=0.802561 finalize_ms=2.674791 build_ms=3.477352 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.004656 radius1deg_ms_p85=0.0079102 radius1deg_ms_p95=0.0096916 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.0049205 bbox2deg_ms_p85=0.0108554 bbox2deg_ms_p95=0.0146666 nearest_ms_p50=0.0084805 nearest_ms_p85=0.0110656 nearest_ms_p95=0.0125178
+rstar_available=1
+rstar_bulk_available=1
+rstar_bulk_expected=1
+parity=ok
+availability_criterion=ok
+rstar_build_ms=9.380294
+rstar_bulk_build_ms=3.477352
+build_speedup=2.697539392
+build_criterion=ok
+radius_speedup=12.37084694
+bbox_speedup=16.2958725
+query_criterion=ok
+criterion=ok
+metric_scale=10000 metric_airports=86611 metric_queries=100
+metric_backend=flat available=1 queries=100 insert_ms=0.779604 finalize_ms=0.000151 build_ms=0.779755 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.0625765 radius1deg_ms_p85=0.07424385 radius1deg_ms_p95=0.08458595 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.076765 bbox2deg_ms_p85=0.1305219 bbox2deg_ms_p95=0.14032645 nearest_ms_p50=0.0650325 nearest_ms_p85=0.0789161 nearest_ms_p95=0.0966943
+metric_backend=rstar available=1 queries=100 insert_ms=0.800563 finalize_ms=8.161599 build_ms=8.962162 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.0044515 radius1deg_ms_p85=0.00704505 radius1deg_ms_p95=0.00961045 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.004588 bbox2deg_ms_p85=0.01068965 bbox2deg_ms_p95=0.01269425 nearest_ms_p50=0.007132 nearest_ms_p85=0.013212 nearest_ms_p95=0.014936
+metric_backend=rstar_bulk available=1 queries=100 insert_ms=0.800984 finalize_ms=2.298701 build_ms=3.099685 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.004611 radius1deg_ms_p85=0.00758455 radius1deg_ms_p95=0.0099395 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.0051635 bbox2deg_ms_p85=0.01199155 bbox2deg_ms_p95=0.01632785 nearest_ms_p50=0.008287 nearest_ms_p85=0.0111348 nearest_ms_p95=0.015757
+metric_rstar_available=1
+metric_rstar_bulk_available=1
+metric_rstar_bulk_expected=1
+metric_parity=ok
+metric_availability_criterion=ok
+metric_rstar_build_ms=8.962162
+metric_rstar_bulk_build_ms=3.099685
+metric_build_speedup=2.891313795
+metric_build_criterion=ok
+metric_radius_speedup=14.05739638
+metric_bbox_speedup=16.73169137
+metric_query_criterion=ok
+metric_criterion=ok
+postgis_dsn=configured
+postgis_backend=postgis available=1 queries=100 insert_ms=0.450778 finalize_ms=638.393895 build_ms=638.844673 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.3526355 radius1deg_ms_p85=0.6874005 radius1deg_ms_p95=0.9898461 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.3432375 bbox2deg_ms_p85=0.5541605 bbox2deg_ms_p95=0.82483225 nearest_ms_p50=0.233361 nearest_ms_p85=0.29295105 nearest_ms_p95=0.33884785
+postgis_available=1
+postgis_expected=1
+postgis_parity=ok
+postgis_availability_criterion=ok
+postgis_criterion=ok
+postgis_persistent_backend=postgis_persistent table=spatialai_bench_airport_p_63387222771707 available=1 queries=100 built_rows=86611 reopened_rows=86611 insert_ms=0.940367 finalize_ms=1807.342347 build_ms=1808.282714 reopen_ms=8.031267 dropped=1 radius1deg_hits_avg=117.32 radius1deg_ms_p50=0.323615 radius1deg_ms_p85=0.5643206 radius1deg_ms_p95=0.92814885 bbox2deg_hits_avg=138.NOTICE:  relation "spatialai_bench_airport_gp_63398253900969" already exists, skipping
+NOTICE:  relation "spatialai_bench_airport_gp_63398253900969_geom" already exists, skipping
+NOTICE:  relation "spatialai_bench_airport_gp_63398253900969_geog" already exists, skipping
+NOTICE:  relation "spatialai_bench_airport_gpe_63405018667175" already exists, skipping
+NOTICE:  relation "spatialai_bench_airport_gpe_63405018667175_geom" already exists, skipping
+NOTICE:  relation "spatialai_bench_airport_gpe_63405018667175_geog" already exists, skipping
+69 bbox2deg_ms_p50=0.2603685 bbox2deg_ms_p85=0.47469485 bbox2deg_ms_p95=0.72492155 nearest_ms_p50=0.206954 nearest_ms_p85=0.26290985 nearest_ms_p95=0.3043981
+postgis_persistent_available=1
+postgis_persistent_expected=1
+postgis_persistent_built_rows=86611
+postgis_persistent_reopened_rows=86611
+postgis_persistent_dropped=1
+postgis_persistent_parity=ok
+postgis_persistent_availability_criterion=ok
+postgis_persistent_reopen_count_ok=ok
+postgis_persistent_criterion=ok
+reference_backend=bruteforce_spherical
+reference_spherical_ms=432.056182 queries=100 radius100km_hits_avg=120.85 radius500km_hits_avg=1453.87 bbox2deg_hits_avg=138.69
+postgis_geography_backend=postgis_geography table=- available=1 queries=100 built_rows=86611 reopened_rows=86611 insert_ms=0.64409 finalize_ms=1246.650567 build_ms=1247.294657 reopen_ms=0 dropped=0 radius100km_hits_avg=120.85 radius100km_ms_p50=0.4836585 radius100km_ms_p85=0.95535285 radius100km_ms_p95=1.526434 radius500km_hits_avg=1453.87 radius500km_ms_p50=1.9047795 radius500km_ms_p85=6.19844925 radius500km_ms_p95=7.54989235 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.329592 bbox2deg_ms_p85=0.58325405 bbox2deg_ms_p95=0.8677841 nearest_ms_p50=0.3323235 nearest_ms_p85=0.4262735 nearest_ms_p95=0.5590881
+postgis_geography_available=1
+postgis_geography_expected=1
+postgis_geography_parity=ok
+postgis_geography_availability_criterion=ok
+postgis_geography_criterion=ok
+reference_backend=bruteforce_wgs84_vincenty
+reference_wgs84_ms=2817.302346 queries=100 radius100km_hits_avg=120.79 radius500km_hits_avg=1453.08 bbox2deg_hits_avg=138.69
+postgis_geography_spheroid_backend=postgis_geography_spheroid table=- available=1 queries=100 built_rows=86611 reopened_rows=86611 insert_ms=0.499051 finalize_ms=1151.311742 build_ms=1151.810793 reopen_ms=0 dropped=0 radius100km_hits_avg=120.79 radius100km_ms_p50=0.650193 radius100km_ms_p85=1.53043 radius100km_ms_p95=2.87358075 radius500km_hits_avg=1453.08 radius500km_ms_p50=4.0711865 radius500km_ms_p85=15.5331602 radius500km_ms_p95=17.5153705 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.2995465 bbox2deg_ms_p85=0.5064337 bbox2deg_ms_p95=0.7477414 nearest_ms_p50=0.676481 nearest_ms_p85=0.85582875 nearest_ms_p95=1.0205939
+postgis_geography_spheroid_available=1
+postgis_geography_spheroid_expected=1
+postgis_geography_spheroid_parity=ok
+postgis_geography_spheroid_availability_criterion=ok
+postgis_geography_spheroid_criterion=ok
+postgis_geography_persistent_backend=postgis_geography_persistent table=spatialai_bench_airport_gp_63398253900969 available=1 queries=100 built_rows=86611 reopened_rows=86611 insert_ms=0.538007 finalize_ms=3431.287522 build_ms=3431.825529 reopen_ms=7.853233 dropped=1 radius100km_hits_avg=120.85 radius100km_ms_p50=0.426064 radius100km_ms_p85=0.9014722 radius100km_ms_p95=1.26613655 radius500km_hits_avg=1453.87 radius500km_ms_p50=1.7998955 radius500km_ms_p85=5.9240304 radius500km_ms_p95=7.26497625 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.2662145 bbox2deg_ms_p85=0.4830163 bbox2deg_ms_p95=0.8202397 nearest_ms_p50=0.3173615 nearest_ms_p85=0.3962371 nearest_ms_p95=0.55251535
+postgis_geography_persistent_available=1
+postgis_geography_persistent_expected=1
+postgis_geography_persistent_built_rows=86611
+postgis_geography_persistent_reopened_rows=86611
+postgis_geography_persistent_dropped=1
+postgis_geography_persistent_parity=ok
+postgis_geography_persistent_availability_criterion=ok
+postgis_geography_persistent_reopen_count_ok=ok
+postgis_geography_persistent_criterion=ok
+postgis_geography_spheroid_persistent_backend=postgis_geography_spheroid_persistent table=spatialai_bench_airport_gpe_63405018667175 available=1 queries=100 built_rows=86611 reopened_rows=86611 insert_ms=0.641364 finalize_ms=3058.496918 build_ms=3059.138282 reopen_ms=6.568932 dropped=1 radius100km_hits_avg=120.79 radius100km_ms_p50=0.594456 radius100km_ms_p85=1.3520344 radius100km_ms_p95=2.4162241 radius500km_hits_avg=1453.08 radius500km_ms_p50=3.8683065 radius500km_ms_p85=14.1428789 radius500km_ms_p95=17.90509925 bbox2deg_hits_avg=138.69 bbox2deg_ms_p50=0.333881 bbox2deg_ms_p85=0.5639267 bbox2deg_ms_p95=0.7893973 nearest_ms_p50=0.641386 nearest_ms_p85=0.7508913 nearest_ms_p95=0.92512575
+postgis_geography_spheroid_persistent_available=1
+postgis_geography_spheroid_persistent_expected=1
+postgis_geography_spheroid_persistent_built_rows=86611
+postgis_geography_spheroid_persistent_reopened_rows=86611
+postgis_geography_spheroid_persistent_dropped=1
+postgis_geography_spheroid_persistent_parity=ok
+postgis_geography_spheroid_persistent_availability_criterion=ok
+postgis_geography_spheroid_persistent_reopen_count_ok=ok
+postgis_geography_spheroid_persistent_criterion=ok
+postgis_pool_config_max=4 postgis_pool_config_checkout_timeout_ms=3000 postgis_pool_config_idle_timeout_ms=60000 postgis_pool_config_max_lifetime_ms=300000
+postgis_pool_created=1
+postgis_pool_reused=10
+postgis_pool_closed=0
+postgis_pool_discarded=0
+postgis_pool_timed_out=0
+postgis_pool_in_use=0
+postgis_pool_idle=1
+postgis_pool_available=1
+postgis_pool_expected=1
+postgis_pool_temp_isolation_ok=ok
+postgis_pool_reuse_ok=ok
+postgis_pool_criterion=ok
+overall_criterion=ok

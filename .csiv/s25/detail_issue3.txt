@@ -1,0 +1,3 @@
+命令：python3 .csiv/s25/check_tokens.py --log .csiv/s25/evidence/ourairports-public.log --mode postgis
+现象：初版把 dataset 行 token（airports=86611 accepted=86611 skipped=0）按整行精确匹配，基准输出该内容位于 dataset=... 前缀的长行中，正确日志被判 missing 而假红。
+修复：check_tokens.py 新增 SUBSTRING_TOKENS 规则，对该 dataset token 与 reference_backend= 使用行内子串校验，其余独立 token 继续按整行精确匹配；重跑 postgis 62 tokens missing=0、zero 50 tokens missing=0。

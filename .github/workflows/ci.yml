@@ -256,6 +256,30 @@ jobs:
           grep -qx 'metric_parity=ok' ourairports-benchmark.txt
           grep -qx 'metric_criterion=ok' ourairports-benchmark.txt
           grep -qx 'postgis_expected=0' ourairports-benchmark.txt
+          grep -qx 'postgis_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_available=0' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_expected=0' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_available=0' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_expected=0' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_available=0' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_expected=0' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_available=0' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_expected=0' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_available=0' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_expected=0' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_pool_available=0' ourairports-benchmark.txt
+          grep -qx 'postgis_pool_expected=0' ourairports-benchmark.txt
+          grep -qx 'postgis_pool_criterion=ok' ourairports-benchmark.txt
           grep -qx 'overall_criterion=ok' ourairports-benchmark.txt
           {
             echo "### Spatial-index backend benchmarks"
@@ -265,7 +289,7 @@ jobs:
             cat spatial-index-dataset-benchmark.txt
             echo '#### Public GeoNames cities1000 R*-tree external bulk-load (S23)'
             cat rstar-bulk-benchmark.txt
-            echo '#### Public OurAirports airports second dataset (S24)'
+            echo '#### Public OurAirports airports second dataset (S24/S25)'
             cat ourairports-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -371,11 +395,58 @@ jobs:
           grep -qx 'postgis_parity=ok' ourairports-benchmark.txt
           grep -qx 'postgis_availability_criterion=ok' ourairports-benchmark.txt
           grep -qx 'postgis_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_available=1' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_expected=1' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_built_rows=86611' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_reopened_rows=86611' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_dropped=1' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_availability_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_reopen_count_ok=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_persistent_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'reference_backend=bruteforce_spherical' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_available=1' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_expected=1' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_availability_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'reference_backend=bruteforce_wgs84_vincenty' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_available=1' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_expected=1' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_availability_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_available=1' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_expected=1' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_built_rows=86611' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_reopened_rows=86611' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_dropped=1' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_availability_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_reopen_count_ok=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_persistent_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_available=1' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_expected=1' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_built_rows=86611' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_reopened_rows=86611' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_dropped=1' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_parity=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_availability_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_reopen_count_ok=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_geography_spheroid_persistent_criterion=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_pool_available=1' ourairports-benchmark.txt
+          grep -qx 'postgis_pool_expected=1' ourairports-benchmark.txt
+          grep -Eq '^postgis_pool_created=[1-9][0-9]*$' ourairports-benchmark.txt
+          grep -Eq '^postgis_pool_reused=([3-9]|[1-9][0-9]+)$' ourairports-benchmark.txt
+          grep -qx 'postgis_pool_in_use=0' ourairports-benchmark.txt
+          grep -qx 'postgis_pool_temp_isolation_ok=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_pool_reuse_ok=ok' ourairports-benchmark.txt
+          grep -qx 'postgis_pool_criterion=ok' ourairports-benchmark.txt
           grep -qx 'overall_criterion=ok' ourairports-benchmark.txt
           {
             echo "### PostGIS spatial-index backend benchmark"
             cat postgis-benchmark.txt
-            echo "### OurAirports second-dataset benchmark (S24, PostGIS planar)"
+            echo "### OurAirports second-dataset benchmark (S24/S25, PostGIS backends)"
             cat ourairports-benchmark.txt
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -1,0 +1,24 @@
+mode=zero tokens=40 missing=23
+MISSING postgis_persistent_available=0
+MISSING postgis_persistent_expected=0
+MISSING postgis_persistent_parity=ok
+MISSING postgis_persistent_criterion=ok
+MISSING postgis_geography_available=0
+MISSING postgis_geography_expected=0
+MISSING postgis_geography_parity=ok
+MISSING postgis_geography_criterion=ok
+MISSING postgis_geography_spheroid_available=0
+MISSING postgis_geography_spheroid_expected=0
+MISSING postgis_geography_spheroid_parity=ok
+MISSING postgis_geography_spheroid_criterion=ok
+MISSING postgis_geography_persistent_available=0
+MISSING postgis_geography_persistent_expected=0
+MISSING postgis_geography_persistent_parity=ok
+MISSING postgis_geography_persistent_criterion=ok
+MISSING postgis_geography_spheroid_persistent_available=0
+MISSING postgis_geography_spheroid_persistent_expected=0
+MISSING postgis_geography_spheroid_persistent_parity=ok
+MISSING postgis_geography_spheroid_persistent_criterion=ok
+MISSING postgis_pool_available=0
+MISSING postgis_pool_expected=0
+MISSING postgis_pool_criterion=ok
