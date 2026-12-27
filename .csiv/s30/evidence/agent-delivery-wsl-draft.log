@@ -1,0 +1,29 @@
+test_knowledge_manifest_matches_files (__main__.TestAgentManifestAndKnowledge.test_knowledge_manifest_matches_files) ... ok
+test_manifest_entrypoints_exist (__main__.TestAgentManifestAndKnowledge.test_manifest_entrypoints_exist) ... ok
+test_negative_knowledge_manifest_missing_file (__main__.TestAgentManifestAndKnowledge.test_negative_knowledge_manifest_missing_file) ... ok
+test_negative_manifest_missing_entrypoint (__main__.TestAgentManifestAndKnowledge.test_negative_manifest_missing_entrypoint) ... ok
+test_negative_missing_skill_frontmatter (__main__.TestAgentManifestAndKnowledge.test_negative_missing_skill_frontmatter) ... ok
+test_negative_rag_index_stale_and_missing (__main__.TestAgentManifestAndKnowledge.test_negative_rag_index_stale_and_missing) ... ok
+test_negative_rules_missing_rule_id (__main__.TestAgentManifestAndKnowledge.test_negative_rules_missing_rule_id) ... ok
+test_rag_embedding_default_and_manifest (__main__.TestAgentManifestAndKnowledge.test_rag_embedding_default_and_manifest) ... ok
+test_rag_index_is_current (__main__.TestAgentManifestAndKnowledge.test_rag_index_is_current) ... ok
+test_rules_catalog_and_entrypoints (__main__.TestAgentManifestAndKnowledge.test_rules_catalog_and_entrypoints) ... ok
+test_skills_frontmatter_and_names (__main__.TestAgentManifestAndKnowledge.test_skills_frontmatter_and_names) ... ok
+test_mcp_agent_rag_resources_and_rag_check (__main__.TestMcpServer.test_mcp_agent_rag_resources_and_rag_check) ... ok
+test_mcp_benchmark_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_benchmark_summary_tool_and_resource) ... ok
+test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources) ... FAIL
+test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... ok
+test_negative_mcp_invalid_params_and_prompts (__main__.TestMcpServer.test_negative_mcp_invalid_params_and_prompts) ... ok
+
+======================================================================
+FAIL: test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/forWorkbuddy/spatial-ai/agent/tests/test_agent_delivery.py", line 499, in test_mcp_extended_tools_and_resources
+    self.assertFalse(audit["isError"], audit)
+AssertionError: True is not false : {'content': [{'type': 'text', 'text': '{\n  "check": "doc-audit",\n  "returncode": 1,\n  "passed": false,\n  "output_tail": "FAIL: missing required file: agent/tests/test_rag.py\\nFAIL: agent/tests/test_rag.py: missing token: \'def test_embedding_registry_and_unknown_backend\'\\nFAIL: agent/tests/test_rag.py: missing token: \'def test_hashed_ngram_deterministic_normalized_and_similar\'\\nFAIL: agent/tests/test_rag.py: missing token: \'def test_hybrid_embedding_recalls_typo_query\'\\nFAIL: agent/tests/test_rag.py: missing token: \'def test_embedding_disabled_keeps_bm25_ranking\'\\nFAIL: agent/tests/test_rag.py: missing token: \'def test_embedding_weight_and_min_similarity\'\\nFAIL: agent/tests/test_rag.py: missing token: \'def test_embedding_config_validation_and_cli_info\'\\nFAIL: agent/tests/test_rag.py: missing token: \'def test_embedding_config_drift_detected_by_check\'\\nDOC AUDIT FAILED: 8 error(s)\\n"\n}'}], 'isError': True}
+
+----------------------------------------------------------------------
+Ran 16 tests in 6.757s
+
+FAILED (failures=1)

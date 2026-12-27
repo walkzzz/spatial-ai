@@ -315,8 +315,11 @@
   "retrospective": {
     "status": "done",
     "issues_path": ".csiv/issues.json",
-    "closed": 123,
-    "total_all": 123,
-    "blocking": false
+    "counts": {
+      "blocker": 0,
+      "major": 0,
+      "minor": 0,
+      "nit": 0
+    }
   }
 }

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/mnt/d/forWorkbuddy/spatial-ai/agent/rag/tests/test_rag.py", line 23, in <module>
+    from embeddings import get_embedding_backend, list_embedding_backends  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'embeddings'

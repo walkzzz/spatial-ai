@@ -21,10 +21,11 @@ agent/
 │   ├── spatial-ai-gis/SKILL.md  # GIS/PostGIS/基准 Skill
 │   └── spatial-ai-release/SKILL.md  # CSIV 收口/发布 Skill
 ├── rag/
-│   ├── rag.py                   # 离线 BM25 RAG 核心 + CLI
-│   ├── config.json              # 语料来源、权重、切块参数
+│   ├── rag.py                   # 离线 BM25 RAG 核心 + 可选嵌入混合 + CLI
+│   ├── config.json              # 语料来源、权重、切块参数与 embedding 配置
 │   ├── index.json               # 预构建索引（由 build 生成）
-│   └── tests/test_rag.py        # RAG 单测
+│   ├── embeddings/              # 可选嵌入后端插件（none / hashed_ngram，S30）
+│   └── tests/test_rag.py        # RAG 单测（18 项）
 ├── rules/
 │   ├── README.md                # 规则目录（R1–R12）
 │   └── rules.json               # 机器可读规则
@@ -32,7 +33,7 @@ agent/
 │   ├── manifest.json            # 知识库清单
 │   └── 01..06-*.md              # 六篇结构化知识
 └── tests/
-    ├── test_agent_delivery.py   # RAG + MCP + Skills/Rules/KB 自检（15 项）
+    ├── test_agent_delivery.py   # RAG + MCP + Skills/Rules/KB 自检（16 项）
     ├── test_benchmark_summary.py # 基准汇总提取/新鲜度/CLI 自检（5 项）
     └── run_agent_delivery_tests.sh
 ```
@@ -49,6 +50,7 @@ python agent/rag/rag.py query "PostGIS 连接池 临时表隔离" --top-k 5
 python agent/rag/rag.py query "OurAirports airports.csv" --top-k 3 --json
 python agent/rag/rag.py build
 python agent/rag/rag.py check
+python agent/rag/rag.py embedding-info
 
 # 3. 基准汇总检查（S29）
 python agent/benchmark_summary.py check
@@ -82,7 +84,7 @@ Windows 使用 `python`，WSL/Linux 使用 `python3` 与对应路径（如
 
 | Tool | 用途 |
 |---|---|
-| `search_knowledge` | 离线 BM25 RAG 检索文档/知识库/Skills/Rules |
+| `search_knowledge` | 离线 BM25 RAG 检索文档/知识库/Skills/Rules；配置启用可选嵌入后端时融合稀疏哈希余弦并返回 `embedding_score` |
 | `get_document` | 在允许范围内读取 Markdown/JSON/TXT，拒绝路径穿越 |
 | `list_modules` | 扫描 `modules/*`，返回 `SpatialAI::<name>` 与公开头文件 |
 | `get_project_status` | 返回 git 状态与 `.csiv/state.json` 摘要 |
@@ -90,8 +92,8 @@ Windows 使用 `python`，WSL/Linux 使用 `python3` 与对应路径（如
 | `git_status` | 只读 git 分支/HEAD/变更列表 |
 | `run_project_check` | 运行白名单检查：`agent-tests` 或 `ctest`（`build*` 目录） |
 | `get_value_ledger` | 读取 `docs/value-ledger.json`：接缝等级/判据/实测/缺口/下一步，可按 `seam` 过滤 |
-| `run_doc_audit` | 执行固定 S29 文档/清单/CI 审计脚本 `.csiv/s29/doc_audit.py` |
-| `check_rag_index` | 将 `agent/rag/index.json` 与实时离线 BM25 构建逐字段比较，只读返回 `passed/stats/mismatches` |
+| `run_doc_audit` | 执行固定 S30 文档/清单/CI 审计脚本 `.csiv/s30/doc_audit.py` |
+| `check_rag_index` | 将 `agent/rag/index.json` 与实时离线构建逐字段比较（含 `config.embedding` 配置），只读返回 `passed/stats/mismatches` |
 | `get_benchmark_summary` | 只读返回 `agent/benchmark-summary.json`（可选 `suite` 精确过滤；未知 suite `isError`），12 个工具之一 |
 
 Resources：`spatialai://knowledge/<file>`、`spatialai://knowledge/manifest.json`、
@@ -113,11 +115,11 @@ Prompts：`project-onboarding`、`gis-change-checklist`。
 
 - 语料：`agent/knowledge`、`agent/skills`、`agent/rules`、`docs` 与根级文档（见 `config.json`）。
 - 切块：Markdown 标题分节 + 段落切块（默认 1200 字符 / 120 overlap）。
-- 打分：BM25（k1=1.5, b=0.75）+ 标题加权 + 路径加权 + 短语命中加权。
+- 打分：默认 BM25（k1=1.5, b=0.75）+ 标题加权 + 路径加权 + 短语命中加权；可选嵌入后端启用时叠加 `weight * cosine * 10 * chunk.weight`，保留零依赖默认纯 BM25 行为。
 - 分词：ASCII 标识符保留完整词与下划线子词；中文 bigram；中英文混合。
-- 接口：CLI（`query` / `build` / `check` / `stats`）与 Python `KnowledgeIndex`；MCP 共用同一实现。
-- `check`：将已保存索引与实时构建逐字段比较（`version/config/stats/chunks`），一致退 0、陈旧退 1 并点名字段、缺失/损坏退 2。
-- 无网络请求、无外部向量库、无 API Key；生成式回答由 MCP 客户端侧模型完成。
+- 接口：CLI（`query` / `build` / `check` / `stats` / `embedding-info`）与 Python `KnowledgeIndex`；MCP 共用同一实现。
+- `check`：将已保存索引与实时构建逐字段比较（`version/config/stats/chunks`，版本 2 且含 `config.embedding`），一致退 0、陈旧退 1 并点名字段、缺失/损坏/非法配置退 2。
+- 无网络请求、无外部向量库、无 API Key；嵌入后端为可选插件，默认 `enabled=false/backend=none`，内置 `hashed_ngram` 是确定性词面特征哈希（非学习型语义模型）；生成式回答由 MCP 客户端侧模型完成。
 
 ### 4. Rules（`agent/rules/` + 根入口）
 
@@ -138,29 +140,38 @@ CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 
 - `build` 生成汇总；`check` 与实时证据逐字段比较：一致退 0 输出 `BENCHMARK SUMMARY CHECK OK suites=4 sources=4`，陈旧退 1 点名差异字段，缺失/损坏/非对象退 2。
 - MCP `get_benchmark_summary` 与 Resource `spatialai://benchmarks/summary.json` 提供只读访问；`agent-delivery` CI 作业执行 `python agent/benchmark_summary.py check`。
 
+### 7. RAG 嵌入后端插件（`agent/rag/embeddings/`，S30）
+
+- `config.json` 默认 `embedding.enabled=false`、`backend="none"`；插件注册表列出 `none` 与 `hashed_ngram`，插件名白名单 `^[a-z][a-z0-9_]*$`，未知 backend 抛 `unknown embedding backend: <name>`。
+- `hashed_ngram` 用 `hashlib.blake2b` 稳定哈希把 ASCII 字符 n-gram 与 CJK bigram/trigram 映射为稀疏 L2 归一化向量；零第三方依赖、离线、跨进程确定，属于词面子特征嵌入，不宣称学习型语义模型。
+- 启用后 `KnowledgeIndex.search()` 融合 `weight * cosine * 10 * chunk.weight`，纯嵌入候选需达到 `min_similarity`；默认关闭时 BM25 排序/分数不变，`embedding_score=0.0`。
+- `python agent/rag/rag.py embedding-info [--json]` 查看配置与插件；非法配置/未知后端点名字段并退 2；`rag.py check` 点名 `config.embedding.enabled/backend` 漂移。
+- `INDEX_VERSION=2` 记录索引配置嵌入口；RAG 测试 18 项覆盖注册表、确定性/归一化/相似度、拼写容错召回、默认零回归、weight/min_similarity、配置校验/CLI、配置漂移。
+
 ## 测试与验收
 
 ```bash
 python agent/tests/test_agent_delivery.py -v
 python agent/rag/tests/test_rag.py -v
 python agent/rag/rag.py check
+python agent/rag/rag.py embedding-info
 python agent/benchmark_summary.py check
 python agent/tests/test_benchmark_summary.py -v
-python .csiv/s29/doc_audit.py
+python .csiv/s30/doc_audit.py
 bash agent/tests/run_agent_delivery_tests.sh
 ```
 
-测试覆盖（交付测试 15 项、benchmark 测试 5 项、RAG 测试 11 项）：
+测试覆盖（交付测试 16 项、benchmark 测试 5 项、RAG 测试 18 项）：
 
 - MCP：`initialize`、`tools/list`（12 个工具）、`tools/call`（RAG/读文档/模块/状态/越权拒绝/
-  价值台账/文档审计/RAG 索引检查/benchmark 汇总过滤）、`resources/list`/`read`（含 rules/ledger/knowledge/agent/rag/benchmarks 资源）、`ping`、
+  价值台账/文档审计/RAG 索引检查/benchmark 汇总过滤）、`resources/list`/`read`（含 rules/ledger/knowledge/agent/rag/benchmarks 资源，`rag/config.json` 含默认关闭的 embedding 块）、`ping`、
   未知方法 `-32601`、未知资源/工具/提示词与非法 `params`/`arguments`/`uri` `-32602`。
-- RAG：语料统计、PostGIS/H3/OurAirports/CSIV 检索命中、索引保存加载往返、索引 `check` 一致/陈旧/缺失/损坏、路径边界。
+- RAG：语料统计、PostGIS/H3/OurAirports/CSIV 检索命中、索引保存加载往返、索引 `check` 一致/陈旧/缺失/损坏、路径边界、嵌入插件/混合召回/默认零回归/配置漂移。
 - 交付一致性：Skills front matter、Rules 数量与入口文件、知识库 manifest 完整性、
-  Agent manifest 路径存在性、RAG 索引与实时语料一致。
-- 负向门禁：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
-  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、MCP 非法参数与越权资源，校验器均须点名失败（不改动真实仓库资产）。
-- CI：独立 `agent-delivery` 作业执行 RAG build/check、benchmark check、交付 15 项 + benchmark 5 项 + RAG 11 项测试、S29 文档审计；`format` 作业只做 clang-format。
+  Agent manifest 路径存在性、RAG 索引与实时语料一致、`manifest.rag.embedding` 与默认 `embedding.enabled=false`。
+- 负向门禁（9 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
+  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、未知 embedding backend、embedding 配置漂移、MCP 非法参数与越权资源，校验器均须点名失败（不改动真实仓库资产）。
+- CI：独立 `agent-delivery` 作业执行 RAG build/check、`embedding-info`、benchmark check、交付 16 项 + benchmark 5 项 + RAG 18 项测试、S30 文档审计；`format` 作业只做 clang-format。
 
 ## 维护约定
 

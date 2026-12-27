@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.3.0"
+SERVER_VERSION = "1.4.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -64,7 +64,7 @@ MODULE_DESCRIPTIONS = {
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "search_knowledge",
-        "description": "Search the SpatialAI docs/knowledge base/skills/rules with offline BM25 RAG. Returns ranked chunks with path, heading, line range and snippet.",
+        "description": "Search the SpatialAI docs/knowledge base/skills/rules with offline BM25 RAG; when config.json enables an optional embedding backend (e.g. hashed_ngram) the index fuses BM25 with sparse feature-hash cosine. Returns ranked chunks with path, heading, line range, snippet and embedding_score.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -144,7 +144,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S29 documentation/manifest audit script (.csiv/s29/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S30 documentation/manifest audit script (.csiv/s30/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -626,7 +626,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s29" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s30" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

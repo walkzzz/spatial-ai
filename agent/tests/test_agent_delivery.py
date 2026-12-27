@@ -196,6 +196,27 @@ class TestAgentManifestAndKnowledge(unittest.TestCase):
         self.assertEqual(saved["repo_root"], ".")
         self.assertEqual(saved["stats"]["chunks"], result["stats"]["chunks"])
 
+    def test_rag_embedding_default_and_manifest(self):
+        config = _load_json(AGENT_DIR / "rag" / "config.json")
+        embedding = config.get("embedding")
+        self.assertIsInstance(embedding, dict)
+        self.assertIs(embedding.get("enabled"), False)
+        self.assertEqual(embedding.get("backend"), "none")
+        self.assertGreater(embedding.get("weight", 0), 0)
+        self.assertGreaterEqual(embedding.get("min_similarity", -1), 0)
+        manifest = _load_json(AGENT_DIR / "manifest.json")
+        self.assertEqual(manifest["task_id"], "S30-AGENT-RAG-EMBEDDING-PLUGIN")
+        self.assertEqual(manifest["version"], "1.4.0")
+        self.assertEqual(manifest["mcp"]["server_version"], "1.4.0")
+        rag = manifest.get("rag", {})
+        self.assertIn("embedding", rag)
+        self.assertEqual(rag["embedding"].get("default"), "none")
+        self.assertIn("hashed_ngram", rag["embedding"].get("backends", []))
+        index = build_index(REPO_ROOT)
+        hits = index.search("PostGIS geography persistent", 3)
+        self.assertTrue(hits)
+        self.assertTrue(all(h.embedding_score == 0.0 for h in hits))
+
     def test_negative_rag_index_stale_and_missing(self):
         live_payload = build_index(REPO_ROOT).to_payload()
         self.assertEqual([], compare_payloads(live_payload, build_index(REPO_ROOT).to_payload()))
@@ -479,7 +500,7 @@ class TestMcpServer(unittest.TestCase):
         audit_data = json.loads(audit["content"][0]["text"])
         self.assertTrue(audit_data["passed"], audit_data)
         self.assertEqual(audit_data["returncode"], 0)
-        self.assertIn("S29 DOC AUDIT OK", audit_data["output_tail"])
+        self.assertIn("S30 DOC AUDIT OK", audit_data["output_tail"])
 
         uris = {r["uri"] for r in responses[7]["result"]["resources"]}
         for uri in [
@@ -507,9 +528,9 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(responses[10]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_manifest = json.loads(responses[11]["result"]["contents"][0]["text"])
-        self.assertEqual(agent_manifest["task_id"], "S29-AGENT-BENCHMARK-SUMMARY")
-        self.assertEqual(agent_manifest["version"], "1.3.0")
-        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.3.0")
+        self.assertEqual(agent_manifest["task_id"], "S30-AGENT-RAG-EMBEDDING-PLUGIN")
+        self.assertEqual(agent_manifest["version"], "1.4.0")
+        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.4.0")
         self.assertEqual(responses[11]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_readme = responses[12]["result"]["contents"][0]["text"]
@@ -518,6 +539,9 @@ class TestMcpServer(unittest.TestCase):
 
         rag_config = json.loads(responses[13]["result"]["contents"][0]["text"])
         self.assertIn("bm25", rag_config)
+        self.assertIn("embedding", rag_config)
+        self.assertIs(rag_config["embedding"]["enabled"], False)
+        self.assertEqual(rag_config["embedding"]["backend"], "none")
         self.assertEqual(responses[13]["result"]["contents"][0]["mimeType"], "application/json")
 
         for rid in (14, 15, 16, 17, 19):
@@ -657,8 +681,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertGreater(rag_data["stats"]["chunks"], 0)
 
         manifest = json.loads(responses[3]["result"]["contents"][0]["text"])
-        self.assertEqual(manifest["task_id"], "S29-AGENT-BENCHMARK-SUMMARY")
-        self.assertEqual(manifest["version"], "1.3.0")
+        self.assertEqual(manifest["task_id"], "S30-AGENT-RAG-EMBEDDING-PLUGIN")
+        self.assertEqual(manifest["version"], "1.4.0")
         self.assertEqual(responses[3]["result"]["contents"][0]["mimeType"], "application/json")
 
         readme = responses[4]["result"]["contents"][0]
@@ -720,7 +744,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = responses[2]["result"]["tools"]
         self.assertEqual(len(tools), 12)
-        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.3.0")
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.4.0")
         names = {t["name"] for t in tools}
         self.assertIn("get_benchmark_summary", names)
 

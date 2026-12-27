@@ -1,5 +1,6 @@
 import copy
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,8 +17,10 @@ from rag import (  # noqa: E402
     check_saved_index,
     chunk_markdown,
     compare_payloads,
+    load_config,
     tokenize,
 )
+from embeddings import get_embedding_backend, list_embedding_backends  # noqa: E402
 
 
 class TestTokenizerAndChunking(unittest.TestCase):
@@ -141,6 +144,225 @@ class TestRagCorpus(unittest.TestCase):
             self.assertFalse(result["passed"])
             self.assertIn("expected JSON object", result["error"])
             self.assertIn("list-index.json", result["error"])
+
+
+class TestRagEmbeddingBackends(unittest.TestCase):
+    BASE_EMBEDDING = {
+        "enabled": True,
+        "backend": "hashed_ngram",
+        "weight": 0.5,
+        "min_similarity": 0.15,
+        "dimensions": 256,
+        "ngram_min": 3,
+        "ngram_max": 4,
+        "include_tokens": True,
+    }
+
+    @staticmethod
+    def _make_tiny_repo(root: Path) -> None:
+        docs = root / "docs"
+        docs.mkdir(parents=True, exist_ok=True)
+        (docs / "airports.md").write_text(
+            "# OurAirports dataset\n\nOurAirports airports.csv parser supports quoted fields and 86611 airports.\n",
+            encoding="utf-8",
+        )
+        (docs / "postgis.md").write_text(
+            "# PostGIS pool\n\nPostGIS connection pool reuses temporary tables safely.\n",
+            encoding="utf-8",
+        )
+
+    @staticmethod
+    def _write_config(path: Path, embedding: dict) -> Path:
+        config = {
+            "version": 1,
+            "sources": [{"root": "docs", "patterns": ["*.md"], "weight": 1.0}],
+            "chunk_chars": 800,
+            "chunk_overlap": 80,
+            "bm25": {"k1": 1.5, "b": 0.75},
+            "embedding": embedding,
+        }
+        path.write_text(json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8")
+        return path
+
+    @staticmethod
+    def _disabled_embedding() -> dict:
+        return {
+            "enabled": False,
+            "backend": "none",
+            "weight": 0.5,
+            "min_similarity": 0.15,
+            "dimensions": 256,
+            "ngram_min": 3,
+            "ngram_max": 4,
+            "include_tokens": True,
+        }
+
+    def test_embedding_registry_and_unknown_backend(self):
+        names = {b["name"] for b in list_embedding_backends()}
+        self.assertTrue({"none", "hashed_ngram"}.issubset(names), names)
+        self.assertTrue(all(b.get("builtin") for b in list_embedding_backends()))
+        with self.assertRaisesRegex(ValueError, "unknown embedding backend.*does_not_exist"):
+            get_embedding_backend("does_not_exist", {})
+        with self.assertRaisesRegex(ValueError, "invalid embedding backend"):
+            get_embedding_backend("../evil", {})
+
+    def test_hashed_ngram_deterministic_normalized_and_similar(self):
+        options = {"dimensions": 256, "ngram_min": 3, "ngram_max": 4, "include_tokens": True}
+        backend = get_embedding_backend("hashed_ngram", options)
+        v1 = backend.embed("PostGIS connection pool reuse")
+        v2 = backend.embed("PostGIS connection pool reuse")
+        v3 = backend.embed("OurAirports airports.csv parser")
+        self.assertEqual(v1, v2)
+        self.assertAlmostEqual(sum(v * v for v in v1.values()), 1.0, places=9)
+        self.assertAlmostEqual(backend.cosine(v1, v2), 1.0, places=9)
+        self.assertLess(backend.cosine(v1, v3), 0.4)
+        self.assertEqual(backend.cosine(v1, {}), 0.0)
+        info = backend.info()
+        self.assertEqual(info["name"], "hashed_ngram")
+        self.assertEqual(info["kind"], "feature-hash")
+        self.assertEqual(info["dimensions"], 256)
+
+    def test_hybrid_embedding_recalls_typo_query(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._make_tiny_repo(root)
+            off_cfg = self._write_config(root / "off.json", self._disabled_embedding())
+            on_embedding = dict(self.BASE_EMBEDDING, min_similarity=0.05)
+            on_cfg = self._write_config(root / "on.json", on_embedding)
+            off_index = build_index(root, off_cfg)
+            on_index = build_index(root, on_cfg)
+            self.assertEqual([], off_index.search("ourairport", 5))
+            hits = on_index.search("ourairport", 5)
+            self.assertTrue(hits, "hashed_ngram should recall typo query")
+            self.assertEqual(hits[0].path, "docs/airports.md")
+            self.assertGreater(hits[0].embedding_score, 0.05)
+            self.assertGreater(hits[0].score, 0.0)
+
+    def test_embedding_disabled_keeps_bm25_ranking(self):
+        full = build_index(REPO_ROOT)
+        legacy_config = copy.deepcopy(full.config)
+        legacy_config.pop("embedding", None)
+        legacy = KnowledgeIndex(copy.deepcopy(full.chunks), config=legacy_config, repo_root=REPO_ROOT)
+        for query in ["PostGIS 连接池 临时表 隔离 reused", "OurAirports airports.csv 86611", "H3 球面索引"]:
+            got = full.search(query, 5)
+            expected = legacy.search(query, 5)
+            self.assertEqual(
+                [(h.path, h.heading, h.score, h.embedding_score) for h in got],
+                [(h.path, h.heading, h.score, h.embedding_score) for h in expected],
+                query,
+            )
+            self.assertTrue(all(h.embedding_score == 0.0 for h in got))
+
+    def test_embedding_weight_and_min_similarity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._make_tiny_repo(root)
+            low_cfg = self._write_config(
+                root / "low.json",
+                dict(self.BASE_EMBEDDING, weight=0.2, min_similarity=0.05),
+            )
+            high_cfg = self._write_config(
+                root / "high.json",
+                dict(self.BASE_EMBEDDING, weight=1.0, min_similarity=0.05),
+            )
+            zero_cfg = self._write_config(
+                root / "zero.json",
+                dict(self.BASE_EMBEDDING, weight=0.0, min_similarity=0.05),
+            )
+            strict_cfg = self._write_config(
+                root / "strict.json",
+                dict(self.BASE_EMBEDDING, weight=0.5, min_similarity=0.999),
+            )
+            low = build_index(root, low_cfg).search("ourairport", 5)
+            high = build_index(root, high_cfg).search("ourairport", 5)
+            zero = build_index(root, zero_cfg).search("ourairport", 5)
+            strict = build_index(root, strict_cfg).search("ourairport", 5)
+            self.assertTrue(low and high)
+            self.assertGreater(high[0].score, low[0].score)
+            self.assertAlmostEqual(high[0].embedding_score, low[0].embedding_score, places=9)
+            self.assertEqual([], zero)
+            self.assertEqual([], strict)
+
+    def test_embedding_config_validation_and_cli_info(self):
+        def bad_config(mutation):
+            embedding = copy.deepcopy(self.BASE_EMBEDDING)
+            embedding.update(mutation)
+            return {"bm25": {"k1": 1.5, "b": 0.75}, "embedding": embedding}
+
+        cases = [
+            ({"backend": "missing_backend"}, "unknown embedding backend: missing_backend"),
+            ({"backend": "none"}, "embedding.backend"),
+            ({"dimensions": 0}, "embedding.dimensions"),
+            ({"weight": -1}, "embedding.weight"),
+            ({"min_similarity": 1.5}, "embedding.min_similarity"),
+            ({"ngram_min": 0}, "embedding.ngram_min"),
+            ({"ngram_min": 5, "ngram_max": 4}, "embedding.ngram_min"),
+            ({"include_tokens": "yes"}, "embedding.include_tokens"),
+        ]
+        for mutation, token in cases:
+            with self.subTest(mutation=mutation):
+                with self.assertRaises(ValueError) as ctx:
+                    KnowledgeIndex([], config=bad_config(mutation))
+                self.assertIn(token, str(ctx.exception))
+
+        proc = subprocess.run(
+            [sys.executable, str(RAG_DIR / "rag.py"), "embedding-info", "--json"],
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            timeout=60,
+            cwd=str(REPO_ROOT),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        info = json.loads(proc.stdout)
+        self.assertFalse(info["enabled"])
+        self.assertEqual(info["backend"], "none")
+        self.assertIn("hashed_ngram", {b["name"] for b in info["backends"]})
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._make_tiny_repo(root)
+            bad_cfg = self._write_config(
+                root / "bad.json", dict(self.BASE_EMBEDDING, backend="missing_backend")
+            )
+            proc = subprocess.run(
+                [sys.executable, str(RAG_DIR / "rag.py"), "--config", str(bad_cfg), "embedding-info", "--json"],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=60,
+                cwd=str(REPO_ROOT),
+            )
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertIn("RAG ERROR", proc.stdout)
+            self.assertIn("missing_backend", proc.stdout)
+
+    def test_embedding_config_drift_detected_by_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._make_tiny_repo(root)
+            off_cfg = self._write_config(root / "off.json", self._disabled_embedding())
+            on_cfg = self._write_config(root / "on.json", dict(self.BASE_EMBEDDING))
+            bad_cfg = self._write_config(
+                root / "bad.json", dict(self.BASE_EMBEDDING, backend="missing_backend")
+            )
+            index_path = root / "index.json"
+            build_index(root, off_cfg).save(index_path)
+
+            drifted = check_saved_index(index_path, repo_root=root, config_path=on_cfg)
+            self.assertFalse(drifted["passed"])
+            self.assertTrue(
+                any("config.embedding.backend" in d for d in drifted["mismatches"]),
+                drifted,
+            )
+            self.assertTrue(
+                any("config.embedding.enabled" in d for d in drifted["mismatches"]),
+                drifted,
+            )
+            invalid = check_saved_index(index_path, repo_root=root, config_path=bad_cfg)
+            self.assertFalse(invalid["passed"])
+            self.assertIn("invalid RAG config", invalid["error"])
+            self.assertIn("missing_backend", invalid["error"])
 
 
 if __name__ == "__main__":

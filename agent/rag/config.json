@@ -32,5 +32,15 @@
   "bm25": {
     "k1": 1.5,
     "b": 0.75
+  },
+  "embedding": {
+    "enabled": false,
+    "backend": "none",
+    "weight": 0.5,
+    "min_similarity": 0.15,
+    "dimensions": 256,
+    "ngram_min": 3,
+    "ngram_max": 4,
+    "include_tokens": true
   }
 }

@@ -22,9 +22,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+RAG_DIR = Path(__file__).resolve().parent
+if str(RAG_DIR) not in sys.path:
+    sys.path.insert(0, str(RAG_DIR))
+
+from embeddings import get_embedding_backend, list_embedding_backends  # noqa: E402
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = Path(__file__).resolve().parent / "config.json"
-INDEX_VERSION = 1
+INDEX_VERSION = 2
 
 ASCII_TOKEN_RE = re.compile(r"[a-z0-9_]+")
 CJK_RUN_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]+")
@@ -62,6 +68,7 @@ class SearchHit:
     score: float
     snippet: str
     weight: float
+    embedding_score: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -73,6 +80,7 @@ class SearchHit:
             "score": round(self.score, 6),
             "snippet": self.snippet,
             "weight": self.weight,
+            "embedding_score": round(self.embedding_score, 6),
         }
 
 
@@ -248,7 +256,63 @@ def chunk_markdown(
 
 
 def load_config(path: Path = DEFAULT_CONFIG) -> dict[str, Any]:
-    return json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"invalid RAG config: {path}: expected JSON object")
+    return data
+
+
+def _is_number(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def build_embedding_runtime(config: dict[str, Any] | None) -> dict[str, Any]:
+    """Validate embedding configuration and instantiate its backend plugin."""
+    config = config or {}
+    raw = config.get("embedding")
+    if raw is None:
+        raw = {"enabled": False, "backend": "none", "weight": 0.0, "min_similarity": 0.0}
+    if not isinstance(raw, dict):
+        raise ValueError("embedding must be a JSON object")
+    enabled = raw.get("enabled", False)
+    if not isinstance(enabled, bool):
+        raise ValueError("embedding.enabled must be a boolean")
+    backend_name = raw.get("backend", "none")
+    if not isinstance(backend_name, str) or not backend_name.strip():
+        raise ValueError("embedding.backend must be a non-empty string")
+    backend_name = backend_name.strip()
+    weight = raw.get("weight", 0.5)
+    if not _is_number(weight) or not (0.0 <= float(weight) <= 5.0):
+        raise ValueError("embedding.weight must be a number between 0 and 5")
+    min_similarity = raw.get("min_similarity", 0.15)
+    if not _is_number(min_similarity) or not (0.0 <= float(min_similarity) <= 1.0):
+        raise ValueError("embedding.min_similarity must be a number between 0 and 1")
+    if enabled and backend_name == "none":
+        raise ValueError("embedding.backend must not be none when embedding.enabled is true")
+    backend = get_embedding_backend(backend_name, raw)
+    active = bool(enabled) and backend_name != "none" and float(weight) > 0.0
+    return {
+        "enabled": bool(enabled),
+        "active": active,
+        "backend": backend_name,
+        "weight": float(weight),
+        "min_similarity": float(min_similarity),
+        "info": backend.info(),
+        "impl": backend,
+    }
+
+
+def embedding_info(config: dict[str, Any]) -> dict[str, Any]:
+    runtime = build_embedding_runtime(config)
+    return {
+        "enabled": runtime["enabled"],
+        "active": runtime["active"],
+        "backend": runtime["backend"],
+        "weight": runtime["weight"],
+        "min_similarity": runtime["min_similarity"],
+        "info": runtime["info"],
+        "backends": list_embedding_backends(),
+    }
 
 
 def discover_files(repo_root: Path, config: dict[str, Any]) -> list[tuple[Path, str, float]]:
@@ -280,6 +344,12 @@ class KnowledgeIndex:
         self.repo_root = Path(repo_root)
         self.config = config or {"bm25": {"k1": 1.5, "b": 0.75}}
         self.chunks: list[Chunk] = list(chunks)
+        self.embedding_runtime = build_embedding_runtime(self.config)
+        self.embedding_backend = (
+            self.embedding_runtime["impl"] if self.embedding_runtime["active"] else None
+        )
+        self.embedding_weight = float(self.embedding_runtime["weight"])
+        self.embedding_min_similarity = float(self.embedding_runtime["min_similarity"])
         self.chunk_tokens: list[list[str]] = []
         self.doc_sources: list[str] = sorted({c.path for c in self.chunks})
         self.df: dict[str, int] = {}
@@ -297,6 +367,12 @@ class KnowledgeIndex:
         bm25 = self.config.get("bm25", {})
         self.k1 = float(bm25.get("k1", 1.5))
         self.b = float(bm25.get("b", 0.75))
+        self.chunk_vectors: list[dict[int, float]] = []
+        if self.embedding_backend is not None:
+            self.chunk_vectors = [
+                self.embedding_backend.embed(c.title + "\n" + c.heading + "\n" + c.text)
+                for c in self.chunks
+            ]
 
     def stats(self) -> dict[str, Any]:
         return {
@@ -314,7 +390,9 @@ class KnowledgeIndex:
             return []
         top_k = max(1, min(int(top_k), 20))
         q_tokens = tokenize(query)
-        if not q_tokens:
+        embed_active = self.embedding_backend is not None
+        q_vec = self.embedding_backend.embed(query) if embed_active else {}
+        if not q_tokens and not (embed_active and q_vec):
             return []
         q_counts: dict[str, int] = {}
         for t in q_tokens:
@@ -325,11 +403,10 @@ class KnowledgeIndex:
 
         scored: list[tuple[float, int, SearchHit]] = []
         for idx, (chunk, tokens) in enumerate(zip(self.chunks, self.chunk_tokens)):
-            if not tokens:
-                continue
             tf: dict[str, int] = {}
-            for t in tokens:
-                tf[t] = tf.get(t, 0) + 1
+            if q_tokens and tokens:
+                for t in tokens:
+                    tf[t] = tf.get(t, 0) + 1
             dl = len(tokens)
             score = 0.0
             matched = 0
@@ -342,18 +419,29 @@ class KnowledgeIndex:
                 idf = math.log(1.0 + (n_docs - df + 0.5) / (df + 0.5))
                 denom = f + self.k1 * (1.0 - self.b + self.b * dl / max(self.avgdl, 1e-9))
                 score += idf * (f * (self.k1 + 1.0) / denom) * (1.0 + 0.15 * (qf - 1))
-            if matched == 0:
+            if matched > 0:
+                # phrase bonuses make exact API / concept queries rank higher
+                haystack = normalize_text(chunk.heading + "\n" + chunk.text)
+                hay_compact = re.sub(r"\s+", "", haystack)
+                if q_compact and q_compact in hay_compact:
+                    score += 2.2
+                elif q_norm in haystack:
+                    score += 1.6
+                if not any(term in normalize_text(chunk.heading) for term in q_counts):
+                    score *= 0.94
+                score *= chunk.weight
+
+            embedding_score = 0.0
+            if embed_active:
+                if q_vec and idx < len(self.chunk_vectors):
+                    embedding_score = self.embedding_backend.cosine(q_vec, self.chunk_vectors[idx])
+                if matched == 0 and embedding_score < self.embedding_min_similarity:
+                    continue
+                score += self.embedding_weight * embedding_score * 10.0 * chunk.weight
+                if score <= 0.0:
+                    continue
+            elif matched == 0:
                 continue
-            # phrase bonuses make exact API / concept queries rank higher
-            haystack = normalize_text(chunk.heading + "\n" + chunk.text)
-            hay_compact = re.sub(r"\s+", "", haystack)
-            if q_compact and q_compact in hay_compact:
-                score += 2.2
-            elif q_norm in haystack:
-                score += 1.6
-            if not any(term in normalize_text(chunk.heading) for term in q_counts):
-                score *= 0.94
-            score *= chunk.weight
             hit = SearchHit(
                 path=chunk.path,
                 title=chunk.title,
@@ -363,6 +451,7 @@ class KnowledgeIndex:
                 score=score,
                 snippet=make_snippet(chunk.text, q_tokens),
                 weight=chunk.weight,
+                embedding_score=embedding_score if embed_active else 0.0,
             )
             scored.append((score, idx, hit))
         scored.sort(key=lambda item: (-item[0], item[1]))
@@ -541,7 +630,11 @@ def check_saved_index(
     if not isinstance(saved, dict):
         result["error"] = f"invalid RAG index JSON: {display}: expected JSON object"
         return result
-    live_payload = build_index(repo_root, config_path).to_payload()
+    try:
+        live_payload = build_index(repo_root, config_path).to_payload()
+    except (ValueError, OSError) as exc:
+        result["error"] = f"invalid RAG config: {exc}"
+        return result
     diffs = compare_payloads(live_payload, saved, max_diffs=max_diffs)
     result["stats"] = live_payload["stats"]
     result["mismatches"] = diffs
@@ -580,7 +673,18 @@ def main(argv: list[str] | None = None) -> int:
     c = sub.add_parser("check", help="check saved index.json against a live build")
     c.add_argument("--index", type=Path, default=Path(__file__).resolve().parent / "index.json")
 
+    e = sub.add_parser("embedding-info", help="show configured embedding backend and plugins")
+    e.add_argument("--json", action="store_true")
+
     args = parser.parse_args(argv)
+    try:
+        return _execute(args)
+    except (ValueError, OSError) as exc:
+        print(f"RAG ERROR: {exc}")
+        return 2
+
+
+def _execute(args: argparse.Namespace) -> int:
     if args.command == "query":
         index = (
             KnowledgeIndex.load(args.index, repo_root=args.repo_root)
@@ -633,6 +737,19 @@ def main(argv: list[str] | None = None) -> int:
         for diff in result["mismatches"]:
             print(f" - {diff}")
         return 1
+    if args.command == "embedding-info":
+        info = embedding_info(load_config(args.config))
+        if args.json:
+            print(json.dumps(info, ensure_ascii=False, indent=2))
+        else:
+            plugin = info["info"]
+            print(
+                f"embedding enabled={str(info['enabled']).lower()} active={str(info['active']).lower()} "
+                f"backend={info['backend']} weight={info['weight']} "
+                f"min_similarity={info['min_similarity']} kind={plugin.get('kind', 'unknown')}"
+            )
+            print("available=" + ",".join(b["name"] for b in info["backends"]))
+        return 0
     return 2
 
 

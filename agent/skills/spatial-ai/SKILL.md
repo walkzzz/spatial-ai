@@ -48,8 +48,9 @@ description: SpatialAI C++17 空间智能框架的项目工作流 Skill。用于
    python agent/tests/test_agent_delivery.py
    python agent/rag/rag.py build
    python agent/rag/rag.py check
+   python agent/rag/rag.py embedding-info
    python agent/benchmark_summary.py check
-   python .csiv/s29/doc_audit.py
+   python .csiv/s30/doc_audit.py
    ```
 
 ## 架构分层速记
@@ -69,14 +70,14 @@ description: SpatialAI C++17 空间智能框架的项目工作流 Skill。用于
 
 ## MCP 工具映射
 
-- `search_knowledge`：检索 `agent/knowledge`、`agent/skills`、`agent/rules`、`docs/` 与根文档。
+- `search_knowledge`：检索 `agent/knowledge`、`agent/skills`、`agent/rules`、`docs/` 与根文档；默认 BM25，可选嵌入后端开启时融合稀疏哈希余弦并返回 `embedding_score`。
 - `get_document`：读取允许范围内的文档（禁止路径穿越）。
 - `list_modules` / `get_project_status`：获取模块与当前 Sprint 状态事实。
 - `list_skills` / `get_skill`：发现并读取项目 Skills。
 - `git_status`：只读查看工作区状态。
 - `run_project_check`：运行白名单检查（`agent-tests` 或指定 `build*` 目录的 `ctest`）。
 - `get_value_ledger`：读取价值台账接缝等级/判据/实测/缺口/下一步，可按 `seam` 过滤。
-- `run_doc_audit`：执行固定 S29 文档/清单/CI 审计脚本并返回退出码与输出尾部。
+- `run_doc_audit`：执行固定 S30 文档/清单/CI 审计脚本并返回退出码与输出尾部。
 - `check_rag_index`：只读比对 `agent/rag/index.json` 与实时构建，返回 `passed/stats/mismatches`。
 - `get_benchmark_summary`：只读读取 `agent/benchmark-summary.json`（可按 `suite` 精确过滤，未知 suite `isError`）。
 

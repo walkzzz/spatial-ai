@@ -55,8 +55,8 @@ description: SpatialAI 的受控工程收口与发布 Skill。用于按 CSIV 流
 - 设计过程台账只改 `.csiv/设计过程.jsonl`（单一持有），渲染用
   `设计过程.py <root> --render --out .csiv/设计过程.md`，不要手改 md 作为事实源。
 - CI 当前 12 个作业定义（`build-and-test` matrix 展开为 13 个运行作业），其中
-  `agent-delivery` 独立执行 RAG build/check、`benchmark_summary.py check`、交付 15 项/benchmark 5 项/RAG 11 项测试与 S29 文档审计（含 `get_benchmark_summary` 工具），`format`
+  `agent-delivery` 独立执行 RAG build/check、`embedding-info`、`benchmark_summary.py check`、交付 16 项/benchmark 5 项/RAG 18 项测试与 S30 文档审计（含 `hashed_ngram` 可选嵌入混合检索与 `get_benchmark_summary` 工具），`format`
   只做 clang-format；改动 GitHub workflow 后核对作业数与断言行，避免破坏
   `ourairports-benchmark.txt` artifact 的上传/提取。
 - 若不涉及 Git/CI，至少在交付前运行：`python agent/tests/test_agent_delivery.py`、
-  `python agent/rag/rag.py build`、`python agent/rag/rag.py check`、`python agent/benchmark_summary.py check` 与相关 C++ 测试。
+  `python agent/rag/rag.py build`、`python agent/rag/rag.py check`、`python agent/rag/rag.py embedding-info`、`python agent/benchmark_summary.py check` 与相关 C++ 测试。

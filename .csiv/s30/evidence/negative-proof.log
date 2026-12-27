@@ -1,0 +1,23 @@
+[PASS] missing_skill_frontmatter
+  error: missing frontmatter: /tmp/tmpnj9i9rar/m1/agent/skills/spatial-ai/SKILL.md
+[PASS] rules_missing_R12
+  error: rules ids mismatch: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11']; missing=['R12']
+  error: manifest rules ids mismatch
+[PASS] knowledge_manifest_missing_file
+  error: knowledge manifest mismatch: ['01-project-overview.md', '02-architecture-and-modules.md', '03-build-test-and-ci.md', '04-gis-postgis-and-datasets.md', '05-csiv-workflow-and-gates.md', '06-agent-tooling-and-mcp.md', '99-missing.md'] vs ['01-project-overview.md', '02-architecture-and-modules.md', '03-build-test-and-ci.md', '04-gis-postgis-and-datasets.md', '05-csiv-workflow-and-gates.md', '06-agent-tooling-and-mcp.md']
+  error: knowledge manifest references missing file: 99-missing.md
+[PASS] manifest_missing_entrypoint
+  error: missing entrypoint readme: agent/DOES_NOT_EXIST.md
+[PASS] rag_index_stale_chunk_text
+  error: chunks[0].text: '本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见\n`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），\n交付包入口见 `agent/READ... != '本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见\n`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），\n交付包入口见 `agent/READ...
+[PASS] benchmark_summary_stale_records
+  error: suites[0].dataset.records: 135233 != 1
+[PASS] benchmark_summary_missing_path
+  error: benchmark summary not found: /tmp/tmpnj9i9rar/missing-summary.json
+[PASS] embedding_unknown_backend
+  error: unknown embedding backend: does_not_exist
+  error: invalid RAG config: unknown embedding backend: does_not_exist
+[PASS] rag_embedding_config_drift
+  error: config.embedding.backend: 'none' != 'hashed_ngram'
+  error: config.embedding.enabled: False != True
+NEGATIVE_PROOF_OVERALL=0

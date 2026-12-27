@@ -1,0 +1,6 @@
+{
+  "sprint": "S30-AGENT-RAG-EMBEDDING-PLUGIN",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s30/evidence/rag-tests-wsl.log 18/18; agent-delivery-wsl.log 16/16; benchmark-tests-wsl.log 5/5; negative-proof.log 9/9 NEGATIVE_PROOF_OVERALL=0; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s); verify.log VERIFY_S30_OVERALL=0; Windows 侧同命令 18/18、16/16、5/5 OK",
+  "notes": "S30 为离线 RAG 增加可选嵌入后端插件与确定性 hashed_ngram 混合检索，默认关闭保持纯 BM25；未引入第三方依赖/网络/模型；Agent 工具调用量、检索命中率、diff coverage、escape rate、feedback minutes、flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}
