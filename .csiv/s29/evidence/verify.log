@@ -1,0 +1,86 @@
+== py_compile ==
+== benchmark summary build/check ==
+benchmark summary written: agent/benchmark-summary.json suites=4 sources=4
+BENCHMARK SUMMARY CHECK OK suites=4 sources=4
+== rag build ==
+index written: /mnt/d/forWorkbuddy/spatial-ai/agent/rag/index.json sources=52 chunks=1071 vocabulary=20577
+== rag check ==
+RAG INDEX CHECK OK index=agent/rag/index.json sources=52 chunks=1071 vocabulary=20577
+== rag stats ==
+sources=52 chunks=1071 vocabulary=20577 avg_tokens=216.459
+== benchmark summary tests (WSL) ==
+test_build_extracts_expected_suites_and_values (__main__.TestBenchmarkSummary.test_build_extracts_expected_suites_and_values) ... ok
+test_check_detects_stale_field_and_missing_corrupt (__main__.TestBenchmarkSummary.test_check_detects_stale_field_and_missing_corrupt) ... ok
+test_check_saved_summary_is_current (__main__.TestBenchmarkSummary.test_check_saved_summary_is_current) ... ok
+test_cli_build_and_check_roundtrip (__main__.TestBenchmarkSummary.test_cli_build_and_check_roundtrip) ... ok
+test_sources_are_committed_and_sha256_stable (__main__.TestBenchmarkSummary.test_sources_are_committed_and_sha256_stable) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.939s
+
+OK
+== negative proof (7 classes) ==
+[PASS] missing_skill_frontmatter
+  error: missing frontmatter: /tmp/tmpl508849t/m1/agent/skills/spatial-ai/SKILL.md
+[PASS] rules_missing_R12
+  error: rules ids mismatch: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11']; missing=['R12']
+  error: manifest rules ids mismatch
+[PASS] knowledge_manifest_missing_file
+  error: knowledge manifest mismatch: ['01-project-overview.md', '02-architecture-and-modules.md', '03-build-test-and-ci.md', '04-gis-postgis-and-datasets.md', '05-csiv-workflow-and-gates.md', '06-agent-tooling-and-mcp.md', '99-missing.md'] vs ['01-project-overview.md', '02-architecture-and-modules.md', '03-build-test-and-ci.md', '04-gis-postgis-and-datasets.md', '05-csiv-workflow-and-gates.md', '06-agent-tooling-and-mcp.md']
+  error: knowledge manifest references missing file: 99-missing.md
+[PASS] manifest_missing_entrypoint
+  error: missing entrypoint readme: agent/DOES_NOT_EXIST.md
+[PASS] rag_index_stale_chunk_text
+  error: chunks[0].text: '本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见\n`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），\n交付包入口见 `agent/READ... != '本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见\n`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），\n交付包入口见 `agent/READ...
+[PASS] benchmark_summary_stale_records
+  error: suites[0].dataset.records: 135233 != 1
+[PASS] benchmark_summary_missing_path
+  error: benchmark summary not found: /tmp/tmpl508849t/missing-summary.json
+NEGATIVE_PROOF_OVERALL=0
+== agent delivery tests (WSL) ==
+test_knowledge_manifest_matches_files (__main__.TestAgentManifestAndKnowledge.test_knowledge_manifest_matches_files) ... ok
+test_manifest_entrypoints_exist (__main__.TestAgentManifestAndKnowledge.test_manifest_entrypoints_exist) ... ok
+test_negative_knowledge_manifest_missing_file (__main__.TestAgentManifestAndKnowledge.test_negative_knowledge_manifest_missing_file) ... ok
+test_negative_manifest_missing_entrypoint (__main__.TestAgentManifestAndKnowledge.test_negative_manifest_missing_entrypoint) ... ok
+test_negative_missing_skill_frontmatter (__main__.TestAgentManifestAndKnowledge.test_negative_missing_skill_frontmatter) ... ok
+test_negative_rag_index_stale_and_missing (__main__.TestAgentManifestAndKnowledge.test_negative_rag_index_stale_and_missing) ... ok
+test_negative_rules_missing_rule_id (__main__.TestAgentManifestAndKnowledge.test_negative_rules_missing_rule_id) ... ok
+test_rag_index_is_current (__main__.TestAgentManifestAndKnowledge.test_rag_index_is_current) ... ok
+test_rules_catalog_and_entrypoints (__main__.TestAgentManifestAndKnowledge.test_rules_catalog_and_entrypoints) ... ok
+test_skills_frontmatter_and_names (__main__.TestAgentManifestAndKnowledge.test_skills_frontmatter_and_names) ... ok
+test_mcp_agent_rag_resources_and_rag_check (__main__.TestMcpServer.test_mcp_agent_rag_resources_and_rag_check) ... ok
+test_mcp_benchmark_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_benchmark_summary_tool_and_resource) ... ok
+test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources) ... ok
+test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... ok
+test_negative_mcp_invalid_params_and_prompts (__main__.TestMcpServer.test_negative_mcp_invalid_params_and_prompts) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 7.986s
+
+OK
+== rag tests (WSL) ==
+test_build_save_load_roundtrip (__main__.TestRagCorpus.test_build_save_load_roundtrip) ... ok
+test_corpus_stats (__main__.TestRagCorpus.test_corpus_stats) ... ok
+test_csiv_process_query (__main__.TestRagCorpus.test_csiv_process_query) ... ok
+test_h3_spherical_index_query (__main__.TestRagCorpus.test_h3_spherical_index_query) ... ok
+test_ourairports_query (__main__.TestRagCorpus.test_ourairports_query) ... ok
+test_postgis_connection_pool_query (__main__.TestRagCorpus.test_postgis_connection_pool_query) ... ok
+test_rag_index_check_missing_and_corrupt (__main__.TestRagCorpus.test_rag_index_check_missing_and_corrupt) ... ok
+test_rag_index_check_roundtrip_and_stale_detection (__main__.TestRagCorpus.test_rag_index_check_roundtrip_and_stale_detection) ... ok
+test_search_empty_query_returns_empty (__main__.TestRagCorpus.test_search_empty_query_returns_empty) ... ok
+test_chunk_markdown_splits_heading_and_respects_max_chars (__main__.TestTokenizerAndChunking.test_chunk_markdown_splits_heading_and_respects_max_chars) ... ok
+test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams (__main__.TestTokenizerAndChunking.test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.028s
+
+OK
+== doc audit ==
+S29 DOC AUDIT OK checks=223 jobs=12 runtime_jobs=13
+== C++ baseline ctest ==
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.11 sec
+159 test(s), 0 failure(s)
+VERIFY_S29_OVERALL=0

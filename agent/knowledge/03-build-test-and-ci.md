@@ -72,11 +72,12 @@ Ceres/GTSAM/H3/R*-tree 可选后端、PostGIS 真库（PostgreSQL 16 + PostGIS 3
 
 - `SPATIALAI_WARNINGS_AS_ERRORS=ON`；
 - 测试全部通过（JUnit 报告）；
-- `agent-delivery` 独立作业：RAG `build`/`check`、交付测试 14 项、RAG 测试 11 项、`S28 DOC AUDIT OK`；
+- `agent-delivery` 独立作业：RAG `build`/`check`、`benchmark_summary.py check`（S29）、交付测试 15 项、benchmark 测试 5 项、RAG 测试 11 项、`S29 DOC AUDIT OK`；
 - `format` 作业只执行 clang-format（Agent 检查已迁出，便于区分失败归因）；
 - OurAirports 公开基准在两个后端作业中运行并上传 `ourairports-benchmark.txt`；
 - 可选后端作业允许发现失败但显式后端测试与基准判据必须通过；
-- macOS 验证独立在工作流 `macos.yml`（手动 + 周调度），避免托管 runner 排队取消。
+- `get_benchmark_summary` 与 `spatialai://benchmarks/summary.json` 提供只读基准汇总入口。
+macOS 验证独立在工作流 `macos.yml`（手动 + 周调度），避免托管 runner 排队取消。
 
 ## 基准构建
 

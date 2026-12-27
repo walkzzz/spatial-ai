@@ -447,10 +447,11 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(len(responses), 19, proc.stdout)
 
         tools = {t["name"] for t in responses[2]["result"]["tools"]}
-        self.assertEqual(len(tools), 11)
+        self.assertEqual(len(tools), 12)
         self.assertIn("get_value_ledger", tools)
         self.assertIn("run_doc_audit", tools)
         self.assertIn("check_rag_index", tools)
+        self.assertIn("get_benchmark_summary", tools)
 
         ledger_all = responses[3]["result"]
         self.assertFalse(ledger_all["isError"])
@@ -478,7 +479,7 @@ class TestMcpServer(unittest.TestCase):
         audit_data = json.loads(audit["content"][0]["text"])
         self.assertTrue(audit_data["passed"], audit_data)
         self.assertEqual(audit_data["returncode"], 0)
-        self.assertIn("S28 DOC AUDIT OK", audit_data["output_tail"])
+        self.assertIn("S29 DOC AUDIT OK", audit_data["output_tail"])
 
         uris = {r["uri"] for r in responses[7]["result"]["resources"]}
         for uri in [
@@ -489,6 +490,7 @@ class TestMcpServer(unittest.TestCase):
             "spatialai://agent/manifest.json",
             "spatialai://agent/README.md",
             "spatialai://rag/config.json",
+            "spatialai://benchmarks/summary.json",
         ]:
             self.assertIn(uri, uris)
 
@@ -505,9 +507,9 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(responses[10]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_manifest = json.loads(responses[11]["result"]["contents"][0]["text"])
-        self.assertEqual(agent_manifest["task_id"], "S28-AGENT-CI-AND-RAG-HARDENING")
-        self.assertEqual(agent_manifest["version"], "1.2.0")
-        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.2.0")
+        self.assertEqual(agent_manifest["task_id"], "S29-AGENT-BENCHMARK-SUMMARY")
+        self.assertEqual(agent_manifest["version"], "1.3.0")
+        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.3.0")
         self.assertEqual(responses[11]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_readme = responses[12]["result"]["contents"][0]["text"]
@@ -655,8 +657,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertGreater(rag_data["stats"]["chunks"], 0)
 
         manifest = json.loads(responses[3]["result"]["contents"][0]["text"])
-        self.assertEqual(manifest["task_id"], "S28-AGENT-CI-AND-RAG-HARDENING")
-        self.assertEqual(manifest["version"], "1.2.0")
+        self.assertEqual(manifest["task_id"], "S29-AGENT-BENCHMARK-SUMMARY")
+        self.assertEqual(manifest["version"], "1.3.0")
         self.assertEqual(responses[3]["result"]["contents"][0]["mimeType"], "application/json")
 
         readme = responses[4]["result"]["contents"][0]
@@ -672,6 +674,80 @@ class TestMcpServer(unittest.TestCase):
         prompt_text = responses[7]["result"]["messages"][0]["content"]["text"]
         self.assertIn("SpatialAI", prompt_text)
 
+    def test_mcp_benchmark_summary_tool_and_resource(self):
+        server = AGENT_DIR / "mcp" / "server.py"
+        messages = [
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}},
+            },
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "get_benchmark_summary", "arguments": {}}},
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {"name": "get_benchmark_summary", "arguments": {"suite": "ourairports-rstar-bulk-s25"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 5,
+                "method": "tools/call",
+                "params": {"name": "get_benchmark_summary", "arguments": {"suite": "no-such-suite"}},
+            },
+            {"jsonrpc": "2.0", "id": 6, "method": "resources/list"},
+            {"jsonrpc": "2.0", "id": 7, "method": "resources/read", "params": {"uri": "spatialai://benchmarks/summary.json"}},
+        ]
+        payload = "\n".join(json.dumps(m, ensure_ascii=False) for m in messages) + "\n"
+        proc = subprocess.run(
+            [sys.executable, str(server)],
+            input=payload,
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            timeout=90,
+            cwd=str(REPO_ROOT),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        responses = {}
+        for line in proc.stdout.splitlines():
+            if line.strip():
+                obj = json.loads(line)
+                responses[obj.get("id")] = obj
+        self.assertEqual(len(responses), 7, proc.stdout)
+
+        tools = responses[2]["result"]["tools"]
+        self.assertEqual(len(tools), 12)
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.3.0")
+        names = {t["name"] for t in tools}
+        self.assertIn("get_benchmark_summary", names)
+
+        full = responses[3]["result"]
+        self.assertFalse(full["isError"], full)
+        full_data = json.loads(full["content"][0]["text"])
+        self.assertEqual(len(full_data["suites"]), 4)
+        self.assertTrue(full_data["summary_path"].endswith("agent/benchmark-summary.json"))
+
+        filtered = responses[4]["result"]
+        self.assertFalse(filtered["isError"], filtered)
+        filtered_data = json.loads(filtered["content"][0]["text"])
+        self.assertEqual([s["suite"] for s in filtered_data["suites"]], ["ourairports-rstar-bulk-s25"])
+
+        unknown = responses[5]["result"]
+        self.assertTrue(unknown["isError"], unknown)
+        self.assertIn("suite not found", unknown["content"][0]["text"])
+
+        resource_uris = {r["uri"] for r in responses[6]["result"]["resources"]}
+        self.assertIn("spatialai://benchmarks/summary.json", resource_uris)
+        self.assertEqual(len(responses[6]["result"]["resources"]), 17)
+
+        resource = responses[7]["result"]["contents"][0]
+        self.assertEqual(resource["mimeType"], "application/json")
+        resource_data = json.loads(resource["text"])
+        self.assertEqual(len(resource_data["suites"]), 4)
+
     def _tools(self):
         return [
             "search_knowledge",
@@ -685,6 +761,7 @@ class TestMcpServer(unittest.TestCase):
             "get_value_ledger",
             "run_doc_audit",
             "check_rag_index",
+            "get_benchmark_summary",
         ]
 
 

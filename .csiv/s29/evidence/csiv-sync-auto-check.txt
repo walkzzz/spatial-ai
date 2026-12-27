@@ -1,0 +1,5 @@
+S29 预检 CSIV 同步状态记录（2026-12-27）：
+1) 主 Skill 目录执行 `python scripts/sync_publish.py --mode auto --project-root D:\forWorkbuddy\spatial-ai`，rc=1，单行 JSON status=same-version-different-content，local=remote=1.50.1，content_matches_receipt=false，doctor=pass。
+2) 同一目录执行 `python scripts/sync_publish.py --mode check --project-root D:\forWorkbuddy\spatial-ai`，rc=0，status=up-to-date（local=remote=1.50.1）。
+3) WSL 项目副本执行 `doctor.sh /mnt/d/forWorkbuddy/spatial-ai`，rc=0，DOCTOR PASS。
+处置：按 SKILL.md §0.1 对 same-version-different-content 的纪律不重发同号、不改动/发布共享 Skill 目录；以 `--mode check` + doctor 作为本轮环境门禁证据，并在复盘记录。未修改主 Skill 目录任何文件，未执行发布。

@@ -1,0 +1,13 @@
+...........F...
+======================================================================
+FAIL: test_mcp_benchmark_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_benchmark_summary_tool_and_resource)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/d/forWorkbuddy/spatial-ai/agent/tests/test_agent_delivery.py", line 720, in test_mcp_benchmark_summary_tool_and_resource
+    self.assertEqual(len(tools), 12)
+AssertionError: 11 != 12
+
+----------------------------------------------------------------------
+Ran 15 tests in 7.487s
+
+FAILED (failures=1)

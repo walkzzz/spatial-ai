@@ -1,0 +1,4 @@
+S29 过程问题证据：
+1) `.csiv/s29/doc_audit.py` 的 server.py token 列表原写为 `"suite not found", "check_benchmark" if False else "benchmark summary not found"`，虽运行等价但含死分支、可读性差。
+2) 清理为 `"suite not found", "benchmark summary not found"` 后重跑 `python3 .csiv/s29/doc_audit.py`，输出 `S29 DOC AUDIT OK checks=223 jobs=12 runtime_jobs=13`，rc=0（证据 `.csiv/s29/evidence/doc-audit.log`）。
+3) 同步修正 `docs/s29-agent-benchmark-summary-report.md` 的 `checks=<N>` 占位为 `checks=223`；重建 RAG 索引后 `RAG INDEX CHECK OK index=agent/rag/index.json sources=52 chunks=1071 vocabulary=20577`（证据 `.csiv/s29/evidence/rag-build.log`、`rag-check.log`、`rag-stats.log`）。

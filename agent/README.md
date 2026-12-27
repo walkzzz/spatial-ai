@@ -12,6 +12,8 @@ AGENTS.md                        # 根级 Agent 指令入口
 agent/
 ├── README.md                    # 本文件
 ├── manifest.json                # 机器可读交付清单
+├── benchmark_summary.py         # 公开基准证据汇总/核对 CLI（S29）
+├── benchmark-summary.json       # 机器可读权威基准汇总（S29）
 ├── mcp/
 │   └── server.py                # stdio MCP 服务（JSON-RPC 2.0）
 ├── skills/
@@ -30,7 +32,8 @@ agent/
 │   ├── manifest.json            # 知识库清单
 │   └── 01..06-*.md              # 六篇结构化知识
 └── tests/
-    ├── test_agent_delivery.py   # RAG + MCP + Skills/Rules/KB 自检
+    ├── test_agent_delivery.py   # RAG + MCP + Skills/Rules/KB 自检（15 项）
+    ├── test_benchmark_summary.py # 基准汇总提取/新鲜度/CLI 自检（5 项）
     └── run_agent_delivery_tests.sh
 ```
 
@@ -47,7 +50,10 @@ python agent/rag/rag.py query "OurAirports airports.csv" --top-k 3 --json
 python agent/rag/rag.py build
 python agent/rag/rag.py check
 
-# 3. 启动 MCP stdio 服务（供 MCP 客户端连接）
+# 3. 基准汇总检查（S29）
+python agent/benchmark_summary.py check
+
+# 4. 启动 MCP stdio 服务（供 MCP 客户端连接）
 python agent/mcp/server.py
 ```
 
@@ -84,13 +90,14 @@ Windows 使用 `python`，WSL/Linux 使用 `python3` 与对应路径（如
 | `git_status` | 只读 git 分支/HEAD/变更列表 |
 | `run_project_check` | 运行白名单检查：`agent-tests` 或 `ctest`（`build*` 目录） |
 | `get_value_ledger` | 读取 `docs/value-ledger.json`：接缝等级/判据/实测/缺口/下一步，可按 `seam` 过滤 |
-| `run_doc_audit` | 执行固定 S28 文档/清单/CI 审计脚本 `.csiv/s28/doc_audit.py` |
+| `run_doc_audit` | 执行固定 S29 文档/清单/CI 审计脚本 `.csiv/s29/doc_audit.py` |
 | `check_rag_index` | 将 `agent/rag/index.json` 与实时离线 BM25 构建逐字段比较，只读返回 `passed/stats/mismatches` |
+| `get_benchmark_summary` | 只读返回 `agent/benchmark-summary.json`（可选 `suite` 精确过滤；未知 suite `isError`），12 个工具之一 |
 
 Resources：`spatialai://knowledge/<file>`、`spatialai://knowledge/manifest.json`、
 `spatialai://skill/<name>`、`spatialai://rules/README.md`、`spatialai://rules/rules.json`、
 `spatialai://ledger/value-ledger.json`、`spatialai://agent/manifest.json`、
-`spatialai://agent/README.md`、`spatialai://rag/config.json`；
+`spatialai://agent/README.md`、`spatialai://rag/config.json`、`spatialai://benchmarks/summary.json`；
 Prompts：`project-onboarding`、`gis-change-checklist`。
 
 ### 2. Skills（`agent/skills/`）
@@ -125,27 +132,35 @@ Prompts：`project-onboarding`、`gis-change-checklist`。
 CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 默认索引这些文档，
 也可通过 MCP Resources 直接读取。
 
+### 6. 基准汇总（`agent/benchmark_summary.py` / `agent/benchmark-summary.json`，S29）
+
+- 仅从既有 S14/S15/S25 公开基准证据日志提取 4 个 suite（GeoNames H3、GeoNames flat/R*Tree、OurAirports R*Tree/Bulk、OurAirports PostGIS），记录来源路径与 SHA-256。
+- `build` 生成汇总；`check` 与实时证据逐字段比较：一致退 0 输出 `BENCHMARK SUMMARY CHECK OK suites=4 sources=4`，陈旧退 1 点名差异字段，缺失/损坏/非对象退 2。
+- MCP `get_benchmark_summary` 与 Resource `spatialai://benchmarks/summary.json` 提供只读访问；`agent-delivery` CI 作业执行 `python agent/benchmark_summary.py check`。
+
 ## 测试与验收
 
 ```bash
 python agent/tests/test_agent_delivery.py -v
 python agent/rag/tests/test_rag.py -v
 python agent/rag/rag.py check
-python .csiv/s28/doc_audit.py
+python agent/benchmark_summary.py check
+python agent/tests/test_benchmark_summary.py -v
+python .csiv/s29/doc_audit.py
 bash agent/tests/run_agent_delivery_tests.sh
 ```
 
-测试覆盖（交付测试 14 项、RAG 测试 11 项）：
+测试覆盖（交付测试 15 项、benchmark 测试 5 项、RAG 测试 11 项）：
 
-- MCP：`initialize`、`tools/list`（11 个工具）、`tools/call`（RAG/读文档/模块/状态/越权拒绝/
-  价值台账/文档审计/RAG 索引检查）、`resources/list`/`read`（含 rules/ledger/knowledge/agent/rag 资源）、`ping`、
+- MCP：`initialize`、`tools/list`（12 个工具）、`tools/call`（RAG/读文档/模块/状态/越权拒绝/
+  价值台账/文档审计/RAG 索引检查/benchmark 汇总过滤）、`resources/list`/`read`（含 rules/ledger/knowledge/agent/rag/benchmarks 资源）、`ping`、
   未知方法 `-32601`、未知资源/工具/提示词与非法 `params`/`arguments`/`uri` `-32602`。
 - RAG：语料统计、PostGIS/H3/OurAirports/CSIV 检索命中、索引保存加载往返、索引 `check` 一致/陈旧/缺失/损坏、路径边界。
 - 交付一致性：Skills front matter、Rules 数量与入口文件、知识库 manifest 完整性、
   Agent manifest 路径存在性、RAG 索引与实时语料一致。
 - 负向门禁：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
-  manifest 缺入口、RAG 索引块文本陈旧/索引缺失、MCP 非法参数与越权资源，校验器均须点名失败（不改动真实仓库资产）。
-- CI：独立 `agent-delivery` 作业执行 RAG build/check、交付与 RAG 测试、S28 文档审计；`format` 作业只做 clang-format。
+  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、MCP 非法参数与越权资源，校验器均须点名失败（不改动真实仓库资产）。
+- CI：独立 `agent-delivery` 作业执行 RAG build/check、benchmark check、交付 15 项 + benchmark 5 项 + RAG 11 项测试、S29 文档审计；`format` 作业只做 clang-format。
 
 ## 维护约定
 

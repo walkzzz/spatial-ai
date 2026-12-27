@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.2.0"
+SERVER_VERSION = "1.3.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -144,13 +144,27 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S28 documentation/manifest audit script (.csiv/s28/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S29 documentation/manifest audit script (.csiv/s29/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
         "name": "check_rag_index",
         "description": "Check the saved agent/rag/index.json against a live offline BM25 build and report field-level mismatches without writing files.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
+    },
+    {
+        "name": "get_benchmark_summary",
+        "description": "Read the machine-readable benchmark summary (agent/benchmark-summary.json) generated from committed public benchmark evidence. Optionally filter by exact suite name.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "suite": {
+                    "type": "string",
+                    "description": "Optional exact suite name, e.g. ourairports-rstar-bulk-s25",
+                }
+            },
+            "additionalProperties": False,
+        },
     },
 ]
 
@@ -366,6 +380,14 @@ def _knowledge_resources() -> list[dict[str, Any]]:
             "mimeType": "application/json",
         }
     )
+    resources.append(
+        {
+            "uri": "spatialai://benchmarks/summary.json",
+            "name": "Benchmark summary",
+            "description": "Machine-readable summary of committed public benchmark evidence",
+            "mimeType": "application/json",
+        }
+    )
     return resources
 
 
@@ -409,6 +431,11 @@ def _resource_read(uri: str) -> dict[str, Any]:
         if name != "config.json":
             raise ValueError("invalid rag resource name")
         path = AGENT_ROOT / "rag" / name
+    elif parsed.netloc == "benchmarks":
+        name = parsed.path.lstrip("/")
+        if name != "summary.json":
+            raise ValueError("invalid benchmarks resource name")
+        path = AGENT_ROOT / "benchmark-summary.json"
     else:
         raise ValueError(f"unsupported resource namespace: {parsed.netloc}")
     if not path.is_file():
@@ -599,7 +626,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s28" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s29" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]
@@ -629,6 +656,34 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
     if name == "check_rag_index":
         result = check_saved_index(AGENT_ROOT / "rag" / "index.json", repo_root=REPO_ROOT)
         return _tool_result(result, is_error=not result["passed"])
+
+    if name == "get_benchmark_summary":
+        suite_filter = args.get("suite")
+        if suite_filter is not None and (not isinstance(suite_filter, str) or not suite_filter.strip()):
+            return _tool_result("suite must be a non-empty string", is_error=True)
+        summary_path = AGENT_ROOT / "benchmark-summary.json"
+        if not summary_path.is_file():
+            return _tool_result("benchmark summary not found: agent/benchmark-summary.json", is_error=True)
+        try:
+            data = json.loads(summary_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as exc:
+            return _tool_result(f"failed to parse benchmark summary: {exc}", is_error=True)
+        suites = data.get("suites", [])
+        if suite_filter is not None:
+            suites = [suite for suite in suites if suite.get("suite") == suite_filter]
+            if not suites:
+                return _tool_result(f"suite not found: {suite_filter}", is_error=True)
+        return _tool_result(
+            {
+                "summary_path": summary_path.relative_to(REPO_ROOT).as_posix(),
+                "schema_version": data.get("schema_version"),
+                "sprint": data.get("sprint"),
+                "generated_by": data.get("generated_by"),
+                "sources": data.get("sources", []),
+                "count": len(suites),
+                "suites": suites,
+            }
+        )
 
     if name == "run_project_check":
         check = args.get("check", "")

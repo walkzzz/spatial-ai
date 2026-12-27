@@ -48,7 +48,7 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `run_project_check(check, build_dir="build")`：运行白名单检查（`agent-tests` 或 `ctest`）。
 - `get_value_ledger(seam=None)`：读取 `docs/value-ledger.json`，返回接缝等级、判据登记、
   实测摘要、缺口与下一步；传 `seam` 时只返回匹配接缝，未知接缝返回 `isError`。
-- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s28/doc_audit.py`，返回 `returncode` /
+- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s29/doc_audit.py`，返回 `returncode` /
   `passed` / `output_tail`；不接受用户命令或路径参数。
 - `check_rag_index()`：将已保存 `agent/rag/index.json` 与实时离线 BM25 构建逐字段比较，
   只读返回 `{check:"rag-index", passed, stats, mismatches, error}`；索引缺失/损坏返回 `isError`。
@@ -59,9 +59,15 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
   `spatialai://skill/<name>`、`spatialai://rules/README.md`、
   `spatialai://rules/rules.json`、`spatialai://ledger/value-ledger.json`、
   `spatialai://agent/manifest.json`、`spatialai://agent/README.md`、
-  `spatialai://rag/config.json`。
+  `spatialai://rag/config.json`、`spatialai://benchmarks/summary.json`（S29，只读基准汇总）。
   未知资源、非法 URI/参数类型与越权路径返回 JSON-RPC `-32602`；工具级非法参数返回 `isError`。
 - Prompts：`project-onboarding`、`gis-change-checklist`。
+
+### 基准汇总（S29）
+
+- `agent/benchmark_summary.py` 从已提交的 S14/S15/S25 公开基准证据日志生成 `agent/benchmark-summary.json`（4 suites/4 sources，带 SHA-256）。
+- `python agent/benchmark_summary.py check`：一致退 0 `BENCHMARK SUMMARY CHECK OK suites=4 sources=4`，陈旧退 1 点名字段，缺失/损坏退 2。
+- MCP 工具 `get_benchmark_summary(suite?)` 与 `spatialai://benchmarks/summary.json` 提供只读访问；未知 suite 返回 `isError`。
 
 ## RAG 使用
 
@@ -90,11 +96,11 @@ ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文�
 - Agent 启动时先读取 `AGENTS.md` 与 `agent/rules/README.md`；Cursor 自动加载
   `.cursor/rules/spatial-ai.mdc`。
 - Agent 资产修改后运行 `python agent/tests/test_agent_delivery.py`、刷新 RAG 索引
-  `python agent/rag/rag.py build`、再运行 `python agent/rag/rag.py check` 与
-  `python .csiv/s28/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
-  RAG 索引陈旧/缺失与 MCP 非法参数/越权资源断言校验器点名失败，不修改真实资产。
-- CI 的 `agent-delivery` 独立作业执行 RAG build/check、交付测试 14 项、RAG 测试 11 项与
-  `S28 DOC AUDIT OK`；`format` 作业只做 clang-format。
+  `python agent/rag/rag.py build`、再运行 `python agent/rag/rag.py check`、`python agent/benchmark_summary.py check` 与
+  `python .csiv/s29/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
+  RAG 索引陈旧、benchmark 汇总陈旧/缺失与 MCP 非法参数/越权资源断言校验器点名失败，不修改真实资产。
+- CI 的 `agent-delivery` 独立作业执行 RAG build/check、交付测试 15 项、benchmark 测试 5 项、RAG 测试 11 项与
+  `S29 DOC AUDIT OK`；`format` 作业只做 clang-format。
 
 ## 常见问题
 

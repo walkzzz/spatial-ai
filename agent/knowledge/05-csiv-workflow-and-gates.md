@@ -41,6 +41,8 @@ python3 .csiv/tools/.../scripts/度量.py . --input .csiv/s<NN>/observation.json
 python3 .csiv/tools/.../scripts/自我迭代.py . --skill <skill-root>
 ```
 
+S29 的 `agent/benchmark-summary.json` 由证据日志确定性提取，修改证据或汇总后需复跑 `benchmark_summary.py check`、`get_benchmark_summary` 工具相关测试与对应测试。
+
 问题关闭使用 `关闭问题.py <root> <ID> --resolution "..."`（`--strict` 要求 resolution
 含用例/规则/门禁/阈值关键词）。设计过程 `--add` 需要 decision / alternatives（含弃因）/
 evidence / revisit-if。
@@ -48,7 +50,7 @@ evidence / revisit-if。
 ## 质量门禁
 
 - C++：零依赖构建、`/WX`、Clang、ASan/UBSan、clang-format、ctest 全绿。
-- 文档：Sprint 的 `doc_audit.py` 校验报告引用、测试计数、token 与设计过程。
+- 文档：Sprint 的 `doc_audit.py` 校验报告引用、测试计数、token 与设计过程；S29 起 `agent/benchmark_summary.py check` 另校验基准汇总新鲜度。
 - 价值：`scripts/value_dashboard.py --check` 验证 `docs/value-ledger.json` 与
   `docs/value-dashboard.md` 一致。
 - 度量：`度量.py` 仅填写真实观测；未采集项保持 `insufficient-data`、`H=null`，
