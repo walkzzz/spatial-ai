@@ -219,8 +219,8 @@
     "design_process": ".csiv/设计过程.jsonl (11 records total, 6 S23: SPECIFY/PLAN/GREEN/VERIFY/RETROx2, --check rc=0, --render rc=0)"
   },
   "remote_ci": {
-    "status": "one-green",
-    "two_green": false,
+    "status": "two-consecutive-green",
+    "two_green": true,
     "runs": [
       {
         "run_id": "52050526105",
@@ -233,9 +233,21 @@
         "summary": ".csiv/s23/evidence/ci-jobs-summary-1.txt",
         "benchmark_extract": ".csiv/s23/evidence/ci-rstar-bulk-benchmark-extract-1.txt",
         "note": "spatialindex-backend Spatial-index comparison benchmark step passed; rstar_bulk_available=1 rstar_bulk_expected=1 parity=ok availability_criterion=ok criterion=ok; CI degree RStarTree build 9.786488 ms / bulk 3.617321 ms build_speedup=2.705451908, P50 0.0067295/0.0077965/0.005138 vs 0.0072705/0.0088235/0.006159 ms; metric RStarTree 10.233358 ms / bulk 3.583241 ms metric_build_speedup=2.855894426, P50 0.006845/0.0077465/0.004662 vs 0.0073955/0.0088975/0.006204 ms; overall_criterion=ok; 12/12 jobs success"
+      },
+      {
+        "run_id": "52050907938",
+        "head": "a789a02595cc51bff4546c314e279f57ac8713d3",
+        "status": "completed",
+        "conclusion": "success",
+        "jobs_total": 12,
+        "jobs_success": 12,
+        "artifact": "rstar-bulk-benchmark.txt",
+        "summary": ".csiv/s23/evidence/ci-jobs-summary-2.txt",
+        "benchmark_extract": ".csiv/s23/evidence/ci-rstar-bulk-benchmark-extract-2.txt",
+        "note": "spatialindex-backend Spatial-index comparison benchmark step passed; rstar_bulk_available=1 rstar_bulk_expected=1 parity=ok availability_criterion=ok criterion=ok; CI degree RStarTree build 9.72903 ms / bulk 3.737781 ms build_speedup=2.602889254, P50 0.005813/0.0065675/0.004966 vs 0.0060905/0.006867/0.006248 ms; metric RStarTree 10.179219 ms / bulk 3.593274 ms metric_build_speedup=2.832853548, P50 0.0056865/0.006564/0.004684 vs 0.0067085/0.0070545/0.0062175 ms; overall_criterion=ok; 12/12 jobs success"
       }
     ],
-    "note": "run 52050526105 (8b0f4a1) 12/12 success; rstar-bulk-benchmark.txt artifact uploaded."
+    "note": "consecutive runs 52050526105 (8b0f4a1) and 52050907938 (a789a02) both 12/12 jobs success; rstar-bulk-benchmark.txt artifact uploaded and S23 benchmark verdict tokens all ok in both."
   },
   "retro": {
     "issues_total": 105,

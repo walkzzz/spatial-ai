@@ -1,0 +1,13 @@
+run=52050907938 head=a789a02595cc51bff4546c314e279f57ac8713d3 status=completed conclusion=success jobs_total=12 jobs_success=12
+ubuntu-latest / clang++ | id=160941483112 | status=completed | conclusion=success
+R*-tree spatial index (optional, warn mode) | id=160941483268 | status=completed | conclusion=success
+VLA navigation / VLN success rate (S6) | id=160941483278 | status=completed | conclusion=success
+GTSAM backend (optional, warn mode) | id=160941483304 | status=completed | conclusion=success
+Generation / structured latent (S5) | id=160941483325 | status=completed | conclusion=success
+H3 spherical index (optional, warn mode) | id=160941483329 | status=completed | conclusion=success
+Radiance field / 3DGS PLY (S4) | id=160941483351 | status=completed | conclusion=success
+PostGIS spatial index backend (real PostgreSQL + PostGIS) | id=160941483396 | status=completed | conclusion=success
+ubuntu-latest / g++ | id=160941483414 | status=completed | conclusion=success
+coverage + health score (warn mode) | id=160941483415 | status=completed | conclusion=success
+clang-format | id=160941483505 | status=completed | conclusion=success
+Ceres backend (optional, warn mode) | id=160941483555 | status=completed | conclusion=success
