@@ -1,0 +1,29 @@
+dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20
+backend=flat available=1 queries=100 insert_ms=1.585582 finalize_ms=0.00015 build_ms=1.585732 radius1deg_hits_avg=308.87 radius1deg_ms_p50=0.131706 radius1deg_ms_p85=0.14511215 radius1deg_ms_p95=0.15219915 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.129427 bbox2deg_ms_p85=0.18276265 bbox2deg_ms_p95=0.20521495 nearest_ms_p50=0.113397 nearest_ms_p85=0.1174815 nearest_ms_p95=0.12356605
+backend=rstar available=1 queries=100 insert_ms=1.603836 finalize_ms=10.682506 build_ms=12.286342 radius1deg_hits_avg=308.87 radius1deg_ms_p50=0.007018 radius1deg_ms_p85=0.01703015 radius1deg_ms_p95=0.025671 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.0092275 bbox2deg_ms_p85=0.02548315 bbox2deg_ms_p95=0.0342506 nearest_ms_p50=0.006397 nearest_ms_p85=0.007797 nearest_ms_p95=0.010043
+backend=rstar_bulk available=1 queries=100 insert_ms=1.657346 finalize_ms=3.04043 build_ms=4.697776 radius1deg_hits_avg=308.87 radius1deg_ms_p50=0.007905 radius1deg_ms_p85=0.017812 radius1deg_ms_p95=0.02610455 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.009914 bbox2deg_ms_p85=0.0257363 bbox2deg_ms_p95=0.03581255 nearest_ms_p50=0.0079 nearest_ms_p85=0.01100985 nearest_ms_p95=0.01198005
+rstar_available=1
+rstar_bulk_available=1
+rstar_bulk_expected=1
+parity=ok
+availability_criterion=ok
+rstar_build_ms=12.286342
+rstar_bulk_build_ms=4.697776
+build_speedup=2.615352882
+build_criterion=ok
+criterion=ok
+metric_scale=10000 metric_cities=135233 metric_queries=100
+metric_backend=flat available=1 queries=100 insert_ms=1.495223 finalize_ms=5e-05 build_ms=1.495273 radius1deg_hits_avg=308.87 radius1deg_ms_p50=0.1302435 radius1deg_ms_p85=0.1391668 radius1deg_ms_p95=0.144452 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.129617 bbox2deg_ms_p85=0.1842523 bbox2deg_ms_p95=0.2005574 nearest_ms_p50=0.1096345 nearest_ms_p85=0.1169395 nearest_ms_p95=0.12035215
+metric_backend=rstar available=1 queries=100 insert_ms=1.583237 finalize_ms=11.219018 build_ms=12.802255 radius1deg_hits_avg=308.87 radius1deg_ms_p50=0.007449 radius1deg_ms_p85=0.01660465 radius1deg_ms_p95=0.0220347 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.0085465 bbox2deg_ms_p85=0.02480915 bbox2deg_ms_p95=0.03013445 nearest_ms_p50=0.005881 nearest_ms_p85=0.007757 nearest_ms_p95=0.01076905
+metric_backend=rstar_bulk available=1 queries=100 insert_ms=1.601071 finalize_ms=3.019772 build_ms=4.620843 radius1deg_hits_avg=308.87 radius1deg_ms_p50=0.008165 radius1deg_ms_p85=0.017913 radius1deg_ms_p95=0.0262521 bbox2deg_hits_avg=378.85 bbox2deg_ms_p50=0.0104595 bbox2deg_ms_p85=0.0257933 bbox2deg_ms_p95=0.03614865 nearest_ms_p50=0.0080445 nearest_ms_p85=0.0110205 nearest_ms_p95=0.012238
+metric_rstar_available=1
+metric_rstar_bulk_available=1
+metric_rstar_bulk_expected=1
+metric_parity=ok
+metric_availability_criterion=ok
+metric_rstar_build_ms=12.802255
+metric_rstar_bulk_build_ms=4.620843
+metric_build_speedup=2.770545331
+metric_build_criterion=ok
+metric_criterion=ok
+overall_criterion=ok

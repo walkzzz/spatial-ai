@@ -1,0 +1,28 @@
+dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20
+backend=flat available=1 queries=100 insert_ms=1.592916 finalize_ms=0.00018 build_ms=1.593096 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.130879 radius1deg_ms_p85=0.14400915 radius1deg_ms_p95=0.15667815 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.125259 bbox2deg_ms_p85=0.17786815 bbox2deg_ms_p95=0.20933055 nearest_ms_p50=0.110912 nearest_ms_p85=0.11673 nearest_ms_p95=0.1214655
+backend=rstar available=1 queries=100 insert_ms=1.573669 finalize_ms=10.686954 build_ms=12.260623 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.00547 radius1deg_ms_p85=0.015067 radius1deg_ms_p95=0.017894 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.007224 bbox2deg_ms_p85=0.0200135 bbox2deg_ms_p95=0.0296886 nearest_ms_p50=0.006432 nearest_ms_p85=0.00805415 nearest_ms_p95=0.01376555
+rstar_available=1
+parity=ok
+radius1deg_speedup=23.92669104
+bbox2deg_speedup=17.33928571
+nearest_speedup=17.24378109
+build_slowdown=7.696098038
+rstar_build_ms=12.260623
+build_criterion=ok
+radius1deg_criterion=ok
+bbox2deg_criterion=ok
+metric_scale=10000 metric_cities=135233 metric_queries=100
+metric_backend=flat available=1 queries=100 insert_ms=1.51484 finalize_ms=5e-05 build_ms=1.51489 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.131054 radius1deg_ms_p85=0.14186445 radius1deg_ms_p95=0.14855285 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.1249635 bbox2deg_ms_p85=0.1707011 bbox2deg_ms_p95=0.2016211 nearest_ms_p50=0.1117535 nearest_ms_p85=0.11864265 nearest_ms_p95=0.1220146
+metric_backend=rstar available=1 queries=100 insert_ms=1.634834 finalize_ms=11.193982 build_ms=12.828816 radius1deg_hits_avg=252.56 radius1deg_ms_p50=0.005851 radius1deg_ms_p85=0.01477535 radius1deg_ms_p95=0.01732805 bbox2deg_hits_avg=310.72 bbox2deg_ms_p50=0.0066975 bbox2deg_ms_p85=0.0210935 bbox2deg_ms_p95=0.0289856 nearest_ms_p50=0.0057455 nearest_ms_p85=0.0075305 nearest_ms_p95=0.01052755
+metric_rstar_available=1
+metric_parity=ok
+metric_radius1deg_speedup=22.39856435
+metric_bbox2deg_speedup=18.65823068
+metric_nearest_speedup=19.45061352
+metric_build_slowdown=8.46848022
+metric_rstar_build_ms=12.828816
+metric_build_criterion=ok
+metric_radius1deg_criterion=ok
+metric_bbox2deg_criterion=ok
+metric_criterion=ok
+criterion=ok

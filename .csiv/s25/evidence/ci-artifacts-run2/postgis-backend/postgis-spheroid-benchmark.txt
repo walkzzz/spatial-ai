@@ -1,0 +1,8 @@
+dataset=/home/runner/work/spatial-ai/spatial-ai/benchmarks/data/cities1000.txt cities=135233 accepted=135233 skipped=0 queries=100 city_queries=80 uniform_queries=20 postgis_dsn=configured
+reference_backend=bruteforce_wgs84_vincenty available=1 queries=100 total_ms=4784.393157 radius100km_hits_avg=247.01 radius500km_hits_avg=4086.15 bbox2deg_hits_avg=263.82
+postgis_geography_spheroid_backend=postgis_geography_spheroid available=1 queries=100 insert_ms=2.063495 finalize_ms=1099.864672 build_ms=1101.928167 radius100km_hits_avg=247.01 radius100km_ms_p50=0.714439 radius100km_ms_p85=3.0130378 radius100km_ms_p95=4.4198635 radius500km_hits_avg=4086.15 radius500km_ms_p50=4.307048 radius500km_ms_p85=42.6625731 radius500km_ms_p95=63.8101256 bbox2deg_hits_avg=263.82 bbox2deg_ms_p50=0.27109 bbox2deg_ms_p85=0.7460119 bbox2deg_ms_p95=1.0285401 nearest_ms_p50=0.4959075 nearest_ms_p85=0.64244045 nearest_ms_p95=0.77958175
+postgis_geography_spheroid_available=1
+postgis_geography_spheroid_expected=1
+parity=ok
+availability_criterion=ok
+criterion=ok

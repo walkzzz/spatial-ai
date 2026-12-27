@@ -55,7 +55,7 @@ state = {
     'head': head,
     'status': 'done',
     'skill_version': ('1.48.0 (canonical user skill verified up-to-date in Windows; WSL sync_publish auto verify-failed on shared path was environment/path quirk; '
-                      'doctor PASS; maturity M1 gate_fit effective; metrics insufficient-data; design-process ledger 22 records total / 5 S25 + RELEASE pending)'),
+                      'doctor PASS; maturity M1 gate_fit effective; metrics insufficient-data; design-process ledger 24 records total / 6 S25 incl. RELEASE)'),
     'started_at': '2026-12-27',
     'finished_at': '2026-12-27',
     'verify': {
@@ -197,7 +197,7 @@ state = {
         'summary': '.csiv/s25/evidence/verify-summary.txt',
         'report': '.csiv/s25/执行报告.md',
         'clang': '159/159 Clang 18+PostGIS (SpatialIndex=OFF, /WX); repo-wide clang-format clean',
-        'design_process': '.csiv/设计过程.jsonl (22 records total, 5 S25: SPECIFY/PLAN/GREEN/VERIFY/RETRO; RELEASE CI pending, --check rc=0, --render rc=0)',
+        'design_process': '.csiv/设计过程.jsonl (24 records total, 6 S25: SPECIFY/PLAN/GREEN/VERIFY/RETRO/RELEASE; --check rc=0, --render rc=0)',
     },
     'remote_ci': remote_ci,
     'retro': {
