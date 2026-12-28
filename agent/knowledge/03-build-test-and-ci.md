@@ -72,11 +72,11 @@ Ceres/GTSAM/H3/R*-tree 可选后端、PostGIS 真库（PostgreSQL 16 + PostGIS 3
 
 - `SPATIALAI_WARNINGS_AS_ERRORS=ON`；
 - 测试全部通过（JUnit 报告）；
-- `agent-delivery` 独立作业：RAG `build`/`check`、`rag.py eval`（S34 固定评测集与 Recall@k/MRR@k/nDCG@k 阈值门禁）、`embedding-info`（S30 可选嵌入后端）、`benchmark_summary.py check`（S29）、交付测试 19 项、benchmark 测试 5 项、RAG 测试 23 项、`S34 DOC AUDIT OK`；S34 检索质量评测门禁、S33 MCP schema 本地 `$ref`/`allOf`/`anyOf` 组合校验与描述漂移测试、S32 `minLength`/`maxLength`/`pattern` 约束与 S31 提示词/URI/RAG config/index payload 边界测试覆盖，负向证明 24 类；
+- `agent-delivery` 独立作业：RAG `build`/`check`、`rag.py eval`（S34 固定评测集与 Recall@k/MRR@k/nDCG@k 阈值门禁）、`eval_summary.py check`（S35 评测摘要新鲜度/实时通过门禁）、`embedding-info`（S30 可选嵌入后端）、`benchmark_summary.py check`（S29）、交付测试 20 项、benchmark 测试 5 项、RAG 测试 26 项、`S35 DOC AUDIT OK`；S35 RAG 评测摘要与 MCP 只读暴露、S34 检索质量评测门禁、S33 MCP schema 本地 `$ref`/`allOf`/`anyOf` 组合校验与描述漂移测试、S32 `minLength`/`maxLength`/`pattern` 约束与 S31 提示词/URI/RAG config/index payload 边界测试覆盖，负向证明 28 类；
 - `format` 作业只执行 clang-format（Agent 检查已迁出，便于区分失败归因）；
 - OurAirports 公开基准在两个后端作业中运行并上传 `ourairports-benchmark.txt`；
 - 可选后端作业允许发现失败但显式后端测试与基准判据必须通过；
-- `get_benchmark_summary` 与 `spatialai://benchmarks/summary.json` 提供只读基准汇总入口。
+- `get_benchmark_summary` 与 `spatialai://benchmarks/summary.json` 提供只读基准汇总入口；S35 `get_rag_eval_summary` 与 `spatialai://rag/eval-summary.json` 提供只读 RAG 评测摘要入口。
 macOS 验证独立在工作流 `macos.yml`（手动 + 周调度），避免托管 runner 排队取消。
 
 ## 基准构建

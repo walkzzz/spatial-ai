@@ -1,0 +1,8 @@
+{
+  "phase": "RED",
+  "decision": "RED 证据成立：在 agent/rag/tests/test_rag.py 新增 TestRagEvalSummary 3 项、在 agent/tests/test_agent_delivery.py 新增 test_mcp_rag_eval_summary_tool_and_resource；目标测试真实失败：RAG 3 项均因 ModuleNotFoundError: No module named 'eval_summary' 错误（rc1），交付测试因 TOOLS 仍为 12 个而断言 len(tools)==13 失败（12 != 13，rc1）。",
+  "alternatives": "A：先实现再补测试；弃因：无法证明测试可证伪且违反 TDD。B：只跑全量测试不跑目标测试；弃因：全量失败噪声多，无法定位 RED 来自新契约缺失。C：把断言放宽到只检查命令存在；弃因：无法验证摘要 schema/字段级差异/MCP 过滤/资源条目等关键行为。",
+  "evidence": ".csiv/s35/evidence/red-rag.log -> Ran 3 tests, FAILED (errors=3), ModuleNotFoundError: No module named 'eval_summary'；.csiv/s35/evidence/red-delivery.log -> Ran 1 test, FAILED (failures=1), AssertionError: 12 != 13。",
+  "revisit_if": "若后续实现改动测试断言以绕过真实行为（如放宽版本/工具/资源数量或跳过错误路径），须回到 RED 重审契约；若发现测试自身不稳定或依赖外部状态，先修复测试隔离性。",
+  "by": "agent"
+}

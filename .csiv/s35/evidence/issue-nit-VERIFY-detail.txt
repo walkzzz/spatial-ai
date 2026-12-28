@@ -1,0 +1,1 @@
+S35 sync_docs.py 首轮因 overview §3 S34 表格行措辞与脚本假设不一致失败；第二次因 agent/README.md 并无 | RAG | 组件表格行失败；第三次因 spatial-ai-release SKILL.md 写“独立执行”而非“独立作业执行”失败。逐项以真实文件内容校正锚点并保留 CRLF，补充脚本对已同步文件的幂等跳过与 Skill/README 实际行后一次通过；未覆盖任何历史存档。

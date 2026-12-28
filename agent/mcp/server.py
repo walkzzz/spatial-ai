@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.7.0"
+SERVER_VERSION = "1.8.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -177,7 +177,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S34 documentation/manifest audit script (.csiv/s34/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S35 documentation/manifest audit script (.csiv/s35/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -197,6 +197,23 @@ TOOLS: list[dict[str, Any]] = [
                     "maxLength": 128,
                     "pattern": "^[a-z0-9][a-z0-9-]*$",
                     "description": "Optional exact suite name, e.g. ourairports-rstar-bulk-s25",
+                }
+            },
+            "additionalProperties": False,
+        },
+    },
+    {
+        "name": "get_rag_eval_summary",
+        "description": "Read the machine-readable RAG retrieval eval summary (agent/rag/eval-summary.json) generated from the fixed eval set. Optionally filter by exact query id.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[a-z0-9][a-z0-9_-]*$",
+                    "description": "Optional exact query id, e.g. postgis_pool",
                 }
             },
             "additionalProperties": False,
@@ -591,6 +608,14 @@ def _knowledge_resources() -> list[dict[str, Any]]:
             "mimeType": "application/json",
         }
     )
+    resources.append(
+        {
+            "uri": "spatialai://rag/eval-summary.json",
+            "name": "RAG eval summary",
+            "description": "Machine-readable summary of the fixed offline RAG retrieval evaluation",
+            "mimeType": "application/json",
+        }
+    )
     return resources
 
 
@@ -626,7 +651,7 @@ def _resource_read(uri: str) -> dict[str, Any]:
             raise ValueError("invalid agent resource name")
         path = AGENT_ROOT / name
     elif parsed.netloc == "rag":
-        if name != "config.json":
+        if name not in {"config.json", "eval-summary.json"}:
             raise ValueError("invalid rag resource name")
         path = AGENT_ROOT / "rag" / name
     elif parsed.netloc == "benchmarks":
@@ -828,7 +853,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s34" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s35" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]
@@ -882,6 +907,43 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
                 "sources": data.get("sources", []),
                 "count": len(suites),
                 "suites": suites,
+            }
+        )
+
+    if name == "get_rag_eval_summary":
+        query_filter = args.get("query_id")
+        summary_path = AGENT_ROOT / "rag" / "eval-summary.json"
+        if not summary_path.is_file():
+            return _tool_result("RAG eval summary not found: agent/rag/eval-summary.json", is_error=True)
+        try:
+            data = json.loads(summary_path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as exc:
+            return _tool_result(f"failed to parse RAG eval summary: {exc}", is_error=True)
+        if not isinstance(data, dict):
+            return _tool_result("failed to parse RAG eval summary: expected JSON object", is_error=True)
+        evaluation = data.get("evaluation")
+        if not isinstance(evaluation, dict):
+            evaluation = {}
+        queries = evaluation.get("queries")
+        if not isinstance(queries, list):
+            queries = []
+        if query_filter is not None:
+            queries = [q for q in queries if isinstance(q, dict) and q.get("id") == query_filter]
+            if not queries:
+                return _tool_result(f"query not found: {query_filter}", is_error=True)
+        return _tool_result(
+            {
+                "summary_path": summary_path.relative_to(REPO_ROOT).as_posix(),
+                "schema_version": data.get("schema_version"),
+                "sprint": data.get("sprint"),
+                "generated_by": data.get("generated_by"),
+                "dataset": data.get("dataset"),
+                "index": data.get("index"),
+                "metrics": evaluation.get("metrics"),
+                "passed": evaluation.get("passed"),
+                "failures": evaluation.get("failures", []),
+                "count": len(queries),
+                "queries": queries,
             }
         )
 

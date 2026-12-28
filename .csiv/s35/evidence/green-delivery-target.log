@@ -1,0 +1,13 @@
+﻿python : test_mcp_rag_eval_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_rag_eval_summary_tool_and_resourc
+e) ... ok
+所在位置 行:1 字符: 165
++ ... STEXITCODE; python agent\tests\test_agent_delivery.py TestMcpServer.t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_mcp_rag_ev...esource) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.127s
+
+OK

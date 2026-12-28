@@ -1,0 +1,165 @@
+class TestRagEvalSummary(unittest.TestCase):
+    def test_rag_eval_summary_build_and_check_match_live(self):
+        from eval_summary import build_summary, check_saved_summary, write_summary
+        from rag import evaluate_retrieval, load_eval_dataset
+
+        summary = build_summary(REPO_ROOT)
+        self.assertEqual(summary["schema_version"], 1)
+        self.assertEqual(summary["sprint"], "S35-RAG-EVAL-SUMMARY-MCP")
+        self.assertEqual(summary["generated_by"], "agent/rag/eval_summary.py")
+        dataset = summary["dataset"]
+        self.assertEqual(dataset["path"], "agent/rag/eval_queries.json")
+        self.assertEqual(dataset["eval_version"], 1)
+        self.assertEqual(len(dataset["sha256"]), 64)
+        self.assertGreaterEqual(summary["index"]["sources"], 52)
+        self.assertGreater(summary["index"]["chunks"], 0)
+        self.assertGreater(summary["index"]["vocabulary"], 0)
+        evaluation = summary["evaluation"]
+        self.assertEqual(evaluation["k"], 5)
+        self.assertEqual(evaluation["query_count"], 12)
+        self.assertTrue(evaluation["passed"], evaluation["failures"])
+        self.assertEqual(set(evaluation["metrics"]), {"recall_at_k", "mrr_at_k", "ndcg_at_k"})
+        live = evaluate_retrieval(build_index(REPO_ROOT), load_eval_dataset(RAG_DIR / "eval_queries.json"))
+        self.assertEqual(evaluation, live)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "summary.json"
+            written = write_summary(out, REPO_ROOT)
+            self.assertEqual(written, summary)
+            loaded = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual(loaded["evaluation"]["query_count"], 12)
+            result = check_saved_summary(out, REPO_ROOT)
+            self.assertTrue(result["passed"], result)
+            self.assertEqual(result["mismatches"], [])
+            self.assertEqual(result["queries"], 12)
+            proc_check = subprocess.run(
+                [sys.executable, str(RAG_DIR / "eval_summary.py"), "check", "--file", str(out)],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=90,
+                cwd=str(REPO_ROOT),
+            )
+            self.assertEqual(proc_check.returncode, 0, proc_check.stdout + proc_check.stderr)
+            self.assertIn("RAG EVAL SUMMARY CHECK OK", proc_check.stdout)
+            self.assertIn("queries=12", proc_check.stdout)
+            self.assertIn("recall_at_k=1.0000", proc_check.stdout)
+            built_out = root / "built.json"
+            proc_build = subprocess.run(
+                [sys.executable, str(RAG_DIR / "eval_summary.py"), "build", "--out", str(built_out)],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=90,
+                cwd=str(REPO_ROOT),
+            )
+            self.assertEqual(proc_build.returncode, 0, proc_build.stdout + proc_build.stderr)
+            self.assertIn("RAG EVAL SUMMARY BUILT", proc_build.stdout)
+            self.assertIn("queries=12", proc_build.stdout)
+            self.assertEqual(json.loads(built_out.read_text(encoding="utf-8")), summary)
+
+    def test_rag_eval_summary_check_detects_stale_summary(self):
+        from eval_summary import check_saved_summary, write_summary
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "summary.json"
+            write_summary(out, REPO_ROOT)
+            data = json.loads(out.read_text(encoding="utf-8"))
+            data["evaluation"]["metrics"]["mrr_at_k"] = round(
+                data["evaluation"]["metrics"]["mrr_at_k"] + 0.01, 6
+            )
+            data["evaluation"]["queries"][0]["hit_rank"] = 999
+            stale = root / "stale-summary.json"
+            stale.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            result = check_saved_summary(stale, REPO_ROOT)
+            self.assertFalse(result["passed"])
+            self.assertTrue(
+                any("evaluation.metrics.mrr_at_k" in item for item in result["mismatches"]),
+                result["mismatches"],
+            )
+            self.assertTrue(
+                any("evaluation.queries[0].hit_rank" in item for item in result["mismatches"]),
+                result["mismatches"],
+            )
+            proc = subprocess.run(
+                [sys.executable, str(RAG_DIR / "eval_summary.py"), "check", "--file", str(stale)],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=90,
+                cwd=str(REPO_ROOT),
+            )
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            self.assertIn("RAG EVAL SUMMARY CHECK FAIL", proc.stdout)
+            self.assertIn("mismatches=", proc.stdout)
+            self.assertIn("evaluation.metrics.mrr_at_k", proc.stdout)
+            self.assertIn("evaluation.queries[0].hit_rank", proc.stdout)
+
+    def test_rag_eval_summary_check_handles_missing_and_corrupt(self):
+        from eval_summary import check_saved_summary
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            missing = root / "missing-summary.json"
+            result = check_saved_summary(missing, REPO_ROOT)
+            self.assertFalse(result["passed"])
+            self.assertIn("RAG eval summary not found", result["error"] or "")
+            proc_missing = subprocess.run(
+                [sys.executable, str(RAG_DIR / "eval_summary.py"), "check", "--file", str(missing)],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=90,
+                cwd=str(REPO_ROOT),
+            )
+            self.assertEqual(proc_missing.returncode, 2, proc_missing.stdout + proc_missing.stderr)
+            self.assertIn("RAG EVAL SUMMARY CHECK FAIL", proc_missing.stdout)
+            self.assertIn("RAG eval summary not found", proc_missing.stdout)
+            self.assertNotIn("Traceback", proc_missing.stderr)
+
+            corrupt = root / "corrupt-summary.json"
+            corrupt.write_text("{not valid json", encoding="utf-8")
+            result_corrupt = check_saved_summary(corrupt, REPO_ROOT)
+            self.assertIn("invalid RAG eval summary JSON", result_corrupt["error"] or "")
+            non_object = root / "non-object-summary.json"
+            non_object.write_text("[]", encoding="utf-8")
+            result_non_object = check_saved_summary(non_object, REPO_ROOT)
+            self.assertIn("expected JSON object", result_non_object["error"] or "")
+            proc_corrupt = subprocess.run(
+                [sys.executable, str(RAG_DIR / "eval_summary.py"), "check", "--file", str(corrupt)],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=90,
+                cwd=str(REPO_ROOT),
+            )
+            self.assertEqual(proc_corrupt.returncode, 2, proc_corrupt.stdout + proc_corrupt.stderr)
+            self.assertIn("invalid RAG eval summary JSON", proc_corrupt.stdout)
+            self.assertNotIn("Traceback", proc_corrupt.stderr)
+
+            bad_dataset = root / "bad-dataset.json"
+            bad_dataset.write_text("{broken", encoding="utf-8")
+            out = root / "bad-out.json"
+            proc_build = subprocess.run(
+                [
+                    sys.executable,
+                    str(RAG_DIR / "eval_summary.py"),
+                    "build",
+                    "--dataset",
+                    str(bad_dataset),
+                    "--out",
+                    str(out),
+                ],
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                timeout=90,
+                cwd=str(REPO_ROOT),
+            )
+            self.assertEqual(proc_build.returncode, 2, proc_build.stdout + proc_build.stderr)
+            self.assertIn("RAG ERROR", proc_build.stdout)
+            self.assertIn("invalid RAG eval dataset JSON", proc_build.stdout)
+            self.assertNotIn("Traceback", proc_build.stderr)
+            self.assertFalse(out.exists())

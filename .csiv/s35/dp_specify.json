@@ -1,0 +1,8 @@
+{
+  "phase": "SPECIFY",
+  "decision": "S35 选定为 S35-RAG-EVAL-SUMMARY-MCP：承接 S34 非目标与 S29 benchmark summary 先例，新增纯标准库 agent/rag/eval_summary.py 与 agent/rag/eval-summary.json（实时复用 rag.load_eval_dataset/build_index/evaluate_retrieval，记录 dataset sha256、index 统计与 evaluation 完整结果），提供 build/check CLI（一致 rc0、陈旧/评测不通过 rc1 点名字段、缺失/损坏/数据错误 rc2）；MCP 新增只读 get_rag_eval_summary（可选 query_id 精确过滤）与 spatialai://rag/eval-summary.json 资源，SERVER_VERSION 1.8.0，manifest 1.9.0/S35，run_doc_audit 切 .csiv/s35/doc_audit.py；RAG 测试 23→26、交付测试 19→20、负向证明 24→28；CI agent-delivery 增跑 eval_summary.py check 并切 S35 审计；不改评测集/阈值/BM25/索引格式/嵌入默认值/C++/CI job 结构。",
+  "alternatives": "A：把摘要直接写入 rag.py eval 输出而不落库；弃因：无提交基线、无法做新鲜度字段级比较、MCP 无稳定只读资源。B：在 MCP 工具内实时执行 eval；弃因：每次调用构建索引开销大且结果不可审计，无法检测提交摘要陈旧。C：复用 benchmark_summary.py 硬编码解析日志；弃因：S34 评测结果是实时函数结果而非日志文本，硬编码易与 rag.py 口径漂移。D：同时修改评测集/阈值或接嵌入后端；弃因：超出本 Sprint 范围，会改质量基线并引入新依赖/ADR 需求。",
+  "evidence": "S34 规格卡非目标明确将 RAG Eval Summary MCP 工具与新 Resource URI 留待后续独立 ADR 与规格；docs/adr-0001-rag-retrieval-eval-gate.md 与 .csiv/s34/执行报告.md 记录 eval 基线与 23 项测试/24 类负向；agent/benchmark_summary.py + get_benchmark_summary + spatialai://benchmarks/summary.json 为同类模式；agent/rag/rag.py 已有 load_eval_dataset/evaluate_retrieval/compare_payloads；HEAD acf4fa4 工作树 tracked 干净。",
+  "revisit_if": "若新增 ADR/报告入库导致默认 BM25 基线指标变化且跨平台不一致，先重建索引实测并更新文档/摘要到最终语料基线，不改阈值；若摘要检查无法稳定复现或 compare_payloads 对大数组差异截断影响定位，调大 max_diffs 或细化比较字段并记录；若 MCP 工具/资源契约与现有边界校验冲突，先修 schema/资源白名单并补负向证明。",
+  "by": "agent"
+}

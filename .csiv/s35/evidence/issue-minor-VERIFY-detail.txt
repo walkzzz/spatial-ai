@@ -1,0 +1,1 @@
+首跑 python .csiv/s35/doc_audit.py 报 3 errors：eval_summary.py 实际断言为 evaluation["passed"] 而非字符串 "evaluation.passed"；agent/skills/spatial-ai/SKILL.md 摘要段未写 RAG 测试 26 项；docs/adr-0002-rag-eval-summary-mcp.md 验证段未写 NEGATIVE_PROOF_OVERALL=0。修正 doc_audit 断言为实际事实源 token，并补齐 Skill 测试计数与 ADR 负向证明 token；重建索引/摘要后复跑输出 S35 DOC AUDIT OK checks=477 jobs=12 runtime_jobs=13。

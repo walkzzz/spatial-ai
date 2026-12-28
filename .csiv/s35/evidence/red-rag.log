@@ -1,0 +1,47 @@
+﻿python : test_rag_eval_summary_build_and_check_match_live (__main__.TestRagEvalSummary.test_rag_eval_summary_build_and_
+check_match_live) ... ERROR
+所在位置 行:1 字符: 84
++ ... _tests.py'; python agent\rag\tests\test_rag.py TestRagEvalSummary -v  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_rag_eval_s...live) ... ERROR:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_rag_eval_summary_check_detects_stale_summary (__main__.TestRagEvalSummary.test_rag_eval_summary_check_detects_stal
+e_summary) ... ERROR
+test_rag_eval_summary_check_handles_missing_and_corrupt (__main__.TestRagEvalSummary.test_rag_eval_summary_check_handle
+s_missing_and_corrupt) ... ERROR
+
+======================================================================
+ERROR: test_rag_eval_summary_build_and_check_match_live (__main__.TestRagEvalSummary.test_rag_eval_summary_build_and_ch
+eck_match_live)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 645, in test_rag_eval_summary_build_and_check_mat
+ch_live
+    from eval_summary import build_summary, check_saved_summary, write_summary
+ModuleNotFoundError: No module named 'eval_summary'
+
+======================================================================
+ERROR: test_rag_eval_summary_check_detects_stale_summary (__main__.TestRagEvalSummary.test_rag_eval_summary_check_detec
+ts_stale_summary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 705, in test_rag_eval_summary_check_detects_stale
+_summary
+    from eval_summary import check_saved_summary, write_summary
+ModuleNotFoundError: No module named 'eval_summary'
+
+======================================================================
+ERROR: test_rag_eval_summary_check_handles_missing_and_corrupt (__main__.TestRagEvalSummary.test_rag_eval_summary_check
+_handles_missing_and_corrupt)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 743, in test_rag_eval_summary_check_handles_missi
+ng_and_corrupt
+    from eval_summary import check_saved_summary
+ModuleNotFoundError: No module named 'eval_summary'
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+FAILED (errors=3)

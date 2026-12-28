@@ -1,7 +1,7 @@
 # SpatialAI Agent 智能体交付包
 
 本目录是 SpatialAI 项目的 Agent 能力交付包，包含 **MCP 服务、项目 Skills、离线 RAG、
-Rules 与知识库**（S34 为离线 RAG 增加固定评测集、Recall@k/MRR@k/nDCG@k 指标、阈值门禁与 `rag.py eval` CLI）。全部组件仅依赖 Python 3 标准库 / C++ 项目现有工具，可离线运行、
+Rules 与知识库**（S34 为离线 RAG 增加固定评测集、Recall@k/MRR@k/nDCG@k 指标、阈值门禁与 `rag.py eval` CLI；S35 增加 `agent/rag/eval-summary.json` + `eval_summary.py build/check` 字段级新鲜度门禁与 MCP 1.8.0 只读 `get_rag_eval_summary`/`spatialai://rag/eval-summary.json`）。全部组件仅依赖 Python 3 标准库 / C++ 项目现有工具，可离线运行、
 可重复测试。
 
 ## 目录结构
@@ -22,10 +22,12 @@ agent/
 │   └── spatial-ai-release/SKILL.md  # CSIV 收口/发布 Skill
 ├── rag/
 │   ├── rag.py                   # 离线 BM25 RAG 核心 + 可选嵌入混合 + CLI
+│   ├── eval_summary.py          # RAG 评测摘要 build/check（S35）
+│   ├── eval-summary.json        # 机器可读 RAG 评测摘要（S35）
 │   ├── config.json              # 语料来源、权重、切块参数与 embedding 配置
 │   ├── index.json               # 预构建索引（由 build 生成）
 │   ├── embeddings/              # 可选嵌入后端插件（none / hashed_ngram，S30）
-│   └── tests/test_rag.py        # RAG 单测（23 项，含检索评测门禁、配置结构与索引载荷边界）
+│   └── tests/test_rag.py        # RAG 单测（26 项，含检索评测门禁、评测摘要、配置结构与索引载荷边界）
 ├── rules/
 │   ├── README.md                # 规则目录（R1–R12）
 │   └── rules.json               # 机器可读规则
@@ -33,7 +35,7 @@ agent/
 │   ├── manifest.json            # 知识库清单
 │   └── 01..06-*.md              # 六篇结构化知识
 └── tests/
-    ├── test_agent_delivery.py   # RAG + MCP + Skills/Rules/KB/边界与组合校验自检（19 项）
+    ├── test_agent_delivery.py   # RAG + MCP + Skills/Rules/KB/边界与组合校验自检（20 项，含评测摘要工具/资源）
     ├── test_benchmark_summary.py # 基准汇总提取/新鲜度/CLI 自检（5 项）
     └── run_agent_delivery_tests.sh
 ```
@@ -92,14 +94,15 @@ Windows 使用 `python`，WSL/Linux 使用 `python3` 与对应路径（如
 | `git_status` | 只读 git 分支/HEAD/变更列表 |
 | `run_project_check` | 运行白名单检查：`agent-tests` 或 `ctest`（`build*` 目录） |
 | `get_value_ledger` | 读取 `docs/value-ledger.json`：接缝等级/判据/实测/缺口/下一步，可按 `seam` 过滤 |
-| `run_doc_audit` | 执行固定 S34 文档/清单/CI 审计脚本 `.csiv/s34/doc_audit.py` |
+| `run_doc_audit` | 执行固定 S35 文档/清单/CI 审计脚本 `.csiv/s35/doc_audit.py` |
 | `check_rag_index` | 将 `agent/rag/index.json` 与实时离线构建逐字段比较（含 `config.embedding` 配置），只读返回 `passed/stats/mismatches` |
-| `get_benchmark_summary` | 只读返回 `agent/benchmark-summary.json`（可选 `suite` 精确过滤；未知 suite `isError`），12 个工具之一 |
+| `get_benchmark_summary` | 只读返回 `agent/benchmark-summary.json`（可选 `suite` 精确过滤；未知 suite `isError`），13 个工具之一 |
+| `get_rag_eval_summary` | 只读返回 `agent/rag/eval-summary.json`（可选 `query_id` 精确过滤；未知 query `isError`），13 个工具之一 |
 
 Resources：`spatialai://knowledge/<file>`、`spatialai://knowledge/manifest.json`、
 `spatialai://skill/<name>`、`spatialai://rules/README.md`、`spatialai://rules/rules.json`、
 `spatialai://ledger/value-ledger.json`、`spatialai://agent/manifest.json`、
-`spatialai://agent/README.md`、`spatialai://rag/config.json`、`spatialai://benchmarks/summary.json`；
+`spatialai://agent/README.md`、`spatialai://rag/config.json`、`spatialai://rag/eval-summary.json`、`spatialai://benchmarks/summary.json`；
 Prompts：`project-onboarding`、`gis-change-checklist`。
 
 ### 2. Skills（`agent/skills/`）
@@ -117,7 +120,8 @@ Prompts：`project-onboarding`、`gis-change-checklist`。
 - 切块：Markdown 标题分节 + 段落切块（默认 1200 字符 / 120 overlap）。
 - 打分：默认 BM25（k1=1.5, b=0.75）+ 标题加权 + 路径加权 + 短语命中加权；可选嵌入后端启用时叠加 `weight * cosine * 10 * chunk.weight`，保留零依赖默认纯 BM25 行为。
 - 分词：ASCII 标识符保留完整词与下划线子词；中文 bigram；中英文混合。
-- 接口：CLI（`query` / `build` / `check` / `stats` / `embedding-info`）与 Python `KnowledgeIndex`；MCP 共用同一实现。
+- 接口：CLI（`query` / `build` / `check` / `stats` / `embedding-info` / `eval`）与 Python `KnowledgeIndex`；MCP 共用同一实现。
+- 评测摘要（S35）：`agent/rag/eval_summary.py build` 生成 `agent/rag/eval-summary.json`，`check` 字段级比对实时评测并强制 `evaluation.passed=true`；缺失/损坏/构建数据集错误退 2 无 traceback。
 - `check`：将已保存索引与实时构建逐字段比较（`version/config/stats/chunks`，版本 2 且含 `config.embedding`），一致退 0、陈旧退 1 并点名字段、缺失/损坏/非法配置退 2。
 - 无网络请求、无外部向量库、无 API Key；嵌入后端为可选插件，默认 `enabled=false/backend=none`，内置 `hashed_ngram` 是确定性词面特征哈希（非学习型语义模型）；生成式回答由 MCP 客户端侧模型完成。
 
@@ -146,7 +150,7 @@ CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 
 - `hashed_ngram` 用 `hashlib.blake2b` 稳定哈希把 ASCII 字符 n-gram 与 CJK bigram/trigram 映射为稀疏 L2 归一化向量；零第三方依赖、离线、跨进程确定，属于词面子特征嵌入，不宣称学习型语义模型。
 - 启用后 `KnowledgeIndex.search()` 融合 `weight * cosine * 10 * chunk.weight`，纯嵌入候选需达到 `min_similarity`；默认关闭时 BM25 排序/分数不变，`embedding_score=0.0`。
 - `python agent/rag/rag.py embedding-info [--json]` 查看配置与插件；非法配置/未知后端点名字段并退 2；`rag.py check` 点名 `config.embedding.enabled/backend` 漂移。
-- `INDEX_VERSION=2` 记录索引配置嵌入口；RAG 测试 20 项覆盖注册表、确定性/归一化/相似度、拼写容错召回、默认零回归、weight/min_similarity、配置校验/CLI、配置漂移，以及 S32 配置结构与损坏索引载荷边界；S33 补齐 schema 组合关键字契约；S34 增加固定 12 条评测集与 `rag.py eval` 检索质量门禁（Recall@k/MRR@k/nDCG@k，阈值 0.90/0.55/0.65）。
+- `INDEX_VERSION=2` 记录索引配置嵌入口；RAG 测试 20 项覆盖注册表、确定性/归一化/相似度、拼写容错召回、默认零回归、weight/min_similarity、配置校验/CLI、配置漂移，以及 S32 配置结构与损坏索引载荷边界；S33 补齐 schema 组合关键字契约；S34 增加固定 12 条评测集与 `rag.py eval` 检索质量门禁（Recall@k/MRR@k/nDCG@k，阈值 0.90/0.55/0.65）；S35 增加 `TestRagEvalSummary` 3 项摘要构建/检查/缺失损坏测试（RAG 测试 26 项）。
 
 ### 8. MCP / RAG 边界加固（S31）
 
@@ -155,7 +159,7 @@ CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 
 - `resources/read`：拒绝 query/fragment/路径分号参数、路径百分号转义、双斜杠、尾斜杠、无前导斜杠、反斜杠与控制字符，返回 `-32602` 命名原因；既有资源白名单与越权拒绝不变。
 - RAG 配置：`validate_rag_config` 校验 `chunk_chars`（1..100000 非 bool 整数）、`chunk_overlap`（非负且小于 `chunk_chars`）、`bm25`（`k1` 有限 ≥0、`b` 有限 0..1）与 `sources`（`root` 字符串、`patterns` 非空字符串列表、`weight` 有限正数），错误点名字段。
 - RAG 索引载荷：`validate_index_payload` 校验顶层对象、`chunks` 列表、每项对象且只含已知字段、必填字段与类型、行号关系与 `weight` 有限正数；错误含 `chunks[i]` 与字段名，CLI 经 `RAG ERROR:` 退 2 且无 traceback。
-- 负向证明在 S32 阶段扩至 18 类（S30 9 类 + 提示词未知参数、非字符串 `goal`、资源 URI 严格性、工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引载荷 + S32 字符串 `minLength`/`maxLength`/`pattern` 三类）；S33 再扩至 21 类；S34 增至 24 类（新增 RAG eval 缺来源/阈值违约/畸形数据集）。
+- 负向证明在 S32 阶段扩至 18 类（S30 9 类 + 提示词未知参数、非字符串 `goal`、资源 URI 严格性、工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引载荷 + S32 字符串 `minLength`/`maxLength`/`pattern` 三类）；S33 再扩至 21 类；S34 增至 24 类（新增 RAG eval 缺来源/阈值违约/畸形数据集）；S35 增至 28 类（新增 `rag_eval_summary_stale_metrics`、`rag_eval_summary_missing`、`rag_eval_summary_corrupt`、`mcp_eval_summary_unknown_query`）。
 
 ### 9. MCP 工具 Schema 字符串约束扩展（S32）
 
@@ -177,6 +181,13 @@ CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 
 - `rag.py eval [--dataset ...] [--index ...] [--json]`：通过输出 `RAG EVAL OK ...` 返回 0；阈值失败输出 `RAG EVAL FAIL ... failures=N` 与逐项 `metric=actual < threshold` 返回 1；数据集/IO 错误返回 2。默认实时构建索引，`--index` 使用已保存索引。
 - RAG 测试 20→23 项（新增 `test_rag_eval_dataset_passes_and_cli_reports_metrics`、`test_rag_eval_fails_on_missing_source_and_threshold_breach`、`test_rag_eval_dataset_validation_errors`），交付测试 19 项、benchmark 测试 5 项保持；负向证明 21→24 类（新增 `rag_eval_missing_source`、`rag_eval_threshold_breach`、`rag_eval_malformed_dataset`），全部点名失败 `NEGATIVE_PROOF_OVERALL=0`；不改 BM25/分块/权重/索引格式 2/默认嵌入 none，MCP 12 工具/10 资源模式/2 提示词与 `SERVER_VERSION=1.7.0` 不变。
 
+### 12. 离线 RAG 评测摘要与 MCP 只读暴露（S35）
+
+- ADR-0002（`docs/adr-0002-rag-eval-summary-mcp.md`）固定摘要 schema 与门禁：`agent/rag/eval_summary.py` 仅用标准库并复用 S34 `rag.load_eval_dataset`/`build_index`/`evaluate_retrieval`/`compare_payloads`；`agent/rag/eval-summary.json` 记录 `schema_version=1`、`sprint=S35-RAG-EVAL-SUMMARY-MCP`、`generated_by=agent/rag/eval_summary.py`、`dataset.path/sha256/eval_version`、实时 `index.sources/chunks/vocabulary` 与完整 `evaluation`。
+- `python agent/rag/eval_summary.py build` 输出 `RAG EVAL SUMMARY BUILT ...` 并写摘要；`check` 一致且实时 `evaluation.passed=true` 输出 `RAG EVAL SUMMARY CHECK OK ...` 退 0；陈旧/字段漂移/实时评测失败输出 `RAG EVAL SUMMARY CHECK FAIL ... mismatches=N` 并点名 `evaluation.metrics.*`/`evaluation.queries[*].*` 退 1；缺失/非法 JSON/非对象 JSON 输出 `... error=...` 退 2；构建时数据集错误 `RAG ERROR` 退 2，均无 traceback。
+- MCP `1.8.0` 新增第 13 个只读工具 `get_rag_eval_summary`（可选 `query_id`：1..128、`^[a-z0-9][a-z0-9_-]*$`、`additionalProperties=false`；未知 query 返回 `isError=true` 含 `query not found`）与资源 `spatialai://rag/eval-summary.json`（`rag` 资源白名单扩为 `config.json`/`eval-summary.json`）；`run_doc_audit` 描述与处理器切 `.csiv/s35/doc_audit.py`；资源模式 11/资源条目 18/提示词 2。
+- `agent/manifest.json` 升 `1.9.0` / `S35-RAG-EVAL-SUMMARY-MCP`，登记 `rag.eval.summary`、`rag_eval_summary_cli/json/adr` 与 `rag_eval_summary_build/check`；RAG 测试 26 项、交付测试 20 项、benchmark 测试 5 项；负向证明 28 类（新增 `rag_eval_summary_stale_metrics`、`rag_eval_summary_missing`、`rag_eval_summary_corrupt`、`mcp_eval_summary_unknown_query`）全部点名 `NEGATIVE_PROOF_OVERALL=0`；不改 BM25/分块/权重/评测集/阈值/索引格式 2/默认嵌入 none。
+
 ## 测试与验收
 
 ```bash
@@ -184,23 +195,25 @@ python agent/tests/test_agent_delivery.py -v
 python agent/rag/tests/test_rag.py -v
 python agent/rag/rag.py check
 python agent/rag/rag.py embedding-info
+python agent/rag/rag.py eval
+python agent/rag/eval_summary.py check
 python agent/benchmark_summary.py check
 python agent/tests/test_benchmark_summary.py -v
-python .csiv/s34/doc_audit.py
+python .csiv/s35/doc_audit.py
 bash agent/tests/run_agent_delivery_tests.sh
 ```
 
-测试覆盖（交付测试 19 项、benchmark 测试 5 项、RAG 测试 23 项）：
+测试覆盖（交付测试 20 项、benchmark 测试 5 项、RAG 测试 26 项）：
 
-- MCP：`initialize`、`tools/list`（12 个工具）、`tools/call`（RAG/读文档/模块/状态/越权拒绝/
-  价值台账/文档审计/RAG 索引检查/benchmark 汇总过滤，以及 schema 违约 `isError` 点名）、`resources/list`/`read`（含 rules/ledger/knowledge/agent/rag/benchmarks 资源，`rag/config.json` 含默认关闭的 embedding 块；严格 URI 校验）、`prompts/get`（合法与未知参数/非字符串 `goal` 负向）、`ping`、
+- MCP：`initialize`、`tools/list`（13 个工具）、`tools/call`（RAG/读文档/模块/状态/越权拒绝/
+  价值台账/文档审计/RAG 索引检查/benchmark 汇总过滤/RAG 评测摘要全量与 `query_id` 过滤/未知 query 与非法 query_id `isError`，以及 schema 违约 `isError` 点名）、`resources/list`/`read`（含 rules/ledger/knowledge/agent/rag/benchmarks 资源，`rag/config.json` 含默认关闭的 embedding 块、`rag/eval-summary.json` 可读；严格 URI 校验）、`prompts/get`（合法与未知参数/非字符串 `goal` 负向）、`ping`、
   未知方法 `-32601`、未知资源/工具/提示词与非法 `params`/`arguments`/`uri` `-32602`。
-- RAG：语料统计、PostGIS/H3/OurAirports/CSIV 检索命中、索引保存加载往返、索引 `check` 一致/陈旧/缺失/损坏、路径边界、嵌入插件/混合召回/默认零回归/配置漂移、配置结构非法与索引载荷损坏（CLI 退 2 无 traceback）。
+- RAG：语料统计、PostGIS/H3/OurAirports/CSIV 检索命中、索引保存加载往返、索引 `check` 一致/陈旧/缺失/损坏、路径边界、嵌入插件/混合召回/默认零回归/配置漂移、配置结构非法与索引载荷损坏（CLI 退 2 无 traceback）、固定评测集通过/阈值失败/数据错误、评测摘要构建/新鲜度字段点名/缺失损坏/CLI。
 - 交付一致性：Skills front matter、Rules 数量与入口文件、知识库 manifest 完整性、
   Agent manifest 路径存在性、RAG 索引与实时语料一致、`manifest.rag.embedding` 与默认 `embedding.enabled=false`。
-- 负向门禁（24 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
-  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词未知参数、MCP 提示词非字符串 `goal`、MCP 资源 URI query/fragment/百分号/非规范路径、MCP 工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引 index payload，校验器均须点名失败（不改动真实仓库资产）。
-- CI：独立 `agent-delivery` 作业执行 RAG build/check、`embedding-info`、benchmark check、交付 19 项 + benchmark 5 项 + RAG 23 项测试、S34 文档审计；`format` 作业只做 clang-format。
+- 负向门禁（28 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
+  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词未知参数、MCP 提示词非字符串 `goal`、MCP 资源 URI query/fragment/百分号/非规范路径、MCP 工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引 index payload、RAG 评测缺来源/阈值违约/畸形数据集、RAG 评测摘要陈旧指标/缺失/损坏、MCP 摘要未知 query，校验器均须点名失败（不改动真实仓库资产）。
+- CI：独立 `agent-delivery` 作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、benchmark check、交付 20 项 + benchmark 5 项 + RAG 26 项测试、S35 文档审计；`format` 作业只做 clang-format。
 
 ## 维护约定
 

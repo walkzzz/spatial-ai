@@ -1,9 +1,9 @@
 {
   "name": "spatial-ai-agent",
-  "version": "1.8.0",
-  "task_id": "S34-RAG-RETRIEVAL-EVAL-GATE",
+  "version": "1.9.0",
+  "task_id": "S35-RAG-EVAL-SUMMARY-MCP",
   "date": "2026-12-28",
-  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S34 离线 RAG 固定评测集、Recall@k/MRR@k/nDCG@k 指标、阈值门禁、rag.py eval CLI 与 ADR-0001，负向证明扩展至 24 类）。",
+  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S35 RAG 评测摘要 agent/rag/eval-summary.json、eval_summary.py build/check、get_rag_eval_summary 只读工具与 spatialai://rag/eval-summary.json 资源、ADR-0002，负向证明扩展至 28 类）。",
   "entrypoints": {
     "mcp_server": "agent/mcp/server.py",
     "rag_cli": "agent/rag/rag.py",
@@ -23,13 +23,16 @@
     "tests": "agent/tests/test_agent_delivery.py",
     "benchmark_tests": "agent/tests/test_benchmark_summary.py",
     "test_runner": "agent/tests/run_agent_delivery_tests.sh",
-    "readme": "agent/README.md"
+    "readme": "agent/README.md",
+    "rag_eval_summary_cli": "agent/rag/eval_summary.py",
+    "rag_eval_summary_json": "agent/rag/eval-summary.json",
+    "rag_eval_summary_adr": "docs/adr-0002-rag-eval-summary-mcp.md"
   },
   "mcp": {
     "transport": "stdio",
     "protocol": "json-rpc-2.0",
     "server_name": "spatial-ai-agent",
-    "server_version": "1.7.0",
+    "server_version": "1.8.0",
     "tools": [
       "search_knowledge",
       "get_document",
@@ -42,7 +45,8 @@
       "get_value_ledger",
       "run_doc_audit",
       "check_rag_index",
-      "get_benchmark_summary"
+      "get_benchmark_summary",
+      "get_rag_eval_summary"
     ],
     "resources": [
       "spatialai://knowledge/<file>",
@@ -54,7 +58,8 @@
       "spatialai://agent/manifest.json",
       "spatialai://agent/README.md",
       "spatialai://rag/config.json",
-      "spatialai://benchmarks/summary.json"
+      "spatialai://benchmarks/summary.json",
+      "spatialai://rag/eval-summary.json"
     ],
     "prompts": [
       "project-onboarding",
@@ -86,7 +91,10 @@
     "embedding": {
       "default": "none",
       "enabled_by_default": false,
-      "backends": ["none", "hashed_ngram"],
+      "backends": [
+        "none",
+        "hashed_ngram"
+      ],
       "plugin_dir": "agent/rag/embeddings",
       "index_version": 2
     },
@@ -95,13 +103,25 @@
       "adr": "docs/adr-0001-rag-retrieval-eval-gate.md",
       "version": 1,
       "k": 5,
-      "metrics": ["recall_at_k", "mrr_at_k", "ndcg_at_k"],
+      "metrics": [
+        "recall_at_k",
+        "mrr_at_k",
+        "ndcg_at_k"
+      ],
       "thresholds": {
         "recall_at_k": 0.9,
         "mrr_at_k": 0.55,
         "ndcg_at_k": 0.65
       },
-      "command": "python agent/rag/rag.py eval"
+      "command": "python agent/rag/rag.py eval",
+      "summary": {
+        "path": "agent/rag/eval-summary.json",
+        "adr": "docs/adr-0002-rag-eval-summary-mcp.md",
+        "schema_version": 1,
+        "sprint": "S35-RAG-EVAL-SUMMARY-MCP",
+        "command": "python agent/rag/eval_summary.py check",
+        "builder": "python agent/rag/eval_summary.py build"
+      }
     },
     "sources": [
       "agent/knowledge/*.md",
@@ -124,7 +144,20 @@
   ],
   "rules": {
     "count": 12,
-    "ids": ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R12"],
+    "ids": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6",
+      "R7",
+      "R8",
+      "R9",
+      "R10",
+      "R11",
+      "R12"
+    ],
     "machine_readable": "agent/rules/rules.json"
   },
   "validation": {
@@ -136,7 +169,9 @@
     "rag_stats": "python agent/rag/rag.py stats",
     "rag_embedding_info": "python agent/rag/rag.py embedding-info",
     "rag_eval": "python agent/rag/rag.py eval",
-    "doc_audit": "python .csiv/s34/doc_audit.py",
-    "mcp_smoke": "python agent/tests/test_agent_delivery.py -v"
+    "doc_audit": "python .csiv/s35/doc_audit.py",
+    "mcp_smoke": "python agent/tests/test_agent_delivery.py -v",
+    "rag_eval_summary_build": "python agent/rag/eval_summary.py build",
+    "rag_eval_summary_check": "python agent/rag/eval_summary.py check"
   }
 }

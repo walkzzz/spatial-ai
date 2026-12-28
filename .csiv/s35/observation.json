@@ -1,0 +1,6 @@
+{
+  "sprint": "S35-RAG-EVAL-SUMMARY-MCP",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s35/evidence/rag-tests-wsl.log 26/26; agent-delivery-wsl.log 20/20; benchmark-tests-wsl.log 5/5; negative-proof.log 28/28 NEGATIVE_PROOF_OVERALL=0; eval-summary-check.log RAG EVAL SUMMARY CHECK OK; rag-eval.log RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6319 ndcg_at_k=0.7237; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s); verify.log VERIFY_S35_OVERALL=0; Windows 侧 agent-delivery-win.log 20/20、rag-tests-win.log 26/26、benchmark-tests-win.log 5/5；doc-audit.log S35 DOC AUDIT OK",
+  "notes": "S35 将 S34 离线 RAG 固定评测结果沉淀为 agent/rag/eval-summary.json（schema 1、dataset SHA-256、实时 index 统计、完整 evaluation），新增 eval_summary.py build/check 字段级新鲜度与实时通过门禁，并在 MCP 1.8.0 增加只读 get_rag_eval_summary 与 spatialai://rag/eval-summary.json；RAG 测试 26 项、交付测试 20 项、benchmark 测试 5 项、负向证明 28 类；不改评测集/阈值/BM25/分块/权重/INDEX_VERSION=2/默认 embedding none/C++ 基线；Agent 工具调用量、周检索命中率观测、diff coverage、escape rate、feedback minutes、flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "sprint": "S35-RAG-EVAL-SUMMARY-MCP",
+  "generated_by": "agent/rag/eval_summary.py",
+  "dataset": {
+    "path": "agent/rag/eval_queries.json",
+    "sha256": "055349aea0f6585f4c229889a764ca865bd75e818e88f931cf41b167575ddd69",
+    "eval_version": 1
+  },
+  "index": {
+    "sources": 60,
+    "chunks": 1222,
+    "vocabulary": 22218
+  },
+  "evaluation": {
+    "eval_version": 1,
+    "k": 5,
+    "query_count": 12,
+    "thresholds": {
+      "recall_at_k": 0.9,
+      "mrr_at_k": 0.55,
+      "ndcg_at_k": 0.65
+    },
+    "metrics": {
+      "recall_at_k": 1.0,
+      "mrr_at_k": 0.631944,
+      "ndcg_at_k": 0.723735
+    },
+    "passed": true,
+    "failures": [],
+    "queries": [
+      {
+        "id": "postgis_pool",
+        "query": "PostGIS 连接池 临时表 隔离 reused",
+        "expected_source": "docs/s21-postgis-connection-pool-report.md",
+        "hit_rank": 1,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "top_sources": [
+          "docs/s21-postgis-connection-pool-report.md",
+          "docs/decisions.md",
+          "docs/sprints.md",
+          "agent/knowledge/04-gis-postgis-and-datasets.md"
+        ]
+      },
+      {
+        "id": "h3_spherical",
+        "query": "H3 球面索引 spherical index",
+        "expected_source": "docs/s14-h3-fastpath-report.md",
+        "hit_rank": 2,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.63093,
+        "top_sources": [
+          "docs/decisions.md",
+          "docs/s14-h3-fastpath-report.md",
+          "agent/knowledge/04-gis-postgis-and-datasets.md",
+          "docs/s12-global-index-benchmark-report.md"
+        ]
+      },
+      {
+        "id": "ourairports",
+        "query": "OurAirports airports.csv 86611 机场",
+        "expected_source": "docs/s24-ourairports-second-dataset-report.md",
+        "hit_rank": 4,
+        "recall": 1.0,
+        "mrr": 0.25,
+        "ndcg": 0.430677,
+        "top_sources": [
+          "agent/knowledge/04-gis-postgis-and-datasets.md",
+          "docs/roadmap.md",
+          "docs/sprints.md",
+          "docs/s24-ourairports-second-dataset-report.md",
+          "docs/decisions.md"
+        ]
+      },
+      {
+        "id": "csiv_process",
+        "query": "CSIV 复盘 设计过程 预登记 门禁",
+        "expected_source": "agent/knowledge/05-csiv-workflow-and-gates.md",
+        "hit_rank": 1,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "top_sources": [
+          "agent/knowledge/05-csiv-workflow-and-gates.md",
+          "agent/skills/spatial-ai-release/SKILL.md"
+        ]
+      },
+      {
+        "id": "mcp_combinators",
+        "query": "MCP schema allOf anyOf $ref 组合校验",
+        "expected_source": "docs/s33-mcp-schema-combinator-validation-report.md",
+        "hit_rank": 2,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.63093,
+        "top_sources": [
+          "agent/knowledge/06-agent-tooling-and-mcp.md",
+          "docs/s33-mcp-schema-combinator-validation-report.md",
+          "docs/design-development-process-overview.md"
+        ]
+      },
+      {
+        "id": "mcp_string_constraints",
+        "query": "MCP schema minLength maxLength pattern 字符串约束",
+        "expected_source": "docs/s32-mcp-schema-constraint-extension-report.md",
+        "hit_rank": 2,
+        "recall": 1.0,
+        "mrr": 0.5,
+        "ndcg": 0.63093,
+        "top_sources": [
+          "agent/knowledge/06-agent-tooling-and-mcp.md",
+          "docs/s32-mcp-schema-constraint-extension-report.md",
+          "docs/design-development-process-overview.md"
+        ]
+      },
+      {
+        "id": "rag_embedding",
+        "query": "RAG 可选嵌入 hashed_ngram 混合检索 typo",
+        "expected_source": "docs/s30-agent-rag-embedding-plugin-report.md",
+        "hit_rank": 3,
+        "recall": 1.0,
+        "mrr": 0.333333,
+        "ndcg": 0.5,
+        "top_sources": [
+          "agent/knowledge/06-agent-tooling-and-mcp.md",
+          "docs/s30-agent-rag-embedding-plugin-report.md",
+          "docs/design-development-process-overview.md",
+          "AGENTS.md"
+        ]
+      },
+      {
+        "id": "benchmark_summary",
+        "query": "benchmark summary suites sources get_benchmark_summary",
+        "expected_source": "docs/s29-agent-benchmark-summary-report.md",
+        "hit_rank": 4,
+        "recall": 1.0,
+        "mrr": 0.25,
+        "ndcg": 0.430677,
+        "top_sources": [
+          "agent/knowledge/06-agent-tooling-and-mcp.md",
+          "docs/sprints.md",
+          "CHANGELOG.md",
+          "docs/s29-agent-benchmark-summary-report.md",
+          "docs/README.zh-CN.md"
+        ]
+      },
+      {
+        "id": "postgis_geography_spheroid",
+        "query": "PostGIS geography spheroid use_spheroid WGS84 椭球",
+        "expected_source": "docs/s19-postgis-geography-spheroid-report.md",
+        "hit_rank": 1,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "top_sources": [
+          "docs/s19-postgis-geography-spheroid-report.md",
+          "docs/decisions.md",
+          "docs/sprints.md"
+        ]
+      },
+      {
+        "id": "rstar_bulk_load",
+        "query": "R*-tree bulk load STR 批量装载",
+        "expected_source": "docs/s23-rstar-bulk-load-report.md",
+        "hit_rank": 1,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "top_sources": [
+          "docs/s23-rstar-bulk-load-report.md",
+          "docs/design-development-process-overview.md"
+        ]
+      },
+      {
+        "id": "rag_index_payload",
+        "query": "RAG 配置结构 索引载荷 校验 negative proof",
+        "expected_source": "docs/s31-agent-boundary-hardening-report.md",
+        "hit_rank": 4,
+        "recall": 1.0,
+        "mrr": 0.25,
+        "ndcg": 0.430677,
+        "top_sources": [
+          "docs/adr-0001-rag-retrieval-eval-gate.md",
+          "docs/design-development-process-overview.md",
+          "docs/sprints.md",
+          "docs/s31-agent-boundary-hardening-report.md",
+          "docs/s34-rag-retrieval-eval-gate-report.md"
+        ]
+      },
+      {
+        "id": "airports_dataset",
+        "query": "GeoNames cities1000 OurAirports 公开数据集 SHA-256",
+        "expected_source": "agent/knowledge/04-gis-postgis-and-datasets.md",
+        "hit_rank": 1,
+        "recall": 1.0,
+        "mrr": 1.0,
+        "ndcg": 1.0,
+        "top_sources": [
+          "agent/knowledge/04-gis-postgis-and-datasets.md",
+          "agent/skills/spatial-ai-gis/SKILL.md",
+          "agent/knowledge/03-build-test-and-ci.md",
+          "docs/decisions.md"
+        ]
+      }
+    ]
+  }
+}

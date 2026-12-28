@@ -1,0 +1,8 @@
+{
+  "phase": "PLAN",
+  "decision": "计划：先落 ADR-0002、规格卡/任务卡/验证矩阵并登记 SPECIFY；在 test_rag.py 新增 TestRagEvalSummary 3 项测试、test_agent_delivery.py 新增 test_mcp_rag_eval_summary_tool_and_resource 并运行目标测试取得 RED；实现 agent/rag/eval_summary.py（build_summary/write_summary/check_saved_summary/main，复用 rag 函数与 compare_payloads，check 同时要求 evaluation.passed=true）并生成 agent/rag/eval-summary.json；扩展 server.py（TOOLS 加 get_rag_eval_summary、_knowledge_resources 加 spatialai://rag/eval-summary.json、_resource_read 白名单、call_tool 分支、SERVER_VERSION 1.8.0、run_doc_audit 切 S35）、manifest 1.9.0/S35；复制并适配 S34 doc_audit/negative_proof（28 类）/verify/retro/state 脚本与 CI agent-delivery；同步 ADR/报告/overview/roadmap/sprints/README/README.zh/CHANGELOG/Agent README/AGENTS/Cursor/KB/Skills 并重建 RAG 索引；以最终语料实测基线回写文档与摘要，完成 Windows/WSL 全链验证、问题 strict 关闭、设计过程/复盘/度量/自我迭代/state、显式提交推送与两绿验证。",
+  "alternatives": "A：先改生产代码再补测试；弃因：违反 TDD，且摘要 schema/差异字段/退出码容易无证据漂移。B：将摘要生成塞进 rag.py eval 并跳过独立脚本；弃因：CI 与 MCP 需要固定入口文件与独立 check 语义，独立脚本与 S29 benchmark_summary 对齐更清晰。C：只写单元测试不扩负向证明；弃因：缺失/陈旧/未知 query 等边界必须由独立负向证明点名失败。D：先一次性写死 S34 基线数字到文档；弃因：新增文档会改变 BM25 语料与指标，必须按最终入库语料实测后统一回写。",
+  "evidence": "agent/rag/rag.py load_eval_dataset/evaluate_retrieval/compare_payloads 与 eval 子命令；agent/benchmark_summary.py 的 build/check/rc0/1/2 模式；agent/mcp/server.py TOOLS/_knowledge_resources/_resource_read/call_tool 现有 12 工具与 17 资源条目；test_rag.py 23 项与 test_agent_delivery.py 19 项测试模式；.csiv/s34 的 doc_audit/negative_proof/verify/update_state/make_two_green 模板。",
+  "revisit_if": "若 RED 未因缺少 eval_summary/get_rag_eval_summary/新资源/版本断言真实失败，先修正测试为可证伪契约；若实现中需要改 rag.py 评测口径或阈值，回到 SPECIFY 并说明理由；若文档更新后指标漂移，按最终语料重跑 build/索引并回写，不手改摘要。",
+  "by": "agent"
+}

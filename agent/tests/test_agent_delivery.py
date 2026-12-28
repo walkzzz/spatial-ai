@@ -205,9 +205,9 @@ class TestAgentManifestAndKnowledge(unittest.TestCase):
         self.assertGreater(embedding.get("weight", 0), 0)
         self.assertGreaterEqual(embedding.get("min_similarity", -1), 0)
         manifest = _load_json(AGENT_DIR / "manifest.json")
-        self.assertEqual(manifest["task_id"], "S34-RAG-RETRIEVAL-EVAL-GATE")
-        self.assertEqual(manifest["version"], "1.8.0")
-        self.assertEqual(manifest["mcp"]["server_version"], "1.7.0")
+        self.assertEqual(manifest["task_id"], "S35-RAG-EVAL-SUMMARY-MCP")
+        self.assertEqual(manifest["version"], "1.9.0")
+        self.assertEqual(manifest["mcp"]["server_version"], "1.8.0")
         rag = manifest.get("rag", {})
         self.assertIn("embedding", rag)
         self.assertEqual(rag["embedding"].get("default"), "none")
@@ -468,11 +468,12 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(len(responses), 19, proc.stdout)
 
         tools = {t["name"] for t in responses[2]["result"]["tools"]}
-        self.assertEqual(len(tools), 12)
+        self.assertEqual(len(tools), 13)
         self.assertIn("get_value_ledger", tools)
         self.assertIn("run_doc_audit", tools)
         self.assertIn("check_rag_index", tools)
         self.assertIn("get_benchmark_summary", tools)
+        self.assertIn("get_rag_eval_summary", tools)
 
         ledger_all = responses[3]["result"]
         self.assertFalse(ledger_all["isError"])
@@ -500,7 +501,7 @@ class TestMcpServer(unittest.TestCase):
         audit_data = json.loads(audit["content"][0]["text"])
         self.assertTrue(audit_data["passed"], audit_data)
         self.assertEqual(audit_data["returncode"], 0)
-        self.assertIn("S34 DOC AUDIT OK", audit_data["output_tail"])
+        self.assertIn("S35 DOC AUDIT OK", audit_data["output_tail"])
 
         uris = {r["uri"] for r in responses[7]["result"]["resources"]}
         for uri in [
@@ -512,6 +513,7 @@ class TestMcpServer(unittest.TestCase):
             "spatialai://agent/README.md",
             "spatialai://rag/config.json",
             "spatialai://benchmarks/summary.json",
+            "spatialai://rag/eval-summary.json",
         ]:
             self.assertIn(uri, uris)
 
@@ -528,9 +530,9 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(responses[10]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_manifest = json.loads(responses[11]["result"]["contents"][0]["text"])
-        self.assertEqual(agent_manifest["task_id"], "S34-RAG-RETRIEVAL-EVAL-GATE")
-        self.assertEqual(agent_manifest["version"], "1.8.0")
-        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.7.0")
+        self.assertEqual(agent_manifest["task_id"], "S35-RAG-EVAL-SUMMARY-MCP")
+        self.assertEqual(agent_manifest["version"], "1.9.0")
+        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.8.0")
         self.assertEqual(responses[11]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_readme = responses[12]["result"]["contents"][0]["text"]
@@ -681,8 +683,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertGreater(rag_data["stats"]["chunks"], 0)
 
         manifest = json.loads(responses[3]["result"]["contents"][0]["text"])
-        self.assertEqual(manifest["task_id"], "S34-RAG-RETRIEVAL-EVAL-GATE")
-        self.assertEqual(manifest["version"], "1.8.0")
+        self.assertEqual(manifest["task_id"], "S35-RAG-EVAL-SUMMARY-MCP")
+        self.assertEqual(manifest["version"], "1.9.0")
         self.assertEqual(responses[3]["result"]["contents"][0]["mimeType"], "application/json")
 
         readme = responses[4]["result"]["contents"][0]
@@ -743,8 +745,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(len(responses), 7, proc.stdout)
 
         tools = responses[2]["result"]["tools"]
-        self.assertEqual(len(tools), 12)
-        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.7.0")
+        self.assertEqual(len(tools), 13)
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.8.0")
         names = {t["name"] for t in tools}
         self.assertIn("get_benchmark_summary", names)
 
@@ -765,12 +767,115 @@ class TestMcpServer(unittest.TestCase):
 
         resource_uris = {r["uri"] for r in responses[6]["result"]["resources"]}
         self.assertIn("spatialai://benchmarks/summary.json", resource_uris)
-        self.assertEqual(len(responses[6]["result"]["resources"]), 17)
+        self.assertEqual(len(responses[6]["result"]["resources"]), 18)
 
         resource = responses[7]["result"]["contents"][0]
         self.assertEqual(resource["mimeType"], "application/json")
         resource_data = json.loads(resource["text"])
         self.assertEqual(len(resource_data["suites"]), 4)
+
+    def test_mcp_rag_eval_summary_tool_and_resource(self):
+        server = AGENT_DIR / "mcp" / "server.py"
+        messages = [
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}},
+            },
+            {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+            {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {"name": "get_rag_eval_summary", "arguments": {}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {"name": "get_rag_eval_summary", "arguments": {"query_id": "postgis_pool"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 5,
+                "method": "tools/call",
+                "params": {"name": "get_rag_eval_summary", "arguments": {"query_id": "no-such-query"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 6,
+                "method": "tools/call",
+                "params": {"name": "get_rag_eval_summary", "arguments": {"query_id": "Bad Query!"}},
+            },
+            {"jsonrpc": "2.0", "id": 7, "method": "resources/list"},
+            {"jsonrpc": "2.0", "id": 8, "method": "resources/read", "params": {"uri": "spatialai://rag/eval-summary.json"}},
+        ]
+        payload = "\n".join(json.dumps(m, ensure_ascii=False) for m in messages) + "\n"
+        proc = subprocess.run(
+            [sys.executable, str(server)],
+            input=payload,
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            timeout=90,
+            cwd=str(REPO_ROOT),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        responses = {}
+        for line in proc.stdout.splitlines():
+            if line.strip():
+                obj = json.loads(line)
+                responses[obj.get("id")] = obj
+        self.assertEqual(len(responses), 8, proc.stdout)
+
+        tools = responses[2]["result"]["tools"]
+        self.assertEqual(len(tools), 13)
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.8.0")
+        names = {t["name"] for t in tools}
+        self.assertIn("get_rag_eval_summary", names)
+        tool_schema = next(t for t in tools if t["name"] == "get_rag_eval_summary")["inputSchema"]
+        self.assertEqual(tool_schema["properties"]["query_id"]["maxLength"], 128)
+        self.assertFalse(tool_schema["additionalProperties"])
+
+        full = responses[3]["result"]
+        self.assertFalse(full["isError"], full)
+        full_data = json.loads(full["content"][0]["text"])
+        self.assertTrue(full_data["summary_path"].endswith("agent/rag/eval-summary.json"))
+        self.assertEqual(full_data["schema_version"], 1)
+        self.assertEqual(full_data["sprint"], "S35-RAG-EVAL-SUMMARY-MCP")
+        self.assertEqual(full_data["count"], 12)
+        self.assertEqual(full_data["dataset"]["path"], "agent/rag/eval_queries.json")
+        self.assertTrue(full_data["passed"])
+        self.assertEqual(set(full_data["metrics"]), {"recall_at_k", "mrr_at_k", "ndcg_at_k"})
+        self.assertGreaterEqual(full_data["index"]["sources"], 52)
+
+        filtered = responses[4]["result"]
+        self.assertFalse(filtered["isError"], filtered)
+        filtered_data = json.loads(filtered["content"][0]["text"])
+        self.assertEqual(filtered_data["count"], 1)
+        self.assertEqual([q["id"] for q in filtered_data["queries"]], ["postgis_pool"])
+        self.assertEqual(filtered_data["queries"][0]["expected_source"], "docs/s21-postgis-connection-pool-report.md")
+
+        unknown = responses[5]["result"]
+        self.assertTrue(unknown["isError"], unknown)
+        self.assertIn("query not found", unknown["content"][0]["text"])
+
+        invalid = responses[6]["result"]
+        self.assertTrue(invalid["isError"], invalid)
+        self.assertIn("invalid arguments for get_rag_eval_summary", invalid["content"][0]["text"])
+        self.assertIn("query_id must match pattern", invalid["content"][0]["text"])
+
+        resource_uris = {r["uri"] for r in responses[7]["result"]["resources"]}
+        self.assertIn("spatialai://rag/eval-summary.json", resource_uris)
+        self.assertEqual(len(responses[7]["result"]["resources"]), 18)
+
+        resource = responses[8]["result"]["contents"][0]
+        self.assertEqual(resource["mimeType"], "application/json")
+        resource_data = json.loads(resource["text"])
+        self.assertEqual(resource_data["schema_version"], 1)
+        self.assertTrue(resource_data["evaluation"]["passed"])
+        self.assertEqual(resource_data["evaluation"]["query_count"], 12)
 
     def test_mcp_boundary_validation_hardening(self):
         server = AGENT_DIR / "mcp" / "server.py"
@@ -1204,7 +1309,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s34/doc_audit.py", description)
+        self.assertIn(".csiv/s35/doc_audit.py", description)
         self.assertNotIn("s31", description.lower())
         self.assertNotIn("s33", description.lower())
 
@@ -1222,6 +1327,7 @@ class TestMcpServer(unittest.TestCase):
             "run_doc_audit",
             "check_rag_index",
             "get_benchmark_summary",
+            "get_rag_eval_summary",
         ]
 
 
