@@ -1,0 +1,8 @@
+{
+  "phase": "RED",
+  "decision": "RED 成立：新增 TestMcpServer.test_mcp_schema_combinator_validation 后定向运行失败（RED_RC=1），旧校验器忽略 $ref 的 maxLength 同级约束，\"abcd\" 返回空错误而非 \"name must be at most 3 characters\"。",
+  "alternatives": "A：只测试正向调用；弃因：旧实现会对组合关键字静默放行，不能证伪。B：将测试断言放宽到 isError；弃因：无法锁定具体组合分支与字段错误文案。C：修改现有 12 工具 schema 触发组合校验；弃因：会改变工具契约形状且无业务必要。",
+  "evidence": "python agent/tests/test_agent_delivery.py TestMcpServer.test_mcp_schema_combinator_validation -v -> Ran 1 test, FAILED (failures=1), RED_RC=1；日志 .csiv/s33/evidence/red-agent.log（AssertionError: 'name must be at most 3 characters' not found in ''）。",
+  "revisit_if": "若实现后该测试仍因引用解析/错误顺序失败，先核对本地 JSON Pointer 解码与 $ref 同级约束顺序，再复跑 RED→GREEN；若测试无法稳定复现旧失败，补更强可证伪断言。",
+  "by": "agent"
+}

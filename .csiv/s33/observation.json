@@ -1,0 +1,6 @@
+{
+  "sprint": "S33-MCP-SCHEMA-COMBINATOR-VALIDATION",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s33/evidence/rag-tests-wsl.log 20/20; agent-delivery-wsl.log 19/19; benchmark-tests-wsl.log 5/5; negative-proof.log 21/21 NEGATIVE_PROOF_OVERALL=0; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s); verify.log VERIFY_S33_OVERALL=0; Windows 侧 agent-delivery-windows.log 19/19、rag-tests-windows.log 20/20、benchmark-tests-windows.log 5/5",
+  "notes": "S33 为 MCP 工具 schema 增加同一 inputSchema 本地 $ref/allOf/anyOf 组合校验与外部/缺失/循环引用拒绝，无 type 子 schema 的长度/模式和数值范围按值类型生效，并修复 run_doc_audit 描述漂移；负向证明扩展至 21 类、交付测试 19 项；现有 12 工具合法行为、默认检索行为、资源/提示词数量与 C++ 基线不变；Agent 工具调用量、检索命中率、diff coverage、escape rate、feedback minutes、flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

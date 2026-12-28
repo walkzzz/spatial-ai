@@ -72,7 +72,7 @@ Ceres/GTSAM/H3/R*-tree 可选后端、PostGIS 真库（PostgreSQL 16 + PostGIS 3
 
 - `SPATIALAI_WARNINGS_AS_ERRORS=ON`；
 - 测试全部通过（JUnit 报告）；
-- `agent-delivery` 独立作业：RAG `build`/`check`、`embedding-info`（S30 可选嵌入后端）、`benchmark_summary.py check`（S29）、交付测试 18 项、benchmark 测试 5 项、RAG 测试 20 项、`S32 DOC AUDIT OK`；S32 字符串 schema `minLength`/`maxLength`/`pattern` 约束与 S31 提示词/URI/RAG config/index payload 边界测试覆盖，负向证明 18 类；
+- `agent-delivery` 独立作业：RAG `build`/`check`、`embedding-info`（S30 可选嵌入后端）、`benchmark_summary.py check`（S29）、交付测试 19 项、benchmark 测试 5 项、RAG 测试 20 项、`S33 DOC AUDIT OK`；S33 MCP schema 本地 `$ref`/`allOf`/`anyOf` 组合校验与描述漂移测试、S32 `minLength`/`maxLength`/`pattern` 约束与 S31 提示词/URI/RAG config/index payload 边界测试覆盖，负向证明 21 类；
 - `format` 作业只执行 clang-format（Agent 检查已迁出，便于区分失败归因）；
 - OurAirports 公开基准在两个后端作业中运行并上传 `ourairports-benchmark.txt`；
 - 可选后端作业允许发现失败但显式后端测试与基准判据必须通过；

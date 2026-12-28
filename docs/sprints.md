@@ -525,6 +525,13 @@
 - **结果摘要**：MCP 字符串参数约束收口到 `inputSchema` 单一事实源，客户端可从 `tools/list` 获知长度与字符集约束，工具层统一 `isError` 文案；默认检索行为、工具/资源数量与 C++ 基线不变。
 - **Θ 修订**：确立「字符串 schema 约束以 `minLength`/`maxLength`/`pattern` 声明并在 `_validate_tool_arguments` 统一执行，处理器只保留语义/文件系统安全检查；负向证明每个新增校验关键字必须有独立突变类并点名失败」口径。
 
+### S33（2026-12-28，S33-MCP-SCHEMA-COMBINATOR-VALIDATION）
+- **上游信号**：S32 收口后续候选「MCP 校验关键字扩展（`allOf`/`anyOf`/`$ref`，先明确适用范围与契约测试）」；同时发现 `run_doc_audit` 描述仍写 `.csiv/s31/doc_audit.py` 而处理器已指向 S32 的文案漂移。
+- **Delivery**：MCP 1.7.0：`_validate_tool_arguments` 递归支持同一 `inputSchema` 内本地 `$ref`（`#`、`#/$defs`、`#/definitions`、`~0`/`~1`、数组下标）、`allOf`（全部子 schema，返回首错）与 `anyOf`（至少一个分支），拒绝外部/缺失/循环引用与畸形组合关键字；字符串长度/模式、数值范围在子 schema 未写 `type` 时按值类型生效；`run_doc_audit` 描述与处理器统一指 `.csiv/s33/doc_audit.py`；`agent/manifest.json` 同步 S33/1.7.0；交付测试 18→19 项（新增 `test_mcp_schema_combinator_validation`），RAG 20 项、benchmark 5 项保持，负向证明 18→21 类（新增 `mcp_schema_allof`/`mcp_schema_anyof`/`mcp_schema_ref`）全点名 `NEGATIVE_PROOF_OVERALL=0`；`agent-delivery` CI 切 `.csiv/s33/doc_audit.py`（12 job 定义/13 运行 job，`format` 仅 clang-format）；新增 [s33-mcp-schema-combinator-validation-report.md](s33-mcp-schema-combinator-validation-report.md) 与 overview §4.35，roadmap/README/README.zh/CHANGELOG/AGENTS/Cursor/Agent README/KB/Skills 同步并重建 RAG 索引；不改 C++ 源码/测试/基准，不引入第三方依赖，不 vendor 数据，不做项目版本 bump，`ISpatialIndex` 维持 L2 ✅。
+- **DoD**：RAG 测试 20/20、交付测试 19/19、benchmark 测试 5/5、`RAG INDEX CHECK OK`、`S33 DOC AUDIT OK`、21 类负向证明 `NEGATIVE_PROOF_OVERALL=0`、CI 12 定义/13 运行 job 且 `agent-delivery` 含 embedding-info/S33 audit、既有 `spatialai_tests` 159 test(s), 0 failure(s)、本地 `VERIFY_S33_OVERALL=0`、设计过程/复盘/度量/自我迭代/state 详证据；远程 CI 连续两绿见 `.csiv/s33/evidence/ci-two-green.json`（`two_green=true`，均 13/13 jobs success）。
+- **结果摘要**：MCP 工具 schema 校验器具备本地引用复用、`allOf`/`anyOf` 组合与安全引用边界，外部/缺失/循环引用明确失败；`run_doc_audit` 描述与真实路径一致；现有 12 工具合法调用、默认检索与 C++ 基线不变。
+- **Θ 修订**：确立「schema 组合关键字仅支持同一 `inputSchema` 本地 `$ref`、`allOf`、`anyOf`；引用先校验目标再校验同级关键字；错误文案必须点名关键字/字段并拒绝外部、缺失、循环引用；测试通过直接导入 server 模块对校验器做契约断言，不改现有 12 工具 schema 形状」口径。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。

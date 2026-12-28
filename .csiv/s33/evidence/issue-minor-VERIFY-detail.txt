@@ -1,0 +1,1 @@
+修改文档与 Agent 资产后先运行 test_agent_delivery 未先执行 rag.py build，导致 test_rag_index_is_current、test_mcp_agent_rag_resources_and_rag_check、test_mcp_extended_tools_and_resources 三项因索引陈旧失败；先重建索引再复跑交付测试 19/19 通过，随后 verify.sh 按 build→check→tests 顺序全绿。

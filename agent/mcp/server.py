@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.6.0"
+SERVER_VERSION = "1.7.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -177,7 +177,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S31 documentation/manifest audit script (.csiv/s31/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S33 documentation/manifest audit script (.csiv/s33/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -251,6 +251,10 @@ def _is_within(path: Path, root: Path) -> bool:
         return False
 
 
+class _SchemaError(ValueError):
+    pass
+
+
 def _schema_type_ok(value: Any, expected: str) -> bool:
     if expected == "string":
         return isinstance(value, str)
@@ -267,39 +271,116 @@ def _schema_type_ok(value: Any, expected: str) -> bool:
     return True
 
 
+def _resolve_local_ref(ref: str, root: dict[str, Any]) -> Any:
+    if ref == "#":
+        return root
+    if not ref.startswith("#/"):
+        raise _SchemaError(f"unsupported schema reference: {ref}")
+    current: Any = root
+    for raw in ref[2:].split("/"):
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(current, dict) and token in current:
+            current = current[token]
+        elif isinstance(current, list) and token.isdigit() and int(token) < len(current):
+            current = current[int(token)]
+        else:
+            raise _SchemaError(f"unresolved schema reference: {ref}")
+    return current
+
+
+def _validate_value_against_schema(
+    label: str,
+    value: Any,
+    spec: Any,
+    root: dict[str, Any],
+    ref_stack: tuple[str, ...],
+) -> str | None:
+    if not isinstance(spec, dict):
+        return f"invalid schema for {label}: schema must be an object"
+
+    if "$ref" in spec:
+        ref = spec["$ref"]
+        if not isinstance(ref, str):
+            return f"invalid schema for {label}: $ref must be a string"
+        if ref in ref_stack:
+            return f"schema reference cycle: {ref}"
+        try:
+            target = _resolve_local_ref(ref, root)
+        except _SchemaError as exc:
+            return str(exc)
+        error = _validate_value_against_schema(label, value, target, root, ref_stack + (ref,))
+        if error is not None:
+            return error
+
+    if "allOf" in spec:
+        subschemas = spec["allOf"]
+        if not isinstance(subschemas, list):
+            return f"invalid schema for {label}: allOf must be a list"
+        for subschema in subschemas:
+            error = _validate_value_against_schema(label, value, subschema, root, ref_stack)
+            if error is not None:
+                return error
+
+    if "anyOf" in spec:
+        subschemas = spec["anyOf"]
+        if not isinstance(subschemas, list) or not subschemas:
+            return f"invalid schema for {label}: anyOf must be a non-empty list"
+        if not any(
+            _validate_value_against_schema(label, value, subschema, root, ref_stack) is None
+            for subschema in subschemas
+        ):
+            return f"{label} must match at least one anyOf schema"
+
+    expected = spec.get("type")
+    if isinstance(expected, str) and not _schema_type_ok(value, expected):
+        return f"{label} must be {expected}"
+
+    if expected == "object" or "properties" in spec or "required" in spec:
+        if isinstance(value, dict):
+            properties = spec.get("properties") or {}
+            if not isinstance(properties, dict):
+                return f"invalid schema for {label}: properties must be an object"
+            for required in spec.get("required", []):
+                if required not in value:
+                    return f"missing required argument: {required}"
+            for key in sorted(value):
+                if key not in properties:
+                    if spec.get("additionalProperties") is False:
+                        return f"unknown argument: {key}"
+                    continue
+                error = _validate_value_against_schema(
+                    key, value[key], properties.get(key) or {}, root, ref_stack
+                )
+                if error is not None:
+                    return error
+
+    if "enum" in spec and value not in spec["enum"]:
+        choices = ", ".join(str(choice) for choice in spec["enum"])
+        return f"{label} must be one of: {choices}"
+
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if "minimum" in spec and value < spec["minimum"]:
+            return f"{label} must be >= {spec['minimum']}"
+        if "maximum" in spec and value > spec["maximum"]:
+            return f"{label} must be <= {spec['maximum']}"
+
+    if isinstance(value, str):
+        if "minLength" in spec and len(value) < spec["minLength"]:
+            return f"{label} must be at least {spec['minLength']} characters"
+        if "maxLength" in spec and len(value) > spec["maxLength"]:
+            return f"{label} must be at most {spec['maxLength']} characters"
+        pattern = spec.get("pattern")
+        if isinstance(pattern, str) and re.search(pattern, value) is None:
+            return f"{label} must match pattern: {pattern}"
+
+    return None
+
+
 def _validate_tool_arguments(tool: dict[str, Any], arguments: dict[str, Any]) -> str | None:
     schema = tool.get("inputSchema") or {}
-    properties = schema.get("properties") or {}
-    for required in schema.get("required", []):
-        if required not in arguments:
-            return f"missing required argument: {required}"
-    for key in sorted(arguments):
-        if key not in properties:
-            if schema.get("additionalProperties") is False:
-                return f"unknown argument: {key}"
-            continue
-        value = arguments[key]
-        spec = properties.get(key) or {}
-        expected = spec.get("type")
-        if isinstance(expected, str) and not _schema_type_ok(value, expected):
-            return f"{key} must be {expected}"
-        if "enum" in spec and value not in spec["enum"]:
-            choices = ", ".join(str(choice) for choice in spec["enum"])
-            return f"{key} must be one of: {choices}"
-        if expected in {"integer", "number"}:
-            if "minimum" in spec and value < spec["minimum"]:
-                return f"{key} must be >= {spec['minimum']}"
-            if "maximum" in spec and value > spec["maximum"]:
-                return f"{key} must be <= {spec['maximum']}"
-        if expected == "string":
-            if "minLength" in spec and len(value) < spec["minLength"]:
-                return f"{key} must be at least {spec['minLength']} characters"
-            if "maxLength" in spec and len(value) > spec["maxLength"]:
-                return f"{key} must be at most {spec['maxLength']} characters"
-            pattern = spec.get("pattern")
-            if isinstance(pattern, str) and re.search(pattern, value) is None:
-                return f"{key} must match pattern: {pattern}"
-    return None
+    if not isinstance(schema, dict):
+        return "invalid tool schema: inputSchema must be an object"
+    return _validate_value_against_schema("arguments", arguments, schema, schema, ())
 
 
 def _validate_prompt_arguments(name: str, arguments: dict[str, Any]) -> str | None:
@@ -747,7 +828,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s32" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s33" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

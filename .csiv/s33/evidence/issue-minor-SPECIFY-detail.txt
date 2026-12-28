@@ -1,0 +1,1 @@
+S33 启动复核发现 agent/mcp/server.py 的 run_doc_audit description 为 .csiv/s31/doc_audit.py，而处理器已指 .csiv/s32/doc_audit.py，tools/list 契约与执行不一致。修复为描述与处理器统一指 .csiv/s33/doc_audit.py，并在 test_mcp_schema_combinator_validation 断言描述含 s33 且不含 s31，doc_audit 额外断言旧 S31 描述已移除。

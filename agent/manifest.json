@@ -1,9 +1,9 @@
 {
   "name": "spatial-ai-agent",
-  "version": "1.6.0",
-  "task_id": "S32-MCP-SCHEMA-CONSTRAINT-EXTENSION",
+  "version": "1.7.0",
+  "task_id": "S33-MCP-SCHEMA-COMBINATOR-VALIDATION",
   "date": "2026-12-28",
-  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S32 MCP 工具 schema 字符串 minLength/maxLength/pattern 约束校验与显式声明、负向证明扩展至 18 类）。",
+  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S33 MCP 工具 schema 本地 $ref/allOf/anyOf 组合关键字校验、安全引用边界与 run_doc_audit 描述漂移修复，负向证明扩展至 21 类）。",
   "entrypoints": {
     "mcp_server": "agent/mcp/server.py",
     "rag_cli": "agent/rag/rag.py",
@@ -27,7 +27,7 @@
     "transport": "stdio",
     "protocol": "json-rpc-2.0",
     "server_name": "spatial-ai-agent",
-    "server_version": "1.6.0",
+    "server_version": "1.7.0",
     "tools": [
       "search_knowledge",
       "get_document",
@@ -120,7 +120,7 @@
     "rag_check": "python agent/rag/rag.py check",
     "rag_stats": "python agent/rag/rag.py stats",
     "rag_embedding_info": "python agent/rag/rag.py embedding-info",
-    "doc_audit": "python .csiv/s32/doc_audit.py",
+    "doc_audit": "python .csiv/s33/doc_audit.py",
     "mcp_smoke": "python agent/tests/test_agent_delivery.py -v"
   }
 }

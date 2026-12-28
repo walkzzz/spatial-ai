@@ -1,0 +1,1 @@
+用 Windows Python write_text 生成 .csiv/s33/verify.sh 时默认写出 CRLF，WSL bash 首轮报 line 2: set: pipefail: invalid option name（rc=2）；以 newline="\n" 重写 verify.sh/retro-metrics.sh 为 LF 后 verify.sh 输出 VERIFY_S33_OVERALL=0。

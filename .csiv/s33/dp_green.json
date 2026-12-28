@@ -1,0 +1,8 @@
+{
+  "phase": "GREEN",
+  "decision": "GREEN 成立：agent/mcp/server.py 升至 1.7.0，递归校验器支持同一 inputSchema 本地 $ref（#、#/$defs、#/definitions、~0/~1、数组下标）、allOf 与 anyOf，拒绝外部/缺失/循环引用与畸形组合关键字；无 type 子 schema 的字符串长度/模式和数值范围按值类型生效；run_doc_audit 描述与处理器统一指 .csiv/s33/doc_audit.py；manifest 同步 S33/1.7.0；交付测试 19 项、RAG 20 项、benchmark 5 项、负向证明 21 类与 S33 文档审计 checks=297 全部通过。",
+  "alternatives": "A：仅实现 allOf/anyOf 忽略 $ref；弃因：无法复用定义且引用缺失/循环无法证伪。B：把 $ref 目标与同级关键字二选一；弃因：JSON Schema 组合语义要求同时生效，S33 契约明确先目标再同级。C：改动现有 12 工具 schema 强制使用组合关键字；弃因：无业务必要且改变 tools/list 契约形状；采用直接导入 server 模块校验合成 schema 的契约测试保持生产 TOOLS 不变。",
+  "evidence": "python agent/tests/test_agent_delivery.py TestMcpServer.test_mcp_schema_combinator_validation -v -> Ran 1 test OK（GREEN_TARGETED_RC=0，.csiv/s33/evidence/green-agent-targeted.log）；Windows agent-delivery-windows.log Ran 19 tests OK；WSL agent-delivery-wsl.log Ran 19 tests OK；rag-tests 20/20；benchmark-tests 5/5；python .csiv/s33/negative_proof.py -> 21 类 PASS 输出 NEGATIVE_PROOF_OVERALL=0（.csiv/s33/evidence/negative-proof.log）；python .csiv/s33/doc_audit.py -> S33 DOC AUDIT OK checks=297 jobs=12 runtime_jobs=13。",
+  "revisit_if": "若后续新增组合关键字（oneOf/not/if/then/else）、远程 $ref 或数组约束，需扩展实现、doc_audit 与负向证明并重跑全量测试；若现有 12 工具合法调用因校验顺序改变回归，先核对 $ref/allOf/anyOf 与 type/enum/长度检查顺序并补边界用例。",
+  "by": "agent"
+}

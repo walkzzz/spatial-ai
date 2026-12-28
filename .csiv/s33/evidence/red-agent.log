@@ -1,0 +1,22 @@
+﻿python : test_mcp_schema_combinator_validation (__main__.TestMcpServer.test_mcp_schema_combinator_validation) ... FAIL
+所在位置 行:1 字符: 78
++ ... ed_test.py; python agent/tests/test_agent_delivery.py TestMcpServer.t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_mcp_schema...ation) ... FAIL:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+======================================================================
+FAIL: test_mcp_schema_combinator_validation (__main__.TestMcpServer.test_mcp_schema_combinator_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 1126, in test_mcp_schema_combinator_valida
+tion
+    self.assertIn("name must be at most 3 characters", check(ref_schema, {"name": "abcd"}) or "")
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'name must be at most 3 characters' not found in ''
+
+----------------------------------------------------------------------
+Ran 1 test in 0.021s
+
+FAILED (failures=1)

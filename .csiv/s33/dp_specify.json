@@ -1,0 +1,8 @@
+{
+  "phase": "SPECIFY",
+  "decision": "S33 选定为 S33-MCP-SCHEMA-COMBINATOR-VALIDATION：在 S32 字符串约束基础上，为 MCP tools/call 入参 schema 增加同一 inputSchema 内本地 $ref、allOf、anyOf 组合关键字校验，明确拒绝外部/缺失/循环引用与畸形组合关键字，并修复 run_doc_audit 描述仍写 S31 的漂移；保持现有 12 工具合法行为、资源/提示词数量、默认 RAG 行为与 C++ 基线不变，测试 19 项、负向证明 21 类。",
+  "alternatives": "A：扩展更多 CI 作业重复运行 Agent 检查；弃因：S28 已设独立 agent-delivery 作业，其他作业为 C++/后端专用，重复检查无新增覆盖且拖慢 CI，format 必须保持纯 clang-format。B：RAG 索引格式演进或接真实向量后端；弃因：需先做 ADR/基准判据与依赖设计，范围明显超出本轮 M 档，当前无明确检索质量缺口证据。C：扩展 benchmark 汇总或 PostGIS 遗留项；弃因：与最近 Agent 交付主线相关度低且需新增基准/数据库环境证据；S33 沿用 S32 下一步候选中的 MCP 校验关键字扩展，边界清晰可证伪。",
+  "evidence": "docs/design-development-process-overview.md §6 后续候选；docs/s32-mcp-schema-constraint-extension-report.md §2 S32-R3 明确未实现 allOf/anyOf/$ref；agent/mcp/server.py 当前仅校验 required/unknown/type/enum/min/max/minLength/maxLength/pattern，且 run_doc_audit 描述仍写 .csiv/s31/doc_audit.py 而处理器指 .csiv/s32/doc_audit.py；git HEAD 1add8b0 与 origin/main 同步。",
+  "revisit_if": "若组合关键字实现需要改变现有 12 工具 schema、合法调用响应或错误通道，或 doc_audit/CI 无法在不增加运行 job 的前提下门禁化，则回退范围重新评估；若后续工具 schema 需要远程 $ref/oneOf/数组约束，另行立项。",
+  "by": "agent"
+}

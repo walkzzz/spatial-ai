@@ -55,8 +55,8 @@ description: SpatialAI 的受控工程收口与发布 Skill。用于按 CSIV 流
 - 设计过程台账只改 `.csiv/设计过程.jsonl`（单一持有），渲染用
   `设计过程.py <root> --render --out .csiv/设计过程.md`，不要手改 md 作为事实源。
 - CI 当前 12 个作业定义（`build-and-test` matrix 展开为 13 个运行作业），其中
-  `agent-delivery` 独立执行 RAG build/check、`embedding-info`、`benchmark_summary.py check`、交付 18 项/benchmark 5 项/RAG 20 项测试与 S32 文档审计（含 `hashed_ngram` 可选嵌入混合检索、`get_benchmark_summary` 工具、S32 MCP schema 字符串 `minLength`/`maxLength`/`pattern` 约束、S31 prompt/URI 与 RAG config/index payload 边界校验及 18 类负向证明），`format`
+  `agent-delivery` 独立执行 RAG build/check、`embedding-info`、`benchmark_summary.py check`、交付 19 项/benchmark 5 项/RAG 20 项测试与 S33 文档审计（含 `hashed_ngram` 可选嵌入混合检索、`get_benchmark_summary` 工具、S33 MCP schema 本地 `$ref`/`allOf`/`anyOf` 组合校验与描述漂移修复、S32 字符串 `minLength`/`maxLength`/`pattern` 约束、S31 prompt/URI 与 RAG config/index payload 边界校验及 21 类负向证明），`format`
   只做 clang-format；改动 GitHub workflow 后核对作业数与断言行，避免破坏
   `ourairports-benchmark.txt` artifact 的上传/提取。
 - 若不涉及 Git/CI，至少在交付前运行：`python agent/tests/test_agent_delivery.py`、
-  `python agent/rag/rag.py build`、`python agent/rag/rag.py check`、`python agent/rag/rag.py embedding-info`、`python agent/benchmark_summary.py check`、`python .csiv/s32/negative_proof.py`、`python .csiv/s32/doc_audit.py` 与相关 C++ 测试。
+  `python agent/rag/rag.py build`、`python agent/rag/rag.py check`、`python agent/rag/rag.py embedding-info`、`python agent/benchmark_summary.py check`、`python .csiv/s33/negative_proof.py`、`python .csiv/s33/doc_audit.py` 与相关 C++ 测试。
