@@ -1,0 +1,8 @@
+{
+  "phase": "VERIFY",
+  "decision": "VERIFY addendum：远程 CI 连续两绿已确认：run 52202981342（head 7e39b6d，attempt 1，13/13 success）与 run 52203380835（head c8633a4，attempt 1，13/13 success），agent-delivery 均包含 S33 DOC AUDIT OK、Ran 19/5/20 tests、RAG INDEX CHECK OK、embedding-info、BENCHMARK SUMMARY CHECK OK suites=4 sources=4，format 仅 clang-format；已回填 ci-two-green.json、执行报告 §6、state 与交付报告。",
+  "alternatives": "A：以单绿交付；弃因：CSIV 收口要求连续两绿以排除偶发成功。B：忽略最终 HEAD 新提交触发的 CI；弃因：最终收口提交仍触发第三次 HEAD CI，应至少观察其成功以保证交付分支头全绿。C：把远程证据改动直接改写实现 commit；弃因：破坏已推送历史，需额外强推且不可追溯。",
+  "evidence": ".csiv/s33/evidence/ci-two-green.json（two_green=true, runs 52202981342/52203380835, 各 13/13 success）；ci-run-52202981342*.json/log、ci-run-52203380835*.json/log、ci-jobs-summary-run*.txt；gh run view 两次均 status=completed conclusion=success attempt=1 jobs=13 success=13。",
+  "revisit_if": "若最终 HEAD 触发的 CI 失败，按失败 job 日志修复并重新形成连续两绿；若之后改动被 RAG 索引的文档或 Agent 资产，必须重建索引、复跑 doc_audit/交付测试并再次两绿。",
+  "by": "agent"
+}
