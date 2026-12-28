@@ -205,9 +205,9 @@ class TestAgentManifestAndKnowledge(unittest.TestCase):
         self.assertGreater(embedding.get("weight", 0), 0)
         self.assertGreaterEqual(embedding.get("min_similarity", -1), 0)
         manifest = _load_json(AGENT_DIR / "manifest.json")
-        self.assertEqual(manifest["task_id"], "S35-RAG-EVAL-SUMMARY-MCP")
-        self.assertEqual(manifest["version"], "1.9.0")
-        self.assertEqual(manifest["mcp"]["server_version"], "1.8.0")
+        self.assertEqual(manifest["task_id"], "S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION")
+        self.assertEqual(manifest["version"], "1.10.0")
+        self.assertEqual(manifest["mcp"]["server_version"], "1.9.0")
         rag = manifest.get("rag", {})
         self.assertIn("embedding", rag)
         self.assertEqual(rag["embedding"].get("default"), "none")
@@ -501,7 +501,7 @@ class TestMcpServer(unittest.TestCase):
         audit_data = json.loads(audit["content"][0]["text"])
         self.assertTrue(audit_data["passed"], audit_data)
         self.assertEqual(audit_data["returncode"], 0)
-        self.assertIn("S35 DOC AUDIT OK", audit_data["output_tail"])
+        self.assertIn("S36 DOC AUDIT OK", audit_data["output_tail"])
 
         uris = {r["uri"] for r in responses[7]["result"]["resources"]}
         for uri in [
@@ -530,9 +530,9 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(responses[10]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_manifest = json.loads(responses[11]["result"]["contents"][0]["text"])
-        self.assertEqual(agent_manifest["task_id"], "S35-RAG-EVAL-SUMMARY-MCP")
-        self.assertEqual(agent_manifest["version"], "1.9.0")
-        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.8.0")
+        self.assertEqual(agent_manifest["task_id"], "S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION")
+        self.assertEqual(agent_manifest["version"], "1.10.0")
+        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.9.0")
         self.assertEqual(responses[11]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_readme = responses[12]["result"]["contents"][0]["text"]
@@ -683,8 +683,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertGreater(rag_data["stats"]["chunks"], 0)
 
         manifest = json.loads(responses[3]["result"]["contents"][0]["text"])
-        self.assertEqual(manifest["task_id"], "S35-RAG-EVAL-SUMMARY-MCP")
-        self.assertEqual(manifest["version"], "1.9.0")
+        self.assertEqual(manifest["task_id"], "S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION")
+        self.assertEqual(manifest["version"], "1.10.0")
         self.assertEqual(responses[3]["result"]["contents"][0]["mimeType"], "application/json")
 
         readme = responses[4]["result"]["contents"][0]
@@ -746,7 +746,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = responses[2]["result"]["tools"]
         self.assertEqual(len(tools), 13)
-        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.8.0")
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.9.0")
         names = {t["name"] for t in tools}
         self.assertIn("get_benchmark_summary", names)
 
@@ -831,7 +831,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = responses[2]["result"]["tools"]
         self.assertEqual(len(tools), 13)
-        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.8.0")
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.9.0")
         names = {t["name"] for t in tools}
         self.assertIn("get_rag_eval_summary", names)
         tool_schema = next(t for t in tools if t["name"] == "get_rag_eval_summary")["inputSchema"]
@@ -1309,9 +1309,123 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s35/doc_audit.py", description)
+        self.assertIn(".csiv/s36/doc_audit.py", description)
         self.assertNotIn("s31", description.lower())
         self.assertNotIn("s33", description.lower())
+        self.assertNotIn("s35", description.lower())
+
+
+    def test_mcp_schema_oneof_and_array_validation(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("spatialai_mcp_server_s36", AGENT_DIR / "mcp" / "server.py")
+        server_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(server_mod)
+        validate = server_mod._validate_tool_arguments
+
+        def check(schema, arguments):
+            return validate({"name": "fixture", "inputSchema": schema}, arguments)
+
+        oneof_schema = {
+            "type": "object",
+            "properties": {
+                "value": {
+                    "oneOf": [
+                        {"type": "string", "pattern": "^a"},
+                        {"type": "integer", "minimum": 1},
+                    ]
+                }
+            },
+            "required": ["value"],
+            "additionalProperties": False,
+        }
+        self.assertIsNone(check(oneof_schema, {"value": "abc"}))
+        self.assertIsNone(check(oneof_schema, {"value": 3}))
+        for bad in ("xyz", 0, True):
+            self.assertIn("value must match exactly one oneOf schema", check(oneof_schema, {"value": bad}) or "")
+        self.assertIn(
+            "invalid schema for value: oneOf must be a non-empty list",
+            check({"type": "object", "properties": {"value": {"oneOf": []}}}, {"value": "a"}) or "",
+        )
+        self.assertIn(
+            "invalid schema for value: oneOf must be a non-empty list",
+            check({"type": "object", "properties": {"value": {"oneOf": "string"}}}, {"value": "a"}) or "",
+        )
+        overlap_schema = {
+            "type": "object",
+            "properties": {
+                "value": {"oneOf": [{"type": "string"}, {"type": "string", "minLength": 1}]}
+            },
+            "required": ["value"],
+        }
+        self.assertIsNone(check(overlap_schema, {"value": ""}))
+        self.assertIn("value must match exactly one oneOf schema", check(overlap_schema, {"value": "a"}) or "")
+        self.assertIn("value must match exactly one oneOf schema", check(overlap_schema, {"value": 1}) or "")
+
+        array_schema = {
+            "type": "object",
+            "properties": {
+                "tags": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 3,
+                    "uniqueItems": True,
+                    "items": {"type": "string", "minLength": 2, "pattern": "^[a-z]+$"},
+                }
+            },
+            "required": ["tags"],
+            "additionalProperties": False,
+        }
+        self.assertIsNone(check(array_schema, {"tags": ["ab", "cd"]}))
+        self.assertIsNone(check(array_schema, {"tags": ["ab", "cd", "ef"]}))
+        self.assertIn("tags must have at least 1 items", check(array_schema, {"tags": []}) or "")
+        self.assertIn("tags must have at most 3 items", check(array_schema, {"tags": ["ab", "cd", "ef", "gh"]}) or "")
+        self.assertIn("tags must contain unique items", check(array_schema, {"tags": ["ab", "ab"]}) or "")
+        self.assertIn("tags[1] must be at least 2 characters", check(array_schema, {"tags": ["ab", "c"]}) or "")
+        self.assertIn("tags[0] must be string", check(array_schema, {"tags": [3]}) or "")
+        self.assertIn("tags must be array", check(array_schema, {"tags": "ab"}) or "")
+        self.assertIn(
+            "invalid schema for tags: items must be a schema object",
+            check({"type": "object", "properties": {"tags": {"type": "array", "items": "string"}}}, {"tags": ["a"]}) or "",
+        )
+        self.assertIn(
+            "invalid schema for tags: minItems must be a non-negative integer",
+            check({"type": "object", "properties": {"tags": {"type": "array", "minItems": -1}}}, {"tags": []}) or "",
+        )
+        self.assertIn(
+            "invalid schema for tags: maxItems must be a non-negative integer",
+            check({"type": "object", "properties": {"tags": {"type": "array", "maxItems": True}}}, {"tags": []}) or "",
+        )
+        self.assertIn(
+            "invalid schema for tags: uniqueItems must be a boolean",
+            check({"type": "object", "properties": {"tags": {"type": "array", "uniqueItems": "yes"}}}, {"tags": []}) or "",
+        )
+
+        unique_false = {
+            "type": "object",
+            "properties": {"tags": {"type": "array", "uniqueItems": False}},
+            "required": ["tags"],
+        }
+        self.assertIsNone(check(unique_false, {"tags": ["a", "a"]}))
+        unique_bool_int = {
+            "type": "object",
+            "properties": {
+                "tags": {
+                    "type": "array",
+                    "uniqueItems": True,
+                    "items": {},
+                }
+            },
+            "required": ["tags"],
+        }
+        self.assertIn("tags must contain unique items", check(unique_bool_int, {"tags": [True, True]}) or "")
+        self.assertIsNone(check(unique_bool_int, {"tags": [True, 1]}))
+
+        tools = {tool["name"]: tool for tool in server_mod.TOOLS}
+        description = tools["run_doc_audit"]["description"]
+        self.assertIn(".csiv/s36/doc_audit.py", description)
+        self.assertNotIn("s35", description.lower())
+        self.assertEqual(server_mod.SERVER_VERSION, "1.9.0")
 
     def _tools(self):
         return [

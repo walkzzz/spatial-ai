@@ -1,0 +1,13 @@
+﻿python : test_mcp_schema_oneof_and_array_validation (__main__.TestMcpServer.test_mcp_schema_oneof_and_array_validation)
+ ... ok
+所在位置 行:13 字符: 16
++ ... | python -; python agent/tests/test_agent_delivery.py TestMcpServer.t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_mcp_schema...idation) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+OK

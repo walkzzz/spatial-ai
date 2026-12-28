@@ -1,0 +1,8 @@
+{
+  "phase": "PLAN",
+  "decision": "先写 RED：更新交付测试中 S36 manifest/MCP 版本与审计路径断言，并新增 test_mcp_schema_oneof_and_array_validation 覆盖 oneOf（合法/零匹配/多匹配/畸形）、items（递归/畸形）、minItems/maxItems（边界/畸形）、uniqueItems（重复/重复放行/畸形）；不改 server.py，跑目标测试取证 RED。GREEN：仅在 agent/mcp/server.py 的 _validate_value_against_schema 增加 oneOf/数组分支并更新版本与 run_doc_audit 路径；随后同步 manifest/负向证明 32 类/doc_audit/文档/KB/Skills/CI，重建索引与摘要并全链验证。",
+  "alternatives": "A：先改 server.py 再补测试；弃因：无法证明新测试会因目标行为缺失而红，违反 CSIV RED 先于 GREEN。B：直接为现有工具新增数组参数来驱动实现；弃因：会改变工具公开契约，超出本 Sprint 最小变更范围，S33 已用合成 fixture 验证通用校验器。C：把 oneOf/数组逻辑写进独立校验库并替换现有递归器；弃因：新增第二份 schema 判据违背规则归属单一持有，现有递归器是最小且唯一的扩展点。",
+  "evidence": ".csiv/s36/任务卡.md Test List T1-T6；agent/tests/test_agent_delivery.py::test_mcp_schema_combinator_validation 使用 importlib 直接加载 server._validate_tool_arguments 的既有先例（L1204-L1314）；.csiv/s35/negative_proof.py 28 类结构可克隆扩展。",
+  "revisit_if": "若新增测试需要超过 1 个生产文件修改，或现有测试断言因版本/路径更新产生与目标无关的连锁失败，则缩小测试范围并重排任务。",
+  "by": "agent"
+}

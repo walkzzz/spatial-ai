@@ -1,0 +1,8 @@
+{
+  "phase": "RED",
+  "decision": "在未修改 agent/mcp/server.py 的前提下，交付测试新增 test_mcp_schema_oneof_and_array_validation 并切换 S36 manifest/MCP 版本与审计路径断言，实测 RED：21 tests 中 7 failures，新测试在 oneOf 上因校验器返回空（未实现 oneOf）失败，版本/路径断言因仍为 S35/1.8.0 失败；由此确认判据能因目标行为缺失而变红。",
+  "alternatives": "A：直接跑现有 20 项测试作为 RED；弃因：现有测试全部绿，不能证明新判据可证伪。B：只改测试版本号制造红灯、不写新行为用例；弃因：无法验证 oneOf/数组校验真正缺失，属于伪 RED。C：先把 server 改到一半再跑测试；弃因：RED 期间改生产代码违反 TDD 工艺纪律。",
+  "evidence": "python agent/tests/test_agent_delivery.py -v -> rc=1, Ran 21 tests, FAILED (failures=7)；test_mcp_schema_oneof_and_array_validation FAIL: 'value must match exactly one oneOf schema' not found in ''（.csiv/s36/evidence/red-delivery.log）；另 6 项为 manifest task/version、serverInfo 1.8.0、run_doc_audit s35 路径断言失败。",
+  "revisit_if": "若新测试在未改 server 时意外全绿，或失败原因与 oneOf/数组/版本无关，则判据无效，回到 PLAN 重写测试。",
+  "by": "agent"
+}

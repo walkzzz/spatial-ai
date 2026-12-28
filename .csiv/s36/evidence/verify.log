@@ -1,0 +1,251 @@
+﻿== py_compile ==
+== benchmark summary check ==
+BENCHMARK SUMMARY CHECK OK suites=4 sources=4
+== rag build ==
+index written: /mnt/d/forWorkbuddy/spatial-ai/agent/rag/index.json sources=61 chunks=1244 vocabulary=22352
+== rag check ==
+RAG INDEX CHECK OK index=agent/rag/index.json sources=61 chunks=1244 vocabulary=22352
+== rag eval ==
+RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6319 ndcg_at_k=0.7237
+== eval summary build ==
+RAG EVAL SUMMARY BUILT path=agent/rag/eval-summary.json queries=12 k=5 passed=true recall_at_k=1.0000 mrr_at_k=0.6319 ndcg_at_k=0.7237
+== eval summary check ==
+RAG EVAL SUMMARY CHECK OK path=agent/rag/eval-summary.json queries=12 recall_at_k=1.0000 mrr_at_k=0.6319 ndcg_at_k=0.7237
+== rag stats ==
+sources=61 chunks=1244 vocabulary=22352 avg_tokens=217.588
+== rag embedding-info ==
+embedding enabled=false active=false backend=none weight=0.5 min_similarity=0.15 kind=none
+available=hashed_ngram,none
+== benchmark summary tests (WSL) ==
+test_build_extracts_expected_suites_and_values (__main__.TestBenchmarkSummary.test_build_extracts_expected_suites_and_values) ... ok
+test_check_detects_stale_field_and_missing_corrupt (__main__.TestBenchmarkSummary.test_check_detects_stale_field_and_missing_corrupt) ... ok
+test_check_saved_summary_is_current (__main__.TestBenchmarkSummary.test_check_saved_summary_is_current) ... ok
+test_cli_build_and_check_roundtrip (__main__.TestBenchmarkSummary.test_cli_build_and_check_roundtrip) ... ok
+test_sources_are_committed_and_sha256_stable (__main__.TestBenchmarkSummary.test_sources_are_committed_and_sha256_stable) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.543s
+
+OK
+== negative proof (32 classes) ==
+[PASS] missing_skill_frontmatter
+  error: missing frontmatter: /tmp/tmp21aavuuy/m1/agent/skills/spatial-ai/SKILL.md
+[PASS] rules_missing_R12
+  error: rules ids mismatch: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11']; missing=['R12']
+  error: manifest rules ids mismatch
+[PASS] knowledge_manifest_missing_file
+  error: knowledge manifest mismatch: ['01-project-overview.md', '02-architecture-and-modules.md', '03-build-test-and-ci.md', '04-gis-postgis-and-datasets.md', '05-csiv-workflow-and-gates.md', '06-agent-tooling-and-mcp.md', '99-missing.md'] vs ['01-project-overview.md', '02-architecture-and-modules.md', '03-build-test-and-ci.md', '04-gis-postgis-and-datasets.md', '05-csiv-workflow-and-gates.md', '06-agent-tooling-and-mcp.md']
+  error: knowledge manifest references missing file: 99-missing.md
+[PASS] manifest_missing_entrypoint
+  error: missing entrypoint rag_eval_adr: docs/adr-0001-rag-retrieval-eval-gate.md
+  error: missing entrypoint readme: agent/DOES_NOT_EXIST.md
+  error: missing entrypoint rag_eval_summary_adr: docs/adr-0002-rag-eval-summary-mcp.md
+[PASS] rag_index_stale_chunk_text
+  error: chunks[0].text: '本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见\n`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），\n交付包入口见 `agent/READ... != '本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见\n`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），\n交付包入口见 `agent/READ...
+[PASS] benchmark_summary_stale_records
+  error: suites[0].dataset.records: 135233 != 1
+[PASS] benchmark_summary_missing_path
+  error: benchmark summary not found: /tmp/tmp21aavuuy/missing-summary.json
+[PASS] embedding_unknown_backend
+  error: unknown embedding backend: does_not_exist
+  error: invalid RAG config: unknown embedding backend: does_not_exist
+[PASS] rag_embedding_config_drift
+  error: config.embedding.backend: 'none' != 'hashed_ngram'
+  error: config.embedding.enabled: False != True
+[PASS] mcp_prompt_unknown_argument
+  error: unknown prompt argument: extra
+  error: unknown prompt argument: unknown
+[PASS] mcp_prompt_goal_type
+  error: prompt argument goal must be a string
+  error: prompt argument goal must be a string
+[PASS] mcp_resource_uri_strictness
+  error: 2:resource URI must not include query, fragment or params
+  error: 3:resource URI must not include query, fragment or params
+  error: 4:resource URI must not include query, fragment or params
+  error: 5:resource URI must not contain percent escapes
+  error: 6:invalid resource URI path
+  error: 7:invalid resource URI path
+[PASS] mcp_tool_schema_violation
+  error: 2:list_modules:invalid arguments for list_modules: unknown argument: extra
+  error: 3:search_knowledge:invalid arguments for search_knowledge: top_k must be integer
+  error: 4:search_knowledge:invalid arguments for search_knowledge: missing required argument: query
+  error: 5:run_project_check:invalid arguments for run_project_check: check must be one of: agent-tests, ctest
+  error: 6:get_value_ledger:invalid arguments for get_value_ledger: seam must be string
+[PASS] rag_invalid_top_level_config
+  error: chunk: chunk_chars must be an integer between 1 and 100000 | invalid RAG config: chunk_chars must be an integer between 1 and 100000
+  error: sources: sources must be a list | invalid RAG config: sources must be a list
+[PASS] rag_malformed_index_payload
+  error: invalid RAG index chunks[0]: missing field: text
+  error: RAG ERROR: invalid RAG index chunks[0]: missing field: text
+  error: 
+[PASS] mcp_schema_min_length
+  error: 2:search_knowledge:invalid arguments for search_knowledge: query must be at least 1 characters
+  error: 3:get_document:invalid arguments for get_document: path must be at least 1 characters
+[PASS] mcp_schema_max_length
+  error: 2:search_knowledge:invalid arguments for search_knowledge: query must be at most 2000 characters
+  error: 3:get_skill:invalid arguments for get_skill: name must be at most 64 characters
+[PASS] mcp_schema_pattern
+  error: 2:search_knowledge:invalid arguments for search_knowledge: query must match pattern: \S
+  error: 3:get_skill:invalid arguments for get_skill: name must match pattern: ^[a-z0-9][a-z0-9-]*$
+  error: 4:run_project_check:invalid arguments for run_project_check: build_dir must match pattern: ^[A-Za-z0-9][A-Za-z0-9._/-]*$
+  error: 5:get_benchmark_summary:invalid arguments for get_benchmark_summary: suite must match pattern: ^[a-z0-9][a-z0-9-]*$
+[PASS] mcp_schema_allof
+  error: value must be at least 2 characters
+  error: value must be at most 4 characters
+  error: value must match pattern: ^[a-z]+$
+  error: invalid schema for value: allOf must be a list
+[PASS] mcp_schema_anyof
+  error: value must match at least one anyOf schema
+  error: value must match at least one anyOf schema
+  error: invalid schema for value: anyOf must be a non-empty list
+[PASS] mcp_schema_ref
+  error: value must be at least 2 characters
+  error: value must be at most 3 characters
+  error: unsupported schema reference: https://example.com/s.json
+  error: unresolved schema reference: #/$defs/missing
+  error: schema reference cycle: #/$defs/a
+[PASS] rag_eval_missing_source
+  error: ['recall_at_k=0.9167 < 0.9500', 'mrr_at_k=0.5486 < 0.5500', 'ndcg_at_k=0.6404 < 0.6500']
+  error: RAG EVAL FAIL queries=12 k=5 recall_at_k=0.9167 mrr_at_k=0.5486 ndcg_at_k=0.6404 failures=3
+ - recall_at_k=0.9167 < 0.9500
+ - mrr_at_k=0.5486 < 0.5500
+ - ndcg_at_k=0.6404 < 0.6500
+  error: 
+[PASS] rag_eval_threshold_breach
+  error: ['mrr_at_k=0.6319 < 0.9900']
+  error: {
+  "eval_version": 1,
+  "k": 5,
+  "query_count": 12,
+  "thresholds": {
+    "recall_at_k": 0.9,
+    "mrr_at_k": 0.99,
+    "ndcg_at_k": 0.65
+  },
+  "metrics": {
+    "recall_at_k": 1.0,
+    "mrr_at_k": 0.631944,
+    "ndcg_at_k": 0.723735
+  },
+  "passed": false,
+  "failures": [
+    "mrr_at_k=0.6319 < 0.9900"
+  ],
+  "queries": [
+    {
+      "id": "postgis_pool",
+      "query": "PostGIS 连接池 临时表 隔离 reus
+  error: 
+[PASS] rag_eval_malformed_dataset
+  error: invalid RAG eval dataset JSON: /tmp/tmp21aavuuy/eval-malformed.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  error: invalid RAG eval dataset /tmp/tmp21aavuuy/eval-invalid-source.json: queries[0].expected_source must be a repo-relative .md path
+  error: RAG ERROR: invalid RAG eval dataset /tmp/tmp21aavuuy/eval-invalid-source.json: queries[0].expected_source must be a repo-relative .md path
+  error: 
+[PASS] rag_eval_summary_stale_metrics
+  error: ['evaluation.metrics.mrr_at_k: 0.631944 != 0.641944', 'evaluation.queries[0].hit_rank: 1 != 999']
+  error: RAG EVAL SUMMARY CHECK FAIL path=/tmp/tmp21aavuuy/eval-summary-stale.json mismatches=2
+ - evaluation.metrics.mrr_at_k: 0.631944 != 0.641944
+ - evaluation.queries[0].hit_rank: 1 != 999
+  error: 
+[PASS] rag_eval_summary_missing
+  error: RAG eval summary not found: /tmp/tmp21aavuuy/eval-summary-missing.json
+  error: RAG EVAL SUMMARY CHECK FAIL path=/tmp/tmp21aavuuy/eval-summary-missing.json error=RAG eval summary not found: /tmp/tmp21aavuuy/eval-summary-missing.json
+  error: 
+[PASS] rag_eval_summary_corrupt
+  error: invalid RAG eval summary JSON: /tmp/tmp21aavuuy/eval-summary-corrupt.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  error: invalid RAG eval summary JSON: /tmp/tmp21aavuuy/eval-summary-non-object.json: expected JSON object
+  error: RAG EVAL SUMMARY CHECK FAIL path=/tmp/tmp21aavuuy/eval-summary-corrupt.json error=invalid RAG eval summary JSON: /tmp/tmp21aavuuy/eval-summary-corrupt.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  error: RAG ERROR: invalid RAG eval dataset JSON: /tmp/tmp21aavuuy/eval-summary-bad-dataset.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[PASS] mcp_eval_summary_unknown_query
+  error: query not found: no-such-query
+  error: invalid arguments for get_rag_eval_summary: query_id must match pattern: ^[a-z0-9][a-z0-9_-]*$
+  error: 
+[PASS] mcp_schema_oneof
+  error: value must match exactly one oneOf schema
+  error: value must match exactly one oneOf schema
+  error: value must match exactly one oneOf schema
+  error: value must match exactly one oneOf schema
+  error: invalid schema for value: oneOf must be a non-empty list
+  error: invalid schema for value: oneOf must be a non-empty list
+[PASS] mcp_schema_array_items
+  error: tags[1] must be at least 2 characters
+  error: tags[0] must be string
+  error: invalid schema for tags: items must be a schema object
+[PASS] mcp_schema_array_length
+  error: tags must have at least 1 items
+  error: tags must have at most 2 items
+  error: invalid schema for tags: minItems must be a non-negative integer
+  error: invalid schema for tags: maxItems must be a non-negative integer
+[PASS] mcp_schema_array_unique
+  error: tags must contain unique items
+  error: tags must contain unique items
+  error: invalid schema for tags: uniqueItems must be a boolean
+NEGATIVE_PROOF_OVERALL=0
+== agent delivery tests (WSL) ==
+test_knowledge_manifest_matches_files (__main__.TestAgentManifestAndKnowledge.test_knowledge_manifest_matches_files) ... ok
+test_manifest_entrypoints_exist (__main__.TestAgentManifestAndKnowledge.test_manifest_entrypoints_exist) ... ok
+test_negative_knowledge_manifest_missing_file (__main__.TestAgentManifestAndKnowledge.test_negative_knowledge_manifest_missing_file) ... ok
+test_negative_manifest_missing_entrypoint (__main__.TestAgentManifestAndKnowledge.test_negative_manifest_missing_entrypoint) ... ok
+test_negative_missing_skill_frontmatter (__main__.TestAgentManifestAndKnowledge.test_negative_missing_skill_frontmatter) ... ok
+test_negative_rag_index_stale_and_missing (__main__.TestAgentManifestAndKnowledge.test_negative_rag_index_stale_and_missing) ... ok
+test_negative_rules_missing_rule_id (__main__.TestAgentManifestAndKnowledge.test_negative_rules_missing_rule_id) ... ok
+test_rag_embedding_default_and_manifest (__main__.TestAgentManifestAndKnowledge.test_rag_embedding_default_and_manifest) ... ok
+test_rag_index_is_current (__main__.TestAgentManifestAndKnowledge.test_rag_index_is_current) ... ok
+test_rules_catalog_and_entrypoints (__main__.TestAgentManifestAndKnowledge.test_rules_catalog_and_entrypoints) ... ok
+test_skills_frontmatter_and_names (__main__.TestAgentManifestAndKnowledge.test_skills_frontmatter_and_names) ... ok
+test_mcp_agent_rag_resources_and_rag_check (__main__.TestMcpServer.test_mcp_agent_rag_resources_and_rag_check) ... ok
+test_mcp_benchmark_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_benchmark_summary_tool_and_resource) ... ok
+test_mcp_boundary_validation_hardening (__main__.TestMcpServer.test_mcp_boundary_validation_hardening) ... ok
+test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources) ... ok
+test_mcp_rag_eval_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_rag_eval_summary_tool_and_resource) ... ok
+test_mcp_schema_combinator_validation (__main__.TestMcpServer.test_mcp_schema_combinator_validation) ... ok
+test_mcp_schema_constraint_extension (__main__.TestMcpServer.test_mcp_schema_constraint_extension) ... ok
+test_mcp_schema_oneof_and_array_validation (__main__.TestMcpServer.test_mcp_schema_oneof_and_array_validation) ... ok
+test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... ok
+test_negative_mcp_invalid_params_and_prompts (__main__.TestMcpServer.test_negative_mcp_invalid_params_and_prompts) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 11.877s
+
+OK
+== rag tests (WSL) ==
+test_build_save_load_roundtrip (__main__.TestRagCorpus.test_build_save_load_roundtrip) ... ok
+test_corpus_stats (__main__.TestRagCorpus.test_corpus_stats) ... ok
+test_csiv_process_query (__main__.TestRagCorpus.test_csiv_process_query) ... ok
+test_h3_spherical_index_query (__main__.TestRagCorpus.test_h3_spherical_index_query) ... ok
+test_ourairports_query (__main__.TestRagCorpus.test_ourairports_query) ... ok
+test_postgis_connection_pool_query (__main__.TestRagCorpus.test_postgis_connection_pool_query) ... ok
+test_rag_index_check_missing_and_corrupt (__main__.TestRagCorpus.test_rag_index_check_missing_and_corrupt) ... ok
+test_rag_index_check_roundtrip_and_stale_detection (__main__.TestRagCorpus.test_rag_index_check_roundtrip_and_stale_detection) ... ok
+test_search_empty_query_returns_empty (__main__.TestRagCorpus.test_search_empty_query_returns_empty) ... ok
+test_embedding_config_drift_detected_by_check (__main__.TestRagEmbeddingBackends.test_embedding_config_drift_detected_by_check) ... ok
+test_embedding_config_validation_and_cli_info (__main__.TestRagEmbeddingBackends.test_embedding_config_validation_and_cli_info) ... ok
+test_embedding_disabled_keeps_bm25_ranking (__main__.TestRagEmbeddingBackends.test_embedding_disabled_keeps_bm25_ranking) ... ok
+test_embedding_registry_and_unknown_backend (__main__.TestRagEmbeddingBackends.test_embedding_registry_and_unknown_backend) ... ok
+test_embedding_weight_and_min_similarity (__main__.TestRagEmbeddingBackends.test_embedding_weight_and_min_similarity) ... ok
+test_hashed_ngram_deterministic_normalized_and_similar (__main__.TestRagEmbeddingBackends.test_hashed_ngram_deterministic_normalized_and_similar) ... ok
+test_hybrid_embedding_recalls_typo_query (__main__.TestRagEmbeddingBackends.test_hybrid_embedding_recalls_typo_query) ... ok
+test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) ... ok
+test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cli) ... ok
+test_rag_eval_summary_build_and_check_match_live (__main__.TestRagEvalSummary.test_rag_eval_summary_build_and_check_match_live) ... ok
+test_rag_eval_summary_check_detects_stale_summary (__main__.TestRagEvalSummary.test_rag_eval_summary_check_detects_stale_summary) ... ok
+test_rag_eval_summary_check_handles_missing_and_corrupt (__main__.TestRagEvalSummary.test_rag_eval_summary_check_handles_missing_and_corrupt) ... ok
+test_rag_eval_dataset_passes_and_cli_reports_metrics (__main__.TestRagRetrievalEval.test_rag_eval_dataset_passes_and_cli_reports_metrics) ... ok
+test_rag_eval_dataset_validation_errors (__main__.TestRagRetrievalEval.test_rag_eval_dataset_validation_errors) ... ok
+test_rag_eval_fails_on_missing_source_and_threshold_breach (__main__.TestRagRetrievalEval.test_rag_eval_fails_on_missing_source_and_threshold_breach) ... ok
+test_chunk_markdown_splits_heading_and_respects_max_chars (__main__.TestTokenizerAndChunking.test_chunk_markdown_splits_heading_and_respects_max_chars) ... ok
+test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams (__main__.TestTokenizerAndChunking.test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 26.716s
+
+OK
+== doc audit ==
+S36 DOC AUDIT OK checks=444 jobs=12 runtime_jobs=13
+== C++ baseline ctest ==
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.13 sec
+159 test(s), 0 failure(s)
+VERIFY_S36_OVERALL=0

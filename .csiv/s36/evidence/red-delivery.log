@@ -1,0 +1,134 @@
+﻿python : test_knowledge_manifest_matches_files (__main__.TestAgentManifestAndKnowledge.test_knowledge_manifest_matches_
+files) ... ok
+所在位置 行:1 字符: 44
++ ... patial-ai'; python agent/tests/test_agent_delivery.py -v *> .csiv\s36 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_knowledge_...s_files) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_manifest_entrypoints_exist (__main__.TestAgentManifestAndKnowledge.test_manifest_entrypoints_exist) ... ok
+test_negative_knowledge_manifest_missing_file (__main__.TestAgentManifestAndKnowledge.test_negative_knowledge_manifest_
+missing_file) ... ok
+test_negative_manifest_missing_entrypoint (__main__.TestAgentManifestAndKnowledge.test_negative_manifest_missing_entryp
+oint) ... ok
+test_negative_missing_skill_frontmatter (__main__.TestAgentManifestAndKnowledge.test_negative_missing_skill_frontmatter
+) ... ok
+test_negative_rag_index_stale_and_missing (__main__.TestAgentManifestAndKnowledge.test_negative_rag_index_stale_and_mis
+sing) ... ok
+test_negative_rules_missing_rule_id (__main__.TestAgentManifestAndKnowledge.test_negative_rules_missing_rule_id) ... ok
+test_rag_embedding_default_and_manifest (__main__.TestAgentManifestAndKnowledge.test_rag_embedding_default_and_manifest
+) ... FAIL
+test_rag_index_is_current (__main__.TestAgentManifestAndKnowledge.test_rag_index_is_current) ... ok
+test_rules_catalog_and_entrypoints (__main__.TestAgentManifestAndKnowledge.test_rules_catalog_and_entrypoints) ... ok
+test_skills_frontmatter_and_names (__main__.TestAgentManifestAndKnowledge.test_skills_frontmatter_and_names) ... ok
+test_mcp_agent_rag_resources_and_rag_check (__main__.TestMcpServer.test_mcp_agent_rag_resources_and_rag_check) ... FAIL
+test_mcp_benchmark_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_benchmark_summary_tool_and_resource) ... 
+FAIL
+test_mcp_boundary_validation_hardening (__main__.TestMcpServer.test_mcp_boundary_validation_hardening) ... ok
+test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources) ... FAIL
+test_mcp_rag_eval_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_rag_eval_summary_tool_and_resource) ... FA
+IL
+test_mcp_schema_combinator_validation (__main__.TestMcpServer.test_mcp_schema_combinator_validation) ... FAIL
+test_mcp_schema_constraint_extension (__main__.TestMcpServer.test_mcp_schema_constraint_extension) ... ok
+test_mcp_schema_oneof_and_array_validation (__main__.TestMcpServer.test_mcp_schema_oneof_and_array_validation) ... FAIL
+test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... ok
+test_negative_mcp_invalid_params_and_prompts (__main__.TestMcpServer.test_negative_mcp_invalid_params_and_prompts) ... 
+ok
+
+======================================================================
+FAIL: test_rag_embedding_default_and_manifest (__main__.TestAgentManifestAndKnowledge.test_rag_embedding_default_and_ma
+nifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 208, in test_rag_embedding_default_and_man
+ifest
+    self.assertEqual(manifest["task_id"], "S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'S35-RAG-EVAL-SUMMARY-MCP' != 'S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION'
+- S35-RAG-EVAL-SUMMARY-MCP
++ S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION
+
+
+======================================================================
+FAIL: test_mcp_agent_rag_resources_and_rag_check (__main__.TestMcpServer.test_mcp_agent_rag_resources_and_rag_check)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 686, in test_mcp_agent_rag_resources_and_r
+ag_check
+    self.assertEqual(manifest["task_id"], "S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'S35-RAG-EVAL-SUMMARY-MCP' != 'S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION'
+- S35-RAG-EVAL-SUMMARY-MCP
++ S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION
+
+
+======================================================================
+FAIL: test_mcp_benchmark_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_benchmark_summary_tool_and_resource
+)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 749, in test_mcp_benchmark_summary_tool_an
+d_resource
+    self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.9.0")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1.8.0' != '1.9.0'
+- 1.8.0
+?   ^
++ 1.9.0
+?   ^
+
+
+======================================================================
+FAIL: test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 500, in test_mcp_extended_tools_and_resour
+ces
+    self.assertFalse(audit["isError"], audit)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : {'content': [{'type': 'text', 'text': '{\n  "check": "doc-audit",\n  "returncode": 
+1,\n  "passed": false,\n  "output_tail": "FAIL: agent/tests/test_agent_delivery.py: missing token: \'\\"1.8.0\\"\'\\nFA
+IL: agent/tests/test_agent_delivery.py: missing token: \'S35 DOC AUDIT OK\'\\nFAIL: agent/tests/test_agent_delivery.py:
+ missing token: \'.csiv/s35/doc_audit.py\'\\nFAIL: delivery tests: expected 20 test methods, got 21\\nDOC AUDIT FAILED:
+ 4 error(s)\\n"\n}'}], 'isError': True}
+
+======================================================================
+FAIL: test_mcp_rag_eval_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_rag_eval_summary_tool_and_resource)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 834, in test_mcp_rag_eval_summary_tool_and
+_resource
+    self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.9.0")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '1.8.0' != '1.9.0'
+- 1.8.0
+?   ^
++ 1.9.0
+?   ^
+
+
+======================================================================
+FAIL: test_mcp_schema_combinator_validation (__main__.TestMcpServer.test_mcp_schema_combinator_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 1312, in test_mcp_schema_combinator_valida
+tion
+    self.assertIn(".csiv/s36/doc_audit.py", description)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '.csiv/s36/doc_audit.py' not found in 'Run the fixed S35 documentation/manifest audit script (.csiv/s35
+/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.'
+
+======================================================================
+FAIL: test_mcp_schema_oneof_and_array_validation (__main__.TestMcpServer.test_mcp_schema_oneof_and_array_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 1345, in test_mcp_schema_oneof_and_array_v
+alidation
+    self.assertIn("value must match exactly one oneOf schema", check(oneof_schema, {"value": bad}) or "")
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'value must match exactly one oneOf schema' not found in ''
+
+----------------------------------------------------------------------
+Ran 21 tests in 14.826s
+
+FAILED (failures=7)

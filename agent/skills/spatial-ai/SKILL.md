@@ -53,8 +53,8 @@ description: SpatialAI C++17 空间智能框架的项目工作流 Skill。用于
    python agent/rag/rag.py eval
    python agent/rag/eval_summary.py build
    python agent/rag/eval_summary.py check
-   python .csiv/s35/doc_audit.py
-   python .csiv/s35/negative_proof.py
+   python .csiv/s36/doc_audit.py
+   python .csiv/s36/negative_proof.py
    ```
 
 ## 架构分层速记
@@ -81,13 +81,14 @@ description: SpatialAI C++17 空间智能框架的项目工作流 Skill。用于
 - `git_status`：只读查看工作区状态。
 - `run_project_check`：运行白名单检查（`agent-tests` 或指定 `build*` 目录的 `ctest`）。
 - `get_value_ledger`：读取价值台账接缝等级/判据/实测/缺口/下一步，可按 `seam` 过滤。
-- `run_doc_audit`：执行固定 S35 文档/清单/CI 审计脚本并返回退出码与输出尾部。
-- 边界契约（S32/S33）：`tools/call` 按 `inputSchema` 校验必填/未知/type/enum/min/max（bool 不算数值）、字符串 `minLength`/`maxLength`/`pattern` 及本地 `$ref`/`allOf`/`anyOf`（拒绝外部/缺失/循环引用与畸形组合关键字，无 `type` 子 schema 的长度/模式/范围按值类型生效）并以 `isError=true` 点名；`prompts/get` 拒绝未知参数与非字符串 `goal`；`resources/read` 拒绝 query/fragment/参数/百分号/非规范路径；RAG 配置结构与索引载荷错误点名 `chunks[i].field` 且 CLI 退 2 无 traceback。
+- `run_doc_audit`：执行固定 S36 文档/清单/CI 审计脚本并返回退出码与输出尾部。
+- 边界契约（S32/S33/S36）：`tools/call` 按 `inputSchema` 校验必填/未知/type/enum/min/max（bool 不算数值）、字符串 `minLength`/`maxLength`/`pattern` 及本地 `$ref`/`allOf`/`anyOf`（拒绝外部/缺失/循环引用与畸形组合关键字，无 `type` 子 schema 的长度/模式/范围按值类型生效）并以 `isError=true` 点名；`prompts/get` 拒绝未知参数与非字符串 `goal`；`resources/read` 拒绝 query/fragment/参数/百分号/非规范路径；RAG 配置结构与索引载荷错误点名 `chunks[i].field` 且 CLI 退 2 无 traceback。
 - RAG 检索评测（S34）：`rag.py eval [--dataset ...] [--index ...] [--json]` 读取固定 12 条评测集，输出 Recall@k/MRR@k/nDCG@k 并按阈值（0.90/0.55/0.65）返回 0/1，数据集错误 `RAG ERROR` 返回 2；不改 BM25/索引格式与默认嵌入配置。
 - `check_rag_index`：只读比对 `agent/rag/index.json` 与实时构建，返回 `passed/stats/mismatches`。
 - `get_benchmark_summary`：只读读取 `agent/benchmark-summary.json`（可按 `suite` 精确过滤，未知 suite `isError`）。
 - `get_rag_eval_summary`：只读读取 `agent/rag/eval-summary.json`（可按 `query_id` 精确过滤，未知 query `isError`）。
-- RAG 评测摘要（S35）：`eval_summary.py build` 生成 `agent/rag/eval-summary.json`，`check` 字段级比对实时评测并强制 `evaluation.passed=true`；摘要/ADR-0002 与 `spatialai://rag/eval-summary.json` 资源同步；RAG 测试 26 项、交付测试 20 项、负向证明 28 类。
+- RAG 评测摘要（S35）：`eval_summary.py build` 生成 `agent/rag/eval-summary.json`，`check` 字段级比对实时评测并强制 `evaluation.passed=true`；摘要/ADR-0002 与 `spatialai://rag/eval-summary.json` 资源同步；RAG 测试 26 项、交付测试 21 项、负向证明 32 类。
+- MCP `oneOf`/数组约束（S36）：`oneOf` 恰好匹配 1 个子 schema；数组 `items` 递归校验 `<label>[i]`，`minItems`/`maxItems` 非负整数边界（bool 拒绝），`uniqueItems` 为布尔且 `true` 按 JSON 规范序列化判重（`true`/`1` 不混淆）；畸形 schema 报 `invalid schema for <label>:`，值违约点名 `<label>[i]` 或 `<label>`。
 
 ## 完成前检查
 

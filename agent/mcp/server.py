@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.8.0"
+SERVER_VERSION = "1.9.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -177,7 +177,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S35 documentation/manifest audit script (.csiv/s35/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S36 documentation/manifest audit script (.csiv/s36/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -348,6 +348,17 @@ def _validate_value_against_schema(
         ):
             return f"{label} must match at least one anyOf schema"
 
+    if "oneOf" in spec:
+        subschemas = spec["oneOf"]
+        if not isinstance(subschemas, list) or not subschemas:
+            return f"invalid schema for {label}: oneOf must be a non-empty list"
+        matches = sum(
+            _validate_value_against_schema(label, value, subschema, root, ref_stack) is None
+            for subschema in subschemas
+        )
+        if matches != 1:
+            return f"{label} must match exactly one oneOf schema"
+
     expected = spec.get("type")
     if isinstance(expected, str) and not _schema_type_ok(value, expected):
         return f"{label} must be {expected}"
@@ -370,6 +381,38 @@ def _validate_value_against_schema(
                 )
                 if error is not None:
                     return error
+
+    if isinstance(value, list):
+        if "minItems" in spec:
+            min_items = spec["minItems"]
+            if not isinstance(min_items, int) or isinstance(min_items, bool) or min_items < 0:
+                return f"invalid schema for {label}: minItems must be a non-negative integer"
+        if "maxItems" in spec:
+            max_items = spec["maxItems"]
+            if not isinstance(max_items, int) or isinstance(max_items, bool) or max_items < 0:
+                return f"invalid schema for {label}: maxItems must be a non-negative integer"
+        if "uniqueItems" in spec and not isinstance(spec["uniqueItems"], bool):
+            return f"invalid schema for {label}: uniqueItems must be a boolean"
+        if "items" in spec and not isinstance(spec["items"], dict):
+            return f"invalid schema for {label}: items must be a schema object"
+        if "minItems" in spec and len(value) < spec["minItems"]:
+            return f"{label} must have at least {spec['minItems']} items"
+        if "maxItems" in spec and len(value) > spec["maxItems"]:
+            return f"{label} must have at most {spec['maxItems']} items"
+        if "items" in spec:
+            for index, item in enumerate(value):
+                error = _validate_value_against_schema(
+                    f"{label}[{index}]", item, spec["items"], root, ref_stack
+                )
+                if error is not None:
+                    return error
+        if spec.get("uniqueItems") is True:
+            seen: set[str] = set()
+            for item in value:
+                token = json.dumps(item, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+                if token in seen:
+                    return f"{label} must contain unique items"
+                seen.add(token)
 
     if "enum" in spec and value not in spec["enum"]:
         choices = ", ".join(str(choice) for choice in spec["enum"])
@@ -853,7 +896,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s35" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s36" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

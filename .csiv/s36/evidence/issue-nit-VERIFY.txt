@@ -1,0 +1,1 @@
+首轮 sync 脚本以带 "- " 前缀的命令块替換 agent/README.md，实际文件里该行无前缀，脚本抛 missing token 并在写该文件前退出；随后按真实文件行与 CRLF 保留方式重写替换脚本，逐文件校验 S36 token 全部命中，重建索引/摘要后 S36 doc_audit 输出 S36 DOC AUDIT OK checks=444 jobs=12 runtime_jobs=13。

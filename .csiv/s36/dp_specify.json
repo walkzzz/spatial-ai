@@ -1,0 +1,8 @@
+{
+  "phase": "SPECIFY",
+  "decision": "S36 选定 MCP schema oneOf 与数组约束校验（S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION），沿用 S32/S33 的本地 tool inputSchema 单一事实源：新增 oneOf 恰好一个子 schema 匹配、数组 items 递归校验、minItems/maxItems 长度约束、uniqueItems 规范化 JSON 去重；生产工具 inputSchema/工具资源提示词数量保持不变，仅 MCP 版本升 1.9.0、manifest 升 1.10.0/S36、审计脚本切 .csiv/s36/doc_audit.py。",
+  "alternatives": "A：继续扩展 RAG 评测摘要历史趋势/过滤；弃因：需要人工构造多期历史评测点，容易制造不可复现基线，价值不如先补齐 MCP schema 校验边界。B：实现 RAG 向量后端/索引格式演进；弃因：需引入依赖或在零依赖下做基准与 ADR，跨度过大，不适合作为单 Sprint 增量。C：把 Agent 检查复制到更多 CI job；弃因：重复执行增加 CI 时长且 format 必须保持纯 clang-format，现有 agent-delivery 已覆盖。D：实现远程 $ref/oneOf 同时引入 not/if/then/else/元组 items；弃因：远程引用破坏离线与安全边界，其余关键字无当前契约需求，明确列为非目标。",
+  "evidence": "git show -s --format='%H %s' HEAD -> 6f793af docs(csiv): record S35 two-green evidence and close state (S35)；docs/design-development-process-overview.md §6 后续候选列有 MCP oneOf/数组约束；.csiv/s36/规格卡.md 记录 R1-R5 与验收；agent/mcp/server.py 当前 SERVER_VERSION=1.8.0 且 _validate_value_against_schema 仅支持 $ref/allOf/anyOf/type/enum/minimum/maximum/minLength/maxLength/pattern。",
+  "revisit_if": "若生产工具确实出现数组参数需求并需要元组 items/远程 $ref，或 oneOf 语义与 MCP 客户端 schema 校验冲突，则另立规格/ADR 并回到 SPECIFY 调整。",
+  "by": "agent"
+}

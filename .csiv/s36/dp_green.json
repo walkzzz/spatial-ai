@@ -1,0 +1,8 @@
+{
+  "phase": "GREEN",
+  "decision": "在 agent/mcp/server.py 的 _validate_value_against_schema 单点扩展：增加 oneOf 非空列表与恰好 1 个子 schema 匹配判定；增加数组分支校验 items 形状与 <label>[i] 递归、minItems/maxItems 非负整数与 bool 拒绝、uniqueItems 布尔与 JSON 规范序列化判重；同步 SERVER_VERSION=1.9.0、run_doc_audit 描述/脚本切 .csiv/s36/doc_audit.py、manifest 1.10.0/S36；不改既有工具/资源/提示词与默认检索。",
+  "alternatives": "A：为每个工具单独写数组/oneOf 校验；弃因：形成第二份判据且无法覆盖所有工具，违背单一事实源。B：引入 jsonschema 第三方依赖；弃因：破坏 Agent 零依赖离线约束，并引入额外版本/安全边界。C：把数组约束塞进 _validate_tool_arguments 外层；弃因：无法处理嵌套 items 递归与 <label>[i] 定位，错误粒度不足。",
+  "evidence": "python agent/tests/test_agent_delivery.py TestMcpServer.test_mcp_schema_oneof_and_array_validation -v -> rc=0（.csiv/s36/evidence/green-target.log）；python agent/tests/test_agent_delivery.py -v -> Ran 21 tests OK（.csiv/s36/evidence/agent-delivery-win.log）；python agent/rag/tests/test_rag.py -v -> Ran 26 tests OK；python .csiv/s36/negative_proof.py -> 32/32 PASS NEGATIVE_PROOF_OVERALL=0。",
+  "revisit_if": "若 oneOf/数组校验引入跨工具 schema 回归、或需要支持远程 $ref/元组 items 才能表达现有工具契约，则回到 SPECIFY 另立规格与 ADR。",
+  "by": "agent"
+}
