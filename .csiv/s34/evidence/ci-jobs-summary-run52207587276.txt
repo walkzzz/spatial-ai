@@ -1,0 +1,14 @@
+run 52207587276 head=0721391e08fb68ac8d503ff1b9e1b8bc3ab98294 status=completed conclusion=success attempt=3
+GTSAM backend (optional, warn mode): completed success
+PostGIS spatial index backend (real PostgreSQL + PostGIS): completed success
+clang-format: completed success
+Generation / structured latent (S5): completed success
+coverage + health score (warn mode): completed success
+H3 spherical index (optional, warn mode): completed success
+Ceres backend (optional, warn mode): completed success
+ubuntu-latest / clang++: completed success
+Agent delivery package: completed success
+Radiance field / 3DGS PLY (S4): completed success
+ubuntu-latest / g++: completed success
+R*-tree spatial index (optional, warn mode): completed success
+VLA navigation / VLN success rate (S6): completed success

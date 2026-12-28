@@ -1,0 +1,139 @@
+﻿clang-format	UNKNOWN STEP	﻿2026-12-28T02:30:36.9901983Z Current runner version: '2.338.2'
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9925438Z ##[group]Runner Image Provisioner
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9926184Z Hosted Compute Agent
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9926728Z Version: 20261207.648
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9927297Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9927900Z Build Date: 2026-12-07T12:11:09Z
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9928531Z Worker ID: {9daad256-527e-4e46-bdcb-3cdbaadec4b9}
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9929103Z Region: westus2
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9929541Z Cloud: Azure
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9930037Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9931194Z ##[group]Operating System
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9931784Z Ubuntu
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9932251Z 26.04.1
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9933008Z LTS
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9933506Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9933967Z ##[group]Runner Image
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9934521Z Image: ubuntu-26.04
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9935001Z Version: 20261214.36.1
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9936089Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9937286Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9938117Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9939128Z ##[group]GITHUB_TOKEN Permissions
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9941005Z Contents: read
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9941516Z Metadata: read
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9942025Z Packages: read
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9942765Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9944636Z Secret source: Actions
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9945786Z Cache mode: write
+clang-format	UNKNOWN STEP	2026-12-28T02:30:36.9946363Z Prepare workflow directory
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.0221077Z Prepare all required actions
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.0300697Z Getting action download info
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.4412014Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.6740170Z Complete job name: clang-format
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7551284Z ##[group]Run actions/checkout@v4
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7552018Z with:
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7552557Z   repository: walkzzz/spatial-ai
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7555834Z   token: ***
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7556229Z   ssh-strict: true
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7556624Z   ssh-user: git
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7557029Z   persist-credentials: true
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7557474Z   clean: true
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7557874Z   sparse-checkout-cone-mode: true
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7558361Z   fetch-depth: 1
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7558752Z   fetch-tags: false
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7559163Z   show-progress: true
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7559571Z   lfs: false
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7559971Z   submodules: false
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7560456Z   set-safe-directory: true
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7560904Z   allow-unsafe-pr-checkout: false
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.7561547Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.8425208Z Syncing repository: walkzzz/spatial-ai
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.8427454Z ##[group]Getting Git version info
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.8428598Z Working directory is '/home/runner/work/spatial-ai/spatial-ai'
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9439235Z [command]/usr/bin/git version
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9490717Z git version 2.56.1
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9501472Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9511980Z Temporarily overriding HOME='/home/runner/work/_temp/0fc5a1a3-db7c-4c3b-ac0a-52c4c539c268' before making global git config changes
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9516660Z Adding repository directory to the temporary git global config as a safe directory
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9518407Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9570220Z Deleting the contents of '/home/runner/work/spatial-ai/spatial-ai'
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9573317Z ##[group]Initializing the repository
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9577553Z [command]/usr/bin/git init /home/runner/work/spatial-ai/spatial-ai
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9667871Z hint: Using 'master' as the name for the initial branch. This default branch name
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9668819Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9669637Z hint: to use in all of your new repositories, which will suppress this warning,
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9670567Z hint: call:
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9670935Z hint:
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9671409Z hint: 	git config --global init.defaultBranch <name>
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9671950Z hint:
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9672666Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9673507Z hint: 'development'. The just-created branch can be renamed via this command:
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9674590Z hint:
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9675229Z hint: 	git branch -m <name>
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9675803Z hint:
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9676720Z hint: Disable this message with "git config set advice.defaultBranchName false"
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9678364Z Initialized empty Git repository in /home/runner/work/spatial-ai/spatial-ai/.git/
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9685135Z [command]/usr/bin/git remote add origin https://github.com/walkzzz/spatial-ai
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9727755Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9728478Z ##[group]Disabling automatic garbage collection
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9730357Z [command]/usr/bin/git config --local gc.auto 0
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9758723Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9759388Z ##[group]Setting up auth
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9764523Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+clang-format	UNKNOWN STEP	2026-12-28T02:30:37.9793618Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.0132572Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.0164422Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.0415740Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.0453470Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.0718615Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.0761823Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.0762804Z ##[group]Fetching the repository
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.0773859Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0721391e08fb68ac8d503ff1b9e1b8bc3ab98294:refs/remotes/origin/main
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.6948166Z From https://github.com/walkzzz/spatial-ai
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.6949268Z  * [new ref]         0721391e08fb68ac8d503ff1b9e1b8bc3ab98294 -> origin/main
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.6951601Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.6952816Z ##[group]Determining the checkout info
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.6954444Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.6959361Z [command]/usr/bin/git sparse-checkout disable
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.7007114Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.7108084Z ##[group]Checking out the ref
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.7111122Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.8365896Z Switched to a new branch 'main'
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.8367921Z branch 'main' set up to track 'origin/main'.
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.8371859Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.8415893Z [command]/usr/bin/git log -1 --format=%H
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.8440998Z 0721391e08fb68ac8d503ff1b9e1b8bc3ab98294
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.8686561Z ##[group]Run pip install clang-format==18.1.8
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.8687806Z ^[[36;1mpip install clang-format==18.1.8^[[0m
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.8726260Z shell: /usr/bin/bash -e {0}
+clang-format	UNKNOWN STEP	2026-12-28T02:30:38.8727225Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:39.1818584Z Defaulting to user installation because normal site-packages is not writeable
+clang-format	UNKNOWN STEP	2026-12-28T02:30:39.8710789Z Collecting clang-format==18.1.8
+clang-format	UNKNOWN STEP	2026-12-28T02:30:39.9566099Z   Downloading clang_format-18.1.8-py2.py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.7 kB)
+clang-format	UNKNOWN STEP	2026-12-28T02:30:39.9849948Z Downloading clang_format-18.1.8-py2.py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.7 MB)
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.0471192Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 29.8 MB/s eta 0:00:00
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.2232092Z Installing collected packages: clang-format
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.2762042Z Successfully installed clang-format-18.1.8
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.3523796Z ##[group]Run files=$(find modules apps examples tests benchmarks \
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.3524298Z ^[[36;1mfiles=$(find modules apps examples tests benchmarks \^[[0m
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.3524746Z ^[[36;1m  -type f \( -name '*.hpp' -o -name '*.h' -o -name '*.cpp' -o -name '*.cc' \))^[[0m
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.3525165Z ^[[36;1mclang-format --dry-run --Werror ${files}^[[0m
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.3562181Z shell: /usr/bin/bash -e {0}
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.3562597Z ##[endgroup]
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.9002787Z Post job cleanup.
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.9797970Z [command]/usr/bin/git version
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.9837626Z git version 2.56.1
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.9872091Z Temporarily overriding HOME='/home/runner/work/_temp/bbbda5f9-7355-4803-8793-b082b91a33a0' before making global git config changes
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.9873722Z Adding repository directory to the temporary git global config as a safe directory
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.9876684Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.9914983Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+clang-format	UNKNOWN STEP	2026-12-28T02:30:40.9948186Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+clang-format	UNKNOWN STEP	2026-12-28T02:30:41.0229660Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+clang-format	UNKNOWN STEP	2026-12-28T02:30:41.0258611Z http.https://github.com/.extraheader
+clang-format	UNKNOWN STEP	2026-12-28T02:30:41.0268465Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+clang-format	UNKNOWN STEP	2026-12-28T02:30:41.0324755Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+clang-format	UNKNOWN STEP	2026-12-28T02:30:41.0601643Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+clang-format	UNKNOWN STEP	2026-12-28T02:30:41.0636019Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+clang-format	UNKNOWN STEP	2026-12-28T02:30:41.1006900Z Cleaning up orphan processes
+clang-format	UNKNOWN STEP	2026-12-28T02:30:41.1353315Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

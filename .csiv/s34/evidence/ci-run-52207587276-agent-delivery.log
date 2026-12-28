@@ -1,0 +1,228 @@
+﻿Agent delivery package	UNKNOWN STEP	﻿2026-12-28T02:30:47.3095553Z Current runner version: '2.338.2'
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3122852Z ##[group]Runner Image Provisioner
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3123732Z Hosted Compute Agent
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3124416Z Version: 20261207.648
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3125044Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3125764Z Build Date: 2026-12-07T12:11:09Z
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3126507Z Worker ID: {4bfc430f-15c1-44de-ab4b-e492ba0d859c}
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3127231Z Region: us-east-1
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3127815Z Cloud: AWS
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3128351Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3130231Z ##[group]Operating System
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3130884Z Ubuntu
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3131415Z 26.04.1
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3131966Z LTS
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3132463Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3133037Z ##[group]Runner Image
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3133736Z Image: ubuntu-26.04
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3134317Z Version: 20261214.36.1
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3135588Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3137113Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3138695Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3139924Z ##[group]GITHUB_TOKEN Permissions
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3142328Z Contents: read
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3142889Z Metadata: read
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3143534Z Packages: read
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3144087Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3146301Z Secret source: Actions
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3147196Z Cache mode: write
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3148101Z Prepare workflow directory
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3494510Z Prepare all required actions
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.3563985Z Getting action download info
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:47.5594995Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.4389849Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.6791730Z Complete job name: Agent delivery package
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7535457Z ##[group]Run actions/checkout@v4
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7536620Z with:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7537472Z   repository: walkzzz/spatial-ai
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7544673Z   token: ***
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7545481Z   ssh-strict: true
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7546305Z   ssh-user: git
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7547113Z   persist-credentials: true
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7548007Z   clean: true
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7548939Z   sparse-checkout-cone-mode: true
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7549871Z   fetch-depth: 1
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7550715Z   fetch-tags: false
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7551529Z   show-progress: true
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7552379Z   lfs: false
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7553125Z   submodules: false
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7553905Z   set-safe-directory: true
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7554857Z   allow-unsafe-pr-checkout: false
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.7555978Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8401819Z Syncing repository: walkzzz/spatial-ai
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8405161Z ##[group]Getting Git version info
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8407198Z Working directory is '/home/runner/work/spatial-ai/spatial-ai'
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8409883Z [command]/usr/bin/git version
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8411029Z git version 2.56.1
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8414637Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8421657Z Temporarily overriding HOME='/home/runner/work/_temp/91cb39be-eb84-41a3-bf3f-97cc35543026' before making global git config changes
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8424569Z Adding repository directory to the temporary git global config as a safe directory
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8427062Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8447163Z Deleting the contents of '/home/runner/work/spatial-ai/spatial-ai'
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8450190Z ##[group]Initializing the repository
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.8452648Z [command]/usr/bin/git init /home/runner/work/spatial-ai/spatial-ai
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9114451Z hint: Using 'master' as the name for the initial branch. This default branch name
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9116507Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9118383Z hint: to use in all of your new repositories, which will suppress this warning,
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9119858Z hint: call:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9120683Z hint:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9121666Z hint: 	git config --global init.defaultBranch <name>
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9122899Z hint:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9123941Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9125506Z hint: 'development'. The just-created branch can be renamed via this command:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9126801Z hint:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9127554Z hint: 	git branch -m <name>
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9128386Z hint:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9129636Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9131581Z Initialized empty Git repository in /home/runner/work/spatial-ai/spatial-ai/.git/
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9140478Z [command]/usr/bin/git remote add origin https://github.com/walkzzz/spatial-ai
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9201757Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9203795Z ##[group]Disabling automatic garbage collection
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9205401Z [command]/usr/bin/git config --local gc.auto 0
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9226914Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9229018Z ##[group]Setting up auth
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9232326Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:48.9255041Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.1020080Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.1043883Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.1232965Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.1256692Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.1433261Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.1461356Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.1462712Z ##[group]Fetching the repository
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.1467357Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +0721391e08fb68ac8d503ff1b9e1b8bc3ab98294:refs/remotes/origin/main
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.8161287Z From https://github.com/walkzzz/spatial-ai
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.8163326Z  * [new ref]         0721391e08fb68ac8d503ff1b9e1b8bc3ab98294 -> origin/main
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.8165868Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.8166388Z ##[group]Determining the checkout info
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.8167793Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.8172727Z [command]/usr/bin/git sparse-checkout disable
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.8218231Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.8240198Z ##[group]Checking out the ref
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.8243248Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9039921Z Switched to a new branch 'main'
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9046108Z branch 'main' set up to track 'origin/main'.
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9095713Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9097483Z [command]/usr/bin/git log -1 --format=%H
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9117622Z 0721391e08fb68ac8d503ff1b9e1b8bc3ab98294
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9323353Z ##[group]Run actions/setup-python@v5
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9323723Z with:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9323986Z   python-version: 3.12
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9324282Z   check-latest: false
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9326178Z   token: ***
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9326447Z   update-environment: true
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9326794Z   allow-prereleases: false
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9327229Z   freethreaded: false
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:49.9327494Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.0316091Z ##[group]Installed versions
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3417891Z (node:2296) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3418833Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3419363Z Successfully set up CPython (3.12.16)
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3419975Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3537472Z ##[group]Run python agent/rag/rag.py build --out /tmp/rag-index.json
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3538384Z ^[[36;1mpython agent/rag/rag.py build --out /tmp/rag-index.json^[[0m
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3539167Z ^[[36;1mpython agent/rag/rag.py check^[[0m
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3539702Z ^[[36;1mpython agent/rag/rag.py eval^[[0m
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3540173Z ^[[36;1mpython agent/rag/rag.py embedding-info^[[0m
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3540678Z ^[[36;1mpython agent/benchmark_summary.py check^[[0m
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3541269Z ^[[36;1mpython agent/tests/test_agent_delivery.py -v^[[0m
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3541852Z ^[[36;1mpython agent/tests/test_benchmark_summary.py -v^[[0m
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3542386Z ^[[36;1mpython agent/rag/tests/test_rag.py -v^[[0m
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.3542874Z ^[[36;1mpython .csiv/s34/doc_audit.py^[[0m
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.6475844Z shell: /usr/bin/bash -e {0}
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.6476469Z env:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.6476798Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.6477394Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.6477822Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.6478216Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.6478799Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.6479210Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:50.6479668Z ##[endgroup]
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:52.0056198Z index written: /tmp/rag-index.json sources=58 chunks=1190 vocabulary=21914
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:52.2110773Z RAG INDEX CHECK OK index=agent/rag/index.json sources=58 chunks=1190 vocabulary=21914
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.0171724Z RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6208 ndcg_at_k=0.7143
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.0989808Z embedding enabled=false active=false backend=none weight=0.5 min_similarity=0.15 kind=none
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.0991168Z available=hashed_ngram,none
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.1506127Z BENCHMARK SUMMARY CHECK OK suites=4 sources=4
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.5111385Z test_knowledge_manifest_matches_files (__main__.TestAgentManifestAndKnowledge.test_knowledge_manifest_matches_files) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.5113133Z test_manifest_entrypoints_exist (__main__.TestAgentManifestAndKnowledge.test_manifest_entrypoints_exist) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.5145834Z test_negative_knowledge_manifest_missing_file (__main__.TestAgentManifestAndKnowledge.test_negative_knowledge_manifest_missing_file) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.5168065Z test_negative_manifest_missing_entrypoint (__main__.TestAgentManifestAndKnowledge.test_negative_manifest_missing_entrypoint) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.5192237Z test_negative_missing_skill_frontmatter (__main__.TestAgentManifestAndKnowledge.test_negative_missing_skill_frontmatter) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.9862196Z test_negative_rag_index_stale_and_missing (__main__.TestAgentManifestAndKnowledge.test_negative_rag_index_stale_and_missing) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:53.9885885Z test_negative_rules_missing_rule_id (__main__.TestAgentManifestAndKnowledge.test_negative_rules_missing_rule_id) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:54.1906377Z test_rag_embedding_default_and_manifest (__main__.TestAgentManifestAndKnowledge.test_rag_embedding_default_and_manifest) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:54.3506070Z test_rag_index_is_current (__main__.TestAgentManifestAndKnowledge.test_rag_index_is_current) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:54.3508340Z test_rules_catalog_and_entrypoints (__main__.TestAgentManifestAndKnowledge.test_rules_catalog_and_entrypoints) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:54.3512078Z test_skills_frontmatter_and_names (__main__.TestAgentManifestAndKnowledge.test_skills_frontmatter_and_names) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:54.5560651Z test_mcp_agent_rag_resources_and_rag_check (__main__.TestMcpServer.test_mcp_agent_rag_resources_and_rag_check) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:54.6035193Z test_mcp_benchmark_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_benchmark_summary_tool_and_resource) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:54.8603045Z test_mcp_boundary_validation_hardening (__main__.TestMcpServer.test_mcp_boundary_validation_hardening) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.1052513Z test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.1123657Z test_mcp_schema_combinator_validation (__main__.TestMcpServer.test_mcp_schema_combinator_validation) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.3677946Z test_mcp_schema_constraint_extension (__main__.TestMcpServer.test_mcp_schema_constraint_extension) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.6303529Z test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.6753135Z test_negative_mcp_invalid_params_and_prompts (__main__.TestMcpServer.test_negative_mcp_invalid_params_and_prompts) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.6753826Z 
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.6754128Z ----------------------------------------------------------------------
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.6755378Z Ran 19 tests in 2.165s
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.6755674Z 
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.6755948Z OK
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.7366834Z test_build_extracts_expected_suites_and_values (__main__.TestBenchmarkSummary.test_build_extracts_expected_suites_and_values) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.7399670Z test_check_detects_stale_field_and_missing_corrupt (__main__.TestBenchmarkSummary.test_check_detects_stale_field_and_missing_corrupt) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.7413782Z test_check_saved_summary_is_current (__main__.TestBenchmarkSummary.test_check_saved_summary_is_current) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.9155939Z test_cli_build_and_check_roundtrip (__main__.TestBenchmarkSummary.test_cli_build_and_check_roundtrip) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.9167317Z test_sources_are_committed_and_sha256_stable (__main__.TestBenchmarkSummary.test_sources_are_committed_and_sha256_stable) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.9168743Z 
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.9169047Z ----------------------------------------------------------------------
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.9169849Z Ran 5 tests in 0.181s
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.9170155Z 
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:55.9170472Z OK
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:56.3850597Z test_build_save_load_roundtrip (__main__.TestRagCorpus.test_build_save_load_roundtrip) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:56.3851539Z test_corpus_stats (__main__.TestRagCorpus.test_corpus_stats) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:56.4464291Z test_csiv_process_query (__main__.TestRagCorpus.test_csiv_process_query) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:56.5149391Z test_h3_spherical_index_query (__main__.TestRagCorpus.test_h3_spherical_index_query) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:56.5406758Z test_ourairports_query (__main__.TestRagCorpus.test_ourairports_query) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:56.6024624Z test_postgis_connection_pool_query (__main__.TestRagCorpus.test_postgis_connection_pool_query) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:56.6033093Z test_rag_index_check_missing_and_corrupt (__main__.TestRagCorpus.test_rag_index_check_missing_and_corrupt) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:56.9434284Z test_rag_index_check_roundtrip_and_stale_detection (__main__.TestRagCorpus.test_rag_index_check_roundtrip_and_stale_detection) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:56.9435248Z test_search_empty_query_returns_empty (__main__.TestRagCorpus.test_search_empty_query_returns_empty) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:56.9480379Z test_embedding_config_drift_detected_by_check (__main__.TestRagEmbeddingBackends.test_embedding_config_drift_detected_by_check) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:57.0431777Z test_embedding_config_validation_and_cli_info (__main__.TestRagEmbeddingBackends.test_embedding_config_validation_and_cli_info) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:57.5956195Z test_embedding_disabled_keeps_bm25_ranking (__main__.TestRagEmbeddingBackends.test_embedding_disabled_keeps_bm25_ranking) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:57.5958044Z test_embedding_registry_and_unknown_backend (__main__.TestRagEmbeddingBackends.test_embedding_registry_and_unknown_backend) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:57.5985192Z test_embedding_weight_and_min_similarity (__main__.TestRagEmbeddingBackends.test_embedding_weight_and_min_similarity) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:57.5987159Z test_hashed_ngram_deterministic_normalized_and_similar (__main__.TestRagEmbeddingBackends.test_hashed_ngram_deterministic_normalized_and_similar) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:57.5998044Z test_hybrid_embedding_recalls_typo_query (__main__.TestRagEmbeddingBackends.test_hybrid_embedding_recalls_typo_query) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:57.6476839Z test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:57.6936571Z test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cli) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:59.2480021Z test_rag_eval_dataset_passes_and_cli_reports_metrics (__main__.TestRagRetrievalEval.test_rag_eval_dataset_passes_and_cli_reports_metrics) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:30:59.2961170Z test_rag_eval_dataset_validation_errors (__main__.TestRagRetrievalEval.test_rag_eval_dataset_validation_errors) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.1302324Z test_rag_eval_fails_on_missing_source_and_threshold_breach (__main__.TestRagRetrievalEval.test_rag_eval_fails_on_missing_source_and_threshold_breach) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.1303319Z test_chunk_markdown_splits_heading_and_respects_max_chars (__main__.TestTokenizerAndChunking.test_chunk_markdown_splits_heading_and_respects_max_chars) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.1304311Z test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams (__main__.TestTokenizerAndChunking.test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams) ... ok
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.1304751Z 
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.1309518Z ----------------------------------------------------------------------
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.1309990Z Ran 23 tests in 6.160s
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.1310167Z 
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.1310302Z OK
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.1932302Z S34 DOC AUDIT OK checks=404 jobs=12 runtime_jobs=13
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.2055506Z Post job cleanup.
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.2982827Z (node:2337) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.2983527Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.3118236Z Post job cleanup.
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.3788958Z [command]/usr/bin/git version
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.3821359Z git version 2.56.1
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.3845657Z Temporarily overriding HOME='/home/runner/work/_temp/652a281b-6c21-422b-8916-a15f5d7cd3c5' before making global git config changes
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.3846783Z Adding repository directory to the temporary git global config as a safe directory
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.3849451Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.3879855Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.3913354Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.4118685Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.4142141Z http.https://github.com/.extraheader
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.4150224Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.4188148Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.4396556Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.4419005Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.4730119Z Cleaning up orphan processes
+Agent delivery package	UNKNOWN STEP	2026-12-28T02:31:02.4992921Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
