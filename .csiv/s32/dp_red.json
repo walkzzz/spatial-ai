@@ -1,0 +1,7 @@
+{
+  "phase": "RED",
+  "decision": "先写 S32 新增交付测试 test_mcp_schema_constraint_extension（含 minLength/maxLength/pattern 负向与合法请求回归）并在未改实现前运行；观察到空 query 返回处理器错误 'query must be a non-empty string'，而不是 schema 校验的 'invalid arguments for search_knowledge: query must be at least 1 characters'，其余长度/模式边界尚未被 schema 拦截。红灯成立，进入 GREEN 前不改生产代码。",
+  "alternatives": "A：先改实现再补测；弃因：无法证明测试因目标行为缺失而失败。B：只断言 isError；弃因：S31 处理器已能零散拒绝空 query，无法证明 schema 字符串约束生效，必须点名工具前缀与字段级长度/模式文案。",
+  "evidence": "python agent/tests/test_agent_delivery.py TestMcpServer.test_mcp_schema_constraint_extension -v -> RED_RC=1；.csiv/s32/evidence/red-agent.log：AssertionError 'invalid arguments for search_knowledge:' not found in 'query must be a non-empty string'（id=2）。",
+  "revisit_if": "若 GREEN 后该测试仍失败或错误文本未点名字段/工具，则回退到 RED 重新收敛判据；若合法请求回归失败，优先修正约束过宽而非放宽断言。"
+}

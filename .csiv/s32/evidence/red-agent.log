@@ -1,0 +1,23 @@
+﻿python : test_mcp_schema_constraint_extension (__main__.TestMcpServer.test_mcp_schema_constraint_extension) ... FAIL
+所在位置 行:1 字符: 44
++ ... patial-ai'; python agent/tests/test_agent_delivery.py TestMcpServer.t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_mcp_schema...nsion) ... FAIL:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+======================================================================
+FAIL: test_mcp_schema_constraint_extension (__main__.TestMcpServer.test_mcp_schema_constraint_extension)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 1092, in test_mcp_schema_constraint_extens
+ion
+    self.assertIn(f"invalid arguments for {tool}:", text, (rid, result))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'invalid arguments for search_knowledge:' not found in 'query must be a non-empty string' : (2, {'conte
+nt': [{'type': 'text', 'text': 'query must be a non-empty string'}], 'isError': True})
+
+----------------------------------------------------------------------
+Ran 1 test in 0.520s
+
+FAILED (failures=1)

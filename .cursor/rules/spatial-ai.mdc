@@ -17,5 +17,5 @@ Key expectations:
 2. Public API changes require unit tests; use `Status`/`StatusOr`, no exceptions across APIs.
 3. Do not bump versions, raise capability claims, or vendor datasets unless explicitly requested.
 4. Stage explicit file paths only; the repository has many historical untracked files (`git add -A` is forbidden).
-5. After changing Agent assets, run `python agent/tests/test_agent_delivery.py`, refresh the RAG index with `python agent/rag/rag.py build`, verify with `python agent/rag/rag.py check`, inspect optional embedding config with `python agent/rag/rag.py embedding-info`, run `python agent/benchmark_summary.py check`, and run `python .csiv/s31/doc_audit.py` (S31 doc audit; boundary checks cover MCP schema/prompts/resources and RAG config/index payload).
+5. After changing Agent assets, run `python agent/tests/test_agent_delivery.py`, refresh the RAG index with `python agent/rag/rag.py build`, verify with `python agent/rag/rag.py check`, inspect optional embedding config with `python agent/rag/rag.py embedding-info`, run `python agent/benchmark_summary.py check`, and run `python .csiv/s32/doc_audit.py` (S32 doc audit; schema string constraints cover MCP `minLength`/`maxLength`/`pattern`, prompts/resources boundaries and RAG config/index payload).
 6. When changing docs, run the project's doc audit and value dashboard check where applicable.

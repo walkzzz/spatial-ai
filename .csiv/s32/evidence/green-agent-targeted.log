@@ -1,0 +1,13 @@
+﻿python : test_mcp_schema_constraint_extension (__main__.TestMcpServer.test_mcp_schema_constraint_extension) ... ok
+所在位置 行:1 字符: 44
++ ... patial-ai'; python agent/tests/test_agent_delivery.py TestMcpServer.t ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_mcp_schema...tension) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_mcp_boundary_validation_hardening (__main__.TestMcpServer.test_mcp_boundary_validation_hardening) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.782s
+
+OK

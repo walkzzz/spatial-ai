@@ -1,0 +1,1 @@
+python .csiv/s32/doc_audit.py 首轮退出 1：FAIL: CHANGELOG.md: missing token: 18 类（S32 条目只写 18-class negative proof）。修复为同时包含 18 类负向证明与英文 18-class negative proof，重建 RAG 索引并复跑。

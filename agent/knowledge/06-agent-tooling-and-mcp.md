@@ -13,7 +13,7 @@
 | Rules | `agent/rules/README.md` + `rules.json` | 完整规则目录与机器可读清单 |
 | 根入口 | `AGENTS.md` | 根级 Agent 指令 |
 | Cursor 入口 | `.cursor/rules/spatial-ai.mdc` | Cursor alwaysApply 规则 |
-| 测试 | `agent/tests/test_agent_delivery.py` | 17 项自检：RAG、MCP 协议/资源/参数/schema 边界、Skills/Rules/KB 与负向突变 |
+| 测试 | `agent/tests/test_agent_delivery.py` | 18 项自检：RAG、MCP 协议/资源/参数/schema 字符串约束边界、Skills/Rules/KB 与负向突变 |
 
 ## MCP 启动与配置
 
@@ -49,7 +49,7 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `run_project_check(check, build_dir="build")`：运行白名单检查（`agent-tests` 或 `ctest`）。
 - `get_value_ledger(seam=None)`：读取 `docs/value-ledger.json`，返回接缝等级、判据登记、
   实测摘要、缺口与下一步；传 `seam` 时只返回匹配接缝，未知接缝返回 `isError`。
-- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s31/doc_audit.py`，返回 `returncode` /`passed` / `output_tail`；不接受用户命令或路径参数。
+- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s32/doc_audit.py`，返回 `returncode` /`passed` / `output_tail`；不接受用户命令或路径参数。
 - `check_rag_index()`：将已保存 `agent/rag/index.json` 与实时离线构建逐字段比较（含 `config.embedding` 配置），
   只读返回 `{check:"rag-index", passed, stats, mismatches, error}`；索引缺失/损坏返回 `isError`。
 
@@ -74,7 +74,13 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `tools/call` 入口按 `TOOLS[*].inputSchema` 校验 `required`、未知字段（`additionalProperties: false`）、`type`（bool 不算 integer/number）、`enum`、`minimum`/`maximum`；违约返回 `isError=true` 并点名工具与字段（`invalid arguments for <tool>: ...`），协议层参数错误仍为 `-32602`。
 - `prompts/get`：`name` 非空字符串；按 `PROMPTS` 声明拒绝未知参数；`goal` 出现时必须为字符串，否则 `-32602` 点名；`resources/read` 拒绝 query/fragment/`;` 路径参数/百分号转义/双斜杠/尾斜杠/无前导斜杠/反斜杠/控制字符。
 - RAG `validate_rag_config` 校验 `chunk_chars/chunk_overlap/bm25/sources` 并点名字段；`validate_index_payload` 校验顶层对象、`chunks` 列表、字段集合/类型/行号关系/weight，错误含 `chunks[i]` 与字段名；CLI 经 `RAG ERROR:` 退 2 无 traceback。
-- 测试：交付 17 项、RAG 20 项；负向证明 15 类（`NEGATIVE_PROOF_OVERALL=0`）；S31 审计 `.csiv/s31/doc_audit.py`。
+- 测试：交付 18 项、RAG 20 项；负向证明 18 类（`NEGATIVE_PROOF_OVERALL=0`）；S32 审计 `.csiv/s32/doc_audit.py`。
+
+### MCP 工具 Schema 字符串约束扩展（S32）
+
+- `tools/call` 对字符串参数在 `inputSchema` 显式声明并执行 `minLength`/`maxLength`/`pattern`（`re.search`）校验；错误文本为 `<key> must be at least N characters`、`<key> must be at most N characters`、`<key> must match pattern: <pattern>`，统一包在 `invalid arguments for <tool>:` 并返回 `isError=true`。
+- 6 个字符串入参约束：`query`（1..2000，`\S`）、`path`（1..512，`^[A-Za-z0-9._/-]+$`）、技能 `name`（1..64，`^[a-z0-9][a-z0-9-]*$`）、`build_dir`（1..128，`^[A-Za-z0-9][A-Za-z0-9._/-]*$`）、`seam`（1..128，`^[A-Za-z][A-Za-z0-9_]*$`）、`suite`（1..128，`^[a-z0-9][a-z0-9-]*$`）；处理器只保留路径/后缀/`..`/仓库内/`build*` 语义检查。
+- 交付测试 18 项（新增 `test_mcp_schema_constraint_extension`）；负向证明 15→18 类（新增 `mcp_schema_min_length`、`mcp_schema_max_length`、`mcp_schema_pattern`）；默认检索、工具/资源/提示词数量不变。
 
 ### RAG 可选嵌入后端插件（S30）
 
@@ -112,10 +118,10 @@ ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文�
   `.cursor/rules/spatial-ai.mdc`。
 - Agent 资产修改后运行 `python agent/tests/test_agent_delivery.py`、刷新 RAG 索引
   `python agent/rag/rag.py build`、再运行 `python agent/rag/rag.py check`、`python agent/rag/rag.py embedding-info`、`python agent/benchmark_summary.py check` 与
-  `python .csiv/s31/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
+  `python .csiv/s32/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
   RAG 索引陈旧、benchmark 汇总陈旧/缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词/schema/URI 边界、RAG config/index payload 断言校验器点名失败，不修改真实资产。
-- CI 的 `agent-delivery` 独立作业执行 RAG build/check、`embedding-info`、交付测试 17 项、benchmark 测试 5 项、RAG 测试 20 项与
-  `S31 DOC AUDIT OK`；`format` 作业只做 clang-format。
+- CI 的 `agent-delivery` 独立作业执行 RAG build/check、`embedding-info`、交付测试 18 项、benchmark 测试 5 项、RAG 测试 20 项与
+  `S32 DOC AUDIT OK`；`format` 作业只做 clang-format。
 
 ## 常见问题
 

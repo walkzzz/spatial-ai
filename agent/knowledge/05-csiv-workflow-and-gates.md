@@ -41,7 +41,7 @@ python3 .csiv/tools/.../scripts/度量.py . --input .csiv/s<NN>/observation.json
 python3 .csiv/tools/.../scripts/自我迭代.py . --skill <skill-root>
 ```
 
-S29 的 `agent/benchmark-summary.json` 由证据日志确定性提取，修改证据或汇总后需复跑 `benchmark_summary.py check`、`get_benchmark_summary` 工具相关测试与对应测试。S30 的 RAG 嵌入后端插件默认关闭（`enabled=false, backend=none`），修改 `agent/rag/config.json` 的 `embedding` 或 `agent/rag/embeddings/` 后需复跑 `rag.py embedding-info`、`rag.py check`、RAG 测试与交付测试。S31 的 MCP tool schema / prompt 参数 / resource URI 边界与 RAG config/index payload 结构校验由 `.csiv/s31/doc_audit.py`、交付测试 17 项、RAG 测试 20 项与 15 类负向证明（`python .csiv/s31/negative_proof.py`）共同门禁，修改 `agent/mcp/server.py` 或 `agent/rag/rag.py` 后必须复跑。
+S29 的 `agent/benchmark-summary.json` 由证据日志确定性提取，修改证据或汇总后需复跑 `benchmark_summary.py check`、`get_benchmark_summary` 工具相关测试与对应测试。S30 的 RAG 嵌入后端插件默认关闭（`enabled=false, backend=none`），修改 `agent/rag/config.json` 的 `embedding` 或 `agent/rag/embeddings/` 后需复跑 `rag.py embedding-info`、`rag.py check`、RAG 测试与交付测试。S31 的 MCP tool schema / prompt 参数 / resource URI 边界与 RAG config/index payload 结构校验由 `.csiv/s31/doc_audit.py`、交付测试 17 项、RAG 测试 20 项与 15 类负向证明（`python .csiv/s31/negative_proof.py`）共同门禁，修改 `agent/mcp/server.py` 或 `agent/rag/rag.py` 后必须复跑。S32 扩展 MCP 字符串 schema `minLength`/`maxLength`/`pattern` 校验（6 个字符串入参显式声明约束，错误统一 `invalid arguments for <tool>:`），由 `.csiv/s32/doc_audit.py`、交付测试 18 项、RAG 测试 20 项与 18 类负向证明（`python .csiv/s32/negative_proof.py`）门禁；修改 schema 字符串约束后必须复跑。
 
 问题关闭使用 `关闭问题.py <root> <ID> --resolution "..."`（`--strict` 要求 resolution
 含用例/规则/门禁/阈值关键词）。设计过程 `--add` 需要 decision / alternatives（含弃因）/
@@ -50,7 +50,7 @@ evidence / revisit-if。
 ## 质量门禁
 
 - C++：零依赖构建、`/WX`、Clang、ASan/UBSan、clang-format、ctest 全绿。
-- 文档：Sprint 的 `doc_audit.py` 校验报告引用、测试计数、token 与设计过程；S29 起 `agent/benchmark_summary.py check` 另校验基准汇总新鲜度；S30 起 `rag.py check` 同时比较 `config.embedding` 配置，发现启用/后端/权重漂移会点名字段；S31 起 `agent/mcp/server.py` 的 schema/prompt/URI 边界与 `rag.py` 的 config/index payload 校验由 S31 审计与 15 类负向证明门禁。
+- 文档：Sprint 的 `doc_audit.py` 校验报告引用、测试计数、token 与设计过程；S29 起 `agent/benchmark_summary.py check` 另校验基准汇总新鲜度；S30 起 `rag.py check` 同时比较 `config.embedding` 配置，发现启用/后端/权重漂移会点名字段；S31 起 `agent/mcp/server.py` 的 schema/prompt/URI 边界与 `rag.py` 的 config/index payload 校验由 S31 审计与 15 类负向证明门禁；S32 起字符串 schema 的 `pattern`/`minLength`/`maxLength` 由 S32 审计、交付测试 18 项与 18 类负向证明门禁。
 - 价值：`scripts/value_dashboard.py --check` 验证 `docs/value-ledger.json` 与
   `docs/value-dashboard.md` 一致。
 - 度量：`度量.py` 仅填写真实观测；未采集项保持 `insufficient-data`、`H=null`，

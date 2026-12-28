@@ -205,9 +205,9 @@ class TestAgentManifestAndKnowledge(unittest.TestCase):
         self.assertGreater(embedding.get("weight", 0), 0)
         self.assertGreaterEqual(embedding.get("min_similarity", -1), 0)
         manifest = _load_json(AGENT_DIR / "manifest.json")
-        self.assertEqual(manifest["task_id"], "S31-AGENT-BOUNDARY-HARDENING")
-        self.assertEqual(manifest["version"], "1.5.0")
-        self.assertEqual(manifest["mcp"]["server_version"], "1.5.0")
+        self.assertEqual(manifest["task_id"], "S32-MCP-SCHEMA-CONSTRAINT-EXTENSION")
+        self.assertEqual(manifest["version"], "1.6.0")
+        self.assertEqual(manifest["mcp"]["server_version"], "1.6.0")
         rag = manifest.get("rag", {})
         self.assertIn("embedding", rag)
         self.assertEqual(rag["embedding"].get("default"), "none")
@@ -500,7 +500,7 @@ class TestMcpServer(unittest.TestCase):
         audit_data = json.loads(audit["content"][0]["text"])
         self.assertTrue(audit_data["passed"], audit_data)
         self.assertEqual(audit_data["returncode"], 0)
-        self.assertIn("S31 DOC AUDIT OK", audit_data["output_tail"])
+        self.assertIn("S32 DOC AUDIT OK", audit_data["output_tail"])
 
         uris = {r["uri"] for r in responses[7]["result"]["resources"]}
         for uri in [
@@ -528,9 +528,9 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(responses[10]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_manifest = json.loads(responses[11]["result"]["contents"][0]["text"])
-        self.assertEqual(agent_manifest["task_id"], "S31-AGENT-BOUNDARY-HARDENING")
-        self.assertEqual(agent_manifest["version"], "1.5.0")
-        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.5.0")
+        self.assertEqual(agent_manifest["task_id"], "S32-MCP-SCHEMA-CONSTRAINT-EXTENSION")
+        self.assertEqual(agent_manifest["version"], "1.6.0")
+        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.6.0")
         self.assertEqual(responses[11]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_readme = responses[12]["result"]["contents"][0]["text"]
@@ -681,8 +681,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertGreater(rag_data["stats"]["chunks"], 0)
 
         manifest = json.loads(responses[3]["result"]["contents"][0]["text"])
-        self.assertEqual(manifest["task_id"], "S31-AGENT-BOUNDARY-HARDENING")
-        self.assertEqual(manifest["version"], "1.5.0")
+        self.assertEqual(manifest["task_id"], "S32-MCP-SCHEMA-CONSTRAINT-EXTENSION")
+        self.assertEqual(manifest["version"], "1.6.0")
         self.assertEqual(responses[3]["result"]["contents"][0]["mimeType"], "application/json")
 
         readme = responses[4]["result"]["contents"][0]
@@ -744,7 +744,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = responses[2]["result"]["tools"]
         self.assertEqual(len(tools), 12)
-        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.5.0")
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.6.0")
         names = {t["name"] for t in tools}
         self.assertIn("get_benchmark_summary", names)
 
@@ -953,6 +953,148 @@ class TestMcpServer(unittest.TestCase):
             error = responses[rid]["error"]
             self.assertEqual(error["code"], -32602, (rid, responses[rid]))
             self.assertIn(token, error["message"], (rid, error))
+
+    def test_mcp_schema_constraint_extension(self):
+        server = AGENT_DIR / "mcp" / "server.py"
+        messages = [
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 2,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": {"query": ""}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": {"query": "   "}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 4,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": {"query": "x" * 2001}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 5,
+                "method": "tools/call",
+                "params": {"name": "get_document", "arguments": {"path": ""}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 6,
+                "method": "tools/call",
+                "params": {"name": "get_document", "arguments": {"path": "docs/a b.md"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 7,
+                "method": "tools/call",
+                "params": {"name": "get_skill", "arguments": {"name": "Bad_Name"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 8,
+                "method": "tools/call",
+                "params": {"name": "get_skill", "arguments": {"name": "a" * 65}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 9,
+                "method": "tools/call",
+                "params": {"name": "run_project_check", "arguments": {"check": "ctest", "build_dir": "../build"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 10,
+                "method": "tools/call",
+                "params": {"name": "get_value_ledger", "arguments": {"seam": "123bad"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 11,
+                "method": "tools/call",
+                "params": {"name": "get_benchmark_summary", "arguments": {"suite": "BadSuite"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 12,
+                "method": "tools/call",
+                "params": {"name": "search_knowledge", "arguments": {"query": "PostGIS", "top_k": 2}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 13,
+                "method": "tools/call",
+                "params": {"name": "get_document", "arguments": {"path": "README.md", "max_chars": 128}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 14,
+                "method": "tools/call",
+                "params": {"name": "get_skill", "arguments": {"name": "spatial-ai"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 15,
+                "method": "tools/call",
+                "params": {"name": "get_value_ledger", "arguments": {"seam": "ISpatialIndex"}},
+            },
+            {
+                "jsonrpc": "2.0",
+                "id": 16,
+                "method": "tools/call",
+                "params": {"name": "get_benchmark_summary", "arguments": {"suite": "ourairports-rstar-bulk-s25"}},
+            },
+            {"jsonrpc": "2.0", "id": 17, "method": "resources/read", "params": {"uri": "spatialai://agent/manifest.json"}},
+        ]
+        payload = "\n".join(json.dumps(m, ensure_ascii=False) for m in messages) + "\n"
+        proc = subprocess.run(
+            [sys.executable, str(server)],
+            input=payload,
+            text=True,
+            encoding="utf-8",
+            capture_output=True,
+            timeout=90,
+            cwd=str(REPO_ROOT),
+        )
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        responses = {}
+        for line in proc.stdout.splitlines():
+            if line.strip():
+                obj = json.loads(line)
+                responses[obj.get("id")] = obj
+        self.assertEqual(len(responses), 17, proc.stdout)
+
+        tool_errors = {
+            2: ("search_knowledge", "query must be at least 1 characters"),
+            3: ("search_knowledge", "query must match pattern: \\S"),
+            4: ("search_knowledge", "query must be at most 2000 characters"),
+            5: ("get_document", "path must be at least 1 characters"),
+            6: ("get_document", "path must match pattern: ^[A-Za-z0-9._/-]+$"),
+            7: ("get_skill", "name must match pattern: ^[a-z0-9][a-z0-9-]*$"),
+            8: ("get_skill", "name must be at most 64 characters"),
+            9: ("run_project_check", "build_dir must match pattern: ^[A-Za-z0-9][A-Za-z0-9._/-]*$"),
+            10: ("get_value_ledger", "seam must match pattern: ^[A-Za-z][A-Za-z0-9_]*$"),
+            11: ("get_benchmark_summary", "suite must match pattern: ^[a-z0-9][a-z0-9-]*$"),
+        }
+        for rid, (tool, token) in tool_errors.items():
+            result = responses[rid]["result"]
+            self.assertTrue(result["isError"], (rid, result))
+            text = result["content"][0]["text"]
+            self.assertIn(f"invalid arguments for {tool}:", text, (rid, result))
+            self.assertIn(token, text, (rid, result))
+
+        for rid in (12, 13, 14, 15, 16, 17):
+            self.assertNotIn("error", responses[rid], responses[rid])
+            self.assertFalse(responses[rid]["result"].get("isError", False), responses[rid])
 
     def _tools(self):
         return [

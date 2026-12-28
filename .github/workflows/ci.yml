@@ -838,7 +838,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Agent delivery, boundary hardening and S31 doc audit
+      - name: Agent delivery, schema constraints and S32 doc audit
         run: |
           python agent/rag/rag.py build --out /tmp/rag-index.json
           python agent/rag/rag.py check
@@ -847,7 +847,7 @@ jobs:
           python agent/tests/test_agent_delivery.py -v
           python agent/tests/test_benchmark_summary.py -v
           python agent/rag/tests/test_rag.py -v
-          python .csiv/s31/doc_audit.py
+          python .csiv/s32/doc_audit.py
 
   format:
     name: clang-format

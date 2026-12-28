@@ -1,0 +1,1 @@
+在 docs/design-development-process-overview.md 追加 S32 复现命令时遗留第二个 ## 8. 参考文档 标题；尝试内联 python -c 清理时 PowerShell 把三反引号转义成 backtick+ash，assert 失败。改用 .csiv/s32/fix_overview.py 后标题修正，随后 doc_audit 通过。

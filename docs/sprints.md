@@ -518,6 +518,13 @@
 - **结果摘要**：Agent 交付检查与 C++ 格式检查在 CI 中独立归因；RAG 索引新鲜度具备可独立复跑的 CLI 与 MCP 只读工具；MCP 参数边界显式返回 `-32602`，负向测试覆盖 RAG 索引陈旧/缺失、MCP 非法参数与越权资源。
 - **Θ 修订**：确立「Agent 检查使用独立 `agent-delivery` CI 作业，不混入 clang-format；RAG 索引检查函数在 `rag.py` 单一持有，CLI/MCP/交付测试共用；MCP 协议入参类型错误返回 `-32602`、工具级非法参数返回 `isError`；负向测试只操作临时副本/内存夹具并必须点名坏项」口径。
 
+### S32（2026-12-28，S32-MCP-SCHEMA-CONSTRAINT-EXTENSION）
+- **上游信号**：S31 收口候选「MCP 校验关键字扩展（`pattern`/`minLength` 等）」；字符串参数约束仍散落在处理器内，schema 未声明合法形状且错误前缀不统一。
+- **Delivery**：MCP 1.6.0：`_validate_tool_arguments` 对字符串新增 `minLength`/`maxLength`/`pattern`（`re.search`）校验，错误统一为 `<key> must be at least N characters`/`must be at most N characters`/`must match pattern: <pattern>` 并包在 `invalid arguments for <tool>:` 返回 `isError=true`；6 个字符串入参显式声明约束并移除处理器重复检查（保留路径/后缀/`..`/仓库内/`build*` 语义检查）；`agent/manifest.json` 同步 S32/1.6.0/`.csiv/s32/doc_audit.py`；交付测试 17→18 项（新增 `test_mcp_schema_constraint_extension`），RAG 20 项、benchmark 5 项保持，负向证明 15→18 类（新增 minLength/maxLength/pattern 三类 `mcp_schema_*`）全点名 `NEGATIVE_PROOF_OVERALL=0`；`agent-delivery` CI 切 `.csiv/s32/doc_audit.py`（12 job 定义/13 运行 job，`format` 仅 clang-format）；新增 [s32-mcp-schema-constraint-extension-report.md](s32-mcp-schema-constraint-extension-report.md) 与 overview §4.34，roadmap/README/README.zh/CHANGELOG/AGENTS/Cursor/Agent README/KB/Skills 同步并重建 RAG 索引；不改 C++ 源码/测试/基准，不引入第三方依赖，不 vendor 数据，不做项目版本 bump，`ISpatialIndex` 维持 L2 ✅。
+- **DoD**：RAG 测试 20/20、交付测试 18/18、benchmark 测试 5/5、`RAG INDEX CHECK OK`、`S32 DOC AUDIT OK`、18 类负向证明 `NEGATIVE_PROOF_OVERALL=0`、CI 12 定义/13 运行 job 且 `agent-delivery` 含 embedding-info/S32 audit、既有 `spatialai_tests` 159 test(s), 0 failure(s)、本地 `VERIFY_S32_OVERALL=0`、设计过程/复盘/度量/自我迭代/state 详证据；远程 CI 连续两绿见 `.csiv/s32/evidence/ci-two-green.json`（`two_green=true`，均 13/13 jobs success）。
+- **结果摘要**：MCP 字符串参数约束收口到 `inputSchema` 单一事实源，客户端可从 `tools/list` 获知长度与字符集约束，工具层统一 `isError` 文案；默认检索行为、工具/资源数量与 C++ 基线不变。
+- **Θ 修订**：确立「字符串 schema 约束以 `minLength`/`maxLength`/`pattern` 声明并在 `_validate_tool_arguments` 统一执行，处理器只保留语义/文件系统安全检查；负向证明每个新增校验关键字必须有独立突变类并点名失败」口径。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。

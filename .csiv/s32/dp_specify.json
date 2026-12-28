@@ -1,0 +1,7 @@
+{
+  "phase": "SPECIFY",
+  "decision": "S32 目标定为 MCP 工具 schema 字符串约束扩展：在既有 required/unknown/type/enum/min/max 校验之上支持 minLength/maxLength/pattern，并为现有 6 个字符串入参显式声明约束；保持 12 工具/10 资源模式/17 资源条目/2 提示词、默认 RAG 行为与 C++ 基线不变，MCP/清单升 1.6.0。",
+  "alternatives": "A：扩展 allOf/anyOf/$ref 等组合关键字；弃因：当前 12 个工具无组合 schema，纯标准库实现组合校验易扩大范围且无真实调用方。B：只改处理器不加 schema 约束；弃因：契约仍不显式，tools/list 与行为继续漂移。C：把 S31 的 S31 报告候选改为其他 CI 作业扩展；弃因：会破坏 format 仅 clang-format 与 12 定义/13 运行 job 的既定口径。",
+  "evidence": ".csiv/s32/规格卡.md S32-R1..R5 与非目标；agent/mcp/server.py 当前仅校验 required/additionalProperties/type/enum/minimum/maximum（S31 基线 cd3d159）；.csiv/s31/negative_proof.py 15 类当前覆盖到工具 schema 违约但未覆盖 minLength/maxLength/pattern。",
+  "revisit_if": "若 MCP 新增数组/嵌套对象入参或协议升级需要组合关键字，再以 ADR 与测试驱动扩展 items/minItems/allOf；若 schema 约束无法由标准库 regex 表达，再评估引入 jsonschema。"
+}

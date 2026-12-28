@@ -1,0 +1,6 @@
+{
+  "sprint": "S32-MCP-SCHEMA-CONSTRAINT-EXTENSION",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s32/evidence/rag-tests-wsl.log 20/20; agent-delivery-wsl.log 18/18; benchmark-tests-wsl.log 5/5; negative-proof.log 18/18 NEGATIVE_PROOF_OVERALL=0; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s); verify.log VERIFY_S32_OVERALL=0; Windows 侧同命令 20/20、18/18、5/5 OK",
+  "notes": "S32 扩展 MCP 工具 schema 字符串 minLength/maxLength/pattern 校验与显式声明并移除处理器重复形状检查，负向证明扩展至 18 类；合法调用行为、默认检索行为、工具/资源数量与 C++ 基线不变；Agent 工具调用量、检索命中率、diff coverage、escape rate、feedback minutes、flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

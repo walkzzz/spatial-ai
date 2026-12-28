@@ -1,0 +1,7 @@
+{
+  "phase": "PLAN",
+  "decision": "实现集中在 agent/mcp/server.py：_validate_tool_arguments 内按 type=string 追加 minLength/maxLength/pattern（re.search 语义，点名字段）；6 个工具 schema 声明边界；处理器删除重复形状检查、保留路径/存在性/仓库内/.. 检查；测试先行新增交付测试第 18 项与 3 类负向证明；同步 manifest 1.6.0、CI S32 审计、报告/overview/roadmap/sprints/README/README.zh/CHANGELOG/AGENTS/Cursor/Agent README/KB/Skills 与 RAG 索引。",
+  "alternatives": "A：把 pattern 约束只放在处理器、schema 不声明；弃因：契约与行为分离。B：保留处理器重复检查与 schema 双份；弃因：违反一条规则一个主人且两份容易漂移。C：新增通用 schema 引擎文件；弃因：当前关键字少，单函数扩展最小且可审。",
+  "evidence": ".csiv/s32/任务卡.md T1–T6 与 Test List；基线测试计数 RAG 20、交付 17、benchmark 5；S31 doc_audit.py 结构可适配为 S32 审计（12 定义/13 运行 job，format 仅 clang-format）。",
+  "revisit_if": "若 schema 关键字继续增长到 3 类以上或出现嵌套对象，再评估抽出独立校验模块；若处理器删除重复检查导致任何既有负向用例失去点名字段错误，则恢复相应处理器检查或调整 schema 声明。"
+}

@@ -1,0 +1,7 @@
+{
+  "phase": "GREEN",
+  "decision": "GREEN 成立：agent/mcp/server.py 升至 1.6.0，_validate_tool_arguments 对字符串追加 minLength/maxLength/pattern（re.search）并统一 invalid arguments for <tool>: 错误前缀；6 个字符串入参 schema 显式声明约束；处理器删除重复非空/名称正则/字符集/反斜杠归一检查，保留路径/后缀/.. /仓库内/build* 语义检查；manifest 同步 S32/1.6.0；定向测试与全量交付测试 18 项、RAG 20 项、benchmark 5 项、18 类负向证明全部通过。",
+  "alternatives": "A：只改测试断言放宽到 isError；弃因：不能证明 schema 字符串约束生效。B：处理器与 schema 双份校验；弃因：重复规则易漂移。C：把 path 的仓库范围检查也移入 schema；弃因：仓库内/后缀/存在性属于语义与文件系统检查，schema 只表达长度与字符集。",
+  "evidence": "python agent/tests/test_agent_delivery.py TestMcpServer.test_mcp_schema_constraint_extension TestMcpServer.test_mcp_boundary_validation_hardening -v -> Ran 2 tests OK（.csiv/s32/evidence/green-agent-targeted.log）；python agent/tests/test_agent_delivery.py -v -> Ran 18 tests OK（DELIVERY_RC=0）；python agent/rag/tests/test_rag.py -v -> Ran 20 tests OK；python agent/tests/test_benchmark_summary.py -v -> Ran 5 tests OK；python .csiv/s32/negative_proof.py -> NEGATIVE_PROOF_OVERALL=0（18 类）。",
+  "revisit_if": "若后续新增字符串工具入参、schema 关键字或改变错误文案格式，需同步扩展测试与负向证明并复跑全量交付测试；若任一既有合法调用因 pattern 过严回归，先修正 pattern 并补合法边界用例。"
+}

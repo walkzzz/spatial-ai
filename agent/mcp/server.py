@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.5.0"
+SERVER_VERSION = "1.6.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -68,7 +68,13 @@ TOOLS: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "query": {"type": "string", "description": "Natural-language or API-keyword query"},
+                "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "pattern": "\\S",
+                    "description": "Natural-language or API-keyword query",
+                },
                 "top_k": {"type": "integer", "minimum": 1, "maximum": 20, "default": 5},
             },
             "required": ["query"],
@@ -81,7 +87,13 @@ TOOLS: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "path": {"type": "string", "description": "Repo-relative path, e.g. docs/build.md"},
+                "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "pattern": "^[A-Za-z0-9._/-]+$",
+                    "description": "Repo-relative path, e.g. docs/build.md",
+                },
                 "max_chars": {"type": "integer", "minimum": 1, "maximum": 24000, "default": 8000},
             },
             "required": ["path"],
@@ -108,7 +120,15 @@ TOOLS: list[dict[str, Any]] = [
         "description": "Read one project-local Skill (agent/skills/<name>/SKILL.md).",
         "inputSchema": {
             "type": "object",
-            "properties": {"name": {"type": "string", "description": "Skill directory name, e.g. spatial-ai-gis"}},
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[a-z0-9][a-z0-9-]*$",
+                    "description": "Skill directory name, e.g. spatial-ai-gis",
+                }
+            },
             "required": ["name"],
             "additionalProperties": False,
         },
@@ -125,7 +145,14 @@ TOOLS: list[dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "check": {"type": "string", "enum": ["agent-tests", "ctest"]},
-                "build_dir": {"type": "string", "default": "build", "description": "Repo-relative build* directory for ctest"},
+                "build_dir": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$",
+                    "default": "build",
+                    "description": "Repo-relative build* directory for ctest",
+                },
             },
             "required": ["check"],
             "additionalProperties": False,
@@ -137,7 +164,13 @@ TOOLS: list[dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "seam": {"type": "string", "description": "Optional exact seam name, e.g. ISpatialIndex"},
+                "seam": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                    "description": "Optional exact seam name, e.g. ISpatialIndex",
+                },
             },
             "additionalProperties": False,
         },
@@ -160,6 +193,9 @@ TOOLS: list[dict[str, Any]] = [
             "properties": {
                 "suite": {
                     "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "pattern": "^[a-z0-9][a-z0-9-]*$",
                     "description": "Optional exact suite name, e.g. ourairports-rstar-bulk-s25",
                 }
             },
@@ -255,6 +291,14 @@ def _validate_tool_arguments(tool: dict[str, Any], arguments: dict[str, Any]) ->
                 return f"{key} must be >= {spec['minimum']}"
             if "maximum" in spec and value > spec["maximum"]:
                 return f"{key} must be <= {spec['maximum']}"
+        if expected == "string":
+            if "minLength" in spec and len(value) < spec["minLength"]:
+                return f"{key} must be at least {spec['minLength']} characters"
+            if "maxLength" in spec and len(value) > spec["maxLength"]:
+                return f"{key} must be at most {spec['maxLength']} characters"
+            pattern = spec.get("pattern")
+            if isinstance(pattern, str) and re.search(pattern, value) is None:
+                return f"{key} must match pattern: {pattern}"
     return None
 
 
@@ -538,8 +582,6 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         return _tool_result(f"invalid arguments for {name}: {argument_error}", is_error=True)
     if name == "search_knowledge":
         query = args.get("query", "")
-        if not isinstance(query, str) or not query.strip():
-            return _tool_result("query must be a non-empty string", is_error=True)
         top_k = args.get("top_k", 5)
         try:
             top_k = max(1, min(int(top_k), 20))
@@ -636,8 +678,6 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
 
     if name == "get_skill":
         skill_name = args.get("name", "")
-        if not isinstance(skill_name, str) or not re.match(r"^[a-z0-9][a-z0-9-]*$", skill_name):
-            return _tool_result("invalid skill name", is_error=True)
         skill_md = AGENT_ROOT / "skills" / skill_name / "SKILL.md"
         if not skill_md.is_file():
             return _tool_result(f"skill not found: {skill_name}", is_error=True)
@@ -668,8 +708,6 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
 
     if name == "get_value_ledger":
         seam_filter = args.get("seam")
-        if seam_filter is not None and (not isinstance(seam_filter, str) or not seam_filter.strip()):
-            return _tool_result("seam must be a non-empty string", is_error=True)
         ledger_path = REPO_ROOT / "docs" / "value-ledger.json"
         if not ledger_path.is_file():
             return _tool_result(f"value ledger not found: {ledger_path}", is_error=True)
@@ -709,7 +747,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s31" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s32" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]
@@ -742,8 +780,6 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
 
     if name == "get_benchmark_summary":
         suite_filter = args.get("suite")
-        if suite_filter is not None and (not isinstance(suite_filter, str) or not suite_filter.strip()):
-            return _tool_result("suite must be a non-empty string", is_error=True)
         summary_path = AGENT_ROOT / "benchmark-summary.json"
         if not summary_path.is_file():
             return _tool_result("benchmark summary not found: agent/benchmark-summary.json", is_error=True)
@@ -773,8 +809,8 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         if check == "agent-tests":
             cmd = [sys.executable, str(AGENT_ROOT / "tests" / "test_agent_delivery.py")]
         elif check == "ctest":
-            build_dir_raw = str(args.get("build_dir", "build")).replace("\\", "/")
-            if not re.match(r"^[A-Za-z0-9._/-]+$", build_dir_raw) or ".." in Path(build_dir_raw).parts:
+            build_dir_raw = str(args.get("build_dir", "build"))
+            if ".." in Path(build_dir_raw).parts:
                 return _tool_result("invalid build_dir", is_error=True)
             build_dir = (REPO_ROOT / build_dir_raw).resolve()
             if not _is_within(build_dir, REPO_ROOT.resolve()) or not build_dir.name.startswith("build"):

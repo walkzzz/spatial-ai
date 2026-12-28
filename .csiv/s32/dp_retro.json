@@ -1,0 +1,7 @@
+{
+  "phase": "RETRO",
+  "decision": "完成 S32 事后复盘、度量与自我迭代提案：2 项问题（1 minor doc_audit token 漂移、1 nit overview 重复标题/PowerShell 反引号转义）均 strict 关闭，closed=129/129、blocking=false；度量因 c/d/e/tau/tfb/f 未采集保持 insufficient-data、H=null（未填 0），loopValue.rate=0.5659 (closed=129, asseted=73)；自我迭代仅生成提案未应用。",
+  "alternatives": "A：把未采集的覆盖率/逃逸率/MTTR 填 0 让 H 可算；弃因：违反不把未采集指标填 0 的度量口径，且会伪造健康度。B：忽略 PowerShell 文档插入问题不入台账；弃因：违反踩坑必须落盘纪律，后续会话会重复踩坑。C：应用自我迭代提案修改技能脚本；弃因：本轮预算用于收口，技能变更需独立回归与授权。",
+  "evidence": "python3 事后复盘.py -> issues=0 open, closed=129/129, blocking=false；python3 度量.py --input .csiv/s32/observation.json --write -> METRICS_RC=3 status=insufficient-data H=null loopValue.rate=0.5659 (closed=129, asseted=73)；python3 自我迭代.py -> SELF_RC=0 仅提案；.csiv/复盘报告-S32-MCP-SCHEMA-CONSTRAINT-EXTENSION-510e60c2.md 已追加人工复盘结论。",
+  "revisit_if": "若后续采集到 c/e/tfb 等真实观测、或复盘发现 blocker/major，重新运行度量与复盘并评估自我迭代提案。"
+}
