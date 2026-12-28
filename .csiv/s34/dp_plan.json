@@ -1,0 +1,8 @@
+{
+  "phase": "PLAN",
+  "decision": "计划：先写 ADR 与评测集 `agent/rag/eval_queries.json`，在 `agent/rag/tests/test_rag.py` 增加 3 项测试（通过+CLI JSON、缺失来源/threshold 违约失败、数据集结构错误）并运行目标测试取得 RED；随后在 `agent/rag/rag.py` 增加 EVAL_VERSION/DEFAULT_EVAL、load_eval_dataset、evaluate_retrieval 与 eval 子命令（rc0/1/2 语义）；再扩负向证明 21→24、更新 manifest 1.8.0/S34 与交付测试断言、生成 S34 doc_audit/verify/retro/state 脚本并切 CI agent-delivery；同步文档/Agent 资产并重建 RAG 索引；完成 Windows/WSL 全量验证、CSIV 复盘/度量/state、显式提交推送与连续两绿。",
+  "alternatives": "A：先实现再补测试；弃因：违反 TDD，且指标口径/退出码容易无证据漂移。B：直接把评测逻辑塞进 doc_audit 或测试；弃因：生产 CLI 无门禁能力，CI 无法直接运行同一判据。C：只做单条查询硬编码断言；弃因：无法给出可聚合指标、阈值与失败报告；采用 JSON 数据集 + 独立评测函数 + CLI，可复现且便于后续扩充查询。D：修改 search 加权以追求更高指标；弃因：S34 目标先建立无算法变更基线，改排序会改变现有输出与历史测试预期，需另立规格与基准。",
+  "evidence": "S34 规格卡 S34-R1..R5；agent/rag/rag.py 现有 KnowledgeIndex.search、build_index、main/_execute 结构；test_rag.py 20 项测试与 tempfile/CLI 测试模式；S33 的 doc_audit/negative_proof/verify/两绿模板。",
+  "revisit_if": "若 RED 未因缺少 load_eval_dataset/evaluate_retrieval/eval 子命令真实失败，先修正测试为可证伪契约；若评测集基线跨 Windows/WSL 不一致或阈值判定边界不清，回到 SPECIFY 收敛口径并在 ADR 记录。",
+  "by": "agent"
+}

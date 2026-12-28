@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "k": 5,
+  "thresholds": {
+    "recall_at_k": 0.9,
+    "mrr_at_k": 0.55,
+    "ndcg_at_k": 0.65
+  },
+  "queries": [
+    {
+      "id": "postgis_pool",
+      "query": "PostGIS 连接池 临时表 隔离 reused",
+      "expected_source": "docs/s21-postgis-connection-pool-report.md"
+    },
+    {
+      "id": "h3_spherical",
+      "query": "H3 球面索引 spherical index",
+      "expected_source": "docs/s14-h3-fastpath-report.md"
+    },
+    {
+      "id": "ourairports",
+      "query": "OurAirports airports.csv 86611 机场",
+      "expected_source": "docs/s24-ourairports-second-dataset-report.md"
+    },
+    {
+      "id": "csiv_process",
+      "query": "CSIV 复盘 设计过程 预登记 门禁",
+      "expected_source": "agent/knowledge/05-csiv-workflow-and-gates.md"
+    },
+    {
+      "id": "mcp_combinators",
+      "query": "MCP schema allOf anyOf $ref 组合校验",
+      "expected_source": "docs/s33-mcp-schema-combinator-validation-report.md"
+    },
+    {
+      "id": "mcp_string_constraints",
+      "query": "MCP schema minLength maxLength pattern 字符串约束",
+      "expected_source": "docs/s32-mcp-schema-constraint-extension-report.md"
+    },
+    {
+      "id": "rag_embedding",
+      "query": "RAG 可选嵌入 hashed_ngram 混合检索 typo",
+      "expected_source": "docs/s30-agent-rag-embedding-plugin-report.md"
+    },
+    {
+      "id": "benchmark_summary",
+      "query": "benchmark summary suites sources get_benchmark_summary",
+      "expected_source": "docs/s29-agent-benchmark-summary-report.md"
+    },
+    {
+      "id": "postgis_geography_spheroid",
+      "query": "PostGIS geography spheroid use_spheroid WGS84 椭球",
+      "expected_source": "docs/s19-postgis-geography-spheroid-report.md"
+    },
+    {
+      "id": "rstar_bulk_load",
+      "query": "R*-tree bulk load STR 批量装载",
+      "expected_source": "docs/s23-rstar-bulk-load-report.md"
+    },
+    {
+      "id": "rag_index_payload",
+      "query": "RAG 配置结构 索引载荷 校验 negative proof",
+      "expected_source": "docs/s31-agent-boundary-hardening-report.md"
+    },
+    {
+      "id": "airports_dataset",
+      "query": "GeoNames cities1000 OurAirports 公开数据集 SHA-256",
+      "expected_source": "agent/knowledge/04-gis-postgis-and-datasets.md"
+    }
+  ]
+}

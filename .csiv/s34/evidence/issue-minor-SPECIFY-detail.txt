@@ -1,0 +1,1 @@
+立项探针 .csiv/s34/probe_eval.py 在新增 docs/adr-0001-rag-retrieval-eval-gate.md 与 S34 报告/overview 前测得 mrr≈0.6278/ndcg≈0.7201；文档入库后 python agent/rag/rag.py eval 实测 RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6208 ndcg_at_k=0.7143（chunk 排名 rag_index_payload 3→4）。已在 ADR/规格卡/验证矩阵同时记录立项探针与最终语料两口径，阈值 0.90/0.55/0.65 保持不变且仍有裕量，未放宽阈值掩盖退化。

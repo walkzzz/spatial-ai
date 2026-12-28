@@ -1,0 +1,8 @@
+{
+  "phase": "GREEN",
+  "decision": "GREEN 成立：agent/rag/rag.py 增加 EVAL_VERSION=1、DEFAULT_EVAL、load_eval_dataset、evaluate_retrieval 与 eval 子命令，agent/rag/eval_queries.json 固定 12 条查询；定向测试 3/3 通过，Windows/WSL RAG 23/23、交付 19/19、benchmark 5/5、负向证明 24/24 NEGATIVE_PROOF_OVERALL=0、RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6208 ndcg_at_k=0.7143、S34 DOC AUDIT OK checks=404 jobs=12 runtime_jobs=13 全部通过；不改变 search/BM25/INDEX_VERSION=2/默认 embedding none/MCP 工具面。",
+  "alternatives": "A：修改 BM25 权重或分块以抬高基线；弃因：超出本 Sprint 范围且会改变默认检索行为，S34 只建可复现门禁。B：把阈值抬到接近基线 0.62/0.71；弃因：文档/语料正常演进会造成无关红灯，采用 0.90/0.55/0.65 保留漂移裕量同时可拦截退化。C：将评测集做成 MCP 工具/Resource；弃因：规格明确非目标，留待后续独立 ADR。",
+  "evidence": "python agent/rag/tests/test_rag.py TestRagRetrievalEval -v -> Ran 3 tests OK（TARGET_RC=0，.csiv/s34/evidence/green-rag-eval-targeted.log）；python agent/rag/rag.py eval -> RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6208 ndcg_at_k=0.7143；Windows agent-delivery-win.log Ran 19 tests OK、rag-tests-win.log Ran 23 tests OK、benchmark-tests-win.log Ran 5 tests OK；WSL agent-delivery-wsl.log 19/19、rag-tests-wsl.log 23/23、benchmark-tests-wsl.log 5/5；python .csiv/s34/negative_proof.py -> 24 类 PASS NEGATIVE_PROOF_OVERALL=0；python .csiv/s34/doc_audit.py -> S34 DOC AUDIT OK checks=404 jobs=12 runtime_jobs=13。",
+  "revisit_if": "若后续改变 BM25/分块/权重、默认启用嵌入、升级 INDEX_VERSION 或修改被索引文档导致 eval 失败，先按 ADR-0001 评估是否需更新评测集/阈值或另立 ADR，不得直接放宽阈值掩盖退化；若 MCP 12 工具/10 资源/2 提示词或交付 19 项回归失败，先核对 server.py 仅切 run_doc_audit 路径且 server_version 保持 1.7.0。",
+  "by": "agent"
+}

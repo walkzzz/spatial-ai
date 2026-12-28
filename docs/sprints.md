@@ -532,6 +532,13 @@
 - **结果摘要**：MCP 工具 schema 校验器具备本地引用复用、`allOf`/`anyOf` 组合与安全引用边界，外部/缺失/循环引用明确失败；`run_doc_audit` 描述与真实路径一致；现有 12 工具合法调用、默认检索与 C++ 基线不变。
 - **Θ 修订**：确立「schema 组合关键字仅支持同一 `inputSchema` 本地 `$ref`、`allOf`、`anyOf`；引用先校验目标再校验同级关键字；错误文案必须点名关键字/字段并拒绝外部、缺失、循环引用；测试通过直接导入 server 模块对校验器做契约断言，不改现有 12 工具 schema 形状」口径。
 
+### S34（2026-12-28，S34-RAG-RETRIEVAL-EVAL-GATE）
+- **上游信号**：S33 收口候选「RAG 检索质量与索引格式演进（需 ADR 与基准判据）」；同时 S30–S33 后检索质量缺少机器可裁判据，无法在演进中拦截排序退化。
+- **Delivery**：新增 ADR-0001 与固定评测集 `agent/rag/eval_queries.json`（12 条、k=5、单权威来源，阈值 recall=0.90/MRR=0.55/nDCG=0.65）；`rag.py` 增加 `EVAL_VERSION=1`、`load_eval_dataset`（严格结构/阈值/来源路径校验）、`evaluate_retrieval`（Recall@5/MRR@5/nDCG@5）与 `eval` CLI（`RAG EVAL OK` rc0 / `RAG EVAL FAIL` rc1 / `RAG ERROR` rc2），不改变 BM25/索引格式 2/默认嵌入 none；RAG 测试 20→23 项，交付测试 19 项、benchmark 5 项保持；负向证明 21→24 类（新增 `rag_eval_missing_source`/`rag_eval_threshold_breach`/`rag_eval_malformed_dataset`）全点名 `NEGATIVE_PROOF_OVERALL=0`；`agent/manifest.json` 升 1.8.0/S34 并登记 `rag.eval`，MCP `server_version` 保持 1.7.0、仅切 `run_doc_audit` 到 `.csiv/s34/doc_audit.py`；CI `agent-delivery` 增加 `rag.py eval` 并切 S34 审计（12 job 定义/13 运行 job，`format` 仅 clang-format）；新增 [s34-rag-retrieval-eval-gate-report.md](s34-rag-retrieval-eval-gate-report.md) 与 overview §4.36，roadmap/README/README.zh/CHANGELOG/AGENTS/Cursor/Agent README/KB/Skills 同步并重建 RAG 索引；不改 C++ 源码/测试/基准，不引入第三方依赖，不 vendor 数据，不做项目版本 bump，`ISpatialIndex` 维持 L2 ✅。
+- **DoD**：RAG 测试 23/23、交付测试 19/19、benchmark 测试 5/5、`RAG EVAL OK`、`RAG INDEX CHECK OK`、`S34 DOC AUDIT OK`、24 类负向证明 `NEGATIVE_PROOF_OVERALL=0`、CI 12 定义/13 运行 job 且 `agent-delivery` 含 `rag.py eval`/S34 audit、既有 `spatialai_tests` 159 test(s), 0 failure(s)、本地 `VERIFY_S34_OVERALL=0`、设计过程/复盘/度量/自我迭代/state 详证据；远程 CI 连续两绿见 `.csiv/s34/evidence/ci-two-green.json`（`two_green=true`，均 13/13 jobs success）。
+- **结果摘要**：离线 RAG 具备固定评测集、可手算指标、阈值判定与 CI 门禁；默认 BM25 检索行为、索引格式、MCP 工具面与 C++ 基线不变。
+- **Θ 修订**：确立「检索质量以单权威来源二值相关性、k=5、chunk rank 定位、Recall@k/MRR@k/nDCG@k 三指标与阈值门禁为口径；评测集结构错误必须点名并 rc2；任何检索/文档有意变更需重跑 eval，不得直接放宽阈值掩盖退化」口径。
+
 ## 5. 回溯案例对照（来自理论第 12 章）
 
 - **季度振荡**：本计划用「阶段冻结 + 缓存期 + 阶段强制淘汰」预防（§roadmap 5）。

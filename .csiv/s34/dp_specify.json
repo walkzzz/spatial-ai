@@ -1,0 +1,8 @@
+{
+  "phase": "SPECIFY",
+  "decision": "S34 选定为 S34-RAG-RETRIEVAL-EVAL-GATE：为离线 RAG 建立固定 12 条查询集、单权威来源相关性、Recall@5/MRR@5/nDCG@5 指标与阈值门禁（0.90/0.55/0.65），新增 ADR、`rag.py eval` CLI、3 项 RAG 测试与 3 类负向证明，CI 增跑 eval；不改检索算法/BM25/索引格式 v2、MCP 12 工具/10 资源模式/2 提示词、交付测试 19 项与 C++ 基线；manifest 升 1.8.0 保持 mcp.server_version 1.7.0；RAG 测试 20→23、负向证明 21→24。",
+  "alternatives": "A：Agent 检查扩展到其他 CI 作业；弃因：S28 已设独立 agent-delivery 作业，其他作业为 C++/后端专用，重复检查无新增覆盖。B：MCP 数组约束与批量读文档新工具；弃因：当前 12 工具无数组入参，新增工具会扩大 MCP 契约面与文档/兼容成本，且与 S33 后最迫切的质量可测性缺口相比优先级低。C：RAG 索引格式演进或接真实向量后端；弃因：需依赖/延迟基准与外部模型，违反默认离线零依赖边界；先用可复现质量基线钉住当前 BM25，再为后续索引/嵌入演进提供回归判据。D：仅改检索算法无基线；弃因：无法证明不退化。",
+  "evidence": "docs/design-development-process-overview.md §6 将「RAG 检索质量与索引格式演进（需 ADR 与基准判据）」列为候选；当前 rag.py 仅提供 query/build/stats/check/embedding-info，无检索质量评测命令；agent/rag/tests/test_rag.py 已有 20 项但只覆盖个别查询存在性；探针 .csiv/s34/probe_eval.py 实测 12 条候选查询 top-5 来源与排序（recall=1.0、MRR≈0.6278、nDCG≈0.7201）；git HEAD 7d854aa 与 origin/main 同步。",
+  "revisit_if": "若默认 BM25 下 12 条评测基线无法稳定跨 Windows/WSL/CI 复现（指标漂移超过阈值余量），先收敛查询集或调整口径/阈值并在 ADR 记录；若后续升级索引格式或默认启用嵌入，需另立 ADR 重定基线并复跑 eval；若评审认为阈值过松/过严，需基于多轮基线漂移证据调整而非手改。",
+  "by": "agent"
+}

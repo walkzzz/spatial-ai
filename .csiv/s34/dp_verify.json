@@ -1,0 +1,8 @@
+{
+  "phase": "VERIFY",
+  "decision": "独立验证完成：.csiv/s34/doc_audit.py 落地并切 CI agent-delivery（新增 rag.py eval，12 job 定义/13 运行 job，format 仅 clang-format）；ADR-0001、S34 报告、overview §4.36、roadmap/sprints/README/README.zh/CHANGELOG/AGENTS/Cursor/Agent README/KB/Skills 同步并重建 RAG 索引；WSL verify.sh 通过输出 VERIFY_S34_OVERALL=0（RAG 23/23、交付 19/19、benchmark 5/5、RAG EVAL OK、负向 24/24 NEGATIVE_PROOF_OVERALL=0、S34 DOC AUDIT OK checks=404 jobs=12 runtime_jobs=13、RAG INDEX CHECK OK sources=58 chunks=1190 vocabulary=21914、embedding disabled/none、BENCHMARK SUMMARY CHECK OK suites=4 sources=4、C++ 基线 159 test(s) 0 failure(s)）。",
+  "alternatives": "A：只跑 Windows 本地测试不跑 WSL 全链；弃因：无法验证 CI 同等 Linux 路径、shell 脚本 LF 兼容、WSL Python 3.12 与 C++ 基线。B：复用 S33 audit 仅改版本号；弃因：无法独立断言 S34 ADR/评测集结构/指标函数/23 项 RAG 测试/24 类负向/CI eval 命令。C：跳过 RAG 索引重建；弃因：文档与 Agent 资产变化后索引陈旧会被 rag check、交付测试与负向证明点名。",
+  "evidence": "wsl.exe -e bash /mnt/d/forWorkbuddy/spatial-ai/.csiv/s34/verify.sh -> VERIFY_S34_OVERALL=0（.csiv/s34/evidence/verify.log）；python .csiv/s34/doc_audit.py -> S34 DOC AUDIT OK checks=404 jobs=12 runtime_jobs=13；python agent/rag/rag.py eval -> RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6208 ndcg_at_k=0.7143；python agent/rag/rag.py check -> RAG INDEX CHECK OK index=agent/rag/index.json sources=58 chunks=1190 vocabulary=21914；python .csiv/s34/negative_proof.py -> 24 类 NEGATIVE_PROOF_OVERALL=0；Windows 侧 agent-delivery-win.log 19/19、rag-tests-win.log 23/23、benchmark-tests-win.log 5/5；C++ 基线 spatialai_tests 159 test(s), 0 failure(s)。",
+  "revisit_if": "若远程 CI 任一 job 失败、或文档/索引再次改动，回到 VERIFY 复跑 verify.sh、doc_audit、rag.py build/check/eval 与交付测试；若最终证据提交仍需改被索引文档，必须重建索引并重新取得两绿。",
+  "by": "agent"
+}

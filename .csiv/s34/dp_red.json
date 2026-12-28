@@ -1,0 +1,8 @@
+{
+  "phase": "RED",
+  "decision": "RED 成立：先在 agent/rag/tests/test_rag.py 新增 TestRagRetrievalEval 3 项（总 23 项），在实现 load_eval_dataset/evaluate_retrieval 与 eval CLI 之前定向运行失败（RED_RC=1），3 项均因 ImportError 失败：cannot import name 'evaluate_retrieval' / 'load_eval_dataset' from 'rag'。",
+  "alternatives": "A：只写评测集不写测试先实现；弃因：无法证明测试能因目标行为缺失而失败，违反 RED 先行。B：直接把实现与测试同轮提交；弃因：无法区分测试是否真正钉住新行为。C：只测 CLI 输出文本不测函数返回值；弃因：无法钉住指标计算与数据集校验错误细节。",
+  "evidence": "python agent/rag/tests/test_rag.py TestRagRetrievalEval -v -> Ran 3 tests, FAILED (errors=3), RED_RC=1；日志 .csiv/s34/evidence/red-rag.log（3 项 ImportError: evaluate_retrieval / load_eval_dataset 不存在）。",
+  "revisit_if": "若实现后目标测试仍因名称/路径/错误文案不匹配失败，先核对 load_eval_dataset 校验 token 与 evaluate_retrieval 返回结构，再复跑 RED→GREEN；若 RED 未因目标行为缺失失败，补更强可证伪断言。",
+  "by": "agent"
+}

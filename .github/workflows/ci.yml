@@ -838,16 +838,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Agent delivery, schema combinators and S33 doc audit
+      - name: Agent delivery, RAG eval gate and S34 doc audit
         run: |
           python agent/rag/rag.py build --out /tmp/rag-index.json
           python agent/rag/rag.py check
+          python agent/rag/rag.py eval
           python agent/rag/rag.py embedding-info
           python agent/benchmark_summary.py check
           python agent/tests/test_agent_delivery.py -v
           python agent/tests/test_benchmark_summary.py -v
           python agent/rag/tests/test_rag.py -v
-          python .csiv/s33/doc_audit.py
+          python .csiv/s34/doc_audit.py
 
   format:
     name: clang-format

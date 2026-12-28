@@ -1,0 +1,1 @@
+首跑 python .csiv/s34/doc_audit.py 报 16 errors：rag.py 中 expected_source 错误文案跨 f-string 换行导致连续 token 断言失败、RAG EVAL OK/FAIL/RAG ERROR 带引号断言不匹配；ADR/报告未写 Recall@k/MRR@k/nDCG@k 简称与 3 个测试名；README 缺 RAG EVAL 文案、agent README 缺 1.8.0。修正审计断言为实际拆分 token 并同步 ADR/报告/README/agent README 后复跑输出 S34 DOC AUDIT OK checks=404 jobs=12 runtime_jobs=13。

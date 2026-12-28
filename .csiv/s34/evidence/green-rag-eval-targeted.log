@@ -1,0 +1,16 @@
+﻿python : test_rag_eval_dataset_passes_and_cli_reports_metrics (__main__.TestRagRetrievalEval.test_rag_eval_dataset_pass
+es_and_cli_reports_metrics) ... ok
+所在位置 行:1 字符: 44
++ ... patial-ai'; python agent/rag/tests/test_rag.py TestRagRetrievalEval - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_rag_eval_d...metrics) ... ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_rag_eval_dataset_validation_errors (__main__.TestRagRetrievalEval.test_rag_eval_dataset_validation_errors) ... ok
+test_rag_eval_fails_on_missing_source_and_threshold_breach (__main__.TestRagRetrievalEval.test_rag_eval_fails_on_missin
+g_source_and_threshold_breach) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 16.475s
+
+OK

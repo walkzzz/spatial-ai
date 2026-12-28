@@ -1,0 +1,6 @@
+{
+  "sprint": "S34-RAG-RETRIEVAL-EVAL-GATE",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s34/evidence/rag-tests-wsl.log 23/23; agent-delivery-wsl.log 19/19; benchmark-tests-wsl.log 5/5; negative-proof.log 24/24 NEGATIVE_PROOF_OVERALL=0; rag-eval.log RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6208 ndcg_at_k=0.7143; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s); verify.log VERIFY_S34_OVERALL=0; Windows 侧 agent-delivery-win.log 19/19、rag-tests-win.log 23/23、benchmark-tests-win.log 5/5；doc-audit.log S34 DOC AUDIT OK checks=404 jobs=12 runtime_jobs=13",
+  "notes": "S34 为离线 RAG 建立固定 12 条评测集、Recall@k/MRR@k/nDCG@k 阈值门禁（0.90/0.55/0.65）、load_eval_dataset/evaluate_retrieval 与 rag.py eval CLI，并切 CI agent-delivery 增加 eval 与 S34 审计；RAG 测试 23 项、交付测试 19 项、benchmark 测试 5 项、负向证明 24 类；不改变 BM25/分块/权重/INDEX_VERSION=2/默认 embedding none/MCP 工具面/C++ 基线；Agent 工具调用量、检索命中率（评测门禁已采集三项指标但未作为周度量观测项）、diff coverage、escape rate、feedback minutes、flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

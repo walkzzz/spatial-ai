@@ -205,8 +205,8 @@ class TestAgentManifestAndKnowledge(unittest.TestCase):
         self.assertGreater(embedding.get("weight", 0), 0)
         self.assertGreaterEqual(embedding.get("min_similarity", -1), 0)
         manifest = _load_json(AGENT_DIR / "manifest.json")
-        self.assertEqual(manifest["task_id"], "S33-MCP-SCHEMA-COMBINATOR-VALIDATION")
-        self.assertEqual(manifest["version"], "1.7.0")
+        self.assertEqual(manifest["task_id"], "S34-RAG-RETRIEVAL-EVAL-GATE")
+        self.assertEqual(manifest["version"], "1.8.0")
         self.assertEqual(manifest["mcp"]["server_version"], "1.7.0")
         rag = manifest.get("rag", {})
         self.assertIn("embedding", rag)
@@ -500,7 +500,7 @@ class TestMcpServer(unittest.TestCase):
         audit_data = json.loads(audit["content"][0]["text"])
         self.assertTrue(audit_data["passed"], audit_data)
         self.assertEqual(audit_data["returncode"], 0)
-        self.assertIn("S33 DOC AUDIT OK", audit_data["output_tail"])
+        self.assertIn("S34 DOC AUDIT OK", audit_data["output_tail"])
 
         uris = {r["uri"] for r in responses[7]["result"]["resources"]}
         for uri in [
@@ -528,8 +528,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(responses[10]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_manifest = json.loads(responses[11]["result"]["contents"][0]["text"])
-        self.assertEqual(agent_manifest["task_id"], "S33-MCP-SCHEMA-COMBINATOR-VALIDATION")
-        self.assertEqual(agent_manifest["version"], "1.7.0")
+        self.assertEqual(agent_manifest["task_id"], "S34-RAG-RETRIEVAL-EVAL-GATE")
+        self.assertEqual(agent_manifest["version"], "1.8.0")
         self.assertEqual(agent_manifest["mcp"]["server_version"], "1.7.0")
         self.assertEqual(responses[11]["result"]["contents"][0]["mimeType"], "application/json")
 
@@ -681,8 +681,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertGreater(rag_data["stats"]["chunks"], 0)
 
         manifest = json.loads(responses[3]["result"]["contents"][0]["text"])
-        self.assertEqual(manifest["task_id"], "S33-MCP-SCHEMA-COMBINATOR-VALIDATION")
-        self.assertEqual(manifest["version"], "1.7.0")
+        self.assertEqual(manifest["task_id"], "S34-RAG-RETRIEVAL-EVAL-GATE")
+        self.assertEqual(manifest["version"], "1.8.0")
         self.assertEqual(responses[3]["result"]["contents"][0]["mimeType"], "application/json")
 
         readme = responses[4]["result"]["contents"][0]
@@ -1204,8 +1204,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s33/doc_audit.py", description)
+        self.assertIn(".csiv/s34/doc_audit.py", description)
         self.assertNotIn("s31", description.lower())
+        self.assertNotIn("s33", description.lower())
 
     def _tools(self):
         return [

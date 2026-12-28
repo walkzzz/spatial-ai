@@ -1,0 +1,45 @@
+﻿python : test_rag_eval_dataset_passes_and_cli_reports_metrics (__main__.TestRagRetrievalEval.test_rag_eval_dataset_pass
+es_and_cli_reports_metrics) ... ERROR
+所在位置 行:1 字符: 78
++ ... ed_test.py; python agent/rag/tests/test_rag.py TestRagRetrievalEval - ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (test_rag_eval_d...rics) ... ERROR:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+test_rag_eval_dataset_validation_errors (__main__.TestRagRetrievalEval.test_rag_eval_dataset_validation_errors) ... ERR
+OR
+test_rag_eval_fails_on_missing_source_and_threshold_breach (__main__.TestRagRetrievalEval.test_rag_eval_fails_on_missin
+g_source_and_threshold_breach) ... ERROR
+
+======================================================================
+ERROR: test_rag_eval_dataset_passes_and_cli_reports_metrics (__main__.TestRagRetrievalEval.test_rag_eval_dataset_passes
+_and_cli_reports_metrics)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 506, in test_rag_eval_dataset_passes_and_cli_repo
+rts_metrics
+    from rag import evaluate_retrieval, load_eval_dataset
+ImportError: cannot import name 'evaluate_retrieval' from 'rag' (D:\forWorkbuddy\spatial-ai\agent\rag\rag.py)
+
+======================================================================
+ERROR: test_rag_eval_dataset_validation_errors (__main__.TestRagRetrievalEval.test_rag_eval_dataset_validation_errors)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 590, in test_rag_eval_dataset_validation_errors
+    from rag import load_eval_dataset
+ImportError: cannot import name 'load_eval_dataset' from 'rag' (D:\forWorkbuddy\spatial-ai\agent\rag\rag.py)
+
+======================================================================
+ERROR: test_rag_eval_fails_on_missing_source_and_threshold_breach (__main__.TestRagRetrievalEval.test_rag_eval_fails_on
+_missing_source_and_threshold_breach)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forworkbuddy\spatial-ai\agent\rag\tests\test_rag.py", line 543, in test_rag_eval_fails_on_missing_source_and
+_threshold_breach
+    from rag import evaluate_retrieval, load_eval_dataset
+ImportError: cannot import name 'evaluate_retrieval' from 'rag' (D:\forWorkbuddy\spatial-ai\agent\rag\rag.py)
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.297s
+
+FAILED (errors=3)

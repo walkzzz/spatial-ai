@@ -1,0 +1,1 @@
+新增 docs/adr-0001-rag-retrieval-eval-gate.md 后未重建 agent/rag/index.json，运行 python .csiv/s34/negative_proof.py 时第 9 类 rag_embedding_config_drift 因 chunks: length 1164 != 1157 等差异耗尽 max_diffs=50，未列出 config.embedding.enabled/backend 而 FAIL；先执行 python agent/rag/rag.py build 重建索引到 sources=58 chunks=1190 vocabulary=21914，再复跑 negative_proof.py 得 24/24 PASS NEGATIVE_PROOF_OVERALL=0。

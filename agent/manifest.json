@@ -1,14 +1,16 @@
 {
   "name": "spatial-ai-agent",
-  "version": "1.7.0",
-  "task_id": "S33-MCP-SCHEMA-COMBINATOR-VALIDATION",
+  "version": "1.8.0",
+  "task_id": "S34-RAG-RETRIEVAL-EVAL-GATE",
   "date": "2026-12-28",
-  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S33 MCP 工具 schema 本地 $ref/allOf/anyOf 组合关键字校验、安全引用边界与 run_doc_audit 描述漂移修复，负向证明扩展至 21 类）。",
+  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S34 离线 RAG 固定评测集、Recall@k/MRR@k/nDCG@k 指标、阈值门禁、rag.py eval CLI 与 ADR-0001，负向证明扩展至 24 类）。",
   "entrypoints": {
     "mcp_server": "agent/mcp/server.py",
     "rag_cli": "agent/rag/rag.py",
     "rag_index": "agent/rag/index.json",
     "rag_config": "agent/rag/config.json",
+    "rag_eval_dataset": "agent/rag/eval_queries.json",
+    "rag_eval_adr": "docs/adr-0001-rag-retrieval-eval-gate.md",
     "rag_embeddings_init": "agent/rag/embeddings/__init__.py",
     "rag_embeddings_hashed_ngram": "agent/rag/embeddings/hashed_ngram.py",
     "benchmark_summary_cli": "agent/benchmark_summary.py",
@@ -88,6 +90,19 @@
       "plugin_dir": "agent/rag/embeddings",
       "index_version": 2
     },
+    "eval": {
+      "dataset": "agent/rag/eval_queries.json",
+      "adr": "docs/adr-0001-rag-retrieval-eval-gate.md",
+      "version": 1,
+      "k": 5,
+      "metrics": ["recall_at_k", "mrr_at_k", "ndcg_at_k"],
+      "thresholds": {
+        "recall_at_k": 0.9,
+        "mrr_at_k": 0.55,
+        "ndcg_at_k": 0.65
+      },
+      "command": "python agent/rag/rag.py eval"
+    },
     "sources": [
       "agent/knowledge/*.md",
       "agent/skills/*/SKILL.md",
@@ -120,7 +135,8 @@
     "rag_check": "python agent/rag/rag.py check",
     "rag_stats": "python agent/rag/rag.py stats",
     "rag_embedding_info": "python agent/rag/rag.py embedding-info",
-    "doc_audit": "python .csiv/s33/doc_audit.py",
+    "rag_eval": "python agent/rag/rag.py eval",
+    "doc_audit": "python .csiv/s34/doc_audit.py",
     "mcp_smoke": "python agent/tests/test_agent_delivery.py -v"
   }
 }

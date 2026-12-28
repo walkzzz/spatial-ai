@@ -6,6 +6,7 @@
 - 按 Markdown 标题分节，再按段落切块（带行号区间）；
 - BM25 + 标题/路径加权 + 短语命中加权；
 - 支持从仓库实时构建，也支持保存/加载紧凑的 index.json；
+- 支持固定评测集检索质量门禁（Recall@k / MRR@k / nDCG@k）；
 - 中英文混合 tokenizer：ASCII 标识符保留完整词与下划线子词，中文按 bigram；
 - 不依赖网络、第三方包或向量数据库，离线可复现。
 """
@@ -30,7 +31,10 @@ from embeddings import get_embedding_backend, list_embedding_backends  # noqa: E
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG = Path(__file__).resolve().parent / "config.json"
+DEFAULT_EVAL = Path(__file__).resolve().parent / "eval_queries.json"
 INDEX_VERSION = 2
+EVAL_VERSION = 1
+EVAL_THRESHOLD_KEYS = ("recall_at_k", "mrr_at_k", "ndcg_at_k")
 
 ASCII_TOKEN_RE = re.compile(r"[a-z0-9_]+")
 CJK_RUN_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]+")
@@ -742,6 +746,159 @@ def check_saved_index(
     return result
 
 
+def load_eval_dataset(path: Path = DEFAULT_EVAL, repo_root: Path = REPO_ROOT) -> dict[str, Any]:
+    """Load and validate a RAG retrieval evaluation dataset."""
+    dataset_path = Path(path)
+    display = _display_path(dataset_path, repo_root)
+    try:
+        raw_text = dataset_path.read_text(encoding="utf-8")
+    except FileNotFoundError as exc:
+        raise ValueError(f"RAG eval dataset not found: {display}") from exc
+    except OSError as exc:
+        raise ValueError(f"cannot read RAG eval dataset: {display}: {exc}") from exc
+    try:
+        raw = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"invalid RAG eval dataset JSON: {display}: {exc}") from exc
+    if not isinstance(raw, dict):
+        raise ValueError(f"invalid RAG eval dataset {display}: expected a JSON object")
+    version = raw.get("version")
+    if isinstance(version, bool) or not isinstance(version, int) or version != EVAL_VERSION:
+        raise ValueError(f"invalid RAG eval dataset {display}: version must be {EVAL_VERSION}")
+    k = raw.get("k")
+    if isinstance(k, bool) or not isinstance(k, int) or not (1 <= k <= 20):
+        raise ValueError(f"invalid RAG eval dataset {display}: k must be between 1 and 20")
+    thresholds = raw.get("thresholds")
+    if not isinstance(thresholds, dict):
+        raise ValueError(f"invalid RAG eval dataset {display}: thresholds must be a JSON object")
+    normalized_thresholds: dict[str, float] = {}
+    for name in EVAL_THRESHOLD_KEYS:
+        value = thresholds.get(name)
+        if (
+            isinstance(value, bool)
+            or not isinstance(value, (int, float))
+            or not math.isfinite(float(value))
+            or not (0.0 <= float(value) <= 1.0)
+        ):
+            raise ValueError(
+                f"invalid RAG eval dataset {display}: thresholds.{name} must be a number in [0, 1]"
+            )
+        normalized_thresholds[name] = float(value)
+    for name in sorted(thresholds):
+        if name not in EVAL_THRESHOLD_KEYS:
+            raise ValueError(
+                f"invalid RAG eval dataset {display}: unexpected threshold key: {name}"
+            )
+    queries_raw = raw.get("queries")
+    if not isinstance(queries_raw, list):
+        raise ValueError(f"invalid RAG eval dataset {display}: queries must be a JSON array")
+    if len(queries_raw) < 10:
+        raise ValueError(f"invalid RAG eval dataset {display}: queries must contain at least 10 queries")
+    if len(queries_raw) > 100:
+        raise ValueError(f"invalid RAG eval dataset {display}: queries must contain at most 100 queries")
+    queries: list[dict[str, str]] = []
+    seen_ids: set[str] = set()
+    for idx, item in enumerate(queries_raw):
+        if not isinstance(item, dict):
+            raise ValueError(
+                f"invalid RAG eval dataset {display}: queries[{idx}] must be a JSON object"
+            )
+        qid = item.get("id")
+        if not isinstance(qid, str) or not qid.strip():
+            raise ValueError(
+                f"invalid RAG eval dataset {display}: queries[{idx}].id must be a non-empty string"
+            )
+        qid = qid.strip()
+        if qid in seen_ids:
+            raise ValueError(f"invalid RAG eval dataset {display}: duplicate query id: {qid}")
+        seen_ids.add(qid)
+        query_text = item.get("query")
+        if not isinstance(query_text, str) or not query_text.strip():
+            raise ValueError(
+                f"invalid RAG eval dataset {display}: queries[{idx}].query must be a non-empty string"
+            )
+        source = item.get("expected_source")
+        posix = source.strip().replace("\\", "/") if isinstance(source, str) else ""
+        parts = posix.split("/") if posix else []
+        if (
+            not posix
+            or not posix.endswith(".md")
+            or len(posix) <= 3
+            or posix.startswith("/")
+            or ":" in posix
+            or any(part in ("", ".", "..") for part in parts)
+        ):
+            raise ValueError(
+                f"invalid RAG eval dataset {display}: queries[{idx}].expected_source "
+                "must be a repo-relative .md path"
+            )
+        queries.append({"id": qid, "query": query_text.strip(), "expected_source": posix})
+    return {
+        "version": version,
+        "k": k,
+        "thresholds": normalized_thresholds,
+        "queries": queries,
+    }
+
+
+def evaluate_retrieval(index: KnowledgeIndex, dataset: dict[str, Any]) -> dict[str, Any]:
+    """Evaluate retrieval quality with Recall@k, MRR@k and nDCG@k."""
+    k = int(dataset["k"])
+    thresholds = {name: float(dataset["thresholds"][name]) for name in EVAL_THRESHOLD_KEYS}
+    query_rows: list[dict[str, Any]] = []
+    recall_sum = 0.0
+    mrr_sum = 0.0
+    ndcg_sum = 0.0
+    for item in dataset["queries"]:
+        query = item["query"]
+        expected = item["expected_source"]
+        hits = index.search(query, k)
+        top_sources: list[str] = []
+        for hit in hits:
+            if hit.path not in top_sources:
+                top_sources.append(hit.path)
+        hit_rank = next((i for i, hit in enumerate(hits, 1) if hit.path == expected), 0)
+        recall = 1.0 if hit_rank else 0.0
+        mrr = (1.0 / hit_rank) if hit_rank else 0.0
+        ndcg = (1.0 / math.log2(hit_rank + 1)) if hit_rank else 0.0
+        recall_sum += recall
+        mrr_sum += mrr
+        ndcg_sum += ndcg
+        query_rows.append(
+            {
+                "id": item["id"],
+                "query": query,
+                "expected_source": expected,
+                "hit_rank": hit_rank,
+                "recall": round(recall, 6),
+                "mrr": round(mrr, 6),
+                "ndcg": round(ndcg, 6),
+                "top_sources": top_sources,
+            }
+        )
+    total = len(query_rows)
+    metrics = {
+        "recall_at_k": (recall_sum / total) if total else 0.0,
+        "mrr_at_k": (mrr_sum / total) if total else 0.0,
+        "ndcg_at_k": (ndcg_sum / total) if total else 0.0,
+    }
+    failures = [
+        f"{name}={metrics[name]:.4f} < {thresholds[name]:.4f}"
+        for name in EVAL_THRESHOLD_KEYS
+        if metrics[name] < thresholds[name]
+    ]
+    return {
+        "eval_version": EVAL_VERSION,
+        "k": k,
+        "query_count": total,
+        "thresholds": thresholds,
+        "metrics": {name: round(metrics[name], 6) for name in EVAL_THRESHOLD_KEYS},
+        "passed": not failures,
+        "failures": failures,
+        "queries": query_rows,
+    }
+
+
 def _print_hits(hits: list[SearchHit]) -> None:
     if not hits:
         print("no results")
@@ -775,6 +932,11 @@ def main(argv: list[str] | None = None) -> int:
 
     e = sub.add_parser("embedding-info", help="show configured embedding backend and plugins")
     e.add_argument("--json", action="store_true")
+
+    ev = sub.add_parser("eval", help="evaluate retrieval quality against a fixed query set")
+    ev.add_argument("--dataset", type=Path, default=DEFAULT_EVAL)
+    ev.add_argument("--index", type=Path, default=None)
+    ev.add_argument("--json", action="store_true")
 
     args = parser.parse_args(argv)
     try:
@@ -850,6 +1012,31 @@ def _execute(args: argparse.Namespace) -> int:
             )
             print("available=" + ",".join(b["name"] for b in info["backends"]))
         return 0
+    if args.command == "eval":
+        dataset = load_eval_dataset(args.dataset, repo_root=args.repo_root)
+        index = (
+            KnowledgeIndex.load(args.index, repo_root=args.repo_root)
+            if args.index
+            else build_index(args.repo_root, args.config)
+        )
+        result = evaluate_retrieval(index, dataset)
+        if args.json:
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+        else:
+            metrics = result["metrics"]
+            summary = (
+                f"queries={result['query_count']} k={result['k']} "
+                f"recall_at_k={metrics['recall_at_k']:.4f} "
+                f"mrr_at_k={metrics['mrr_at_k']:.4f} "
+                f"ndcg_at_k={metrics['ndcg_at_k']:.4f}"
+            )
+            if result["passed"]:
+                print(f"RAG EVAL OK {summary}")
+            else:
+                print(f"RAG EVAL FAIL {summary} failures={len(result['failures'])}")
+                for failure in result["failures"]:
+                    print(f" - {failure}")
+        return 0 if result["passed"] else 1
     return 2
 
 
