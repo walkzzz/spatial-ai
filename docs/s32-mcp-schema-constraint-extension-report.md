@@ -60,7 +60,7 @@ S31 已将 `tools/call` 的参数校验收口到 `TOOLS[*].inputSchema`（必填
 | 负向证明 | 18 类通过，`NEGATIVE_PROOF_OVERALL=0` |
 | RAG 索引 | `RAG INDEX CHECK OK`，默认 `embedding enabled=false active=false backend=none` |
 | 基准汇总 | `BENCHMARK SUMMARY CHECK OK suites=4 sources=4` |
-| S32 文档审计 | `S32 DOC AUDIT OK checks=... jobs=12 runtime_jobs=13` |
+| S32 文档审计 | `S32 DOC AUDIT OK checks=268 jobs=12 runtime_jobs=13` |
 | C++ 基线 | `spatialai_tests 159 test(s), 0 failure(s)` |
 | WSL 全链 | `VERIFY_S32_OVERALL=0` |
 

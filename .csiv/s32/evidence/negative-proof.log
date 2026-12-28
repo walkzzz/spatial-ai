@@ -1,5 +1,5 @@
 [PASS] missing_skill_frontmatter
-  error: missing frontmatter: /tmp/tmp1rvdassl/m1/agent/skills/spatial-ai/SKILL.md
+  error: missing frontmatter: /tmp/tmpjhdknm8i/m1/agent/skills/spatial-ai/SKILL.md
 [PASS] rules_missing_R12
   error: rules ids mismatch: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11']; missing=['R12']
   error: manifest rules ids mismatch
@@ -13,7 +13,7 @@
 [PASS] benchmark_summary_stale_records
   error: suites[0].dataset.records: 135233 != 1
 [PASS] benchmark_summary_missing_path
-  error: benchmark summary not found: /tmp/tmp1rvdassl/missing-summary.json
+  error: benchmark summary not found: /tmp/tmpjhdknm8i/missing-summary.json
 [PASS] embedding_unknown_backend
   error: unknown embedding backend: does_not_exist
   error: invalid RAG config: unknown embedding backend: does_not_exist
