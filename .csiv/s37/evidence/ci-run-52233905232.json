@@ -1,0 +1,1465 @@
+{
+  "attempt": 1,
+  "conclusion": "success",
+  "databaseId": 52233905232,
+  "headSha": "30429c13afc6a9985f54114840c144f6569b34d4",
+  "jobs": [
+    {
+      "completedAt": "2026-12-28T05:46:11Z",
+      "conclusion": "success",
+      "databaseId": 161527739914,
+      "name": "PostGIS spatial index backend (real PostgreSQL + PostGIS)",
+      "startedAt": "2026-12-28T05:44:33Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:34Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:33Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:00Z",
+          "conclusion": "success",
+          "name": "Initialize containers",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:01Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 3,
+          "startedAt": "2026-12-28T05:45:00Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:01Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 4,
+          "startedAt": "2026-12-28T05:45:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:07Z",
+          "conclusion": "success",
+          "name": "Install libpq and Ninja",
+          "number": 5,
+          "startedAt": "2026-12-28T05:45:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:07Z",
+          "conclusion": "success",
+          "name": "Enable PostGIS extension",
+          "number": 6,
+          "startedAt": "2026-12-28T05:45:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:08Z",
+          "conclusion": "success",
+          "name": "Configure PostGIS build",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:31Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 8,
+          "startedAt": "2026-12-28T05:45:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:32Z",
+          "conclusion": "success",
+          "name": "Test with JUnit report",
+          "number": 9,
+          "startedAt": "2026-12-28T05:45:31Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:32Z",
+          "conclusion": "success",
+          "name": "Health gates (warn mode)",
+          "number": 10,
+          "startedAt": "2026-12-28T05:45:32Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:33Z",
+          "conclusion": "success",
+          "name": "Fetch public GeoNames cities1000 dataset",
+          "number": 11,
+          "startedAt": "2026-12-28T05:45:32Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:33Z",
+          "conclusion": "success",
+          "name": "Fetch public OurAirports airports dataset",
+          "number": 12,
+          "startedAt": "2026-12-28T05:45:33Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:44Z",
+          "conclusion": "success",
+          "name": "PostGIS spatial-index benchmark",
+          "number": 13,
+          "startedAt": "2026-12-28T05:45:33Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:46Z",
+          "conclusion": "success",
+          "name": "PostGIS geography spatial-index benchmark",
+          "number": 14,
+          "startedAt": "2026-12-28T05:45:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:53Z",
+          "conclusion": "success",
+          "name": "PostGIS geography WGS84 spheroid spatial-index benchmark",
+          "number": 15,
+          "startedAt": "2026-12-28T05:45:46Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:54Z",
+          "conclusion": "success",
+          "name": "PostGIS persistent business-table spatial-index benchmark",
+          "number": 16,
+          "startedAt": "2026-12-28T05:45:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:56Z",
+          "conclusion": "success",
+          "name": "PostGIS connection-pool lifecycle benchmark",
+          "number": 17,
+          "startedAt": "2026-12-28T05:45:54Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:46:08Z",
+          "conclusion": "success",
+          "name": "PostGIS geography persistent business-table benchmark",
+          "number": 18,
+          "startedAt": "2026-12-28T05:45:56Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:46:09Z",
+          "conclusion": "success",
+          "name": "Upload PostGIS artifacts",
+          "number": 19,
+          "startedAt": "2026-12-28T05:46:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:46:09Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 36,
+          "startedAt": "2026-12-28T05:46:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:46:09Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 37,
+          "startedAt": "2026-12-28T05:46:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:46:09Z",
+          "conclusion": "success",
+          "name": "Stop containers",
+          "number": 38,
+          "startedAt": "2026-12-28T05:46:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:46:09Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 39,
+          "startedAt": "2026-12-28T05:46:09Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527739914"
+    },
+    {
+      "completedAt": "2026-12-28T05:44:41Z",
+      "conclusion": "success",
+      "databaseId": 161527740099,
+      "name": "clang-format",
+      "startedAt": "2026-12-28T05:44:33Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:34Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:36Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:38Z",
+          "conclusion": "success",
+          "name": "Run pip install clang-format==18.1.8",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:38Z",
+          "conclusion": "success",
+          "name": "Check formatting",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:38Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 8,
+          "startedAt": "2026-12-28T05:44:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:38Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 9,
+          "startedAt": "2026-12-28T05:44:38Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740099"
+    },
+    {
+      "completedAt": "2026-12-28T05:45:26Z",
+      "conclusion": "success",
+      "databaseId": 161527740106,
+      "name": "H3 spherical index (optional, warn mode)",
+      "startedAt": "2026-12-28T05:44:33Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:35Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:36Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:37Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:49Z",
+          "conclusion": "success",
+          "name": "Install libh3 and Ninja",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:53Z",
+          "conclusion": "success",
+          "name": "Configure H3 build",
+          "number": 5,
+          "startedAt": "2026-12-28T05:44:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:16Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 6,
+          "startedAt": "2026-12-28T05:44:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:17Z",
+          "conclusion": "success",
+          "name": "Test with JUnit report",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:16Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:18Z",
+          "conclusion": "success",
+          "name": "Health gates (warn mode)",
+          "number": 8,
+          "startedAt": "2026-12-28T05:45:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:18Z",
+          "conclusion": "success",
+          "name": "Fetch public GeoNames cities1000 dataset",
+          "number": 9,
+          "startedAt": "2026-12-28T05:45:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:22Z",
+          "conclusion": "success",
+          "name": "Global spherical-index benchmark (S14 / H3 fast path)",
+          "number": 10,
+          "startedAt": "2026-12-28T05:45:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:23Z",
+          "conclusion": "success",
+          "name": "Upload H3 artifacts",
+          "number": 11,
+          "startedAt": "2026-12-28T05:45:22Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:23Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 21,
+          "startedAt": "2026-12-28T05:45:23Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:24Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 22,
+          "startedAt": "2026-12-28T05:45:23Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:24Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 23,
+          "startedAt": "2026-12-28T05:45:24Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740106"
+    },
+    {
+      "completedAt": "2026-12-28T05:45:23Z",
+      "conclusion": "success",
+      "databaseId": 161527740153,
+      "name": "Generation / structured latent (S5)",
+      "startedAt": "2026-12-28T05:44:37Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:40Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:41Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:40Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:41Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:41Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:57Z",
+          "conclusion": "success",
+          "name": "Install Ninja",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:41Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:01Z",
+          "conclusion": "success",
+          "name": "Configure zero-dependency build",
+          "number": 5,
+          "startedAt": "2026-12-28T05:44:57Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:16Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 6,
+          "startedAt": "2026-12-28T05:45:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:17Z",
+          "conclusion": "success",
+          "name": "Test with JUnit report",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:16Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:18Z",
+          "conclusion": "success",
+          "name": "Health gates (warn mode)",
+          "number": 8,
+          "startedAt": "2026-12-28T05:45:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:18Z",
+          "conclusion": "success",
+          "name": "Structured latent consumer example",
+          "number": 9,
+          "startedAt": "2026-12-28T05:45:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:19Z",
+          "conclusion": "success",
+          "name": "Upload generation artifacts",
+          "number": 10,
+          "startedAt": "2026-12-28T05:45:18Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:20Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 19,
+          "startedAt": "2026-12-28T05:45:19Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:20Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 20,
+          "startedAt": "2026-12-28T05:45:20Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:20Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-28T05:45:20Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740153"
+    },
+    {
+      "completedAt": "2026-12-28T05:45:51Z",
+      "conclusion": "success",
+      "databaseId": 161527740185,
+      "name": "GTSAM backend (optional, warn mode)",
+      "startedAt": "2026-12-28T05:44:34Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:35Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:37Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:37Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:04Z",
+          "conclusion": "success",
+          "name": "Install GTSAM and Ninja",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:07Z",
+          "conclusion": "success",
+          "name": "Configure GTSAM-only build",
+          "number": 5,
+          "startedAt": "2026-12-28T05:45:04Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:43Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 6,
+          "startedAt": "2026-12-28T05:45:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:44Z",
+          "conclusion": "success",
+          "name": "Test with JUnit report",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:43Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:44Z",
+          "conclusion": "success",
+          "name": "Health gates (warn mode)",
+          "number": 8,
+          "startedAt": "2026-12-28T05:45:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:44Z",
+          "conclusion": "success",
+          "name": "Backend comparison benchmark",
+          "number": 9,
+          "startedAt": "2026-12-28T05:45:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:44Z",
+          "conclusion": "success",
+          "name": "Fetch public g2o pose-graph dataset",
+          "number": 10,
+          "startedAt": "2026-12-28T05:45:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:49Z",
+          "conclusion": "success",
+          "name": "ISAM2 incremental streaming benchmark (S13 / L3)",
+          "number": 11,
+          "startedAt": "2026-12-28T05:45:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:50Z",
+          "conclusion": "success",
+          "name": "Upload GTSAM artifacts",
+          "number": 12,
+          "startedAt": "2026-12-28T05:45:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:50Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 23,
+          "startedAt": "2026-12-28T05:45:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:50Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 24,
+          "startedAt": "2026-12-28T05:45:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:50Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 25,
+          "startedAt": "2026-12-28T05:45:50Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740185"
+    },
+    {
+      "completedAt": "2026-12-28T05:45:04Z",
+      "conclusion": "success",
+      "databaseId": 161527740240,
+      "name": "Agent delivery package",
+      "startedAt": "2026-12-28T05:44:33Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:35Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:37Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:37Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:01Z",
+          "conclusion": "success",
+          "name": "Agent delivery, RAG eval gate, eval summary and S37 doc audit",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:01Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:01Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 8,
+          "startedAt": "2026-12-28T05:45:01Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:01Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 9,
+          "startedAt": "2026-12-28T05:45:01Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740240"
+    },
+    {
+      "completedAt": "2026-12-28T05:45:28Z",
+      "conclusion": "success",
+      "databaseId": 161527740245,
+      "name": "R*-tree spatial index (optional, warn mode)",
+      "startedAt": "2026-12-28T05:44:33Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:35Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:36Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:36Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:45Z",
+          "conclusion": "success",
+          "name": "Install libspatialindex and Ninja",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:51Z",
+          "conclusion": "success",
+          "name": "Configure R*-tree build",
+          "number": 5,
+          "startedAt": "2026-12-28T05:44:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:14Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 6,
+          "startedAt": "2026-12-28T05:44:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:15Z",
+          "conclusion": "success",
+          "name": "Test with JUnit report",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:16Z",
+          "conclusion": "success",
+          "name": "Health gates (warn mode)",
+          "number": 8,
+          "startedAt": "2026-12-28T05:45:15Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:17Z",
+          "conclusion": "success",
+          "name": "Fetch public GeoNames cities1000 dataset",
+          "number": 9,
+          "startedAt": "2026-12-28T05:45:16Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:17Z",
+          "conclusion": "success",
+          "name": "Fetch public OurAirports airports dataset",
+          "number": 10,
+          "startedAt": "2026-12-28T05:45:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:24Z",
+          "conclusion": "success",
+          "name": "Spatial-index comparison benchmark",
+          "number": 11,
+          "startedAt": "2026-12-28T05:45:17Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:26Z",
+          "conclusion": "success",
+          "name": "Upload spatial-index artifacts",
+          "number": 12,
+          "startedAt": "2026-12-28T05:45:24Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:26Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 23,
+          "startedAt": "2026-12-28T05:45:26Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:26Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 24,
+          "startedAt": "2026-12-28T05:45:26Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:26Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 25,
+          "startedAt": "2026-12-28T05:45:26Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740245"
+    },
+    {
+      "completedAt": "2026-12-28T05:45:12Z",
+      "conclusion": "success",
+      "databaseId": 161527740289,
+      "name": "coverage + health score (warn mode)",
+      "startedAt": "2026-12-28T05:44:34Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:35Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:36Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:37Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:49Z",
+          "conclusion": "success",
+          "name": "Install Ninja",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:53Z",
+          "conclusion": "success",
+          "name": "Configure with coverage",
+          "number": 5,
+          "startedAt": "2026-12-28T05:44:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:07Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 6,
+          "startedAt": "2026-12-28T05:44:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:08Z",
+          "conclusion": "success",
+          "name": "Test with JUnit report",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:08Z",
+          "conclusion": "success",
+          "name": "Verify metric calculation",
+          "number": 8,
+          "startedAt": "2026-12-28T05:45:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:09Z",
+          "conclusion": "success",
+          "name": "Compute state vector and health score",
+          "number": 9,
+          "startedAt": "2026-12-28T05:45:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:09Z",
+          "conclusion": "success",
+          "name": "Attach health score to summary",
+          "number": 10,
+          "startedAt": "2026-12-28T05:45:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:10Z",
+          "conclusion": "success",
+          "name": "Upload coverage report",
+          "number": 11,
+          "startedAt": "2026-12-28T05:45:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:11Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 21,
+          "startedAt": "2026-12-28T05:45:10Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:11Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 22,
+          "startedAt": "2026-12-28T05:45:11Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:11Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 23,
+          "startedAt": "2026-12-28T05:45:11Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740289"
+    },
+    {
+      "completedAt": "2026-12-28T05:45:44Z",
+      "conclusion": "success",
+      "databaseId": 161527740311,
+      "name": "Radiance field / 3DGS PLY (S4)",
+      "startedAt": "2026-12-28T05:44:48Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:51Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:49Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:52Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:51Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:53Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:52Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:14Z",
+          "conclusion": "success",
+          "name": "Install Ninja",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:53Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:19Z",
+          "conclusion": "success",
+          "name": "Configure zero-dependency build with benchmarks",
+          "number": 5,
+          "startedAt": "2026-12-28T05:45:14Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:38Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 6,
+          "startedAt": "2026-12-28T05:45:19Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:39Z",
+          "conclusion": "success",
+          "name": "Test with JUnit report",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:38Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:41Z",
+          "conclusion": "success",
+          "name": "Health gates (warn mode)",
+          "number": 8,
+          "startedAt": "2026-12-28T05:45:39Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:41Z",
+          "conclusion": "success",
+          "name": "Radiance-field benchmark (query curves + render quality)",
+          "number": 9,
+          "startedAt": "2026-12-28T05:45:41Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:42Z",
+          "conclusion": "success",
+          "name": "Upload radiance-field artifacts",
+          "number": 10,
+          "startedAt": "2026-12-28T05:45:41Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:42Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 19,
+          "startedAt": "2026-12-28T05:45:42Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:42Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 20,
+          "startedAt": "2026-12-28T05:45:42Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:43Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-28T05:45:42Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740311"
+    },
+    {
+      "completedAt": "2026-12-28T05:45:09Z",
+      "conclusion": "success",
+      "databaseId": 161527740318,
+      "name": "ubuntu-latest / g++",
+      "startedAt": "2026-12-28T05:44:33Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:35Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:36Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:44Z",
+          "conclusion": "success",
+          "name": "Install Ninja (Linux)",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:47Z",
+          "conclusion": "success",
+          "name": "Configure",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:44Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:06Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 5,
+          "startedAt": "2026-12-28T05:44:47Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:07Z",
+          "conclusion": "success",
+          "name": "Test",
+          "number": 6,
+          "startedAt": "2026-12-28T05:45:06Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:08Z",
+          "conclusion": "success",
+          "name": "Upload test report",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:07Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:08Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 14,
+          "startedAt": "2026-12-28T05:45:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:08Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 15,
+          "startedAt": "2026-12-28T05:45:08Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740318"
+    },
+    {
+      "completedAt": "2026-12-28T05:44:59Z",
+      "conclusion": "success",
+      "databaseId": 161527740331,
+      "name": "ubuntu-latest / clang++",
+      "startedAt": "2026-12-28T05:44:32Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:33Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:33Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:35Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:33Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:41Z",
+          "conclusion": "success",
+          "name": "Install Ninja (Linux)",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:45Z",
+          "conclusion": "success",
+          "name": "Configure",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:41Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:55Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 5,
+          "startedAt": "2026-12-28T05:44:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:55Z",
+          "conclusion": "success",
+          "name": "Test",
+          "number": 6,
+          "startedAt": "2026-12-28T05:44:55Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:56Z",
+          "conclusion": "success",
+          "name": "Upload test report",
+          "number": 7,
+          "startedAt": "2026-12-28T05:44:55Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:56Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 14,
+          "startedAt": "2026-12-28T05:44:56Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:56Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 15,
+          "startedAt": "2026-12-28T05:44:56Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740331"
+    },
+    {
+      "completedAt": "2026-12-28T05:45:24Z",
+      "conclusion": "success",
+      "databaseId": 161527740338,
+      "name": "Ceres backend (optional, warn mode)",
+      "startedAt": "2026-12-28T05:44:33Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:35Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:34Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:36Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:36Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:50Z",
+          "conclusion": "success",
+          "name": "Install Ceres and Ninja",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:36Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:54Z",
+          "conclusion": "success",
+          "name": "Configure Ceres-only build",
+          "number": 5,
+          "startedAt": "2026-12-28T05:44:50Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:20Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 6,
+          "startedAt": "2026-12-28T05:44:54Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:20Z",
+          "conclusion": "success",
+          "name": "Test with JUnit report",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:20Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:20Z",
+          "conclusion": "success",
+          "name": "Health gates (warn mode)",
+          "number": 8,
+          "startedAt": "2026-12-28T05:45:20Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:20Z",
+          "conclusion": "success",
+          "name": "Backend comparison benchmark",
+          "number": 9,
+          "startedAt": "2026-12-28T05:45:20Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:21Z",
+          "conclusion": "success",
+          "name": "Upload Ceres artifacts",
+          "number": 10,
+          "startedAt": "2026-12-28T05:45:20Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:22Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 19,
+          "startedAt": "2026-12-28T05:45:21Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:22Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 20,
+          "startedAt": "2026-12-28T05:45:22Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:22Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-28T05:45:22Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740338"
+    },
+    {
+      "completedAt": "2026-12-28T05:45:11Z",
+      "conclusion": "success",
+      "databaseId": 161527740379,
+      "name": "VLA navigation / VLN success rate (S6)",
+      "startedAt": "2026-12-28T05:44:34Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completedAt": "2026-12-28T05:44:35Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:37Z",
+          "conclusion": "success",
+          "name": "Run actions/checkout@v4",
+          "number": 2,
+          "startedAt": "2026-12-28T05:44:35Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:37Z",
+          "conclusion": "success",
+          "name": "Run actions/setup-python@v5",
+          "number": 3,
+          "startedAt": "2026-12-28T05:44:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:45Z",
+          "conclusion": "success",
+          "name": "Install Ninja",
+          "number": 4,
+          "startedAt": "2026-12-28T05:44:37Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:44:47Z",
+          "conclusion": "success",
+          "name": "Configure zero-dependency build",
+          "number": 5,
+          "startedAt": "2026-12-28T05:44:45Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:06Z",
+          "conclusion": "success",
+          "name": "Build",
+          "number": 6,
+          "startedAt": "2026-12-28T05:44:47Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:08Z",
+          "conclusion": "success",
+          "name": "Test with JUnit report",
+          "number": 7,
+          "startedAt": "2026-12-28T05:45:06Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:08Z",
+          "conclusion": "success",
+          "name": "Health gates (warn mode)",
+          "number": 8,
+          "startedAt": "2026-12-28T05:45:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:08Z",
+          "conclusion": "success",
+          "name": "VLN simulated task success-rate comparison",
+          "number": 9,
+          "startedAt": "2026-12-28T05:45:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:09Z",
+          "conclusion": "success",
+          "name": "Upload VLN artifacts",
+          "number": 10,
+          "startedAt": "2026-12-28T05:45:08Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:09Z",
+          "conclusion": "success",
+          "name": "Post Run actions/setup-python@v5",
+          "number": 19,
+          "startedAt": "2026-12-28T05:45:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:09Z",
+          "conclusion": "success",
+          "name": "Post Run actions/checkout@v4",
+          "number": 20,
+          "startedAt": "2026-12-28T05:45:09Z",
+          "status": "completed"
+        },
+        {
+          "completedAt": "2026-12-28T05:45:09Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 21,
+          "startedAt": "2026-12-28T05:45:09Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232/job/161527740379"
+    }
+  ],
+  "status": "completed",
+  "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52233905232"
+}
