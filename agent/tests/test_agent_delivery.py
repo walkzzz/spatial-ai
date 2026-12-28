@@ -205,9 +205,9 @@ class TestAgentManifestAndKnowledge(unittest.TestCase):
         self.assertGreater(embedding.get("weight", 0), 0)
         self.assertGreaterEqual(embedding.get("min_similarity", -1), 0)
         manifest = _load_json(AGENT_DIR / "manifest.json")
-        self.assertEqual(manifest["task_id"], "S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION")
-        self.assertEqual(manifest["version"], "1.10.0")
-        self.assertEqual(manifest["mcp"]["server_version"], "1.9.0")
+        self.assertEqual(manifest["task_id"], "S37-MCP-SCHEMA-CONDITIONAL-NEGATION-VALIDATION")
+        self.assertEqual(manifest["version"], "1.11.0")
+        self.assertEqual(manifest["mcp"]["server_version"], "1.10.0")
         rag = manifest.get("rag", {})
         self.assertIn("embedding", rag)
         self.assertEqual(rag["embedding"].get("default"), "none")
@@ -501,7 +501,7 @@ class TestMcpServer(unittest.TestCase):
         audit_data = json.loads(audit["content"][0]["text"])
         self.assertTrue(audit_data["passed"], audit_data)
         self.assertEqual(audit_data["returncode"], 0)
-        self.assertIn("S36 DOC AUDIT OK", audit_data["output_tail"])
+        self.assertIn("S37 DOC AUDIT OK", audit_data["output_tail"])
 
         uris = {r["uri"] for r in responses[7]["result"]["resources"]}
         for uri in [
@@ -530,9 +530,9 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(responses[10]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_manifest = json.loads(responses[11]["result"]["contents"][0]["text"])
-        self.assertEqual(agent_manifest["task_id"], "S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION")
-        self.assertEqual(agent_manifest["version"], "1.10.0")
-        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.9.0")
+        self.assertEqual(agent_manifest["task_id"], "S37-MCP-SCHEMA-CONDITIONAL-NEGATION-VALIDATION")
+        self.assertEqual(agent_manifest["version"], "1.11.0")
+        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.10.0")
         self.assertEqual(responses[11]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_readme = responses[12]["result"]["contents"][0]["text"]
@@ -683,8 +683,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertGreater(rag_data["stats"]["chunks"], 0)
 
         manifest = json.loads(responses[3]["result"]["contents"][0]["text"])
-        self.assertEqual(manifest["task_id"], "S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION")
-        self.assertEqual(manifest["version"], "1.10.0")
+        self.assertEqual(manifest["task_id"], "S37-MCP-SCHEMA-CONDITIONAL-NEGATION-VALIDATION")
+        self.assertEqual(manifest["version"], "1.11.0")
         self.assertEqual(responses[3]["result"]["contents"][0]["mimeType"], "application/json")
 
         readme = responses[4]["result"]["contents"][0]
@@ -746,7 +746,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = responses[2]["result"]["tools"]
         self.assertEqual(len(tools), 13)
-        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.9.0")
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.10.0")
         names = {t["name"] for t in tools}
         self.assertIn("get_benchmark_summary", names)
 
@@ -831,7 +831,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = responses[2]["result"]["tools"]
         self.assertEqual(len(tools), 13)
-        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.9.0")
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.10.0")
         names = {t["name"] for t in tools}
         self.assertIn("get_rag_eval_summary", names)
         tool_schema = next(t for t in tools if t["name"] == "get_rag_eval_summary")["inputSchema"]
@@ -1309,16 +1309,17 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s36/doc_audit.py", description)
+        self.assertIn(".csiv/s37/doc_audit.py", description)
         self.assertNotIn("s31", description.lower())
         self.assertNotIn("s33", description.lower())
         self.assertNotIn("s35", description.lower())
+        self.assertNotIn("s36", description.lower())
 
 
     def test_mcp_schema_oneof_and_array_validation(self):
         import importlib.util
 
-        spec = importlib.util.spec_from_file_location("spatialai_mcp_server_s36", AGENT_DIR / "mcp" / "server.py")
+        spec = importlib.util.spec_from_file_location("spatialai_mcp_server_s37", AGENT_DIR / "mcp" / "server.py")
         server_mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(server_mod)
         validate = server_mod._validate_tool_arguments
@@ -1423,9 +1424,125 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s36/doc_audit.py", description)
+        self.assertIn(".csiv/s37/doc_audit.py", description)
         self.assertNotIn("s35", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.9.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.10.0")
+
+    def test_mcp_schema_not_and_conditional_validation(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("spatialai_mcp_server_s37", AGENT_DIR / "mcp" / "server.py")
+        server_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(server_mod)
+        validate = server_mod._validate_tool_arguments
+
+        def check(schema, arguments):
+            return validate({"name": "fixture", "inputSchema": schema}, arguments)
+
+        not_schema = {
+            "type": "object",
+            "properties": {
+                "value": {
+                    "type": "string",
+                    "minLength": 2,
+                    "not": {"enum": ["no"]},
+                }
+            },
+            "required": ["value"],
+            "additionalProperties": False,
+        }
+        self.assertIsNone(check(not_schema, {"value": "ok"}))
+        self.assertIn("value must not match the not schema", check(not_schema, {"value": "no"}) or "")
+        self.assertIn("value must be at least 2 characters", check(not_schema, {"value": "n"}) or "")
+        self.assertIn(
+            "invalid schema for value: not must be a schema object",
+            check({"type": "object", "properties": {"value": {"not": "string"}}}, {"value": "a"}) or "",
+        )
+        self.assertIn(
+            "value must not match the not schema",
+            check({"type": "object", "properties": {"value": {"not": {}}}}, {"value": "a"}) or "",
+        )
+        not_ref_schema = {
+            "type": "object",
+            "$defs": {"Banned": {"type": "string", "pattern": "^bad"}},
+            "properties": {"value": {"not": {"$ref": "#/$defs/Banned"}}},
+            "required": ["value"],
+        }
+        self.assertIsNone(check(not_ref_schema, {"value": "good"}))
+        self.assertIn("value must not match the not schema", check(not_ref_schema, {"value": "bad-1"}) or "")
+        self.assertIn(
+            "unsupported schema reference: https://example.com/schema.json",
+            check(
+                {"type": "object", "properties": {"value": {"not": {"$ref": "https://example.com/schema.json"}}}},
+                {"value": "a"},
+            ) or "",
+        )
+
+        conditional_schema = {
+            "type": "object",
+            "properties": {
+                "kind": {"type": "string"},
+                "count": {"type": "integer"},
+                "note": {"type": "string"},
+            },
+            "required": ["kind"],
+            "if": {"properties": {"kind": {"enum": ["strict"]}}, "required": ["kind"]},
+            "then": {"required": ["count"], "properties": {"count": {"minimum": 10}}},
+            "else": {"required": ["note"], "properties": {"note": {"minLength": 2}}},
+        }
+        self.assertIsNone(check(conditional_schema, {"kind": "strict", "count": 10}))
+        self.assertIn("count must be >= 10", check(conditional_schema, {"kind": "strict", "count": 5}) or "")
+        self.assertIn("missing required argument: count", check(conditional_schema, {"kind": "strict"}) or "")
+        self.assertIsNone(check(conditional_schema, {"kind": "lax", "note": "ok"}))
+        self.assertIn("note must be at least 2 characters", check(conditional_schema, {"kind": "lax", "note": "x"}) or "")
+        self.assertIn("missing required argument: note", check(conditional_schema, {"kind": "lax"}) or "")
+
+        if_without_then = {
+            "type": "object",
+            "properties": {"value": {"if": {"type": "string"}, "then": {"minLength": 4}}},
+        }
+        self.assertIsNone(check(if_without_then, {"value": "abcd"}))
+        self.assertIsNone(check(if_without_then, {"value": 3}))
+        self.assertIn("value must be at least 4 characters", check(if_without_then, {"value": "ab"}) or "")
+        if_without_else = {
+            "type": "object",
+            "properties": {"value": {"if": {"type": "string"}, "else": {"type": "integer", "minimum": 1}}},
+        }
+        self.assertIsNone(check(if_without_else, {"value": "ab"}))
+        self.assertIsNone(check(if_without_else, {"value": 2}))
+        self.assertIn("value must be >= 1", check(if_without_else, {"value": 0}) or "")
+        self.assertIn("value must be integer", check(if_without_else, {"value": True}) or "")
+
+        ignored_branches = {
+            "type": "object",
+            "properties": {
+                "a": {"then": {"minLength": 10}},
+                "b": {"else": {"type": "integer"}},
+            },
+        }
+        self.assertIsNone(check(ignored_branches, {"a": "x", "b": "y"}))
+        self.assertIn(
+            "invalid schema for value: if must be a schema object",
+            check({"type": "object", "properties": {"value": {"if": "string"}}}, {"value": "a"}) or "",
+        )
+        self.assertIn(
+            "invalid schema for value: then must be a schema object",
+            check({"type": "object", "properties": {"value": {"if": {"type": "string"}, "then": []}}}, {"value": "a"}) or "",
+        )
+        self.assertIn(
+            "invalid schema for value: then must be a schema object",
+            check({"type": "object", "properties": {"value": {"then": []}}}, {"value": "a"}) or "",
+        )
+        self.assertIn(
+            "invalid schema for value: else must be a schema object",
+            check({"type": "object", "properties": {"value": {"if": {"type": "string"}, "else": "string"}}}, {"value": 1}) or "",
+        )
+
+        tools = {tool["name"]: tool for tool in server_mod.TOOLS}
+        description = tools["run_doc_audit"]["description"]
+        self.assertIn(".csiv/s37/doc_audit.py", description)
+        self.assertNotIn("s36", description.lower())
+        self.assertEqual(server_mod.SERVER_VERSION, "1.10.0")
 
     def _tools(self):
         return [

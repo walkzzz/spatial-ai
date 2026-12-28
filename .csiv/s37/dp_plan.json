@@ -1,0 +1,8 @@
+{
+  "phase": "PLAN",
+  "decision": "在 `_validate_value_against_schema` 内于 `oneOf` 之后、`type` 之前加入 `not` 与 `if`/`then`/`else` 组合校验：关键字形状错误优先报 `invalid schema for <label>: ... must be a schema object`；`if` 条件复用同一校验函数（返回 None 视为命中），命中校验 `then`、未命中校验 `else`，分支错误直接返回子错误；`not` 子 schema 通过则报 `must not match the not schema`；无 `if` 时 `then`/`else` 仅做形状检查后忽略。交付测试集中新增 1 个方法覆盖 R1-R4 并同步 S37 版本/路径断言；负向证明扩至 36 类；同步 manifest/doc_audit/KB/Skills/CI/文档并重建 RAG 索引与摘要。",
+  "alternatives": "A：将条件分支错误包装为统一 `must satisfy then schema` 文案；弃因：丢失具体字段定位（如 `value must be at least 5 characters`），与现有直接子错误风格不一致。B：仅当 `if` 存在时检查 `then`/`else` 形状；弃因：畸形 schema 在无 `if` 时会被静默放过，契约校验应稳定报错，故先统一做形状检查再按语义忽略。C：拆成 4 个独立测试方法；弃因：S36 已采用每个 Sprint 新增 1 个组合测试方法，保持计数口径 21→22 与历史模式一致。",
+  "evidence": "Get-Content .csiv/s37/任务卡.md -> T1-T6 与测试清单已登记；Get-Content .csiv/s37/验证矩阵.md -> R1-R5 对应用例/负向/门禁；agent/mcp/server.py _validate_value_against_schema 已有 oneOf 后、type 前插入点；agent/tests/test_agent_delivery.py 已有 test_mcp_schema_oneof_and_array_validation 模式可供复用。",
+  "revisit_if": "若新增关键字导致既有 oneOf/anyOf 错误优先级回归、或 MCP 客户端对本地条件 schema 的解析出现不兼容，则回到 PLAN 调整校验顺序/错误包装。",
+  "by": "agent"
+}

@@ -1,0 +1,8 @@
+{
+  "phase": "GREEN",
+  "decision": "在 `_validate_value_against_schema` 的 `oneOf` 之后、`type` 之前实现 `not`、`if`/`then`/`else`：`not` 命中即拒绝，`not`/`if`/`then`/`else` 非 schema 对象报 `invalid schema for <label>` 形状错误；`if` 命中执行 `then`，未命中执行 `else`，分支错误直接返回子错误；新增 `_is_schema_error` 使新关键字子 schema 的 schema 结构/引用错误原样透传（避免远程 `$ref` 等被当作「未命中」静默放行）；同时把 `SERVER_VERSION` 升至 1.10.0、`run_doc_audit` 描述与执行路径切至 `.csiv/s37/doc_audit.py`。",
+  "alternatives": "A：将 `not` 子 schema 的任何非 None 结果都当作未命中放行（与 anyOf/oneOf 现状一致）；弃因：会把 `not` 内嵌远程 `$ref` 或畸形 schema 错误吞掉，违背本地引用安全边界，故只对值不匹配放行，对 schema 错误透传。B：将 then/else 错误包装成带关键字前缀的统一文案；弃因：丢失具体字段错误路径（`count must be >= 10`），诊断性更差。C：只在 `if` 存在时检查 then/else 形状；弃因：schema 畸形应稳定报错，否则同一畸形在有无 if 时行为不一致。",
+  "evidence": "python agent/tests/test_agent_delivery.py TestMcpServer.test_mcp_schema_not_and_conditional_validation -v -> Ran 1 test OK（.csiv/s37/evidence/green-target.log）；此前 RED：python agent/tests/test_agent_delivery.py -v -> Ran 22 tests FAILED (failures=8)（.csiv/s37/evidence/red-delivery.log）；python -m py_compile agent/mcp/server.py agent/tests/test_agent_delivery.py -> rc0。",
+  "revisit_if": "若 MCP 客户端或上游 JSON Schema 规范要求 `not`/`if` 内嵌 schema 错误必须输出统一通用错误而非透传，或生产工具开始使用这些关键字，则回到 GREEN 重新评估错误口径。",
+  "by": "agent"
+}

@@ -1,7 +1,7 @@
 # SpatialAI Agent 智能体交付包
 
 本目录是 SpatialAI 项目的 Agent 能力交付包，包含 **MCP 服务、项目 Skills、离线 RAG、
-Rules 与知识库**（S36 扩展 MCP 工具 schema `oneOf`/数组 `items`/`minItems`/`maxItems`/`uniqueItems` 校验至 MCP 1.9.0；S34 为离线 RAG 增加固定评测集、Recall@k/MRR@k/nDCG@k 指标、阈值门禁与 `rag.py eval` CLI；S35 增加 `agent/rag/eval-summary.json` + `eval_summary.py build/check` 字段级新鲜度门禁与 MCP 1.8.0 只读 `get_rag_eval_summary`/`spatialai://rag/eval-summary.json`）。全部组件仅依赖 Python 3 标准库 / C++ 项目现有工具，可离线运行、
+Rules 与知识库**（S37 扩展 MCP 工具 schema `not` 与 `if/then/else` 条件校验至 MCP 1.10.0；S36 扩展 `oneOf`/数组 `items`/`minItems`/`maxItems`/`uniqueItems` 校验至 MCP 1.9.0；S34 为离线 RAG 增加固定评测集、Recall@k/MRR@k/nDCG@k 指标、阈值门禁与 `rag.py eval` CLI；S35 增加 `agent/rag/eval-summary.json` + `eval_summary.py build/check` 字段级新鲜度门禁与 MCP 1.8.0 只读 `get_rag_eval_summary`/`spatialai://rag/eval-summary.json`）。全部组件仅依赖 Python 3 标准库 / C++ 项目现有工具，可离线运行、
 可重复测试。
 
 ## 目录结构
@@ -35,7 +35,7 @@ agent/
 │   ├── manifest.json            # 知识库清单
 │   └── 01..06-*.md              # 六篇结构化知识
 └── tests/
-    ├── test_agent_delivery.py   # RAG + MCP + Skills/Rules/KB/边界、组合与 oneOf/数组校验自检（21 项，含评测摘要工具/资源）
+    ├── test_agent_delivery.py   # RAG + MCP + Skills/Rules/KB/边界、组合、oneOf/数组与 not/条件校验自检（22 项，含评测摘要工具/资源）
     ├── test_benchmark_summary.py # 基准汇总提取/新鲜度/CLI 自检（5 项）
     └── run_agent_delivery_tests.sh
 ```
@@ -195,6 +195,12 @@ CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 
 - 数组校验：`items` 必须为 schema 对象（否则 `invalid schema for <label>: items must be a schema object`），逐元素按 `<label>[i]` 递归；`minItems`/`maxItems` 必须为非负整数（bool 拒绝），长度违约报 `<label> must have at least N items` / `<label> must have at most N items`；`uniqueItems` 必须为布尔，`true` 用 `json.dumps(sort_keys=True, separators=(",", ":"))` 判重并报 `<label> must contain unique items`，`false` 允许重复，`true`/`1` 不误判重复。
 - `run_doc_audit` 描述与处理器统一指 `.csiv/s36/doc_audit.py`；`agent/manifest.json` 升 `1.10.0` / `S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION`；交付测试 20→21 项（新增 `test_mcp_schema_oneof_and_array_validation`），RAG 测试 26 项、benchmark 测试 5 项保持，负向证明 28→32 类（新增 `mcp_schema_oneof`、`mcp_schema_array_items`、`mcp_schema_array_length`、`mcp_schema_array_unique`）全部点名 `NEGATIVE_PROOF_OVERALL=0`；既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认检索与 C++ 基线不变。
 
+### 14. MCP 工具 Schema `not` 与 `if/then/else` 条件校验（S37）
+
+- MCP `1.10.0`：`_validate_value_against_schema` 新增 `not` 否定（非 schema 对象报 `invalid schema for <label>: not must be a schema object`，命中报 `<label> must not match the not schema`，仅值不匹配时放行）；新增 `if/then/else` 条件校验（关键字形状错误点名，`if` 命中执行 `then`、未命中执行 `else`，缺失分支放行，分支错误保留子字段错误如 `count must be >= 10`/`missing required argument: note`；无 `if` 时合法 `then`/`else` 忽略）。
+- `_is_schema_error` 使新关键字子 schema 的 schema 结构/引用错误（`invalid schema for `、`unsupported schema reference: `、`unresolved schema reference: `、`schema reference cycle: `）原样透传，不吞掉畸形或远程 `$ref`；仅本地 `$ref`，不实现元组 `items`/`patternProperties`。
+- `run_doc_audit` 描述与处理器统一指 `.csiv/s37/doc_audit.py`；`agent/manifest.json` 升 `1.11.0` / `S37-MCP-SCHEMA-CONDITIONAL-NEGATION-VALIDATION`；交付测试 21→22 项（新增 `test_mcp_schema_not_and_conditional_validation`），RAG 测试 26 项、benchmark 测试 5 项保持，负向证明 32→36 类（新增 `mcp_schema_not`、`mcp_schema_if_then`、`mcp_schema_if_else`、`mcp_schema_conditional_guard`）全部点名 `NEGATIVE_PROOF_OVERALL=0`；既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认检索与 C++ 基线不变。
+
 ## 测试与验收
 
 ```bash
@@ -206,11 +212,11 @@ python agent/rag/rag.py eval
 python agent/rag/eval_summary.py check
 python agent/benchmark_summary.py check
 python agent/tests/test_benchmark_summary.py -v
-python .csiv/s36/doc_audit.py
+python .csiv/s37/doc_audit.py
 bash agent/tests/run_agent_delivery_tests.sh
 ```
 
-测试覆盖（交付测试 21 项、benchmark 测试 5 项、RAG 测试 26 项）：
+测试覆盖（交付测试 22 项、benchmark 测试 5 项、RAG 测试 26 项）：
 
 - MCP：`initialize`、`tools/list`（13 个工具）、`tools/call`（RAG/读文档/模块/状态/越权拒绝/
   价值台账/文档审计/RAG 索引检查/benchmark 汇总过滤/RAG 评测摘要全量与 `query_id` 过滤/未知 query 与非法 query_id `isError`，以及 schema 违约 `isError` 点名）、`resources/list`/`read`（含 rules/ledger/knowledge/agent/rag/benchmarks 资源，`rag/config.json` 含默认关闭的 embedding 块、`rag/eval-summary.json` 可读；严格 URI 校验）、`prompts/get`（合法与未知参数/非字符串 `goal` 负向）、`ping`、
@@ -218,9 +224,9 @@ bash agent/tests/run_agent_delivery_tests.sh
 - RAG：语料统计、PostGIS/H3/OurAirports/CSIV 检索命中、索引保存加载往返、索引 `check` 一致/陈旧/缺失/损坏、路径边界、嵌入插件/混合召回/默认零回归/配置漂移、配置结构非法与索引载荷损坏（CLI 退 2 无 traceback）、固定评测集通过/阈值失败/数据错误、评测摘要构建/新鲜度字段点名/缺失损坏/CLI。
 - 交付一致性：Skills front matter、Rules 数量与入口文件、知识库 manifest 完整性、
   Agent manifest 路径存在性、RAG 索引与实时语料一致、`manifest.rag.embedding` 与默认 `embedding.enabled=false`。
-- 负向门禁（32 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
-  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词未知参数、MCP 提示词非字符串 `goal`、MCP 资源 URI query/fragment/百分号/非规范路径、MCP 工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引 index payload、RAG 评测缺来源/阈值违约/畸形数据集、RAG 评测摘要陈旧指标/缺失/损坏、MCP 摘要未知 query、MCP schema `oneOf`、数组 `items`、数组长度与 `uniqueItems`，校验器均须点名失败（不改动真实仓库资产）。
-- CI：独立 `agent-delivery` 作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、benchmark check、交付 21 项 + benchmark 5 项 + RAG 26 项测试、S36 文档审计（`S36 DOC AUDIT OK`）；`format` 作业只做 clang-format。
+- 负向门禁（36 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
+  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词未知参数、MCP 提示词非字符串 `goal`、MCP 资源 URI query/fragment/百分号/非规范路径、MCP 工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引 index payload、RAG 评测缺来源/阈值违约/畸形数据集、RAG 评测摘要陈旧指标/缺失/损坏、MCP 摘要未知 query、MCP schema `oneOf`、数组 `items`、数组长度与 `uniqueItems`、`not` 否定、`if/then`、`if/else` 与条件关键字畸形，校验器均须点名失败（不改动真实仓库资产）。
+- CI：独立 `agent-delivery` 作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、benchmark check、交付 22 项 + benchmark 5 项 + RAG 26 项测试、S37 文档审计（`S37 DOC AUDIT OK`）；`format` 作业只做 clang-format。
 
 ## 维护约定
 

@@ -1,0 +1,8 @@
+{
+  "phase": "VERIFY",
+  "decision": "完成 S37 全链验证与文档同步：Windows 与 WSL 均通过交付测试 22/22、RAG 测试 26/26、benchmark 测试 5/5、36 类负向证明（NEGATIVE_PROOF_OVERALL=0）、S37 文档审计 464 项（jobs=12 runtime_jobs=13）、RAG index check（sources=62 chunks=1264 vocabulary=22480）、eval/summary check（1.0000/0.6278/0.7201）、embedding-info 默认 none、benchmark summary check suites=4 sources=4 与 C++ 基线 159/0；首次文档审计暴露的 2 项问题（漏 if/then/else 字面量与索引/摘要陈旧、统计收敛）均已修复并 strict 关闭。",
+  "alternatives": "A：只跑 Windows 不跑 WSL；弃因：CI 在 Linux 运行且 S35/S36 已固化双平台证据。B：保留旧 0.6319/0.7237 文档数字而不以最终语料实测为准；弃因：新增 S37 文档进入语料后实测变为 0.6278/0.7201，必须如实回写 S37 当前基线且不改历史 S35/S36。C：把新关键字 schema 错误视为条件未命中放行；弃因：会吞掉远程 $ref/畸形 schema 违反本地安全边界，已由 _is_schema_error 透传并加断言。",
+  "evidence": "wsl bash .csiv/s37/verify.sh -> rc=0，输出 VERIFY_S37_OVERALL=0、S37 DOC AUDIT OK checks=464 jobs=12 runtime_jobs=13、Ran 22/26/5 tests OK、159 test(s), 0 failure(s)（.csiv/s37/evidence/verify.log）；Windows 日志 .csiv/s37/evidence/{delivery-win,rag-tests-win,benchmark-tests-win,negative-proof,doc-audit,benchmark-check,embedding-info}.log；RAG 日志 .csiv/s37/evidence/{rag-build,rag-check,rag-eval,rag-eval-summary-build,rag-eval-summary-check}.log。",
+  "revisit_if": "若远程 CI 出现与本地不一致的失败，或后续文档/索引变更导致 RAG 指标/统计再次变化，则按日志回到对应阶段修复并重建索引与摘要。",
+  "by": "agent"
+}

@@ -1,0 +1,1 @@
+S37 最终语料重建过程中 RAG 索引统计随占位符/数字文本收敛发生两次小幅变化：vocabulary 22483（首次 build）→22481（补 if/then/else 字面量并重建）→22480（将 __CHECKS__ 替换为 464 后重建）。每次均以实测 rag.py check/eval_summary.py build 为准回写 S37 文档统计，最终 sources=62 chunks=1264 vocabulary=22480、RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6278 ndcg_at_k=0.7201；历史 S35/S36 基线数字未改写。

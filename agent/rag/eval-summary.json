@@ -8,9 +8,9 @@
     "eval_version": 1
   },
   "index": {
-    "sources": 61,
-    "chunks": 1244,
-    "vocabulary": 22352
+    "sources": 62,
+    "chunks": 1264,
+    "vocabulary": 22480
   },
   "evaluation": {
     "eval_version": 1,
@@ -23,8 +23,8 @@
     },
     "metrics": {
       "recall_at_k": 1.0,
-      "mrr_at_k": 0.631944,
-      "ndcg_at_k": 0.723735
+      "mrr_at_k": 0.627778,
+      "ndcg_at_k": 0.720083
     },
     "passed": true,
     "failures": [],
@@ -135,16 +135,16 @@
         "id": "benchmark_summary",
         "query": "benchmark summary suites sources get_benchmark_summary",
         "expected_source": "docs/s29-agent-benchmark-summary-report.md",
-        "hit_rank": 4,
+        "hit_rank": 5,
         "recall": 1.0,
-        "mrr": 0.25,
-        "ndcg": 0.430677,
+        "mrr": 0.2,
+        "ndcg": 0.386853,
         "top_sources": [
           "agent/knowledge/06-agent-tooling-and-mcp.md",
           "docs/sprints.md",
+          "agent/knowledge/03-build-test-and-ci.md",
           "CHANGELOG.md",
-          "docs/s29-agent-benchmark-summary-report.md",
-          "docs/README.zh-CN.md"
+          "docs/s29-agent-benchmark-summary-report.md"
         ]
       },
       {

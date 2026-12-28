@@ -1,0 +1,8 @@
+{
+  "phase": "SPECIFY",
+  "decision": "S37 选定 MCP schema `not` 与条件约束校验（S37-MCP-SCHEMA-CONDITIONAL-NEGATION-VALIDATION），沿用 S32/S33/S36 的本地 tool inputSchema 单一事实源：新增 `not` 否定校验与 `if`/`then`/`else` 条件分支校验；保持 13 工具/11 资源模式/18 资源/2 提示词不变，不引入远程 `$ref`、元组 `items`、`patternProperties`；MCP 版本升 1.10.0、manifest 升 1.11.0/S37、审计脚本切 `.csiv/s37/doc_audit.py`。",
+  "alternatives": "A：做 RAG 评测摘要历史趋势/更多指标；弃因：需要人工构造多期评测点并新增 ADR，容易产生不可复现基线，且 S36 已固化单期摘要门禁，当前优先补齐 schema 契约边界。B：实现元组式 `items`/`patternProperties`；弃因：生产工具没有数组参数或动态键需求，且元组 items 语义与现有单 schema 递归路径冲突更大，收益不足。C：实现远程 `$ref`；弃因：破坏离线与安全边界（网络/外部不可信 schema），明确列为非目标。D：把 Agent 检查复制到更多 CI job；弃因：增加时长且 `format` 必须保持纯 clang-format，现有 agent-delivery 已覆盖。",
+  "evidence": "git show -s --format='%H %s' HEAD -> 969cf68ffe62cebf31ac8c585793ffdcc21c9eae docs(csiv): record S36 two-green evidence and close state (S36)；docs/design-development-process-overview.md §6 后续候选列有 MCP 远程 $ref/not/if/then/else 与元组 items 约束；.csiv/s37/规格卡.md 已记录 R1-R5 与验收标准；agent/mcp/server.py 当前 SERVER_VERSION=1.9.0 且 _validate_value_against_schema 未含 not/if/then/else。",
+  "revisit_if": "若生产工具实际需要使用条件 schema（如按字段值切换必填项）或需要远程 `$ref`/元组 `items`，则另立规格/ADR 并回到 SPECIFY 调整。",
+  "by": "agent"
+}

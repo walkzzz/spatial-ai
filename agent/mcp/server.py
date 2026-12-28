@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.9.0"
+SERVER_VERSION = "1.10.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -177,7 +177,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S36 documentation/manifest audit script (.csiv/s36/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S37 documentation/manifest audit script (.csiv/s37/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -305,6 +305,15 @@ def _resolve_local_ref(ref: str, root: dict[str, Any]) -> Any:
     return current
 
 
+def _is_schema_error(error: str) -> bool:
+    return error.startswith((
+        "invalid schema for ",
+        "unsupported schema reference: ",
+        "unresolved schema reference: ",
+        "schema reference cycle: ",
+    ))
+
+
 def _validate_value_against_schema(
     label: str,
     value: Any,
@@ -358,6 +367,36 @@ def _validate_value_against_schema(
         )
         if matches != 1:
             return f"{label} must match exactly one oneOf schema"
+
+    if "not" in spec:
+        subschema = spec["not"]
+        if not isinstance(subschema, dict):
+            return f"invalid schema for {label}: not must be a schema object"
+        error = _validate_value_against_schema(label, value, subschema, root, ref_stack)
+        if error is None:
+            return f"{label} must not match the not schema"
+        if _is_schema_error(error):
+            return error
+
+    if "if" in spec and not isinstance(spec["if"], dict):
+        return f"invalid schema for {label}: if must be a schema object"
+    if "then" in spec and not isinstance(spec["then"], dict):
+        return f"invalid schema for {label}: then must be a schema object"
+    if "else" in spec and not isinstance(spec["else"], dict):
+        return f"invalid schema for {label}: else must be a schema object"
+    if "if" in spec:
+        condition_error = _validate_value_against_schema(label, value, spec["if"], root, ref_stack)
+        if condition_error is not None and _is_schema_error(condition_error):
+            return condition_error
+        if condition_error is None:
+            if "then" in spec:
+                error = _validate_value_against_schema(label, value, spec["then"], root, ref_stack)
+                if error is not None:
+                    return error
+        elif "else" in spec:
+            error = _validate_value_against_schema(label, value, spec["else"], root, ref_stack)
+            if error is not None:
+                return error
 
     expected = spec.get("type")
     if isinstance(expected, str) and not _schema_type_ok(value, expected):
@@ -896,7 +935,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s36" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s37" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

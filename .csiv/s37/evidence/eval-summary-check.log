@@ -1,0 +1,1 @@
+RAG EVAL SUMMARY CHECK OK path=agent/rag/eval-summary.json queries=12 recall_at_k=1.0000 mrr_at_k=0.6278 ndcg_at_k=0.7201

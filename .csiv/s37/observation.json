@@ -1,0 +1,6 @@
+{
+  "sprint": "S37-MCP-SCHEMA-CONDITIONAL-NEGATION-VALIDATION",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s37/evidence/rag-tests-wsl.log 26/26; agent-delivery-wsl.log 22/22; benchmark-tests-wsl.log 5/5; negative-proof.log 36/36 NEGATIVE_PROOF_OVERALL=0; eval-summary-check.log RAG EVAL SUMMARY CHECK OK; rag-eval.log RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6278 ndcg_at_k=0.7201; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s); verify.log VERIFY_S37_OVERALL=0; Windows 侧 delivery-win.log 22/22、rag-tests-win.log 26/26、benchmark-tests-win.log 5/5；doc-audit.log S37 DOC AUDIT OK checks=464 jobs=12 runtime_jobs=13",
+  "notes": "S37 扩展 agent/mcp/server.py 的 _validate_value_against_schema：not 必须为 schema 对象，命中报 must not match the not schema；if/then/else 形状错误点名，if 命中执行 then、未命中执行 else、缺失分支放行、分支错误保留子字段错误、无 if 时合法分支忽略；新增 _is_schema_error 使新关键字子 schema 的 schema 结构/引用错误透传，仅本地 $ref；MCP 1.10.0、manifest 1.11.0/S37、run_doc_audit 切 .csiv/s37/doc_audit.py；交付测试 22 项、RAG 测试 26 项、benchmark 5 项、负向证明 36 类；不改 C++ 源码/测试/基准、项目版本号、既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认 RAG 检索与索引格式 2，ISpatialIndex 维持 L2；Agent 工具调用量、周检索命中率观测、diff coverage、escape rate、feedback minutes、flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

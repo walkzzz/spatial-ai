@@ -41,17 +41,17 @@ python agent/rag/rag.py query "PostGIS 连接池 临时表隔离" --top-k 5
 4. 不擅自扩大能力宣称、提升成熟度等级或修改版本号。
 5. 不 vendor 大数据集；公开数据用固定 commit/SHA-256 脚本拉取。
 6. 只提交本次任务相关文件；该仓库历史未跟踪文件较多，禁止 `git add -A`。
-7. 修改文档后运行对应审计（如 `.csiv/s36/doc_audit.py`、`scripts/value_dashboard.py --check`）。
+7. 修改文档后运行对应审计（如 `.csiv/s37/doc_audit.py`、`scripts/value_dashboard.py --check`）。
 8. 收口需有真实命令、退出码/摘要与证据；不把未采集指标填 0。
 9. Agent 资产修改后运行 `python agent/tests/test_agent_delivery.py`、
    `python agent/rag/rag.py build`、`python agent/rag/rag.py check`、
    `python agent/rag/rag.py embedding-info`、`python agent/rag/rag.py eval`、
    `python agent/rag/eval_summary.py build`、`python agent/rag/eval_summary.py check`、
-   `python agent/benchmark_summary.py check` 与 `python .csiv/s36/doc_audit.py`（刷新 `agent/rag/index.json` 与 `agent/rag/eval-summary.json`）。
+   `python agent/benchmark_summary.py check` 与 `python .csiv/s37/doc_audit.py`（刷新 `agent/rag/index.json` 与 `agent/rag/eval-summary.json`）。
 
 ## Agent 资产地图
 
-- `agent/mcp/server.py`：stdio MCP 服务（tools/resources/prompts；含只读 `get_benchmark_summary` 与 `spatialai://benchmarks/summary.json`、S35 只读 `get_rag_eval_summary` 与 `spatialai://rag/eval-summary.json`；`search_knowledge` 支持可选嵌入混合检索；S36 固定审计脚本切 `.csiv/s36/doc_audit.py`，S36 工具 schema `oneOf`/数组 `items`/`minItems`/`maxItems`/`uniqueItems` 校验、S34 评测门禁、S33 工具 schema 本地 `$ref`/`allOf`/`anyOf` 组合校验、S32 字符串 `minLength`/`maxLength`/`pattern` 校验与提示词/资源 URI 边界校验，MCP 1.9.0）。
+- `agent/mcp/server.py`：stdio MCP 服务（tools/resources/prompts；含只读 `get_benchmark_summary` 与 `spatialai://benchmarks/summary.json`、S35 只读 `get_rag_eval_summary` 与 `spatialai://rag/eval-summary.json`；`search_knowledge` 支持可选嵌入混合检索；S37 固定审计脚本切 `.csiv/s37/doc_audit.py`，S37 工具 schema `not` 与 `if/then/else` 条件校验（schema 结构/引用错误透传）、S36 工具 schema `oneOf`/数组 `items`/`minItems`/`maxItems`/`uniqueItems` 校验、S34 评测门禁、S33 工具 schema 本地 `$ref`/`allOf`/`anyOf` 组合校验、S32 字符串 `minLength`/`maxLength`/`pattern` 校验与提示词/资源 URI 边界校验，MCP 1.10.0）。
 - `agent/rag/eval_queries.json`：S34 固定 12 条检索评测集（k=5、单权威来源，阈值 0.90/0.55/0.65），由 `python agent/rag/rag.py eval` 执行。
 - `agent/rag/eval_summary.py` / `agent/rag/eval-summary.json`：S35 离线 RAG 评测摘要与新鲜度门禁（`build`/`check`，实时复用 S34 评测函数）；ADR-0002。
 - `agent/benchmark_summary.py` / `agent/benchmark-summary.json`：公开基准证据的机器可读汇总与新鲜度检查（S29）。

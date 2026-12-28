@@ -1,0 +1,8 @@
+{
+  "phase": "RED",
+  "decision": "先于实现提交 S37 交付测试与版本/路径断言：在 agent/tests/test_agent_delivery.py 新增 test_mcp_schema_not_and_conditional_validation（覆盖 not 命中/放行/畸形/本地与远程引用、if-then 分支、if-else 分支、条件对象字段、无 if 忽略分支、if/then/else 畸形 schema、run_doc_audit 路径与 MCP 1.10.0），并同步 manifest 1.11.0/审计路径 S37 断言；不改 agent/mcp/server.py 运行 RED。",
+  "alternatives": "A：先写实现再补测试；弃因：违反 CSIV TDD 先红后绿纪律，无法证明测试能捕获缺失校验。B：拆 4 个测试方法；弃因：沿用 S36 单方法口径以保持交付测试计数 21→22 可审计。C：先改 manifest/审计脚本让旧测试转绿再写新断言；弃因：RED 必须同时显示新行为缺失和版本/路径未切换。",
+  "evidence": "python agent/tests/test_agent_delivery.py -v -> Ran 22 tests, FAILED (failures=8)（.csiv/s37/evidence/red-delivery.log）：新测试因 not/if 未实现失败，manifest/description/审计路径 6 项断言失败；随后实现 server.py 后目标测试 TestMcpServer.test_mcp_schema_not_and_conditional_validation 单独运行 OK（.csiv/s37/evidence/green-target.log）。",
+  "revisit_if": "若目标测试未在未实现时失败或失败原因不是缺少新行为/版本路径漂移，则回到 RED 修正测试前置条件。",
+  "by": "agent"
+}
