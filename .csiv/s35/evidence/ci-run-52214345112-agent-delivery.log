@@ -1,0 +1,234 @@
+﻿Agent delivery package	Set up job	﻿2026-12-28T03:06:37.3046789Z Current runner version: '2.338.2'
+Agent delivery package	Set up job	2026-12-28T03:06:37.3064940Z ##[group]Runner Image Provisioner
+Agent delivery package	Set up job	2026-12-28T03:06:37.3065535Z Hosted Compute Agent
+Agent delivery package	Set up job	2026-12-28T03:06:37.3065873Z Version: 20261207.648
+Agent delivery package	Set up job	2026-12-28T03:06:37.3066288Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Agent delivery package	Set up job	2026-12-28T03:06:37.3066702Z Build Date: 2026-12-07T12:11:09Z
+Agent delivery package	Set up job	2026-12-28T03:06:37.3067102Z Worker ID: {82eecfa2-74a0-4ed4-a0b4-3d923662a6ac}
+Agent delivery package	Set up job	2026-12-28T03:06:37.3067538Z Region: centralus
+Agent delivery package	Set up job	2026-12-28T03:06:37.3067856Z Cloud: Azure
+Agent delivery package	Set up job	2026-12-28T03:06:37.3068215Z ##[endgroup]
+Agent delivery package	Set up job	2026-12-28T03:06:37.3069197Z ##[group]Operating System
+Agent delivery package	Set up job	2026-12-28T03:06:37.3069548Z Ubuntu
+Agent delivery package	Set up job	2026-12-28T03:06:37.3069895Z 26.04.1
+Agent delivery package	Set up job	2026-12-28T03:06:37.3070189Z LTS
+Agent delivery package	Set up job	2026-12-28T03:06:37.3070506Z ##[endgroup]
+Agent delivery package	Set up job	2026-12-28T03:06:37.3070862Z ##[group]Runner Image
+Agent delivery package	Set up job	2026-12-28T03:06:37.3071218Z Image: ubuntu-26.04
+Agent delivery package	Set up job	2026-12-28T03:06:37.3071573Z Version: 20261214.36.1
+Agent delivery package	Set up job	2026-12-28T03:06:37.3072139Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Agent delivery package	Set up job	2026-12-28T03:06:37.3073099Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+Agent delivery package	Set up job	2026-12-28T03:06:37.3073647Z ##[endgroup]
+Agent delivery package	Set up job	2026-12-28T03:06:37.3074325Z ##[group]GITHUB_TOKEN Permissions
+Agent delivery package	Set up job	2026-12-28T03:06:37.3075490Z Contents: read
+Agent delivery package	Set up job	2026-12-28T03:06:37.3075865Z Metadata: read
+Agent delivery package	Set up job	2026-12-28T03:06:37.3076185Z Packages: read
+Agent delivery package	Set up job	2026-12-28T03:06:37.3076781Z ##[endgroup]
+Agent delivery package	Set up job	2026-12-28T03:06:37.3078086Z Secret source: Actions
+Agent delivery package	Set up job	2026-12-28T03:06:37.3078625Z Cache mode: write
+Agent delivery package	Set up job	2026-12-28T03:06:37.3079238Z Prepare workflow directory
+Agent delivery package	Set up job	2026-12-28T03:06:37.3289170Z Prepare all required actions
+Agent delivery package	Set up job	2026-12-28T03:06:37.3333270Z Getting action download info
+Agent delivery package	Set up job	2026-12-28T03:06:37.6526723Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Agent delivery package	Set up job	2026-12-28T03:06:37.7534933Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Agent delivery package	Set up job	2026-12-28T03:06:37.8991957Z Complete job name: Agent delivery package
+Agent delivery package	Run actions/checkout@v4	﻿2026-12-28T03:06:37.9553464Z ##[group]Run actions/checkout@v4
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9553971Z with:
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9554216Z   repository: walkzzz/spatial-ai
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9556160Z   token: ***
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9556394Z   ssh-strict: true
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9556634Z   ssh-user: git
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9556875Z   persist-credentials: true
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9557140Z   clean: true
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9557381Z   sparse-checkout-cone-mode: true
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9557657Z   fetch-depth: 1
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9557887Z   fetch-tags: false
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9558122Z   show-progress: true
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9558358Z   lfs: false
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9558579Z   submodules: false
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9558961Z   set-safe-directory: true
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9559254Z   allow-unsafe-pr-checkout: false
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:37.9559620Z ##[endgroup]
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0221905Z Syncing repository: walkzzz/spatial-ai
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0223419Z ##[group]Getting Git version info
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0223832Z Working directory is '/home/runner/work/spatial-ai/spatial-ai'
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0224506Z [command]/usr/bin/git version
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0251232Z git version 2.56.1
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0270750Z ##[endgroup]
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0274902Z Temporarily overriding HOME='/home/runner/work/_temp/307c51f4-d447-4174-b828-c983dc493c13' before making global git config changes
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0276030Z Adding repository directory to the temporary git global config as a safe directory
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0280051Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0339125Z Deleting the contents of '/home/runner/work/spatial-ai/spatial-ai'
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0341804Z ##[group]Initializing the repository
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0345638Z [command]/usr/bin/git init /home/runner/work/spatial-ai/spatial-ai
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0518440Z hint: Using 'master' as the name for the initial branch. This default branch name
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0519240Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0519976Z hint: to use in all of your new repositories, which will suppress this warning,
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0520504Z hint: call:
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0520728Z hint:
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0521024Z hint: 	git config --global init.defaultBranch <name>
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0521363Z hint:
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0521668Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0522147Z hint: 'development'. The just-created branch can be renamed via this command:
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0522529Z hint:
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0522853Z hint: 	git branch -m <name>
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0523257Z hint:
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0523777Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0531195Z Initialized empty Git repository in /home/runner/work/spatial-ai/spatial-ai/.git/
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0539719Z [command]/usr/bin/git remote add origin https://github.com/walkzzz/spatial-ai
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0606273Z ##[endgroup]
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0606912Z ##[group]Disabling automatic garbage collection
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0609499Z [command]/usr/bin/git config --local gc.auto 0
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0639087Z ##[endgroup]
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0639699Z ##[group]Setting up auth
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0644869Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.0680649Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.1027314Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.1053897Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.1258536Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.1286804Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.1490940Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.1522386Z ##[endgroup]
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.1523043Z ##[group]Fetching the repository
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.1529060Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +4822cb4a9def2ae81e7366d1f2edda55d8bae6cc:refs/remotes/origin/main
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.8677900Z From https://github.com/walkzzz/spatial-ai
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.8680141Z  * [new ref]         4822cb4a9def2ae81e7366d1f2edda55d8bae6cc -> origin/main
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.8684122Z ##[endgroup]
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.8685094Z ##[group]Determining the checkout info
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.8686222Z ##[endgroup]
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.8688491Z [command]/usr/bin/git sparse-checkout disable
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.8734281Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.8760231Z ##[group]Checking out the ref
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.8762844Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.9755726Z Switched to a new branch 'main'
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.9758710Z branch 'main' set up to track 'origin/main'.
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.9770509Z ##[endgroup]
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.9813447Z [command]/usr/bin/git log -1 --format=%H
+Agent delivery package	Run actions/checkout@v4	2026-12-28T03:06:38.9834211Z 4822cb4a9def2ae81e7366d1f2edda55d8bae6cc
+Agent delivery package	Run actions/setup-python@v5	﻿2026-12-28T03:06:39.0098134Z ##[group]Run actions/setup-python@v5
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.0098990Z with:
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.0099505Z   python-version: 3.12
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.0100086Z   check-latest: false
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.0105225Z   token: ***
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.0105767Z   update-environment: true
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.0106394Z   allow-prereleases: false
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.0107148Z   freethreaded: false
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.0107686Z ##[endgroup]
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.0950753Z ##[group]Installed versions
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.1035719Z (node:2120) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.1038216Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.1039600Z Successfully set up CPython (3.12.16)
+Agent delivery package	Run actions/setup-python@v5	2026-12-28T03:06:39.1040803Z ##[endgroup]
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	﻿2026-12-28T03:06:39.1212107Z ##[group]Run python agent/rag/rag.py build --out /tmp/rag-index.json
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1213932Z ^[[36;1mpython agent/rag/rag.py build --out /tmp/rag-index.json^[[0m
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1215364Z ^[[36;1mpython agent/rag/rag.py check^[[0m
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1216515Z ^[[36;1mpython agent/rag/rag.py eval^[[0m
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1217983Z ^[[36;1mpython agent/rag/eval_summary.py check^[[0m
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1219741Z ^[[36;1mpython agent/rag/rag.py embedding-info^[[0m
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1220983Z ^[[36;1mpython agent/benchmark_summary.py check^[[0m
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1222044Z ^[[36;1mpython agent/tests/test_agent_delivery.py -v^[[0m
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1222954Z ^[[36;1mpython agent/tests/test_benchmark_summary.py -v^[[0m
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1223818Z ^[[36;1mpython agent/rag/tests/test_rag.py -v^[[0m
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1224579Z ^[[36;1mpython .csiv/s35/doc_audit.py^[[0m
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1283640Z shell: /usr/bin/bash -e {0}
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1284313Z env:
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1284948Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1286118Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1287392Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1288926Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1290371Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1291821Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.1293077Z ##[endgroup]
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.3825468Z index written: /tmp/rag-index.json sources=60 chunks=1222 vocabulary=22218
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:39.5660322Z RAG INDEX CHECK OK index=agent/rag/index.json sources=60 chunks=1222 vocabulary=22218
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:40.2436627Z RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6319 ndcg_at_k=0.7237
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:40.9313468Z RAG EVAL SUMMARY CHECK OK path=agent/rag/eval-summary.json queries=12 recall_at_k=1.0000 mrr_at_k=0.6319 ndcg_at_k=0.7237
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:40.9769913Z embedding enabled=false active=false backend=none weight=0.5 min_similarity=0.15 kind=none
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:40.9770582Z available=hashed_ngram,none
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.0146362Z BENCHMARK SUMMARY CHECK OK suites=4 sources=4
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.1748046Z test_knowledge_manifest_matches_files (__main__.TestAgentManifestAndKnowledge.test_knowledge_manifest_matches_files) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.1750328Z test_manifest_entrypoints_exist (__main__.TestAgentManifestAndKnowledge.test_manifest_entrypoints_exist) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.1794973Z test_negative_knowledge_manifest_missing_file (__main__.TestAgentManifestAndKnowledge.test_negative_knowledge_manifest_missing_file) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.1831661Z test_negative_manifest_missing_entrypoint (__main__.TestAgentManifestAndKnowledge.test_negative_manifest_missing_entrypoint) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.1868211Z test_negative_missing_skill_frontmatter (__main__.TestAgentManifestAndKnowledge.test_negative_missing_skill_frontmatter) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.5896860Z test_negative_rag_index_stale_and_missing (__main__.TestAgentManifestAndKnowledge.test_negative_rag_index_stale_and_missing) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.5935780Z test_negative_rules_missing_rule_id (__main__.TestAgentManifestAndKnowledge.test_negative_rules_missing_rule_id) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.7592904Z test_rag_embedding_default_and_manifest (__main__.TestAgentManifestAndKnowledge.test_rag_embedding_default_and_manifest) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.8979646Z test_rag_index_is_current (__main__.TestAgentManifestAndKnowledge.test_rag_index_is_current) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.8982653Z test_rules_catalog_and_entrypoints (__main__.TestAgentManifestAndKnowledge.test_rules_catalog_and_entrypoints) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:41.8985759Z test_skills_frontmatter_and_names (__main__.TestAgentManifestAndKnowledge.test_skills_frontmatter_and_names) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:42.0769567Z test_mcp_agent_rag_resources_and_rag_check (__main__.TestMcpServer.test_mcp_agent_rag_resources_and_rag_check) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:42.1169420Z test_mcp_benchmark_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_benchmark_summary_tool_and_resource) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:42.3380233Z test_mcp_boundary_validation_hardening (__main__.TestMcpServer.test_mcp_boundary_validation_hardening) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.2464075Z test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.2882461Z test_mcp_rag_eval_summary_tool_and_resource (__main__.TestMcpServer.test_mcp_rag_eval_summary_tool_and_resource) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.2950119Z test_mcp_schema_combinator_validation (__main__.TestMcpServer.test_mcp_schema_combinator_validation) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.5167458Z test_mcp_schema_constraint_extension (__main__.TestMcpServer.test_mcp_schema_constraint_extension) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.7415566Z test_mcp_stdio_protocol_roundtrip (__main__.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.7804328Z test_negative_mcp_invalid_params_and_prompts (__main__.TestMcpServer.test_negative_mcp_invalid_params_and_prompts) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.7804967Z 
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.7805107Z ----------------------------------------------------------------------
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.7805390Z Ran 20 tests in 2.606s
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.7805500Z 
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.7805597Z OK
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.8326839Z test_build_extracts_expected_suites_and_values (__main__.TestBenchmarkSummary.test_build_extracts_expected_suites_and_values) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.8359618Z test_check_detects_stale_field_and_missing_corrupt (__main__.TestBenchmarkSummary.test_check_detects_stale_field_and_missing_corrupt) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:43.8372539Z test_check_saved_summary_is_current (__main__.TestBenchmarkSummary.test_check_saved_summary_is_current) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.0130527Z test_cli_build_and_check_roundtrip (__main__.TestBenchmarkSummary.test_cli_build_and_check_roundtrip) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.0141478Z test_sources_are_committed_and_sha256_stable (__main__.TestBenchmarkSummary.test_sources_are_committed_and_sha256_stable) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.0142002Z 
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.0142149Z ----------------------------------------------------------------------
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.0142465Z Ran 5 tests in 0.183s
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.0142580Z 
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.0142654Z OK
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.4170927Z test_build_save_load_roundtrip (__main__.TestRagCorpus.test_build_save_load_roundtrip) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.4171510Z test_corpus_stats (__main__.TestRagCorpus.test_corpus_stats) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.4676233Z test_csiv_process_query (__main__.TestRagCorpus.test_csiv_process_query) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.5245527Z test_h3_spherical_index_query (__main__.TestRagCorpus.test_h3_spherical_index_query) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.5456704Z test_ourairports_query (__main__.TestRagCorpus.test_ourairports_query) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.5954877Z test_postgis_connection_pool_query (__main__.TestRagCorpus.test_postgis_connection_pool_query) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.5963975Z test_rag_index_check_missing_and_corrupt (__main__.TestRagCorpus.test_rag_index_check_missing_and_corrupt) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.8899413Z test_rag_index_check_roundtrip_and_stale_detection (__main__.TestRagCorpus.test_rag_index_check_roundtrip_and_stale_detection) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.8900340Z test_search_empty_query_returns_empty (__main__.TestRagCorpus.test_search_empty_query_returns_empty) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.8945712Z test_embedding_config_drift_detected_by_check (__main__.TestRagEmbeddingBackends.test_embedding_config_drift_detected_by_check) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:44.9746041Z test_embedding_config_validation_and_cli_info (__main__.TestRagEmbeddingBackends.test_embedding_config_validation_and_cli_info) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:45.4614308Z test_embedding_disabled_keeps_bm25_ranking (__main__.TestRagEmbeddingBackends.test_embedding_disabled_keeps_bm25_ranking) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:45.4619330Z test_embedding_registry_and_unknown_backend (__main__.TestRagEmbeddingBackends.test_embedding_registry_and_unknown_backend) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:45.4646015Z test_embedding_weight_and_min_similarity (__main__.TestRagEmbeddingBackends.test_embedding_weight_and_min_similarity) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:45.4648393Z test_hashed_ngram_deterministic_normalized_and_similar (__main__.TestRagEmbeddingBackends.test_hashed_ngram_deterministic_normalized_and_similar) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:45.4661093Z test_hybrid_embedding_recalls_typo_query (__main__.TestRagEmbeddingBackends.test_hybrid_embedding_recalls_typo_query) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:45.5076305Z test_rag_config_structure_validation (__main__.TestRagEmbeddingBackends.test_rag_config_structure_validation) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:45.5474902Z test_rag_index_payload_validation_and_cli (__main__.TestRagEmbeddingBackends.test_rag_index_payload_validation_and_cli) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:49.5781619Z test_rag_eval_summary_build_and_check_match_live (__main__.TestRagEvalSummary.test_rag_eval_summary_build_and_check_match_live) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:51.6093715Z test_rag_eval_summary_check_detects_stale_summary (__main__.TestRagEvalSummary.test_rag_eval_summary_check_detects_stale_summary) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:51.7187616Z test_rag_eval_summary_check_handles_missing_and_corrupt (__main__.TestRagEvalSummary.test_rag_eval_summary_check_handles_missing_and_corrupt) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:53.0876171Z test_rag_eval_dataset_passes_and_cli_reports_metrics (__main__.TestRagRetrievalEval.test_rag_eval_dataset_passes_and_cli_reports_metrics) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:53.1316239Z test_rag_eval_dataset_validation_errors (__main__.TestRagRetrievalEval.test_rag_eval_dataset_validation_errors) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:55.6098407Z test_rag_eval_fails_on_missing_source_and_threshold_breach (__main__.TestRagRetrievalEval.test_rag_eval_fails_on_missing_source_and_threshold_breach) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:55.6099404Z test_chunk_markdown_splits_heading_and_respects_max_chars (__main__.TestTokenizerAndChunking.test_chunk_markdown_splits_heading_and_respects_max_chars) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:55.6100205Z test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams (__main__.TestTokenizerAndChunking.test_mixed_tokenizer_keeps_identifiers_and_cjk_bigrams) ... ok
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:55.6100521Z 
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:55.6100616Z ----------------------------------------------------------------------
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:55.6100813Z Ran 26 tests in 11.547s
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:55.6100898Z 
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:55.6100948Z OK
+Agent delivery package	Agent delivery, RAG eval gate, eval summary and S35 doc audit	2026-12-28T03:06:56.3750637Z S35 DOC AUDIT OK checks=477 jobs=12 runtime_jobs=13
+Agent delivery package	Post Run actions/setup-python@v5	﻿2026-12-28T03:06:56.3876471Z Post job cleanup.
+Agent delivery package	Post Run actions/setup-python@v5	2026-12-28T03:06:56.4695633Z (node:2173) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+Agent delivery package	Post Run actions/setup-python@v5	2026-12-28T03:06:56.4696156Z (Use `node --trace-deprecation ...` to show where the warning was created)
+Agent delivery package	Post Run actions/checkout@v4	﻿2026-12-28T03:06:56.4818328Z Post job cleanup.
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5404713Z [command]/usr/bin/git version
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5439088Z git version 2.56.1
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5463205Z Temporarily overriding HOME='/home/runner/work/_temp/91178220-e6ba-4d66-93c5-2f9ba8c866a6' before making global git config changes
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5464204Z Adding repository directory to the temporary git global config as a safe directory
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5466728Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5502182Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5531763Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5813173Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5880777Z http.https://github.com/.extraheader
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5897575Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.5943360Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.6213947Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Agent delivery package	Post Run actions/checkout@v4	2026-12-28T03:06:56.6242255Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Agent delivery package	Complete job	﻿2026-12-28T03:06:56.6578210Z Cleaning up orphan processes
+Agent delivery package	Complete job	2026-12-28T03:06:56.6838366Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
