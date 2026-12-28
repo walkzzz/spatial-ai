@@ -1,33 +1,34 @@
 {
-  "task_id": "S33-MCP-SCHEMA-COMBINATOR-VALIDATION",
+  "task_id": "S34-RAG-RETRIEVAL-EVAL-GATE",
   "tier": "M",
   "stage": "DONE",
-  "goal": "为 Agent MCP 工具入参 schema 增加同一 inputSchema 本地 $ref/allOf/anyOf 组合关键字校验并拒绝外部/缺失/循环引用与畸形组合关键字，无 type 子 schema 的字符串长度/模式与数值范围按值类型生效；修复 run_doc_audit 描述仍写 S31 的漂移并统一指 .csiv/s33/doc_audit.py；交付测试 19 项、RAG 测试 20 项、benchmark 测试 5 项与 21 类负向证明；MCP/清单升至 1.7.0，CI 切 S33 审计，文档/Agent 资产与 RAG 索引同步，完成 CSIV 两绿收口；不引入第三方依赖/网络/模型，不改 C++ 源码/测试/基准，不 vendor 数据，不做项目版本 bump，ISpatialIndex 维持 L2。",
-  "spec": ".csiv/s33/规格卡.md",
-  "task_card": ".csiv/s33/任务卡.md",
-  "verification_matrix": ".csiv/s33/验证矩阵.md",
-  "base_commit": "1add8b0",
-  "head": "c8633a4",
+  "goal": "为离线 RAG 落地可复现检索质量评测与门禁：新增 ADR-0001 固化「唯一权威 expected_source 命中、k=5、Recall@k/MRR@k/nDCG@k、阈值 0.90/0.55/0.65」；新增固定评测集 agent/rag/eval_queries.json（12 条查询）与 rag.py 的 EVAL_VERSION=1、load_eval_dataset 严格校验、evaluate_retrieval 指标聚合及 eval CLI（通过 rc0/阈值失败 rc1/数据集错误 rc2 无 traceback）；RAG 测试 20→23 项、负向证明 21→24 类，交付测试 19 项、benchmark 测试 5 项保持；manifest 升 1.8.0/S34 并登记 rag.eval，MCP server_version 保持 1.7.0 且 run_doc_audit 切 .csiv/s34/doc_audit.py；CI agent-delivery 增加 rag.py eval 并切 S34 审计（12 job 定义/13 运行 job，format 仅 clang-format）；文档/Agent 资产/KB/Skills 与 RAG 索引同步，完成 CSIV 问题/复盘/度量/设计过程与两绿收口；不改 BM25/分块/权重/INDEX_VERSION=2/默认 embedding none 与 C++ 基线，不引入第三方依赖/联网/模型，不 vendor 数据，不做项目版本 bump，ISpatialIndex 维持 L2。",
+  "spec": ".csiv/s34/规格卡.md",
+  "task_card": ".csiv/s34/任务卡.md",
+  "verification_matrix": ".csiv/s34/验证矩阵.md",
+  "base_commit": "7d854aa",
+  "head": "889720f",
   "status": "done",
-  "skill_version": "1.50.1 (CSIV ledger checked; design-process records include S33 SPECIFY/PLAN/RED/GREEN/VERIFY/RETRO/RELEASE and VERIFY addendum; metrics insufficient-data; issues 132/132 closed; blocking=false)",
+  "skill_version": "1.50.1 (CSIV ledger checked; design-process records include S34 SPECIFY/PLAN/RED/GREEN/VERIFY/RETRO/RELEASE and VERIFY addendum; metrics insufficient-data; issues 135/135 closed; blocking=false)",
   "started_at": "2026-12-28",
   "finished_at": "2026-12-28",
   "verify": {
-    "rag_tests_windows": "20/20 OK",
-    "rag_tests_wsl": "20/20 OK",
-    "agent_tests_windows": "19/19 OK (manifest/skills/rules/knowledge/rag freshness/rag embedding default/mcp 12 tools 17 resources/boundary schema prompts resources/rag config index payload negatives/schema string constraints/schema combinator validation)",
+    "rag_tests_windows": "23/23 OK",
+    "rag_tests_wsl": "23/23 OK",
+    "agent_tests_windows": "19/19 OK (manifest/skills/rules/knowledge/rag freshness/rag embedding default/rag eval gate/mcp 12 tools 17 resources/boundary schema prompts resources/rag config index payload negatives/schema string constraints/schema combinator validation)",
     "agent_tests_wsl": "19/19 OK",
     "benchmark_tests_windows": "5/5 OK",
     "benchmark_tests_wsl": "5/5 OK",
-    "rag_stats": "sources=56, chunks=1157, vocabulary=21592, avg_tokens=217.95",
-    "rag_check": "RAG INDEX CHECK OK index=agent/rag/index.json sources=56 chunks=1157 vocabulary=21592",
+    "rag_stats": "sources=58, chunks=1190, vocabulary=21914, avg_tokens=217.608",
+    "rag_check": "RAG INDEX CHECK OK index=agent/rag/index.json sources=58 chunks=1190 vocabulary=21914",
+    "rag_eval": "RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6208 ndcg_at_k=0.7143",
     "rag_embedding_info": "embedding enabled=false active=false backend=none weight=0.5 min_similarity=0.15 kind=none; available=hashed_ngram,none",
     "benchmark_summary_check": "BENCHMARK SUMMARY CHECK OK suites=4 sources=4",
-    "negative_proof": "21/21 PASS NEGATIVE_PROOF_OVERALL=0",
-    "doc_audit": "S33 DOC AUDIT OK checks=297 jobs=12 runtime_jobs=13",
-    "ci_config": "12 workflow job definitions / 13 runtime jobs; agent-delivery runs RAG build/check, embedding-info, benchmark check, delivery 19, benchmark 5, RAG 20, S33 doc_audit; format only clang-format",
+    "negative_proof": "24/24 PASS NEGATIVE_PROOF_OVERALL=0",
+    "doc_audit": "S34 DOC AUDIT OK checks=404 jobs=12 runtime_jobs=13",
+    "ci_config": "12 workflow job definitions / 13 runtime jobs; agent-delivery runs RAG build/check, eval, embedding-info, benchmark check, delivery 19, benchmark 5, RAG 23, S34 doc_audit; format only clang-format",
     "cpp_baseline": "ctest 1/1 target; spatialai_tests 159 test(s), 0 failure(s)",
-    "verify_s33": "VERIFY_S33_OVERALL=0"
+    "verify_s34": "VERIFY_S34_OVERALL=0"
   },
   "remote_ci": {
     "status": "success",
@@ -35,32 +36,32 @@
     "verified_at": "2026-12-28",
     "runs": [
       {
-        "id": "52202981342",
-        "head": "7e39b6d",
-        "head_full": "7e39b6df80f20f78eb1411308ee7dd770e1b7b22",
+        "id": "52207587276",
+        "head": "0721391",
+        "head_full": "0721391e08fb68ac8d503ff1b9e1b8bc3ab98294",
         "status": "completed",
         "conclusion": "success",
-        "attempt": 1,
+        "attempt": 3,
         "jobs_total": 13,
         "jobs_success": 13,
-        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52202981342"
+        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52207587276"
       },
       {
-        "id": "52203380835",
-        "head": "c8633a4",
-        "head_full": "c8633a4220a9c8028d032aae68498e2734dff8ee",
+        "id": "52210570539",
+        "head": "889720f",
+        "head_full": "889720faff88970e7aad7108c8252090660b0d9c",
         "status": "completed",
         "conclusion": "success",
         "attempt": 1,
         "jobs_total": 13,
         "jobs_success": 13,
-        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52203380835"
+        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52210570539"
       }
     ]
   },
   "retro": {
-    "issues_total": 132,
-    "issues_closed": 132,
+    "issues_total": 135,
+    "issues_closed": 135,
     "round_new": {
       "blocker": 0,
       "major": 0,
@@ -317,8 +318,8 @@
   "retrospective": {
     "status": "done",
     "issues_path": ".csiv/issues.json",
-    "closed": 132,
-    "total_all": 132,
+    "closed": 135,
+    "total_all": 135,
     "blocking": false
   }
 }

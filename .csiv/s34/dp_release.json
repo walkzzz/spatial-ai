@@ -1,0 +1,8 @@
+{
+  "phase": "RELEASE",
+  "decision": "S34 收口提交链：0721391（feat(agent): add RAG retrieval eval gate (S34)，95 文件：rag eval 实现/评测集/测试/负向证明/审计/资产文档/设计过程/问题台账/复盘与执行报告）→ 889720f（docs(csiv): record S34 first green evidence (S34)）→ 待收口提交（两绿证据、state 与 RELEASE/VERIFY addendum）。远程 CI 两绿：52207587276 head=0721391 attempt=3 13/13 success；52210570539 head=889720f attempt=1 13/13 success；两次 agent-delivery 均含 S34 DOC AUDIT OK checks=404/Ran 19,5,23 tests/RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6208 ndcg_at_k=0.7143/RAG INDEX CHECK OK/embedding-info/BENCHMARK SUMMARY CHECK OK suites=4 sources=4，format 仅 clang-format；state 记录 remote_ci.two_green=true/head=889720f，最终 state/report 提交推送后观察最终 HEAD run。",
+  "alternatives": "A：等待 attempt 1 卡住的外部 apt 步骤自然结束；弃因：GTSAM 安装步骤超 18 分钟无进展，取消并由同一 run 重跑更快。B：接受 attempt 2 中可选 GTSAM job 因外部 g2o 下载 curl 22 失败而工作流仍 success；弃因：S34 收口约定 13/13 运行 job 全部 success，重跑失败 job 即在 attempt 3 达成。C：把最终状态提交与两绿证据分开无限追加提交；弃因：两绿证据已齐，合并一次收口提交后只观察最终 HEAD CI。",
+  "evidence": "git log --oneline -3 -> 889720f docs(csiv): record S34 first green evidence (S34)、0721391 feat(agent): add RAG retrieval eval gate (S34)、7d854aa S33 收口；.csiv/s34/evidence/ci-two-green.json（two_green=true, two runs 13/13，attempt 3 与 1）；ci-jobs-summary-run52207587276.txt、ci-jobs-summary-run52210570539.txt；agent-delivery/format 日志 token 命中（summarize_ci_run.py 输出）；state 更新脚本 .csiv/s34/update_state.py。",
+  "revisit_if": "若最终收口提交触发的 HEAD CI 任一 job 失败（如外部 apt/g2o 下载再次抖动），查看对应 job 日志并仅重跑失败 job 或修复后重新观察；若最终 HEAD 仍需修改被索引文档，必须重建 RAG 索引并复跑 verify.sh 与 doc_audit 后再提交。",
+  "by": "agent"
+}

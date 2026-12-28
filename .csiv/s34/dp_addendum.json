@@ -1,0 +1,8 @@
+{
+  "phase": "VERIFY",
+  "decision": "VERIFY addendum：S34 远程 CI 两绿证据采集完成并复核：run 52207587276（head 0721391，attempt 3，13/13 success）与 run 52210570539（head 889720f，attempt 1，13/13 success），workflow conclusion 均 success。agent-delivery 日志包含 S34 DOC AUDIT OK checks=404、Ran 19 tests、Ran 5 tests、Ran 23 tests、RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6208 ndcg_at_k=0.7143、RAG INDEX CHECK OK、embedding-info、BENCHMARK SUMMARY CHECK OK suites=4 sources=4；format 日志仅 clang-format 且成功；PostGIS 真实 PostgreSQL+PostGIS job 与 C++/可选后端 job 全部 success。收口提交后推送并确认最终 HEAD CI 状态。",
+  "alternatives": "A：只记录首绿不采第二绿；弃因：不满足 CSIV 两绿收口要求，无法证明证据提交未破坏 CI。B：忽略 attempt 1/2 外部故障并在报告中省略；弃因：无法解释 attempt=3 与可选 GTSAM job 失败历史，违背如实留证。C：修改工作流增加 timeout/重试以规避外部抖动；弃因：超出 S34 范围且会改变 CI 结构（12 job 定义/13 运行 job 约定），留待后续独立任务评估。",
+  "evidence": ".csiv/s34/evidence/ci-two-green.json -> status=success two_green=true runs=[(52207587276, head=0721391, jobs_success=13, jobs_total=13, attempt=3), (52210570539, head=889720f, jobs_success=13, jobs_total=13, attempt=1)]；python3 .csiv/s34/summarize_ci_run.py 52207587276/52210570539 输出 jobs=13 success=13 且全部 token 命中；.csiv/s34/evidence/ci-jobs-summary-run*.txt 与 ci-run-*-agent-delivery.log/ci-run-*-format.log 留证。",
+  "revisit_if": "若最终 HEAD CI 未成功、或后续对工作流/被索引文档/评测集/阈值做任何修改，重新采集两绿并追加 VERIFY 记录，禁止直接放宽阈值或跳过 doc_audit/rag check。",
+  "by": "agent"
+}
