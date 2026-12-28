@@ -1,0 +1,8 @@
+{
+  "phase": "RETRO",
+  "decision": "S37 收口复盘：新增 2 项问题（minor 1：首轮 doc_audit 6 项失败——README.md 与 docs/sprints.md 漏写 if/then/else 字面量且文档更新后未重建 RAG 索引/摘要；nit 1：最终语料重建时 vocabulary 22483→22481→22480，已回写实测并收敛）均 --strict 关闭，issues.json 143/143 closed、blocking=false；设计过程 S37 记录 SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO 七阶段；度量因 c/d/e/τ/tfb/f 未采集保持 insufficient-data、H=null 不填 0；自我迭代仅生成提案未应用。",
+  "alternatives": "A：忽略文档漏词与索引陈旧不记问题；弃因：违反过程问题落盘与文档同步门禁纪律，且会让 CI 文档审计复发。B：把缺失指标 c/d/e/tfb/f 填 0 让 H 可算；弃因：缺失不等于 0，会制造失真评分。C：将 vocabulary 漂移留待下轮处理；弃因：索引/摘要新鲜度门禁要求最终语料实测收敛，修好即刻关闭。",
+  "evidence": "python .csiv/tools/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering/scripts/事后复盘.py . --task-id S37-MCP-SCHEMA-CONDITIONAL-NEGATION-VALIDATION --level M -> issues=0 closed=143 total_all=143 blocking=false；.csiv/复盘报告-S37-MCP-SCHEMA-CONDITIONAL-NEGATION-VALIDATION-970b3fd7.md；度量.py -> status=insufficient-data H=null；设计过程 --check -> status=ok records=111 corrupt_lines=[] violations=[]。",
+  "revisit_if": "若后续采集到 cΔ/e/tfb 等真实观测或再次出现文档更新后遗漏 RAG 索引/摘要重建，则重新评估度量与同步门禁并在下一 Sprint 另立任务。",
+  "by": "agent"
+}
