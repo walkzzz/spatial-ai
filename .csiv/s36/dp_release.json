@@ -1,0 +1,8 @@
+{
+  "phase": "RELEASE",
+  "decision": "按显式文件清单提交并推送 S36 实现与文档（49ce525）、首绿证据（0f6692e），随后在 0f6692e 的远程 CI 经历 GTSAM g2o 数据集拉取 503 后执行 gh run rerun --failed 于 attempt 2 达 13/13 success，形成两绿文件 ci-two-green.json（52218606211/49ce525 attempt1 与 52218986108/0f6692e attempt2），更新 state head=0f6692e、issues=141/141 closed 并完成收口提交。",
+  "alternatives": "A：直接把首轮 12/13（GTSAM job 失败但 run conclusion=success）当作第二绿；弃因：S35 口径要求 13/13 jobs success，不能把失败 job 读成绿。B：修改 CI 让 GTSAM 拉取失败被忽略或删掉该 job；弃因：属于放宽判据/减少覆盖，且失败是外部 503 瞬时问题。C：为失败新建无关提交重跑全量；弃因：rerun failed job 已能以 attempt 2 达到 13/13，避免空转提交污染历史。",
+  "evidence": "git push origin main -> 49ce525（S36 实现/文档）、0f6692e（首绿）；gh run view 52218606211 -> attempt1 13/13 success；gh run view 52218986108 -> attempt2 13/13 success（.csiv/s36/evidence/ci-two-green.json）；.csiv/s36/evidence/ci-run-52218606211.json、ci-run-52218986108.json。",
+  "revisit_if": "若后续 CI 再次在外部数据拉取出现 5xx 且 rerun 无法恢复，则需要单独评估公共数据镜像/缓存策略（另立规格），本轮不改 S36 判据。",
+  "by": "agent"
+}

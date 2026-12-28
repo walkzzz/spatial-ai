@@ -1,0 +1,8 @@
+{
+  "phase": "RETRO",
+  "decision": "S36 收口复盘：新增 3 项问题（minor 2：测试文案与校验器事实源不一致、远程 CI GTSAM g2o 拉取瞬时 503；nit 1：文档同步脚本锚点不匹配）均 --strict 关闭，issues.json 141/141 closed、blocking=false；设计过程 S36 记录 SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO 七阶段；度量因 c/d/e/τ/tfb/f 未采集保持 insufficient-data、H=null 不填 0；自我迭代仅生成提案未应用。",
+  "alternatives": "A：忽略外部 503 不记问题；弃因：违反所有过程问题落盘纪律，且掩盖了 12/13 vs 13/13 的口径差异。B：把缺失指标 c/d/e/tfb/f 填 0 让 H 可算；弃因：A1 明确缺失不等于 0，会制造永久预警假红。C：把本轮 3 项问题留 open 等下次；弃因：未关闭会让阻塞状态长期为真，修好即刻关闭。",
+  "evidence": "python .csiv/tools/.../事后复盘.py . --task-id S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION --level M -> issues=0 closed=141 total_all=141 blocking=false；.csiv/复盘报告-S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION-89891aad.md；度量.py -> status=insufficient-data H=null；设计过程 --check -> status=ok records=104（追加 RELEASE/RETRO 前 102）。",
+  "revisit_if": "若后续采集到 cΔ/e/tfb 等真实观测或出现重复同类外部数据拉取 503，则重新评估度量与 CI 数据供应策略并在下一 Sprint 另立任务。",
+  "by": "agent"
+}

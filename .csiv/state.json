@@ -1,36 +1,36 @@
 {
-  "task_id": "S35-RAG-EVAL-SUMMARY-MCP",
+  "task_id": "S36-MCP-SCHEMA-ONEOF-ARRAY-VALIDATION",
   "tier": "M",
   "stage": "DONE",
-  "goal": "把 S34 离线 RAG 固定评测沉淀为机器可读评测摘要与门禁并只读暴露给 MCP：新增 docs/adr-0002-rag-eval-summary-mcp.md、agent/rag/eval_summary.py 与 agent/rag/eval-summary.json（schema 1、dataset SHA-256、实时 index 统计、完整 evaluation），build/check 复用 rag 评测函数与 compare_payloads 实现字段级新鲜度与实时 passed 门禁（OK rc0 / 陈旧或评测不通过 rc1 点名字段 / 缺失损坏或数据错误 rc2 无 traceback）；MCP 1.8.0 新增只读 get_rag_eval_summary（可选 query_id 精确过滤、未知 query isError 含 query not found）与空间资源 spatialai://rag/eval-summary.json，工具 13/资源模式 11/资源条目 18/提示词 2；manifest 1.9.0/S35 登记 rag.eval.summary 与校验命令；RAG 测试 26、交付测试 20、benchmark 5、负向证明 28 类；CI agent-delivery 增加 eval_summary.py check 并切 S35 审计（12 job 定义/13 运行 job，format 仅 clang-format）；文档/Agent 资产/KB/Skills/RAG 索引与摘要同步，完成 CSIV 问题/复盘/度量/设计过程与两绿收口；不改评测集/阈值/BM25/分块/权重/INDEX_VERSION=2/默认 embedding none/C++ 基线，不引入第三方依赖/联网/模型，不 vendor 数据，不做项目版本 bump，ISpatialIndex 维持 L2。",
-  "spec": ".csiv/s35/规格卡.md",
-  "task_card": ".csiv/s35/任务卡.md",
-  "verification_matrix": ".csiv/s35/验证矩阵.md",
-  "base_commit": "acf4fa4",
-  "head": "1788a7f",
+  "goal": "扩展 MCP 工具 inputSchema 校验器：oneOf 为非空列表且恰好匹配 1 个子 schema；数组 items 必须为 schema 对象并逐元素 <label>[i] 递归；minItems/maxItems 为非负整数且拒绝 bool；uniqueItems 为布尔，true 以 JSON 规范序列化判重且 true/1 不混淆；MCP 1.9.0、run_doc_audit 切 .csiv/s36/doc_audit.py、manifest 1.10.0/S36；交付测试 21、RAG 26、benchmark 5、负向证明 32 类；CI agent-delivery 切 S36 审计（12 job 定义/13 运行 job，format 仅 clang-format）；文档/Agent 资产/KB/Skills/RAG 索引与摘要同步，完成 CSIV 问题/复盘/度量/设计过程与两绿收口；不改 C++ 源码/测试/基准、既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认检索/索引格式 2/默认嵌入 none、项目版本号，不引入第三方依赖/联网/模型，不 vendor 数据，ISpatialIndex 维持 L2。",
+  "spec": ".csiv/s36/规格卡.md",
+  "task_card": ".csiv/s36/任务卡.md",
+  "verification_matrix": ".csiv/s36/验证矩阵.md",
+  "base_commit": "6f793af",
+  "head": "0f6692e",
   "status": "done",
-  "skill_version": "1.50.1 (CSIV ledger checked; design-process records include S35 SPECIFY/PLAN/RED/GREEN/VERIFY/RETRO/RELEASE; metrics insufficient-data; issues 138/138 closed; blocking=false)",
+  "skill_version": "1.50.1 (CSIV ledger checked; design-process records include S36 SPECIFY/PLAN/RED/GREEN/VERIFY/RETRO/RELEASE; metrics insufficient-data; issues 141/141 closed; blocking=false)",
   "started_at": "2026-12-28",
   "finished_at": "2026-12-28",
   "verify": {
     "rag_tests_windows": "26/26 OK",
     "rag_tests_wsl": "26/26 OK",
-    "agent_tests_windows": "20/20 OK (manifest/skills/rules/knowledge/rag freshness/rag embedding default/rag eval gate/rag eval summary/mcp 13 tools 18 resources/boundary schema prompts resources/rag config index payload negatives/schema string constraints/schema combinator validation)",
-    "agent_tests_wsl": "20/20 OK",
+    "agent_tests_windows": "21/21 OK (manifest/skills/rules/knowledge/rag freshness/rag embedding default/rag eval gate/rag eval summary/mcp 13 tools 18 resources/boundary schema prompts resources/rag config index payload negatives/schema string constraints/schema combinator validation/oneOf and array validation)",
+    "agent_tests_wsl": "21/21 OK",
     "benchmark_tests_windows": "5/5 OK",
     "benchmark_tests_wsl": "5/5 OK",
-    "rag_stats": "sources=60, chunks=1222, vocabulary=22218, avg_tokens=218.017",
-    "rag_check": "RAG INDEX CHECK OK index=agent/rag/index.json sources=60 chunks=1222 vocabulary=22218",
+    "rag_stats": "sources=61, chunks=1244, vocabulary=22352",
+    "rag_check": "RAG INDEX CHECK OK index=agent/rag/index.json sources=61 chunks=1244 vocabulary=22352",
     "rag_eval": "RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6319 ndcg_at_k=0.7237",
     "rag_eval_summary_build": "RAG EVAL SUMMARY BUILT path=agent/rag/eval-summary.json queries=12 k=5 passed=true recall_at_k=1.0000 mrr_at_k=0.6319 ndcg_at_k=0.7237",
     "rag_eval_summary_check": "RAG EVAL SUMMARY CHECK OK path=agent/rag/eval-summary.json queries=12 recall_at_k=1.0000 mrr_at_k=0.6319 ndcg_at_k=0.7237",
     "rag_embedding_info": "embedding enabled=false active=false backend=none weight=0.5 min_similarity=0.15 kind=none; available=hashed_ngram,none",
     "benchmark_summary_check": "BENCHMARK SUMMARY CHECK OK suites=4 sources=4",
-    "negative_proof": "28/28 PASS NEGATIVE_PROOF_OVERALL=0",
-    "doc_audit": "S35 DOC AUDIT OK checks=477 jobs=12 runtime_jobs=13",
-    "ci_config": "12 workflow job definitions / 13 runtime jobs; agent-delivery runs RAG build/check, eval, eval_summary.py check, embedding-info, benchmark check, delivery 20, benchmark 5, RAG 26, S35 doc_audit; format only clang-format",
+    "negative_proof": "32/32 PASS NEGATIVE_PROOF_OVERALL=0",
+    "doc_audit": "S36 DOC AUDIT OK checks=444 jobs=12 runtime_jobs=13",
+    "ci_config": "12 workflow job definitions / 13 runtime jobs; agent-delivery runs RAG build/check, eval, eval_summary.py check, embedding-info, benchmark check, delivery 21, benchmark 5, RAG 26, S36 doc_audit; format only clang-format",
     "cpp_baseline": "ctest 1/1 target; spatialai_tests 159 test(s), 0 failure(s)",
-    "verify_s35": "VERIFY_S35_OVERALL=0"
+    "verify_s36": "VERIFY_S36_OVERALL=0"
   },
   "remote_ci": {
     "status": "success",
@@ -38,32 +38,32 @@
     "verified_at": "2026-12-28",
     "runs": [
       {
-        "id": "52214345112",
-        "head": "4822cb4",
-        "head_full": "4822cb4a9def2ae81e7366d1f2edda55d8bae6cc",
+        "id": "52218606211",
+        "head": "49ce525",
+        "head_full": "49ce525e8e5e8413333dbde83cb86fee6d922b19",
         "status": "completed",
         "conclusion": "success",
         "attempt": 1,
         "jobs_total": 13,
         "jobs_success": 13,
-        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52214345112"
+        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52218606211"
       },
       {
-        "id": "52214837025",
-        "head": "1788a7f",
-        "head_full": "1788a7f8c5ca476c16a2f2053332fb8c4260d124",
+        "id": "52218986108",
+        "head": "0f6692e",
+        "head_full": "0f6692e4920c4ecee03f2dde656529c94938c2df",
         "status": "completed",
         "conclusion": "success",
-        "attempt": 1,
+        "attempt": 2,
         "jobs_total": 13,
         "jobs_success": 13,
-        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52214837025"
+        "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52218986108"
       }
     ]
   },
   "retro": {
-    "issues_total": 138,
-    "issues_closed": 138,
+    "issues_total": 141,
+    "issues_closed": 141,
     "round_new": {
       "blocker": 0,
       "major": 0,
@@ -320,8 +320,8 @@
   "retrospective": {
     "status": "done",
     "issues_path": ".csiv/issues.json",
-    "closed": 138,
-    "total_all": 138,
+    "closed": 141,
+    "total_all": 141,
     "blocking": false
   }
 }
