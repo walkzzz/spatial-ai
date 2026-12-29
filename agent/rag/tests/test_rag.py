@@ -686,7 +686,9 @@ class TestRagEvalSummary(unittest.TestCase):
             self.assertEqual(proc_check.returncode, 0, proc_check.stdout + proc_check.stderr)
             self.assertIn("RAG EVAL SUMMARY CHECK OK", proc_check.stdout)
             self.assertIn("queries=12", proc_check.stdout)
-            self.assertIn("recall_at_k=1.0000", proc_check.stdout)
+            self.assertIn(f"recall_at_k={evaluation['metrics']['recall_at_k']:.4f}", proc_check.stdout)
+            self.assertIn(f"mrr_at_k={evaluation['metrics']['mrr_at_k']:.4f}", proc_check.stdout)
+            self.assertIn(f"ndcg_at_k={evaluation['metrics']['ndcg_at_k']:.4f}", proc_check.stdout)
             built_out = root / "built.json"
             proc_build = subprocess.run(
                 [sys.executable, str(RAG_DIR / "eval_summary.py"), "build", "--out", str(built_out)],

@@ -8,9 +8,9 @@
     "eval_version": 1
   },
   "index": {
-    "sources": 63,
-    "chunks": 1290,
-    "vocabulary": 22650
+    "sources": 64,
+    "chunks": 1318,
+    "vocabulary": 22771
   },
   "evaluation": {
     "eval_version": 1,
@@ -22,9 +22,9 @@
       "ndcg_at_k": 0.65
     },
     "metrics": {
-      "recall_at_k": 1.0,
-      "mrr_at_k": 0.631944,
-      "ndcg_at_k": 0.723735
+      "recall_at_k": 0.916667,
+      "mrr_at_k": 0.606944,
+      "ndcg_at_k": 0.684193
     },
     "passed": true,
     "failures": [],
@@ -40,8 +40,8 @@
         "top_sources": [
           "docs/s21-postgis-connection-pool-report.md",
           "docs/decisions.md",
-          "docs/sprints.md",
-          "agent/knowledge/04-gis-postgis-and-datasets.md"
+          "agent/knowledge/04-gis-postgis-and-datasets.md",
+          "docs/sprints.md"
         ]
       },
       {
@@ -129,23 +129,23 @@
           "agent/knowledge/06-agent-tooling-and-mcp.md",
           "docs/s30-agent-rag-embedding-plugin-report.md",
           "docs/design-development-process-overview.md",
-          "AGENTS.md"
+          "agent/skills/spatial-ai-release/SKILL.md"
         ]
       },
       {
         "id": "benchmark_summary",
         "query": "benchmark summary suites sources get_benchmark_summary",
         "expected_source": "docs/s29-agent-benchmark-summary-report.md",
-        "hit_rank": 4,
+        "hit_rank": 5,
         "recall": 1.0,
-        "mrr": 0.25,
-        "ndcg": 0.430677,
+        "mrr": 0.2,
+        "ndcg": 0.386853,
         "top_sources": [
           "agent/knowledge/06-agent-tooling-and-mcp.md",
           "docs/sprints.md",
+          "agent/knowledge/03-build-test-and-ci.md",
           "CHANGELOG.md",
-          "docs/s29-agent-benchmark-summary-report.md",
-          "agent/knowledge/03-build-test-and-ci.md"
+          "docs/s29-agent-benchmark-summary-report.md"
         ]
       },
       {
@@ -179,16 +179,16 @@
         "id": "rag_index_payload",
         "query": "RAG 配置结构 索引载荷 校验 negative proof",
         "expected_source": "docs/s31-agent-boundary-hardening-report.md",
-        "hit_rank": 4,
-        "recall": 1.0,
-        "mrr": 0.25,
-        "ndcg": 0.430677,
+        "hit_rank": 0,
+        "recall": 0.0,
+        "mrr": 0.0,
+        "ndcg": 0.0,
         "top_sources": [
+          "AGENTS.md",
           "docs/adr-0001-rag-retrieval-eval-gate.md",
+          "agent/skills/spatial-ai/SKILL.md",
           "docs/design-development-process-overview.md",
-          "docs/sprints.md",
-          "docs/s31-agent-boundary-hardening-report.md",
-          "docs/s34-rag-retrieval-eval-gate-report.md"
+          "docs/sprints.md"
         ]
       },
       {

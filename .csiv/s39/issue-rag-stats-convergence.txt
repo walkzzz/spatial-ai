@@ -1,0 +1,4 @@
+S39 文档同步并重建 RAG 语料后统计两次收敛：
+- 首次 build（s39 report+docs 初稿）：sources=64 chunks=1316 vocabulary=22765，RAG EVAL OK queries=12 k=5 recall_at_k=0.9167 mrr_at_k=0.6069 ndcg_at_k=0.6842。
+- 回写实测指标/披露文案并再次 build：sources=64 chunks=1318 vocabulary=22771；将统计回写文档并再次 build 稳定在 sources=64 chunks=1318 vocabulary=22771。
+- 最终以实测回写 docs/s39-mcp-schema-additional-items-properties-report.md、docs/design-development-process-overview.md、docs/sprints.md、agent/knowledge/05-csiv-workflow-and-gates.md 与 .csiv/s39/doc_audit.py；历史 S35-S38 基线数字未改写。

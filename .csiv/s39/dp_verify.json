@@ -1,0 +1,8 @@
+{
+  "phase": "VERIFY",
+  "decision": "完成 S39 全链验证与文档同步：Windows 与 WSL 均通过交付测试 24/24、RAG 测试 26/26、benchmark 测试 5/5、44 类负向证明（NEGATIVE_PROOF_OVERALL=0）、S39 文档审计 499 项（jobs=12 runtime_jobs=13）与 RAG check（sources=64 chunks=1318 vocabulary=22771）、eval/summary check（0.9167/0.6069/0.6842，阈值通过）、embedding-info 默认 none、benchmark summary check suites=4 sources=4 与 C++ 基线 159/0；最终语料指标/统计收敛、交付测试残留版本断言与 RAG 测试硬编码 1.0000 断言均已修复并记录问题关闭。",
+  "alternatives": "A：只跑 Windows 不跑 WSL；弃因：CI 在 Linux 运行且双平台证据自 S31 起固化。B：把 S38 的 1.0000/0.6319/0.7237 或首次构建统计 1316/22765 写死为 S39 基线；弃因：S39 文档进入语料后实测为 0.9167/0.6069/0.6842、sources=64 chunks=1318 vocabulary=22771，必须如实回写且不改写 S35-S38 历史基线。C：把测试硬编码 recall_at_k=1.0000 或旧 manifest 版本断言保留；弃因：会导致 24/26 项测试或 doc_audit 在真实验证中失败，已同步为 S39/1.13.0/1.12.0 与实时 evaluation 指标断言。",
+  "evidence": "wsl bash .csiv/s39/verify.sh -> rc=0，输出 VERIFY_S39_OVERALL=0、S39 DOC AUDIT OK checks=499 jobs=12 runtime_jobs=13、Ran 24/26/5 tests OK、159 test(s), 0 failure(s)（.csiv/s39/evidence/wsl-verify.log 及 agent-delivery-wsl.log/rag-tests-wsl.log/benchmark-tests-wsl.log/rag-eval.log/eval-summary-check.log/cpp-baseline-ctest.log）；Windows 日志 .csiv/s39/evidence/{delivery-tests-windows,rag-tests-windows,benchmark-tests-windows,benchmark-check,negative-proof,doc-audit,rag-check,rag-eval,eval-summary-check,embedding-info,value-dashboard}.log；RAG 统计 sources=64 chunks=1318 vocabulary=22771。",
+  "revisit_if": "若远程 CI 出现与本地不一致的失败，或后续文档/索引变更导致 RAG 指标/统计再次变化，则按日志回到对应阶段修复并重建索引与摘要。",
+  "by": "agent"
+}

@@ -1,0 +1,8 @@
+{
+  "phase": "PLAN",
+  "decision": "按 T1–T6 执行：先加第 24 项交付测试与 4 个负向类并跑出 RED；再最小改动 _validate_value_against_schema（元组 items 分支解析 additionalItems；对象分支扩充 additionalProperties 布尔/schema 对象并加入对象触发条件）；同步 MCP 1.12.0、manifest 1.13.0/S39、run_doc_audit 路径与 ci.yml；拷贝/适配 .csiv/s39/doc_audit.py、negative_proof.py、verify.sh、collect_ci.py 等；随后按 S38 同口径同步文档、重建 RAG、跑 WSL verify、问题/复盘/度量/设计过程与两绿收口。",
+  "alternatives": "A：先改生产代码再补测试；弃因：违反 CSIV TDD 红灯先行纪律，无法证明新测试钉住目标行为。B：新建独立校验函数代替扩展 _validate_value_against_schema；弃因：会造成同类规则双实现与优先级漂移（规则 13 单一主人），应在现有递归校验器内增量扩展。C：先改文档再实现；弃因：版本/计数/错误文案未实测会产生陈旧 RAG 索引与审计返工，按先测试/实现、后同步指标的顺序执行。",
+  "evidence": "任务卡 T1–T6 与验证矩阵已落盘；现有基线交付测试 23 项、负向证明 40 类、MCP 1.11.0、manifest 1.12.0（agent/manifest.json）；待执行 RED 命令 python agent/tests/test_agent_delivery.py -v。",
+  "revisit_if": "若 RED 非因目标行为缺失而失败（语法/导入/测试夹具错误），先恢复测试绿灯并修正夹具后再进入实现；若文档同步后 RAG 指标或统计变化，按实测回写 S39 指标且不改写历史基线。",
+  "by": "agent"
+}

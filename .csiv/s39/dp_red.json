@@ -1,0 +1,8 @@
+{
+  "phase": "RED",
+  "decision": "先新增第 24 项交付测试 test_mcp_schema_additional_items_and_properties（覆盖 additionalItems 布尔/schema/畸形/忽略与 additionalProperties schema/畸形/仅该关键字/远程引用，并断言 S39 审计路径与 MCP 1.12.0），在未改生产代码前实测 RED：Ran 24 tests、FAILED (failures=2)，目标测试在 additionalItems:false 未拒绝额外元素处失败（空字符串），且 S38 doc_audit 因交付测试数 24≠23 失败；证明测试钉住目标行为。",
+  "alternatives": "A：先实现代码再补测试；弃因：无法证明测试在旧实现上会红，违反 TDD 红灯先行。B：把旧 S38 测试的路径/版本断言提前改掉再跑 RED；弃因：会让 RED 混入版本断言噪声，先保留旧实现运行证据，进入 GREEN 时再同步旧断言为当前版本。C：只跑目标测试不跑全量交付测试；弃因：全量能同时暴露版本/审计计数耦合，符合真实 CI 入口。",
+  "evidence": "python agent/tests/test_agent_delivery.py -v -> Ran 24 tests, FAILED (failures=2)；日志 .csiv/s39/evidence/red-delivery.log；目标失败为 pair must not contain additional items not found in ''；另 1 项为 run_doc_audit 输出的 S38 DOC AUDIT FAILED (delivery tests expected 23 got 24)。",
+  "revisit_if": "若进入 GREEN 后目标测试仍因测试夹具/导入错误失败，回到测试夹具修正并重录 RED；不得删除或放宽新断言过关。",
+  "by": "agent"
+}

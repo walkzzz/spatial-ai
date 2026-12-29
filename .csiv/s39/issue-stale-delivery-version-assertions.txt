@@ -1,0 +1,3 @@
+S39 实现后旧版交付测试仍保留 S38 断言：
+- agent/tests/test_agent_delivery.py 多处断言 manifest task_id=S38-MCP-SCHEMA-TUPLE-ITEMS-PATTERN-PROPERTIES-VALIDATION、manifest.version=1.12.0、manifest.mcp.server_version=1.11.0、serverInfo.version=1.11.0、SERVER_VERSION=1.11.0、run_doc_audit 描述/执行路径 .csiv/s38/doc_audit.py、审计输出 S38 DOC AUDIT OK。
+- 修复：同步为 S39-MCP-SCHEMA-ADDITIONAL-ITEMS-AND-PROPERTIES-VALIDATION、1.13.0、1.12.0、.csiv/s39/doc_audit.py、S39 DOC AUDIT OK；随后 Windows `python agent/tests/test_agent_delivery.py -v` -> Ran 24 tests OK（.csiv/s39/evidence/delivery-tests-windows.log），WSL verify 同例 24/24 OK（agent-delivery-wsl.log）。

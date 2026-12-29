@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.11.0"
+SERVER_VERSION = "1.12.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -177,7 +177,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S38 documentation/manifest audit script (.csiv/s38/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S39 documentation/manifest audit script (.csiv/s39/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -402,7 +402,13 @@ def _validate_value_against_schema(
     if isinstance(expected, str) and not _schema_type_ok(value, expected):
         return f"{label} must be {expected}"
 
-    if expected == "object" or "properties" in spec or "required" in spec or "patternProperties" in spec:
+    if (
+        expected == "object"
+        or "properties" in spec
+        or "required" in spec
+        or "patternProperties" in spec
+        or "additionalProperties" in spec
+    ):
         if isinstance(value, dict):
             properties = spec.get("properties") or {}
             if not isinstance(properties, dict):
@@ -422,6 +428,15 @@ def _validate_value_against_schema(
                     if not isinstance(subschema, dict):
                         return f"invalid schema for {label}: patternProperties values must be schema objects"
                     compiled_patterns.append((pattern, subschema))
+            additional_properties = spec.get("additionalProperties", True)
+            additional_schema: dict[str, Any] | None = None
+            additional_allowed = True
+            if isinstance(additional_properties, bool):
+                additional_allowed = additional_properties
+            elif isinstance(additional_properties, dict):
+                additional_schema = additional_properties
+            else:
+                return f"invalid schema for {label}: additionalProperties must be a boolean or schema object"
             for required in spec.get("required", []):
                 if required not in value:
                     return f"missing required argument: {required}"
@@ -442,8 +457,15 @@ def _validate_value_against_schema(
                         )
                         if error is not None:
                             return error
-                if not matched and spec.get("additionalProperties") is False:
-                    return f"unknown argument: {key}"
+                if not matched:
+                    if additional_schema is not None:
+                        error = _validate_value_against_schema(
+                            key, value[key], additional_schema, root, ref_stack
+                        )
+                        if error is not None:
+                            return error
+                    elif not additional_allowed:
+                        return f"unknown argument: {key}"
 
     if isinstance(value, list):
         if "minItems" in spec:
@@ -470,6 +492,16 @@ def _validate_value_against_schema(
                 tuple_items = items_spec
             else:
                 return f"invalid schema for {label}: items must be a schema object"
+        additional_items_schema: dict[str, Any] | None = None
+        additional_items_allowed = True
+        if tuple_items is not None and "additionalItems" in spec:
+            additional_items = spec["additionalItems"]
+            if isinstance(additional_items, bool):
+                additional_items_allowed = additional_items
+            elif isinstance(additional_items, dict):
+                additional_items_schema = additional_items
+            else:
+                return f"invalid schema for {label}: additionalItems must be a boolean or schema object"
         if "minItems" in spec and len(value) < spec["minItems"]:
             return f"{label} must have at least {spec['minItems']} items"
         if "maxItems" in spec and len(value) > spec["maxItems"]:
@@ -490,6 +522,15 @@ def _validate_value_against_schema(
                 )
                 if error is not None:
                     return error
+            for index in range(len(tuple_items), len(value)):
+                if additional_items_schema is not None:
+                    error = _validate_value_against_schema(
+                        f"{label}[{index}]", value[index], additional_items_schema, root, ref_stack
+                    )
+                    if error is not None:
+                        return error
+                elif not additional_items_allowed:
+                    return f"{label} must not contain additional items"
         if spec.get("uniqueItems") is True:
             seen: set[str] = set()
             for item in value:
@@ -980,7 +1021,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s38" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s39" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

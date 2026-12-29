@@ -1,0 +1,3 @@
+Set-Location 'D:\forWorkbuddy\spatial-ai'; Copy-Item '.csiv\s38\add_dp_from_json.py' '.csiv\s39\add_dp_from_json.py'; python .csiv\s39\add_dp_from_json.py .csiv\s39\dp_specify.json; python .csiv\s39\add_dp_from_json.py .csiv\s39\dp_plan.json
+结果：输出显示追加的记录 task_id 均为 S38-MCP-SCHEMA-TUPLE-ITEMS-PATTERN-PROPERTIES-VALIDATION（最后两条 records 118/119），原因是复制脚本时未改 TASK 常量。
+修复：将 .csiv/s39/add_dp_from_json.py 的 TASK 改为 S39-MCP-SCHEMA-ADDITIONAL-ITEMS-AND-PROPERTIES-VALIDATION；用脚本仅把最后两条 SPECIFY/PLAN 的 task_id 改写为 S39，随后 设计过程.py --check 返回 status=ok records=120 corrupt_lines=[] violations=[]。

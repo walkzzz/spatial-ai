@@ -1,0 +1,8 @@
+{
+  "phase": "SPECIFY",
+  "decision": "锁定 S39 规格：在 MCP inputSchema 校验器补齐 S38 遗留的 additionalItems（仅元组 items 生效：false 拒绝额外元素、true/缺省放行、schema 对象按 <label>[i] 校验额外元素，畸形点名）与 additionalProperties schema 对象（仅对未命中 properties/patternProperties 的键按 <key> 校验，false 仍报 unknown argument，畸形点名），不实现 dependentRequired/propertyNames/contains/远程 $ref；MCP 1.12.0、manifest 1.13.0/S39、交付测试 24 项、负向证明 44 类；不改 C++、项目版本与既有工具/资源/提示词面，ISpatialIndex 维持 L2。",
+  "alternatives": "A：只做 additionalItems 不做 additionalProperties schema 对象；弃因：两者同属 S38 明确遗留的相邻约束且对象未知键校验与元组尾部校验构成完整闭环，分开会增加一次版本/审计/CI 收口成本。B：同时实现 dependentRequired/propertyNames/contains；弃因：超出最小安全边界，涉及更多形状/错误优先级组合，按 S39/S40 分 Sprint 控制风险。C：允许 additionalItems 在标量 items 下报形状错误；弃因：JSON Schema 语义下 additionalItems 仅配合元组 items 生效，忽略可保持 S38 兼容并明确边界。",
+  "evidence": "规格卡 .csiv/s39/规格卡.md 锁定 S39-R1..R5 与不变式；任务卡 .csiv/s39/任务卡.md T1–T6；验证矩阵 .csiv/s39/验证矩阵.md 映射 R1–R5；基线 git rev-parse HEAD = cacb26b（S38 两绿收口）。",
+  "revisit_if": "若负向证明或交付测试暴露 additionalItems/additionalProperties 与既有 $ref/patternProperties/元组校验的错误优先级冲突，回到 SPECIFY 调整规格并记问题。",
+  "by": "agent"
+}

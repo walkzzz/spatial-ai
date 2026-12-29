@@ -1,0 +1,4 @@
+S39 文档进入 RAG 最终语料后评测基线由 S38 的 1.0000/0.6319/0.7237 变为 0.9167/0.6069/0.6842（阈值 0.90/0.55/0.65 仍通过，passed=true），agent/rag/tests/test_rag.py 第 689 行原硬编码 `self.assertIn("recall_at_k=1.0000", proc_check.stdout)` 失败：
+FAIL: test_rag_eval_summary_build_and_check_match_live
+AssertionError: 'recall_at_k=1.0000' not found in 'RAG EVAL SUMMARY CHECK OK ... queries=12 recall_at_k=0.9167 mrr_at_k=0.6069 ndcg_at_k=0.6842'
+修复：断言改为从同一测试已校验通过的实时 `evaluation['metrics']` 格式化核对 recall_at_k/mrr_at_k/ndcg_at_k 输出（不硬编码旧语料值、不放宽阈值或 passed 判据）；回归 `python agent/rag/tests/test_rag.py -v` -> Ran 26 tests OK（.csiv/s39/evidence/rag-tests-windows.log，WSL 26/26 OK）。S39 报告/overview/sprints/KB05 如实披露基线变化并重建索引与摘要。
