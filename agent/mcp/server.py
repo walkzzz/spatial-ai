@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.10.0"
+SERVER_VERSION = "1.11.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -177,7 +177,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S37 documentation/manifest audit script (.csiv/s37/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S38 documentation/manifest audit script (.csiv/s38/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -402,24 +402,48 @@ def _validate_value_against_schema(
     if isinstance(expected, str) and not _schema_type_ok(value, expected):
         return f"{label} must be {expected}"
 
-    if expected == "object" or "properties" in spec or "required" in spec:
+    if expected == "object" or "properties" in spec or "required" in spec or "patternProperties" in spec:
         if isinstance(value, dict):
             properties = spec.get("properties") or {}
             if not isinstance(properties, dict):
                 return f"invalid schema for {label}: properties must be an object"
+            pattern_properties = spec.get("patternProperties")
+            compiled_patterns: list[tuple[str, dict[str, Any]]] = []
+            if pattern_properties is not None:
+                if not isinstance(pattern_properties, dict):
+                    return f"invalid schema for {label}: patternProperties must be an object"
+                for pattern, subschema in pattern_properties.items():
+                    if not isinstance(pattern, str):
+                        return f"invalid schema for {label}: patternProperties pattern must be a valid regex"
+                    try:
+                        re.compile(pattern)
+                    except re.error:
+                        return f"invalid schema for {label}: patternProperties pattern must be a valid regex"
+                    if not isinstance(subschema, dict):
+                        return f"invalid schema for {label}: patternProperties values must be schema objects"
+                    compiled_patterns.append((pattern, subschema))
             for required in spec.get("required", []):
                 if required not in value:
                     return f"missing required argument: {required}"
             for key in sorted(value):
-                if key not in properties:
-                    if spec.get("additionalProperties") is False:
-                        return f"unknown argument: {key}"
-                    continue
-                error = _validate_value_against_schema(
-                    key, value[key], properties.get(key) or {}, root, ref_stack
-                )
-                if error is not None:
-                    return error
+                matched = False
+                if key in properties:
+                    matched = True
+                    error = _validate_value_against_schema(
+                        key, value[key], properties.get(key) or {}, root, ref_stack
+                    )
+                    if error is not None:
+                        return error
+                for pattern, subschema in compiled_patterns:
+                    if re.search(pattern, key) is not None:
+                        matched = True
+                        error = _validate_value_against_schema(
+                            key, value[key], subschema, root, ref_stack
+                        )
+                        if error is not None:
+                            return error
+                if not matched and spec.get("additionalProperties") is False:
+                    return f"unknown argument: {key}"
 
     if isinstance(value, list):
         if "minItems" in spec:
@@ -432,16 +456,37 @@ def _validate_value_against_schema(
                 return f"invalid schema for {label}: maxItems must be a non-negative integer"
         if "uniqueItems" in spec and not isinstance(spec["uniqueItems"], bool):
             return f"invalid schema for {label}: uniqueItems must be a boolean"
-        if "items" in spec and not isinstance(spec["items"], dict):
-            return f"invalid schema for {label}: items must be a schema object"
+        items_spec = spec.get("items")
+        tuple_items: list[dict[str, Any]] | None = None
+        if "items" in spec:
+            if isinstance(items_spec, dict):
+                pass
+            elif isinstance(items_spec, list):
+                if not items_spec:
+                    return f"invalid schema for {label}: items tuple must be a non-empty list of schema objects"
+                for subschema in items_spec:
+                    if not isinstance(subschema, dict):
+                        return f"invalid schema for {label}: items tuple must contain schema objects"
+                tuple_items = items_spec
+            else:
+                return f"invalid schema for {label}: items must be a schema object"
         if "minItems" in spec and len(value) < spec["minItems"]:
             return f"{label} must have at least {spec['minItems']} items"
         if "maxItems" in spec and len(value) > spec["maxItems"]:
             return f"{label} must have at most {spec['maxItems']} items"
-        if "items" in spec:
+        if isinstance(items_spec, dict):
             for index, item in enumerate(value):
                 error = _validate_value_against_schema(
-                    f"{label}[{index}]", item, spec["items"], root, ref_stack
+                    f"{label}[{index}]", item, items_spec, root, ref_stack
+                )
+                if error is not None:
+                    return error
+        elif tuple_items is not None:
+            for index, subschema in enumerate(tuple_items):
+                if index >= len(value):
+                    break
+                error = _validate_value_against_schema(
+                    f"{label}[{index}]", value[index], subschema, root, ref_stack
                 )
                 if error is not None:
                     return error
@@ -935,7 +980,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s37" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s38" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

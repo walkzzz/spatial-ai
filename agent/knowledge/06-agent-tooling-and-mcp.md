@@ -50,7 +50,7 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `run_project_check(check, build_dir="build")`：运行白名单检查（`agent-tests` 或 `ctest`）。
 - `get_value_ledger(seam=None)`：读取 `docs/value-ledger.json`，返回接缝等级、判据登记、
   实测摘要、缺口与下一步；传 `seam` 时只返回匹配接缝，未知接缝返回 `isError`。
-- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s37/doc_audit.py`，返回 `returncode` /`passed` / `output_tail`；不接受用户命令或路径参数。
+- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s38/doc_audit.py`，返回 `returncode` /`passed` / `output_tail`；不接受用户命令或路径参数。
 - `check_rag_index()`：将已保存 `agent/rag/index.json` 与实时离线构建逐字段比较（含 `config.embedding` 配置），
   只读返回 `{check:"rag-index", passed, stats, mismatches, error}`；索引缺失/损坏返回 `isError`。
 - `get_rag_eval_summary(query_id=None)`：只读读取 `agent/rag/eval-summary.json`；`query_id` 1..128 且匹配 `^[a-z0-9][a-z0-9_-]*$`，未知 query 返回 `isError` 含 `query not found`。
@@ -76,7 +76,7 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `tools/call` 入口按 `TOOLS[*].inputSchema` 校验 `required`、未知字段（`additionalProperties: false`）、`type`（bool 不算 integer/number）、`enum`、`minimum`/`maximum`；违约返回 `isError=true` 并点名工具与字段（`invalid arguments for <tool>: ...`），协议层参数错误仍为 `-32602`。
 - `prompts/get`：`name` 非空字符串；按 `PROMPTS` 声明拒绝未知参数；`goal` 出现时必须为字符串，否则 `-32602` 点名；`resources/read` 拒绝 query/fragment/`;` 路径参数/百分号转义/双斜杠/尾斜杠/无前导斜杠/反斜杠/控制字符。
 - RAG `validate_rag_config` 校验 `chunk_chars/chunk_overlap/bm25/sources` 并点名字段；`validate_index_payload` 校验顶层对象、`chunks` 列表、字段集合/类型/行号关系/weight，错误含 `chunks[i]` 与字段名；CLI 经 `RAG ERROR:` 退 2 无 traceback。
-- 测试：S32 阶段交付 18 项、RAG 20 项、负向证明 18 类；S33 阶段交付 19 项、负向证明 21 类；S34 阶段 RAG 23 项、交付 19 项、负向证明 24 类；S35 阶段 RAG 26 项、交付 20 项、负向证明 28 类；S36 阶段交付 21 项、RAG 26 项、负向证明 32 类；S37 阶段交付 22 项、RAG 26 项、负向证明 36 类；当前审计 `.csiv/s37/doc_audit.py`。
+- 测试：S32 阶段交付 18 项、RAG 20 项、负向证明 18 类；S33 阶段交付 19 项、负向证明 21 类；S34 阶段 RAG 23 项、交付 19 项、负向证明 24 类；S35 阶段 RAG 26 项、交付 20 项、负向证明 28 类；S36 阶段交付 21 项、RAG 26 项、负向证明 32 类；S37 阶段交付 22 项、RAG 26 项、负向证明 36 类；S38 阶段交付 23 项、RAG 26 项、负向证明 40 类；当前审计 `.csiv/s38/doc_audit.py`。
 
 ### 离线 RAG 检索质量评测与门禁（S34）
 
@@ -104,6 +104,12 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `_validate_value_against_schema` 新增 `not` 否定：`not` 必须为 schema 对象（否则 `invalid schema for <label>: not must be a schema object`），子 schema 通过时报 `<label> must not match the not schema`，仅值不匹配时放行。
 - 新增 `if`/`then`/`else` 条件校验：`if`/`then`/`else` 存在时必须为 schema 对象（`invalid schema for <label>: if/then/else must be a schema object`）；`if` 命中时执行 `then`，未命中时执行 `else`，缺失分支放行；分支错误保留子字段错误（如 `count must be >= 10`、`missing required argument: note`）；无 `if` 时合法 `then`/`else` 忽略。
 - `_is_schema_error` 使新关键字子 schema 的 schema 结构/引用错误原样透传，不吞掉畸形或远程 `$ref`；`run_doc_audit` 切 `.csiv/s37/doc_audit.py`；交付测试 22 项、RAG 26 项、benchmark 5 项、负向证明 36 类（新增 `mcp_schema_not`/`mcp_schema_if_then`/`mcp_schema_if_else`/`mcp_schema_conditional_guard`）。
+
+### MCP 工具 Schema 元组 `items` 与 `patternProperties` 约束（S38）
+
+- `_validate_value_against_schema` 支持数组元组 `items`：列表必须为非空列表且每项为 schema 对象；空列表报 `invalid schema for <label>: items tuple must be a non-empty list of schema objects`，含非对象元素报 `invalid schema for <label>: items tuple must contain schema objects`，标量畸形保持 `invalid schema for <label>: items must be a schema object`；数组索引 `i < len(tuple)` 按 `tuple[i]` 校验 `<label>[i]`，额外元素不受元组约束（不实现 `additionalItems`）。
+- 对象 `patternProperties` 必须为对象（否则 `invalid schema for <label>: patternProperties must be an object`），键须为合法正则（否则 `...: patternProperties pattern must be a valid regex`），值须为 schema 对象（否则 `...: patternProperties values must be schema objects`）；属性先按 `properties[key]` 校验，再按所有 `re.search` 匹配模式声明顺序叠加校验（label `<key>`）；匹配模式的键不判未知，`additionalProperties=false` 仅对未匹配任何 `properties` 与模式的键报 `unknown argument: <key>`；`additionalProperties` 仅保持布尔语义；元组/模式子 schema 的 schema 结构/引用错误原样透传。
+- `run_doc_audit` 切 `.csiv/s38/doc_audit.py`；交付测试 23 项、RAG 26 项、benchmark 5 项、负向证明 40 类（新增 `mcp_schema_tuple_items`/`mcp_schema_tuple_shape`/`mcp_schema_pattern_properties`/`mcp_schema_pattern_guard`）。
 
 ### MCP 工具 Schema 字符串约束扩展（S32）
 
@@ -156,10 +162,10 @@ ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文�
   `.cursor/rules/spatial-ai.mdc`。
 - Agent 资产修改后运行 `python agent/tests/test_agent_delivery.py`、刷新 RAG 索引
   `python agent/rag/rag.py build`、再运行 `python agent/rag/rag.py check`、`python agent/rag/rag.py embedding-info`、`python agent/rag/eval_summary.py check`、`python agent/benchmark_summary.py check` 与
-  `python .csiv/s37/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
+  `python .csiv/s38/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
   RAG 索引陈旧、benchmark 汇总陈旧/缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词/schema/URI 边界、RAG config/index payload 断言校验器点名失败，不修改真实资产。
-- CI 的 `agent-delivery` 独立作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、交付测试 22 项、benchmark 测试 5 项、RAG 测试 26 项与
-  `S37 DOC AUDIT OK`；`format` 作业只做 clang-format。
+- CI 的 `agent-delivery` 独立作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、交付测试 23 项、benchmark 测试 5 项、RAG 测试 26 项与
+  `S38 DOC AUDIT OK`；`format` 作业只做 clang-format。
 
 ## 常见问题
 

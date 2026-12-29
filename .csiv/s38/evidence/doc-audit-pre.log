@@ -1,0 +1,14 @@
+FAIL: eval summary live check failed rc=1: RAG EVAL SUMMARY CHECK FAIL path=agent/rag/eval-summary.json mismatches=13
+ - evaluation.metrics.mrr_at_k: 0.631944 != 0.627778
+ - evaluation.metrics.ndcg_at_k: 0.723735 != 0.720083
+ - evaluation.queries[4].top_sources: length 4 != 3
+ - evaluation.queries[4].top_sources[2]: 'agent/knowledge/03-build-test-and-ci.md' != 'docs/design-development-process-overview.md'
+ - evaluation.queries[7].hit_rank:
+FAIL: eval summary live check must print RAG EVAL SUMMARY CHECK OK
+FAIL: rag index live check failed rc=1: RAG INDEX CHECK FAIL index=agent/rag/index.json mismatches=50
+ - chunks: length 1290 != 1264
+ - chunks[3].text: '1. 先读事实与契约，再修改；不要把猜测写成现状。\n2. 保持零依赖构建、`-Werror` 与格式检查通过；新增公开 API 必须带测试。\n3. 公共 API 不抛异常，使用 `Status`/`StatusOr`；错误分支需... != '1. 先读事实与契约，再修改；不要把猜测写成现状。\n2. 保持零依赖构建、`-Werror` 与格式检查通过；新增公开 API 必须带测试。\n3. 公共 API 不抛异常，使用 `Status`/`StatusOr`；错误分支需...
+ - chunks[4].line_end: 59 != 60
+ - chunks[4
+FAIL: rag index live check must print RAG INDEX CHECK OK
+DOC AUDIT FAILED: 4 error(s)

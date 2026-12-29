@@ -8,9 +8,9 @@
     "eval_version": 1
   },
   "index": {
-    "sources": 62,
-    "chunks": 1264,
-    "vocabulary": 22480
+    "sources": 63,
+    "chunks": 1290,
+    "vocabulary": 22650
   },
   "evaluation": {
     "eval_version": 1,
@@ -23,8 +23,8 @@
     },
     "metrics": {
       "recall_at_k": 1.0,
-      "mrr_at_k": 0.627778,
-      "ndcg_at_k": 0.720083
+      "mrr_at_k": 0.631944,
+      "ndcg_at_k": 0.723735
     },
     "passed": true,
     "failures": [],
@@ -99,6 +99,7 @@
         "top_sources": [
           "agent/knowledge/06-agent-tooling-and-mcp.md",
           "docs/s33-mcp-schema-combinator-validation-report.md",
+          "agent/knowledge/03-build-test-and-ci.md",
           "docs/design-development-process-overview.md"
         ]
       },
@@ -135,16 +136,16 @@
         "id": "benchmark_summary",
         "query": "benchmark summary suites sources get_benchmark_summary",
         "expected_source": "docs/s29-agent-benchmark-summary-report.md",
-        "hit_rank": 5,
+        "hit_rank": 4,
         "recall": 1.0,
-        "mrr": 0.2,
-        "ndcg": 0.386853,
+        "mrr": 0.25,
+        "ndcg": 0.430677,
         "top_sources": [
           "agent/knowledge/06-agent-tooling-and-mcp.md",
           "docs/sprints.md",
-          "agent/knowledge/03-build-test-and-ci.md",
           "CHANGELOG.md",
-          "docs/s29-agent-benchmark-summary-report.md"
+          "docs/s29-agent-benchmark-summary-report.md",
+          "agent/knowledge/03-build-test-and-ci.md"
         ]
       },
       {

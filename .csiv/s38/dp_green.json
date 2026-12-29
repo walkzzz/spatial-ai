@@ -1,0 +1,8 @@
+{
+  "phase": "GREEN",
+  "decision": "在 `_validate_value_against_schema` 中实现元组 `items` 与对象 `patternProperties`：`items` 为列表时要求非空且每项为 schema 对象（空列表与含非对象元素分别点名单，标量畸形保持 `items must be a schema object`），数组索引 `i < len(tuple)` 用 `tuple[i]` 校验 `<label>[i]`、额外元素不受约束；`patternProperties` 须为对象、键须编译为合法正则、值须为 schema 对象，属性先按 `properties[key]` 再按所有 `re.search` 匹配模式声明顺序叠加校验（label `<key>`），匹配模式的键不判未知，`additionalProperties=false` 仅对未匹配键报 `unknown argument: <key>`，子 schema 结构/引用错误原样返回；同步将 `SERVER_VERSION` 升至 1.11.0、`run_doc_audit` 描述与执行路径切至 `.csiv/s38/doc_audit.py`，并把交付测试残留的 `S37 DOC AUDIT OK` 断言同步为 `S38 DOC AUDIT OK`。",
+  "alternatives": "A：元组 `items` 用空列表表示不约束（或 allow empty tuple）；弃因：空元组语义易被误用为任意元素且无法区分畸形 schema，规格明确要求非空列表并单列错误文案。B：`patternProperties` 只取首个匹配模式或仅按 `properties` 排他校验；弃因：与 JSON Schema 语义不符，多个模式可同时适用且应与 `properties` 叠加校验，故按声明顺序全部校验并保留首错。C：把 `items` 列表或 `patternProperties` 非对象退化为忽略；弃因：会吞掉畸形 schema，违反 `inputSchema` 单一事实源与负向点名单边界。D：扩展 `additionalItems` 或 `additionalProperties` schema 对象；弃因：超出本 Sprint 非目标，需另立规格与测试。",
+  "evidence": "python agent/tests/test_agent_delivery.py TestMcpServer.test_mcp_schema_tuple_items_and_pattern_properties -v -> Ran 1 test OK（.csiv/s38/evidence/green-target.log）；此前 RED：python agent/tests/test_agent_delivery.py -v -> Ran 23 tests FAILED (failures=9)（.csiv/s38/evidence/red-delivery.log）；python .csiv/s38/negative_proof.py -> 40/40 PASS NEGATIVE_PROOF_OVERALL=0（.csiv/s38/evidence/negative-proof.log）。",
+  "revisit_if": "若 MCP 客户端或上游 JSON Schema 契约要求支持 `additionalItems`、`dependentRequired`、`additionalProperties` schema 对象或远程 `$ref`，或生产工具开始使用元组/模式关键字，则回到 GREEN 重新评估语义与安全边界。",
+  "by": "agent"
+}

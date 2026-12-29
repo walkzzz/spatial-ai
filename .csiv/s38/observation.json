@@ -1,0 +1,6 @@
+{
+  "sprint": "S38-MCP-SCHEMA-TUPLE-ITEMS-PATTERN-PROPERTIES-VALIDATION",
+  "pass_rate": 1.0,
+  "pass_rate_source": ".csiv/s38/evidence/rag-tests-wsl.log 26/26; agent-delivery-wsl.log 23/23; benchmark-tests-wsl.log 5/5; negative-proof.log 40/40 NEGATIVE_PROOF_OVERALL=0; eval-summary-check.log RAG EVAL SUMMARY CHECK OK; rag-eval.log RAG EVAL OK queries=12 k=5 recall_at_k=1.0000 mrr_at_k=0.6319 ndcg_at_k=0.7237; cpp-baseline-ctest.log spatialai_tests 159 test(s), 0 failure(s); verify-wsl.log VERIFY_S38_OVERALL=0; Windows 侧 agent-delivery-win.log 23/23、rag-tests-win.log 26/26、benchmark-tests-win.log 5/5；doc-audit.log S38 DOC AUDIT OK checks=480 jobs=12 runtime_jobs=13",
+  "notes": "S38 扩展 agent/mcp/server.py 的 _validate_value_against_schema：数组元组 items 必须非空且每项为 schema 对象（空列表/含非对象元素分别点名单，标量畸形保持 items must be a schema object），按位置 tuple[i] 校验 <label>[i] 且额外元素不受约束；对象 patternProperties 必须为对象、键须为合法正则、值须为 schema 对象，属性先按 properties 再按所有 re.search 匹配模式声明顺序叠加校验，匹配模式的键不判未知，additionalProperties=false 仅对未匹配键报 unknown argument，子 schema 结构/引用错误原样返回；MCP 1.11.0、manifest 1.12.0/S38、run_doc_audit 切 .csiv/s38/doc_audit.py；交付测试 23 项、RAG 测试 26 项、benchmark 5 项、负向证明 40 类；不改 C++ 源码/测试/基准、项目版本号、既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认 RAG 检索与索引格式 2，ISpatialIndex 维持 L2；Agent 工具调用量、周检索命中率观测、diff coverage、escape rate、feedback minutes、flaky rate 本轮未采集，不填 0、不估造；按度量.py 口径记缺失。"
+}

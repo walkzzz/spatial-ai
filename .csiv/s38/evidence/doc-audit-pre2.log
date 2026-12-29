@@ -1,0 +1,8 @@
+FAIL: eval summary live check failed rc=1: RAG EVAL SUMMARY CHECK FAIL path=agent/rag/eval-summary.json mismatches=1
+ - index.vocabulary: 22650 != 22648
+FAIL: eval summary live check must print RAG EVAL SUMMARY CHECK OK
+FAIL: rag index live check failed rc=1: RAG INDEX CHECK FAIL index=agent/rag/index.json mismatches=6
+ - chunks[138].text: '- C++：零依赖构建、`/WX`、Clang、ASan/UBSan、clang-format、ctest 全绿。\n- 文档：Sprint 的 `doc_audit.py` 校验报告引用、测试计数、token 与设计过程；S29 ... != '- C++：零依赖构建、`/WX`、Clang、ASan/UBSan、clang-format、ctest 全绿。\n- 文档：Sprint 的 `doc_audit.py` 校验报告引用、测试计数、token 与设计过程；S29 ...
+ - chunks[497].text: '- **文档**：新增本 §4.40 与 [s38-mcp-schema-tuple-items-pa
+FAIL: rag index live check must print RAG INDEX CHECK OK
+DOC AUDIT FAILED: 4 error(s)

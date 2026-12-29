@@ -1,0 +1,8 @@
+{
+  "phase": "PLAN",
+  "decision": "按 T1–T6 顺序执行：先预登记规格/任务/矩阵；再仅新增与更新交付测试形成 RED；随后在 server.py 对象分支内解析并应用 patternProperties、在数组分支兼容对象/列表两种 items；再同步 manifest/审计/负向证明/CI；最后同步文档/KB/Skills/RAG 并跑 Windows/WSL 全链、问题复盘、两绿收口。",
+  "alternatives": "A：把 patternProperties 与元组 items 拆成两个 Sprint；弃因：两者同属 S37 后续候选 schema 对象/数组关键字扩展，共享同一测试方法与版本/审计切换，拆分产生两次无谓版本与 CI 收口。B：先改 server.py 后写测试；弃因：违反 CSIV TDD 先红后绿纪律，无法验证测试能捕获缺失关键字。C：让交付测试直接调用内部 _validate_value_against_schema；弃因：沿用 _validate_tool_arguments 公共入口，确保行为与生产工具参数校验一致。",
+  "evidence": ".csiv/s38/任务卡.md T1–T6；.csiv/s38/验证矩阵.md VM-3801..VM-3811；现有 agent/tests/test_agent_delivery.py 22 项基线（S37）。",
+  "revisit_if": "若 RED 阶段发现现有测试对错误文案/版本路径存在超出预期的耦合，或实现需要改变既有错误文案，则先回到规格卡修正并记录理由。",
+  "by": "agent"
+}

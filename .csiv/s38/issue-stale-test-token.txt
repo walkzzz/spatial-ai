@@ -1,0 +1,1 @@
+S38 适配 .csiv/s38/doc_audit.py 时发现 agent/tests/test_agent_delivery.py 第 504 行仍断言 "S37 DOC AUDIT OK"；若只升级服务器描述/路径而不更新该断言，run_doc_audit 返回 S38 输出后 test_mcp_extended_tools_and_resources 会误红。核对 doc_audit 输出协议后仅将断言更新为 "S38 DOC AUDIT OK"，未放宽任何行为判据；随后交付测试 23/23 OK（.csiv/s38/evidence/agent-delivery-win.log），WSL 23/23 OK（.csiv/s38/evidence/agent-delivery-wsl.log）。

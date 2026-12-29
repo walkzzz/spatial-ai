@@ -1,0 +1,8 @@
+{
+  "phase": "SPECIFY",
+  "decision": "锁定 S38 范围：在 agent/mcp/server.py 的 _validate_value_against_schema 中扩展 items 列表元组校验（非空且每项为 schema 对象，逐索引 <label>[i] 校验；额外元素不由元组约束）与 patternProperties（对象映射、合法正则、schema 对象值、与 properties 同时适用、与 additionalProperties:false 联动），并保留标量畸形 items 的既有错误文案。MCP 升 1.11.0，manifest 升 1.12.0/S38，审计切 .csiv/s38/doc_audit.py，交付测试 22→23，负向证明 36→40，CI 保持 12 job 定义/13 运行 job。",
+  "alternatives": "A：同时实现远程 $ref 或 additionalProperties schema 对象；弃因：远程引用涉及离线/网络边界，additionalProperties 扩展会扩大契约面，均超出本轮候选且需另立规格。B：让元组 items 仅支持固定长度或直接复用普通 items；弃因：前者会与 maxItems 重复且破坏 JSON Schema 元组语义，后者无法表达按索引区分的类型约束。C：改掉旧标量 items 错误文案为 items must be a schema object or tuple list；弃因：会破坏 S36/S37 既有测试与文档契约，保留旧文案并对元组新增独立错误文案更稳妥。",
+  "evidence": ".csiv/s38/规格卡.md 锁定 S38-R1..R4；.csiv/s38/任务卡.md 拆分 T1–T6；.csiv/s38/验证矩阵.md 登记 VM-3801..VM-3811；基线 b8f2983（git rev-parse HEAD）。",
+  "revisit_if": "若后续需要 additionalItems、远程 $ref 或 additionalProperties schema 对象，或既有 S31–S37 schema 测试出现兼容性冲突，则另立规格评估。",
+  "by": "agent"
+}

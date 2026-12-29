@@ -1,0 +1,1 @@
+S38 首轮文档同步脚本 .csiv/s38/sync_docs.py 在 AGENTS.md 处因锚点带 "- " 前缀而实际文件为 "7. ..." 退出 1；已完成的 overview/roadmap/sprints/README/README.zh/CHANGELOG 写入后，按真实文件行重写 .csiv/s38/sync_docs_rest.py 完成其余 Agent 资产同步，并逐项以 doc_audit 480 checks 校验；最后 S38 DOC AUDIT OK checks=480 jobs=12 runtime_jobs=13。

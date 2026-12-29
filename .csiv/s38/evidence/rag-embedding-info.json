@@ -1,0 +1,31 @@
+{
+  "enabled": false,
+  "active": false,
+  "backend": "none",
+  "weight": 0.5,
+  "min_similarity": 0.15,
+  "info": {
+    "name": "none",
+    "description": "Disabled embedding backend (default); BM25 lexical retrieval only.",
+    "kind": "none",
+    "builtin": true
+  },
+  "backends": [
+    {
+      "name": "hashed_ngram",
+      "description": "Deterministic sparse feature-hash n-gram embedding (offline, stdlib; lexical-subword, not a learned semantic model).",
+      "kind": "feature-hash",
+      "builtin": true,
+      "dimensions": 256,
+      "ngram_min": 3,
+      "ngram_max": 4,
+      "include_tokens": true
+    },
+    {
+      "name": "none",
+      "description": "Disabled embedding backend (default); BM25 lexical retrieval only.",
+      "kind": "none",
+      "builtin": true
+    }
+  ]
+}
