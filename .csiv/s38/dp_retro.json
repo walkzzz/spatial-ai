@@ -1,0 +1,8 @@
+{
+  "phase": "RETRO",
+  "decision": "S38 收口复盘：新增 3 项问题（minor 1：交付测试 run_doc_audit 断言残留 S37 DOC AUDIT OK，已改为 S38 DOC AUDIT OK；nit 1：首轮文档同步脚本 AGENTS 锚点前缀不匹配，已修正；nit 1：RAG 词汇量随文档统计收敛 22648→22650，已回写实测并收敛）均 --strict 关闭，issues.json 146/146 closed、blocking=false；设计过程 S38 记录 SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO 七阶段；度量因 c/d/e/τ/tfb/f 未采集保持 insufficient-data、H=null 不填 0；自我迭代仅生成提案未应用。",
+  "alternatives": "A：忽略交付测试残留 S37 断言或文档同步锚点失败；弃因：会阻断 S38 doc_audit 与 CI agent-delivery，且违反过程问题落盘与修复闭环纪律。B：把缺失指标 c/d/e/τ/tfb/f 填 0 让 H 可算；弃因：缺失不等于 0，会制造失真评分。C：将 vocabulary 漂移留待下轮处理；弃因：索引/摘要新鲜度门禁要求最终语料实测收敛，修好即刻关闭。",
+  "evidence": "python .csiv/tools/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering/scripts/事后复盘.py . --task-id S38-MCP-SCHEMA-TUPLE-ITEMS-PATTERN-PROPERTIES-VALIDATION --level M -> issues=0 closed=146 total_all=146 blocking=false；.csiv/复盘报告-S38-MCP-SCHEMA-TUPLE-ITEMS-PATTERN-PROPERTIES-VALIDATION-04658da2.md；度量.py -> status=insufficient-data H=null rc=3；自我迭代.py -> proposals=35 skipped.project-minor=111 未应用；设计过程 --check -> status=ok records=118 corrupt_lines=[] violations=[]。",
+  "revisit_if": "若后续采集到 cΔ/e/tfb 等真实观测或再次出现文档更新后遗漏 RAG 索引/摘要重建或版本断言残留，则重新评估度量与同步门禁并在下一 Sprint 另立任务。",
+  "by": "agent"
+}
