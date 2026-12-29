@@ -1,0 +1,8 @@
+{
+  "phase": "RETRO",
+  "decision": "S39 收口复盘：本轮新增 4 项问题（minor 3：SPECIFY 复制 add_dp 脚本未改 TASK 常量使两条记录误记 S38、全量交付测试残留 S38 manifest/MCP 版本与审计路径断言、RAG 评测摘要测试硬编码 recall_at_k=1.0000 失败；nit 1：最终语料 RAG 统计收敛 1316/22765→1318/22771）均 --strict 关闭，issues.json 150/150 closed、blocking=false；设计过程 S39 记录 SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO 七阶段；度量因 c/d/e/τ/tfb/f 未采集保持 insufficient-data、H=null 不填 0（loopValue.rate=0.6267）；自我迭代仅生成 35 条提案未应用。",
+  "alternatives": "A：忽略交付测试残留 S38 断言或 RAG 测试硬编码 recall=1.0000；弃因：会阻断 S39 全量测试与 CI agent-delivery，且违反测试与当前版本/语料同步纪律。B：把 S38 指标 1.0000/0.6319/0.7237 硬写为 S39 实测；弃因：S39 文档进入语料后实测为 0.9167/0.6069/0.6842，必须如实披露并重建索引与摘要，不改写历史基线。C：把缺失指标 c/d/e/τ/tfb/f 填 0 让 H 可算；弃因：缺失不等于 0，会制造失真评分。",
+  "evidence": "python .csiv/tools/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering/scripts/事后复盘.py . --skill ... --task-id S39-MCP-SCHEMA-ADDITIONAL-ITEMS-AND-PROPERTIES-VALIDATION --level M -> issues=0 closed=150 total_all=150 blocking=false；.csiv/复盘报告-S39-MCP-SCHEMA-ADDITIONAL-ITEMS-AND-PROPERTIES-VALIDATION-e672150c.md；度量.py -> status=insufficient-data H=null rc=3；自我迭代.py -> proposals 35 未应用；设计过程 --check -> status=ok records=125 corrupt_lines=[] violations=[]。",
+  "revisit_if": "若后续采集到 cΔ/e/tfb 等真实观测，或再次出现文档更新后遗漏 RAG 索引/摘要重建、旧版本断言残留，则重新评估度量与同步门禁并在下一 Sprint 另立任务。",
+  "by": "agent"
+}

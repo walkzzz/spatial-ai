@@ -1065,3 +1065,11 @@ S38 最终语料 RAG 词汇量随文档统计收敛 22648→22650
 S39 最终语料 RAG 统计随文档同步收敛 1316/22765→1318/22771，指标稳定 0.9167/0.6069/0.6842
 
 - 处置: 已处置：按最终语料实测回写 S39 报告/overview/sprints/KB05 与 doc_audit，重建至稳定 sources=64 chunks=1318 vocabulary=22771；回归用例为 python agent/rag/rag.py check、python agent/rag/rag.py eval、python agent/rag/eval_summary.py check；规则为文档指标与索引统计以最终实测重建值为准且不改写历史基线；门禁为 S39 doc_audit、RAG index check 与 eval summary check；阈值 0 mismatch、0 error。
+
+## 人工复盘结论（S39，2026-12-30）
+
+- **范围与结果**：本 Sprint 在 `agent/mcp/server.py` 的 `_validate_value_against_schema` 补齐元组 `items` 的 `additionalItems` 与对象 `additionalProperties` schema 对象校验，并同步清单、测试、负向证明、CI 审计与文档资产；未改 C++ 源码、项目版本号、既有工具/资源/提示词面与默认 RAG 配置，`ISpatialIndex` 维持 L2。
+- **关键设计决策**：`additionalItems` 仅当 `items` 为元组列表时生效（`true`/缺省放行额外元素，`false` 报 `<label> must not contain additional items`，schema 对象按 `<label>[i]` 校验额外元素并透传子 schema 错误，畸形值点名；非元组时整体忽略）；`additionalProperties` 支持布尔或 schema 对象（命中 `properties`/`patternProperties` 的键豁免，未匹配键在 `false` 时报 `unknown argument: <key>`，schema 对象按 `<key>` 校验，仅含该关键字的 schema 对对象值生效）；不实现 `dependentRequired`/`propertyNames`/`contains`/远程 `$ref`，保持范围边界。
+- **过程教训**：升级 manifest/MCP 版本与审计脚本路径时必须同步全部交付测试断言，不能只改新增测试；RAG 固定评测集测试不应硬编码前一轮语料指标，应以同一测试校验过的实时 `evaluation` 指标断言并如实披露语料变化（本轮最终 `sources=64 chunks=1318 vocabulary=22771`、`0.9167/0.6069/0.6842`，阈值 0.90/0.55/0.65 仍通过）；文档指标与索引统计必须以最终语料实测收敛值回写且不改写历史基线。
+- **问题与闭环**：本轮记录 4 项问题（minor 3：设计过程 task_id 误记、交付测试残留 S38 版本/审计路径断言、RAG 评测摘要测试硬编码 recall=1.0000；nit 1：RAG 统计收敛 1316/22765→1318/22771），全部以 `--strict` 关闭；`issues.json` 150/150 closed、`blocking=false`。
+- **度量与后续**：`度量.py` 对未采集的 c/d/e/τ/tfb/f 保持 `insufficient-data`、`H=null`（不填 0）；`自我迭代.py` 仅生成 35 条提案不应用；远程两绿 run `52569376324`/`52569976182` 均 attempt 1、13/13 jobs 通过；后续若需 `dependentRequired`/`propertyNames`/`contains`/远程 `$ref` 等，另立规格与测试，不改写历史 Sprint 基线。

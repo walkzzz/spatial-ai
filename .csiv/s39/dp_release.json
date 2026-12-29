@@ -1,0 +1,8 @@
+{
+  "phase": "RELEASE",
+  "decision": "按显式文件清单提交并推送 S39 实现与文档（6aa9002，75 files），首绿 run 52569376324（attempt 1）13/13 jobs success 后将证据提交为 0ef2eac，第二绿 run 52569976182（attempt 1）13/13 jobs success，形成 ci-two-green.json（两绿均为 attempt 1），以 state head=0ef2eac、issues=150/150 closed 完成收口提交。",
+  "alternatives": "A：把首轮远程 CI 当作唯一绿并跳过第二次验证；弃因：CSIV 口径要求连续两绿，且首绿提交后又新增了首绿证据文件，需要独立第二绿锁定。B：为凑第二绿创建无关空提交；弃因：首绿证据文件本身即真实变更，直接形成可审计第二绿。C：回填两绿时改写 S35-S38 历史指标或版本号；弃因：历史基线不可改写，S39 指标以最终语料实测 0.9167/0.6069/0.6842 与 sources=64 chunks=1318 vocabulary=22771 为准并披露较 S38 的变化。",
+  "evidence": "git push origin main -> 6aa9002（S39 实现/文档，75 files）、0ef2eac（首绿证据，8 files）；gh run view 52569376324 -> attempt1 13/13 success；gh run view 52569976182 -> attempt1 13/13 success；.csiv/s39/evidence/ci-two-green.json、ci-run-52569376324.json、ci-run-52569976182.json、对应 agent-delivery/format 日志与 collect-ci-run*.log。",
+  "revisit_if": "若收口提交后的最终 HEAD CI 任一 job 失败，则按日志修复并重建两绿证据，不保留已失效的两绿结论。",
+  "by": "agent"
+}
