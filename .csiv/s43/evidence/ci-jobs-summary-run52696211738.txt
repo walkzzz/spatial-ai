@@ -1,0 +1,13 @@
+163084524858	success	GTSAM backend (optional, warn mode)
+163084525054	success	Radiance field / 3DGS PLY (S4)
+163084525057	success	ubuntu-latest / clang++
+163084525097	success	Ceres backend (optional, warn mode)
+163084525111	success	R*-tree spatial index (optional, warn mode)
+163084525176	success	clang-format
+163084525231	success	PostGIS spatial index backend (real PostgreSQL + PostGIS)
+163084525234	success	ubuntu-latest / g++
+163084525239	success	VLA navigation / VLN success rate (S6)
+163084525294	success	H3 spherical index (optional, warn mode)
+163084525440	success	Generation / structured latent (S5)
+163084525469	success	coverage + health score (warn mode)
+163084525490	success	Agent delivery package
