@@ -1,9 +1,9 @@
 {
   "name": "spatial-ai-agent",
-  "version": "1.27.0",
-  "task_id": "S53-MCP-SCHEMA-STRING-CONTENT-KEYWORD-SHAPE-VALIDATION",
+  "version": "1.28.0",
+  "task_id": "S54-MCP-SCHEMA-DIALECT-IDENTIFICATION-AND-ARRAY-KEYWORD-SHAPE-VALIDATION",
   "date": "2026-12-30",
-  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S53 MCP 1.26.0 schema 字符串内容注解关键字 contentEncoding/contentMediaType/contentSchema 形状校验（schema-wide，对象结构关键字之后 allOf 之前，固定顺序 contentEncoding→contentMediaType→contentSchema；前两者必须字符串，contentSchema 必须 schema 对象），run_doc_audit 切 .csiv/s53/doc_audit.py，负向证明扩展至 104 类；保留 S52 对象结构关键字、S51 字符串关键字形状、S50 format 与 10 种格式值、S49 $defs/definitions 容器与元数据形状、S48 $anchor/#name 本地引用、S47 type 联合/null、S46 unevaluatedProperties/unevaluatedItems、S45 const/enum 与 S44 数值约束等既有能力）。",
+  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S54 MCP 1.27.0 schema 方言/标识与数组关键字形状校验（$id/$schema/$dynamicRef 字符串、$dynamicAnchor 合法锚点名、$vocabulary 布尔值对象、minItems/maxItems 非负整数、uniqueItems 布尔 schema-wide），run_doc_audit 切 .csiv/s54/doc_audit.py，负向证明扩展至 110 类；保留 S53 MCP 1.26.0 schema 字符串内容注解关键字 contentEncoding/contentMediaType/contentSchema 形状校验（schema-wide，对象结构关键字之后 allOf 之前，固定顺序 contentEncoding→contentMediaType→contentSchema；前两者必须字符串，contentSchema 必须 schema 对象），run_doc_audit 切 .csiv/s53/doc_audit.py，负向证明扩展至 104 类；保留 S52 对象结构关键字、S51 字符串关键字形状、S50 format 与 10 种格式值、S49 $defs/definitions 容器与元数据形状、S48 $anchor/#name 本地引用、S47 type 联合/null、S46 unevaluatedProperties/unevaluatedItems、S45 const/enum 与 S44 数值约束等既有能力）。",
   "entrypoints": {
     "mcp_server": "agent/mcp/server.py",
     "rag_cli": "agent/rag/rag.py",
@@ -32,7 +32,7 @@
     "transport": "stdio",
     "protocol": "json-rpc-2.0",
     "server_name": "spatial-ai-agent",
-    "server_version": "1.26.0",
+    "server_version": "1.27.0",
     "tools": [
       "search_knowledge",
       "get_document",
@@ -169,7 +169,7 @@
     "rag_stats": "python agent/rag/rag.py stats",
     "rag_embedding_info": "python agent/rag/rag.py embedding-info",
     "rag_eval": "python agent/rag/rag.py eval",
-    "doc_audit": "python .csiv/s53/doc_audit.py",
+    "doc_audit": "python .csiv/s54/doc_audit.py",
     "mcp_smoke": "python agent/tests/test_agent_delivery.py -v",
     "rag_eval_summary_build": "python agent/rag/eval_summary.py build",
     "rag_eval_summary_check": "python agent/rag/eval_summary.py check"

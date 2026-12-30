@@ -34,7 +34,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.26.0"
+SERVER_VERSION = "1.27.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -180,7 +180,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S53 documentation/manifest audit script (.csiv/s53/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S54 documentation/manifest audit script (.csiv/s54/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -661,6 +661,23 @@ def _validate_value_against_schema(
         if not isinstance(anchor, str) or _ANCHOR_NAME_RE.fullmatch(anchor) is None:
             return f"invalid schema for {label}: $anchor must be a valid anchor name"
 
+    if "$id" in spec and not isinstance(spec["$id"], str):
+        return f"invalid schema for {label}: $id must be a string"
+    if "$schema" in spec and not isinstance(spec["$schema"], str):
+        return f"invalid schema for {label}: $schema must be a string"
+    if "$dynamicRef" in spec and not isinstance(spec["$dynamicRef"], str):
+        return f"invalid schema for {label}: $dynamicRef must be a string"
+    if "$dynamicAnchor" in spec:
+        dynamic_anchor = spec["$dynamicAnchor"]
+        if not isinstance(dynamic_anchor, str) or _ANCHOR_NAME_RE.fullmatch(dynamic_anchor) is None:
+            return f"invalid schema for {label}: $dynamicAnchor must be a valid anchor name"
+    if "$vocabulary" in spec:
+        vocabulary = spec["$vocabulary"]
+        if not isinstance(vocabulary, dict):
+            return f"invalid schema for {label}: $vocabulary must be an object"
+        if any(not isinstance(flag, bool) for flag in vocabulary.values()):
+            return f"invalid schema for {label}: $vocabulary values must be booleans"
+
     if "$defs" in spec:
         defs = spec["$defs"]
         if not isinstance(defs, dict):
@@ -738,6 +755,14 @@ def _validate_value_against_schema(
         return f"invalid schema for {label}: contentMediaType must be a string"
     if "contentSchema" in spec and not isinstance(spec["contentSchema"], dict):
         return f"invalid schema for {label}: contentSchema must be a schema object"
+
+    for keyword in ("minItems", "maxItems"):
+        if keyword in spec:
+            bound = spec[keyword]
+            if not isinstance(bound, int) or isinstance(bound, bool) or bound < 0:
+                return f"invalid schema for {label}: {keyword} must be a non-negative integer"
+    if "uniqueItems" in spec and not isinstance(spec["uniqueItems"], bool):
+        return f"invalid schema for {label}: uniqueItems must be a boolean"
 
     if "allOf" in spec:
         subschemas = spec["allOf"]
@@ -1688,7 +1713,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s53" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s54" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]
