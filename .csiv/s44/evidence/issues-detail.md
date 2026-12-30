@@ -1,0 +1,6 @@
+# S44 本地问题证据
+
+1. 新测试 `test_mcp_schema_numeric_constraints_validation` 在实现前运行目标用例得 RED（`exclusiveMinimum` 尚未实现，`AssertionError: 'arguments must be > 1' not found in ''`，见 `red-target.log`）；实现后目标用例 GREEN（见 `green-target.log`）。
+2. GREEN 阶段两处测试 fixture 误写已修正：`multipleOf=2` 对 `3.0` 应报错、应改为 `4.0` 通过；`{"type":"number","minimum":1}` 对 `True` 会先报 `arguments must be number`，改用无 `type` 的 `{"minimum":1}` 验证布尔值忽略数值关键字。修正后交付测试 29/29 通过。
+3. RAG 语料统计随 S44 新报告、文档与执行报告进入语料发生词汇量漂移：首次 `sources=69 chunks=1449 vocabulary=23253`，回填指标占位符后为 `23252`；同步所有 S44 文档与审计脚本统计并重建 `agent/rag/index.json`、`agent/rag/eval-summary.json` 后固定为 `sources=69 chunks=1449 vocabulary=23252`，`rag.py check` 与 `eval_summary.py check` 通过，`RAG EVAL OK queries=12 k=5 recall_at_k=0.9167 mrr_at_k=0.5972 ndcg_at_k=0.6769`。
+4. S44 doc_audit 从 S43 模板复制后初稿检查的若干实现/测试 token（如 `or "minimum" in spec`、`arguments must be < 10`、S43 历史 token）与实际代码/测试不一致，已按 `agent/mcp/server.py` 数值分支与 `agent/tests/test_agent_delivery.py` 真实符号对齐，并去掉不再存在的历史 token 断言；最终 `S44 DOC AUDIT OK checks=668 jobs=12 runtime_jobs=13`。

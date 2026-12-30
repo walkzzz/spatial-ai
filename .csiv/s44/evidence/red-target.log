@@ -1,0 +1,15 @@
+test_mcp_schema_numeric_constraints_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_numeric_constraints_validation) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_numeric_constraints_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_numeric_constraints_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 2322, in test_mcp_schema_numeric_constraints_validation
+    self.assertIn("arguments must be > 1", check(exclusive, 1) or "")
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'arguments must be > 1' not found in ''
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)

@@ -50,7 +50,7 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `run_project_check(check, build_dir="build")`：运行白名单检查（`agent-tests` 或 `ctest`）。
 - `get_value_ledger(seam=None)`：读取 `docs/value-ledger.json`，返回接缝等级、判据登记、
   实测摘要、缺口与下一步；传 `seam` 时只返回匹配接缝，未知接缝返回 `isError`。
-- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s43/doc_audit.py`，返回 `returncode` /`passed` / `output_tail`；不接受用户命令或路径参数。
+- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s44/doc_audit.py`，返回 `returncode` /`passed` / `output_tail`；不接受用户命令或路径参数。
 - `check_rag_index()`：将已保存 `agent/rag/index.json` 与实时离线构建逐字段比较（含 `config.embedding` 配置），
   只读返回 `{check:"rag-index", passed, stats, mismatches, error}`；索引缺失/损坏返回 `isError`。
 - `get_rag_eval_summary(query_id=None)`：只读读取 `agent/rag/eval-summary.json`；`query_id` 1..128 且匹配 `^[a-z0-9][a-z0-9_-]*$`，未知 query 返回 `isError` 含 `query not found`。
@@ -76,7 +76,7 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `tools/call` 入口按 `TOOLS[*].inputSchema` 校验 `required`、未知字段（`additionalProperties: false`）、`type`（bool 不算 integer/number）、`enum`、`minimum`/`maximum`；违约返回 `isError=true` 并点名工具与字段（`invalid arguments for <tool>: ...`），协议层参数错误仍为 `-32602`。
 - `prompts/get`：`name` 非空字符串；按 `PROMPTS` 声明拒绝未知参数；`goal` 出现时必须为字符串，否则 `-32602` 点名；`resources/read` 拒绝 query/fragment/`;` 路径参数/百分号转义/双斜杠/尾斜杠/无前导斜杠/反斜杠/控制字符。
 - RAG `validate_rag_config` 校验 `chunk_chars/chunk_overlap/bm25/sources` 并点名字段；`validate_index_payload` 校验顶层对象、`chunks` 列表、字段集合/类型/行号关系/weight，错误含 `chunks[i]` 与字段名；CLI 经 `RAG ERROR:` 退 2 无 traceback。
-- 测试：S32 阶段交付 18 项、RAG 20 项、负向证明 18 类；S33 阶段交付 19 项、负向证明 21 类；S34 阶段 RAG 23 项、交付 19 项、负向证明 24 类；S35 阶段 RAG 26 项、交付 20 项、负向证明 28 类；S36 阶段交付 21 项、RAG 26 项、负向证明 32 类；S37 阶段交付 22 项、RAG 26 项、负向证明 36 类；S38 阶段交付 23 项、RAG 26 项、负向证明 40 类；S39 阶段交付 24 项、RAG 26 项、负向证明 44 类；S40 阶段交付 25 项、RAG 26 项、负向证明 50 类；S41 阶段交付 26 项、RAG 26 项、负向证明 56 类；S42 阶段交付 27 项、RAG 26 项、负向证明 60 类；S43 阶段交付 28 项、RAG 26 项、负向证明 64 类；当前审计 `.csiv/s43/doc_audit.py`。
+- 测试：S32 阶段交付 18 项、RAG 20 项、负向证明 18 类；S33 阶段交付 19 项、负向证明 21 类；S34 阶段 RAG 23 项、交付 19 项、负向证明 24 类；S35 阶段 RAG 26 项、交付 20 项、负向证明 28 类；S36 阶段交付 21 项、RAG 26 项、负向证明 32 类；S37 阶段交付 22 项、RAG 26 项、负向证明 36 类；S38 阶段交付 23 项、RAG 26 项、负向证明 40 类；S39 阶段交付 24 项、RAG 26 项、负向证明 44 类；S40 阶段交付 25 项、RAG 26 项、负向证明 50 类；S41 阶段交付 26 项、RAG 26 项、负向证明 56 类；S42 阶段交付 27 项、RAG 26 项、负向证明 60 类；S43 阶段交付 28 项、RAG 26 项、负向证明 64 类；S44 阶段交付 29 项、RAG 26 项、负向证明 68 类；当前审计 `.csiv/s44/doc_audit.py`。
 
 ### 离线 RAG 检索质量评测与门禁（S34）
 
@@ -109,6 +109,12 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `_validate_value_against_schema` 新增数组 `prefixItems`（仅数组值生效；必须为非空 schema 对象列表，否则 `invalid schema for <label>: prefixItems must be a non-empty list of schema objects` / `prefixItems must contain schema objects`；按位置校验前 N 个元素，错误标签 `<label>[i]`，首错返回；同时声明 schema 对象 `items` 时仅校验尾部额外元素，与元组 `items` 同时声明报 `prefixItems cannot be combined with tuple items`；无 `items` 时额外元素放行；子 schema 错误透传）。
 - 对象 `patternRequired`（仅对象值生效；必须为非空 regex 字符串列表，否则 `patternRequired must be a non-empty list of regex strings` / `patternRequired values must be regex strings` / `patternRequired pattern must be a valid regex`；按声明顺序要求每个模式至少一个键满足 `re.search`，缺失报 `<label> must contain a property matching pattern: <pattern>`；既有逐键校验优先返回，结构畸形先于值错误；非对象忽略）。
 - `run_doc_audit` 切 `.csiv/s42/doc_audit.py`；交付测试 27 项、RAG 26 项、benchmark 5 项、负向证明 60 类（新增 `mcp_schema_prefix_items`/`mcp_schema_prefix_items_guard`/`mcp_schema_pattern_required`/`mcp_schema_pattern_required_guard`）；不实现远程 `$ref`、`unevaluatedItems`/`unevaluatedProperties` 与 `$dynamicRef`。
+
+### MCP 工具 Schema 数值约束 `exclusiveMinimum`/`exclusiveMaximum`/`multipleOf` 与 `minimum`/`maximum` 形状加固（S44）
+- `_validate_value_against_schema` 数值分支要求 `minimum`/`maximum`/`exclusiveMinimum`/`exclusiveMaximum` 为有限数值且排除 `bool`（排除 `NaN`/`Inf`），否则报 `invalid schema for <label>: minimum must be a number` / `maximum must be a number` / `exclusiveMinimum must be a number` / `exclusiveMaximum must be a number`；`multipleOf` 必须为有限数值、排除 `bool` 且 >0，否则报 `invalid schema for <label>: multipleOf must be a positive number`。
+- 五个关键字仅对 JSON 数值值（`int`/`float` 且排除 `bool`）生效，非数值值（含 `bool`/字符串/字典/列表/None）忽略全部数值关键字及畸形值；值违约分别报 `<label> must be >= X`、`<label> must be <= X`、`<label> must be > X`、`<label> must be < X`、`<label> must be a multiple of X`；`multipleOf` 用 `math.isclose(quotient, round(quotient), rel_tol=1e-9, abs_tol=1e-9)` 判定，0 与负整倍数放行，超大整数溢出回落取模。
+- 数值值先按 `minimum`→`maximum`→`exclusiveMinimum`→`exclusiveMaximum`→`multipleOf` 校验形状再按同序做值校验并返回首错；`type` 错误先于数值关键字；不新增 min>max 等跨关键字 schema 错误；子 schema 错误透传；不实现 `const`、远程 `$ref`、`unevaluatedItems`/`unevaluatedProperties` 与 `$dynamicRef`。
+- `run_doc_audit` 切 `.csiv/s44/doc_audit.py`；交付测试 29 项、RAG 26 项、benchmark 5 项、负向证明 68 类（新增 `mcp_schema_numeric_bounds`/`mcp_schema_numeric_bounds_guard`/`mcp_schema_multiple_of`/`mcp_schema_multiple_of_guard`）。
 
 ### MCP 工具 Schema `minProperties` 与 `maxProperties` 约束（S43）
 - `_validate_value_against_schema` 新增对象 `minProperties`（仅对象值生效，非对象忽略含畸形值；必须为非负整数且排除布尔，否则报 `invalid schema for <label>: minProperties must be a non-negative integer`；`len(value) < minProperties` 报 `<label> must have at least {minProperties} properties`，`minProperties=0` 任意对象通过）与对象 `maxProperties`（仅对象值生效，非对象忽略含畸形值；必须为非负整数且排除布尔，否则报 `invalid schema for <label>: maxProperties must be a non-negative integer`；`len(value) > maxProperties` 报 `<label> must have at most {maxProperties} properties`，`maxProperties=0` 仅空对象通过）。
@@ -189,10 +195,10 @@ ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文�
   `.cursor/rules/spatial-ai.mdc`。
 - Agent 资产修改后运行 `python agent/tests/test_agent_delivery.py`、刷新 RAG 索引
   `python agent/rag/rag.py build`、再运行 `python agent/rag/rag.py check`、`python agent/rag/rag.py embedding-info`、`python agent/rag/eval_summary.py check`、`python agent/benchmark_summary.py check` 与
-  `python .csiv/s43/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
+  `python .csiv/s44/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
   RAG 索引陈旧、benchmark 汇总陈旧/缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词/schema/URI 边界、RAG config/index payload 断言校验器点名失败，不修改真实资产。
-- CI 的 `agent-delivery` 独立作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、交付测试 28 项、benchmark 测试 5 项、RAG 测试 26 项与
-  `S43 DOC AUDIT OK`；`format` 作业只做 clang-format。
+- CI 的 `agent-delivery` 独立作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、交付测试 29 项、benchmark 测试 5 项、RAG 测试 26 项与
+  `S44 DOC AUDIT OK`；`format` 作业只做 clang-format。
 
 ## 常见问题
 

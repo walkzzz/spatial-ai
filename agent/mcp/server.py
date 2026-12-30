@@ -14,6 +14,7 @@ Run:
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import subprocess
@@ -31,7 +32,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.16.0"
+SERVER_VERSION = "1.17.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -177,7 +178,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S43 documentation/manifest audit script (.csiv/s43/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S44 documentation/manifest audit script (.csiv/s44/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -681,10 +682,52 @@ def _validate_value_against_schema(
         return f"{label} must be one of: {choices}"
 
     if isinstance(value, (int, float)) and not isinstance(value, bool):
-        if "minimum" in spec and value < spec["minimum"]:
-            return f"{label} must be >= {spec['minimum']}"
-        if "maximum" in spec and value > spec["maximum"]:
-            return f"{label} must be <= {spec['maximum']}"
+        numeric_bounds: dict[str, int | float] = {}
+        for keyword in ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"):
+            if keyword in spec:
+                bound = spec[keyword]
+                if (
+                    isinstance(bound, bool)
+                    or not isinstance(bound, (int, float))
+                    or (isinstance(bound, float) and not math.isfinite(bound))
+                ):
+                    return f"invalid schema for {label}: {keyword} must be a number"
+                numeric_bounds[keyword] = bound
+        multiple_of: int | float | None = None
+        if "multipleOf" in spec:
+            candidate = spec["multipleOf"]
+            if (
+                isinstance(candidate, bool)
+                or not isinstance(candidate, (int, float))
+                or (isinstance(candidate, float) and not math.isfinite(candidate))
+                or candidate <= 0
+            ):
+                return f"invalid schema for {label}: multipleOf must be a positive number"
+            multiple_of = candidate
+            numeric_bounds["multipleOf"] = candidate
+        if "minimum" in numeric_bounds and value < numeric_bounds["minimum"]:
+            return f"{label} must be >= {numeric_bounds['minimum']}"
+        if "maximum" in numeric_bounds and value > numeric_bounds["maximum"]:
+            return f"{label} must be <= {numeric_bounds['maximum']}"
+        if "exclusiveMinimum" in numeric_bounds and value <= numeric_bounds["exclusiveMinimum"]:
+            return f"{label} must be > {numeric_bounds['exclusiveMinimum']}"
+        if "exclusiveMaximum" in numeric_bounds and value >= numeric_bounds["exclusiveMaximum"]:
+            return f"{label} must be < {numeric_bounds['exclusiveMaximum']}"
+        if multiple_of is not None:
+            try:
+                quotient = value / multiple_of
+                if math.isfinite(quotient):
+                    multiple_ok = math.isclose(quotient, round(quotient), rel_tol=1e-9, abs_tol=1e-9)
+                else:
+                    multiple_ok = math.fmod(value, multiple_of) == 0.0
+            except OverflowError:
+                multiple_ok = (
+                    isinstance(value, int)
+                    and isinstance(multiple_of, int)
+                    and value % multiple_of == 0
+                )
+            if not multiple_ok:
+                return f"{label} must be a multiple of {multiple_of}"
 
     if isinstance(value, str):
         if "minLength" in spec and len(value) < spec["minLength"]:
@@ -1158,7 +1201,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s43" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s44" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]
