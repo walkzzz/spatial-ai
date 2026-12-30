@@ -1,0 +1,7 @@
+{
+  "phase": "SPECIFY",
+  "decision": "S42 仅补齐 S41 留下的两个本地 MCP schema 缺口：数组 prefixItems 与对象 patternRequired（远程 $ref、unevaluatedItems/unevaluatedProperties、$dynamicRef 继续排除），版本推进至 MCP 1.15.0 / manifest 1.16.0 / S42，交付测试 26→27、负向证明 56→60，不改 C++ 与项目版本号。",
+  "alternatives": "A：把远程 $ref 或 unevaluated*/$dynamicRef 一并纳入本轮；弃因：远程引用涉及网络与外部不可信 schema，unevaluated* 与动态引用需要跨关键字求值追踪与复杂动态作用域，超出本地确定性校验边界。B：把 prefixItems 与 patternRequired 拆成两个 Sprint；弃因：两者共用 _validate_value_against_schema 的 schema 形状校验与错误透传路径，同档低风险合并可减少重复版本/文档/CI 成本。",
+  "evidence": "读取 agent/mcp/server.py::_validate_value_against_schema 与 docs/s41-mcp-schema-dependent-schemas-min-max-contains-report.md；S41 明确未实现 prefixItems/patternRequired/远程 $ref；写下 .csiv/s42/规格卡.md、任务卡.md、验证矩阵.md。",
+  "revisit_if": "若需要 unevaluatedItems/unevaluatedProperties、$dynamicRef 或生产工具 schema 依赖远程 $ref，另立规格并重新评估范围与安全边界。"
+}

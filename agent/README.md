@@ -1,7 +1,7 @@
 # SpatialAI Agent 智能体交付包
 
 本目录是 SpatialAI 项目的 Agent 能力交付包，包含 **MCP 服务、项目 Skills、离线 RAG、
-Rules 与知识库**（S41 扩展 MCP 工具 schema `dependentSchemas`、`minContains` 与 `maxContains` 校验至 MCP 1.14.0；S40 扩展 MCP 工具 schema `dependentRequired`、`propertyNames` 与 `contains` 校验至 MCP 1.13.0；S39 扩展 MCP 工具 schema `additionalItems` 与 `additionalProperties` 校验至 MCP 1.12.0；S38 扩展元组 `items` 与 `patternProperties` 校验至 MCP 1.11.0；S37 扩展 `not` 与 `if/then/else` 条件校验至 MCP 1.10.0；S36 扩展 `oneOf`/数组 `items`/`minItems`/`maxItems`/`uniqueItems` 校验至 MCP 1.9.0；S34 为离线 RAG 增加固定评测集、Recall@k/MRR@k/nDCG@k 指标、阈值门禁与 `rag.py eval` CLI；S35 增加 `agent/rag/eval-summary.json` + `eval_summary.py build/check` 字段级新鲜度门禁与 MCP 1.8.0 只读 `get_rag_eval_summary`/`spatialai://rag/eval-summary.json`）。全部组件仅依赖 Python 3 标准库 / C++ 项目现有工具，可离线运行、
+Rules 与知识库**（S42 扩展 MCP 工具 schema `prefixItems` 与 `patternRequired` 校验至 MCP 1.15.0；S41 扩展 MCP 工具 schema `dependentSchemas`、`minContains` 与 `maxContains` 校验至 MCP 1.14.0；S40 扩展 MCP 工具 schema `dependentRequired`、`propertyNames` 与 `contains` 校验至 MCP 1.13.0；S39 扩展 MCP 工具 schema `additionalItems` 与 `additionalProperties` 校验至 MCP 1.12.0；S38 扩展元组 `items` 与 `patternProperties` 校验至 MCP 1.11.0；S37 扩展 `not` 与 `if/then/else` 条件校验至 MCP 1.10.0；S36 扩展 `oneOf`/数组 `items`/`minItems`/`maxItems`/`uniqueItems` 校验至 MCP 1.9.0；S34 为离线 RAG 增加固定评测集、Recall@k/MRR@k/nDCG@k 指标、阈值门禁与 `rag.py eval` CLI；S35 增加 `agent/rag/eval-summary.json` + `eval_summary.py build/check` 字段级新鲜度门禁与 MCP 1.8.0 只读 `get_rag_eval_summary`/`spatialai://rag/eval-summary.json`）。全部组件仅依赖 Python 3 标准库 / C++ 项目现有工具，可离线运行、
 可重复测试。
 
 ## 目录结构
@@ -218,6 +218,11 @@ CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 
 - 数组 `minContains`/`maxContains` 仅在 schema 含 `contains` 时生效并仅对数组值：必须为非负整数（排除布尔），否则 `invalid schema for <label>: minContains must be a non-negative integer` / `maxContains must be a non-negative integer`；两者同时且 min>max 报 `minContains must not exceed maxContains`；默认 min=1，min==1 保持 `<label> must contain at least one matching item`，min>1 报 `<label> must contain at least {min} matching items`，超过 max 报 `<label> must contain at most {max} matching items`；`minContains=0` 允许空数组或 0 匹配，`maxContains=0` 时任一匹配元素失败；子 schema 结构/引用错误透传；无 `contains` 时 `minContains`/`maxContains`（含畸形值）被忽略。
 - 不实现远程 `$ref`、`prefixItems`/`unevaluatedItems`/`unevaluatedProperties`、`patternRequired`。
 - `run_doc_audit` 描述与处理器统一指 `.csiv/s41/doc_audit.py`；`agent/manifest.json` 升 `1.15.0` / `S41-MCP-SCHEMA-DEPENDENT-SCHEMAS-MIN-MAX-CONTAINS-VALIDATION`；交付测试 25→26 项（新增 `test_mcp_schema_dependent_schemas_min_max_contains`），RAG 测试 26 项、benchmark 测试 5 项保持，负向证明 50→56 类（新增 `mcp_schema_dependent_schemas`、`mcp_schema_dependent_schemas_guard`、`mcp_schema_contains_min`、`mcp_schema_contains_min_guard`、`mcp_schema_contains_max`、`mcp_schema_contains_max_guard`）全部点名 `NEGATIVE_PROOF_OVERALL=0`；既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认检索与 C++ 基线不变。
+### 19. MCP 工具 Schema `prefixItems` 与 `patternRequired` 校验（S42）
+
+- MCP `1.15.0`：`_validate_value_against_schema` 新增数组 `prefixItems`（仅数组值生效；必须为非空 schema 对象列表，否则报 `invalid schema for <label>: prefixItems must be a non-empty list of schema objects` / `prefixItems must contain schema objects`；按位置校验前 N 个元素，错误标签 `<label>[i]`，首错返回；同时声明 `items` schema 对象时 `items` 仅校验 `prefixItems` 之后的额外元素，与元组 `items` 同时声明报 `prefixItems cannot be combined with tuple items`；无 `items` 时额外元素放行；子 schema 结构/引用错误透传）。
+- 对象 `patternRequired`：仅对象值生效；必须为非空 regex 字符串列表，否则报 `invalid schema for <label>: patternRequired must be a non-empty list of regex strings` / `patternRequired values must be regex strings` / `patternRequired pattern must be a valid regex`；按声明顺序对每个模式要求至少一个键满足 `re.search`，缺失报 `<label> must contain a property matching pattern: <pattern>`；既有逐键校验优先返回，结构畸形先于值错误；非对象忽略；不实现远程 `$ref`、`unevaluatedItems`/`unevaluatedProperties` 与 `$dynamicRef`。
+- `run_doc_audit` 描述与处理器统一指 `.csiv/s42/doc_audit.py`；`agent/manifest.json` 升 `1.16.0` / `S42-MCP-SCHEMA-PREFIX-ITEMS-AND-PATTERN-REQUIRED-VALIDATION`；交付测试 26→27 项（新增 `test_mcp_schema_prefix_items_and_pattern_required`），RAG 测试 26 项、benchmark 测试 5 项保持，负向证明 56→60 类（新增 `mcp_schema_prefix_items`、`mcp_schema_prefix_items_guard`、`mcp_schema_pattern_required`、`mcp_schema_pattern_required_guard`）全部点名 `NEGATIVE_PROOF_OVERALL=0`；既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认检索与 C++ 基线不变。
 ### 17. MCP 工具 Schema `dependentRequired`、`propertyNames` 与 `contains` 校验（S40）
 
 - MCP `1.13.0`：`_validate_value_against_schema` 新增对象 `dependentRequired`（必须为对象且值为字符串列表，空列表合法；触发键存在时按排序顺序检查声明的依赖键，缺失报 `missing dependent required argument: <dep>`；畸形报 `invalid schema for <label>: dependentRequired must be an object` / `dependentRequired values must be lists of strings`；仅含 `dependentRequired` 的 schema 对对象值生效，非对象忽略）。
@@ -236,11 +241,11 @@ python agent/rag/rag.py eval
 python agent/rag/eval_summary.py check
 python agent/benchmark_summary.py check
 python agent/tests/test_benchmark_summary.py -v
-python .csiv/s41/doc_audit.py
+python .csiv/s42/doc_audit.py
 bash agent/tests/run_agent_delivery_tests.sh
 ```
 
-测试覆盖（交付测试 26 项、benchmark 测试 5 项、RAG 测试 26 项）：
+测试覆盖（交付测试 27 项、benchmark 测试 5 项、RAG 测试 26 项）：
 
 - MCP：`initialize`、`tools/list`（13 个工具）、`tools/call`（RAG/读文档/模块/状态/越权拒绝/
   价值台账/文档审计/RAG 索引检查/benchmark 汇总过滤/RAG 评测摘要全量与 `query_id` 过滤/未知 query 与非法 query_id `isError`，以及 schema 违约 `isError` 点名）、`resources/list`/`read`（含 rules/ledger/knowledge/agent/rag/benchmarks 资源，`rag/config.json` 含默认关闭的 embedding 块、`rag/eval-summary.json` 可读；严格 URI 校验）、`prompts/get`（合法与未知参数/非字符串 `goal` 负向）、`ping`、
@@ -248,9 +253,9 @@ bash agent/tests/run_agent_delivery_tests.sh
 - RAG：语料统计、PostGIS/H3/OurAirports/CSIV 检索命中、索引保存加载往返、索引 `check` 一致/陈旧/缺失/损坏、路径边界、嵌入插件/混合召回/默认零回归/配置漂移、配置结构非法与索引载荷损坏（CLI 退 2 无 traceback）、固定评测集通过/阈值失败/数据错误、评测摘要构建/新鲜度字段点名/缺失损坏/CLI。
 - 交付一致性：Skills front matter、Rules 数量与入口文件、知识库 manifest 完整性、
   Agent manifest 路径存在性、RAG 索引与实时语料一致、`manifest.rag.embedding` 与默认 `embedding.enabled=false`。
-- 负向门禁（56 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
-  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词未知参数、MCP 提示词非字符串 `goal`、MCP 资源 URI query/fragment/百分号/非规范路径、MCP 工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引 index payload、RAG 评测缺来源/阈值违约/畸形数据集、RAG 评测摘要陈旧指标/缺失/损坏、MCP 摘要未知 query、MCP schema `oneOf`、数组 `items`、数组长度与 `uniqueItems`、`not` 否定、`if/then`、`if/else` 与条件关键字畸形、schema 元组 `items`、元组形状与 `patternProperties` 合法/非法模式及值、schema `additionalItems` 尾部与 `additionalProperties` 未匹配键的合法/非法/忽略/远程引用、schema `dependentRequired` 依赖与畸形形状、`propertyNames` 键名校验与畸形/远程引用、`contains` 至少一元素匹配与畸形/空数组/远程引用、schema `dependentSchemas` 触发/排序/畸形/远程引用、`minContains`/`maxContains` 计数/边界/畸形/忽略规则，校验器均须点名失败（不改动真实仓库资产）。
-- CI：独立 `agent-delivery` 作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、benchmark check、交付 26 项 + benchmark 5 项 + RAG 26 项测试、S41 文档审计（`S41 DOC AUDIT OK`）；`format` 作业只做 clang-format。
+- 负向门禁（60 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
+  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词未知参数、MCP 提示词非字符串 `goal`、MCP 资源 URI query/fragment/百分号/非规范路径、MCP 工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引 index payload、RAG 评测缺来源/阈值违约/畸形数据集、RAG 评测摘要陈旧指标/缺失/损坏、MCP 摘要未知 query、MCP schema `oneOf`、数组 `items`、数组长度与 `uniqueItems`、`not` 否定、`if/then`、`if/else` 与条件关键字畸形、schema 元组 `items`、元组形状与 `patternProperties` 合法/非法模式及值、schema `additionalItems` 尾部与 `additionalProperties` 未匹配键的合法/非法/忽略/远程引用、schema `dependentRequired` 依赖与畸形形状、`propertyNames` 键名校验与畸形/远程引用、`contains` 至少一元素匹配与畸形/空数组/远程引用、schema `dependentSchemas` 触发/排序/畸形/远程引用、`minContains`/`maxContains` 计数/边界/畸形/忽略规则、schema `prefixItems` 位置校验与 `items` 尾部语义/畸形/互斥/远程引用、`patternRequired` 多模式匹配顺序/畸形/非法正则/非对象忽略/远程引用，校验器均须点名失败（不改动真实仓库资产）。
+- CI：独立 `agent-delivery` 作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、benchmark check、交付 27 项 + benchmark 5 项 + RAG 26 项测试、S42 文档审计（`S42 DOC AUDIT OK`）；`format` 作业只做 clang-format。
 
 ## 维护约定
 

@@ -1,0 +1,7 @@
+{
+  "phase": "RED",
+  "decision": "先写 S42 新交付测试 test_mcp_schema_prefix_items_and_pattern_required，确认 RED 由缺失行为导致：数组 prefixItems 尚未实现，arguments[0] must be string 未命中。",
+  "alternatives": "A：跳过 RED 直接实现；弃因：无法证明新测试可证伪且违反 TDD。B：放宽断言只检查无异常；弃因：不能钉住位置校验错误文案与首错返回契约。",
+  "evidence": "python -m unittest agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_prefix_items_and_pattern_required -v -> rc=1 FAIL AssertionError: arguments[0] must be string not found in ''；日志 .csiv/s42/evidence/red-target.log。",
+  "revisit_if": "若实现后目标测试仍不红或出现非预期失败，则回退最近有效状态并记录原因。"
+}

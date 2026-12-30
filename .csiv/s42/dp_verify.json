@@ -1,0 +1,7 @@
+{
+  "phase": "VERIFY",
+  "decision": "完成 S42 本地全链验证与文档同步：交付测试 27/27、RAG 测试 26/26、benchmark 测试 5/5、60 类负向证明（NEGATIVE_PROOF_OVERALL=0）、S42 文档审计 568 项（jobs=12 runtime_jobs=13）、RAG index check（sources=67 chunks=1395 vocabulary=23096）、eval/summary check（0.9167/0.5903/0.6712，阈值 0.90/0.55/0.65 通过）、embedding 默认 none、benchmark summary check suites=4 sources=4 均通过；本机 WSL 无已安装发行版，verify.sh 在 Git Bash 全链通过 VERIFY_S42_OVERALL=0，C++ 基线交远程 CI build-and-test 复核。",
+  "alternatives": "A：沿用 S41 的 0.9167/0.5972/0.6769 与 sources=66 chunks=1369 vocabulary=23004 宣称无变化；弃因：S42 报告进入语料后实测为 0.9167/0.5903/0.6712、sources=67 chunks=1395 vocabulary=23096，必须按实测回填且不改写历史基线。B：为了拿 H 数值把未采集 cΔ/e/tfb/f 填 0；弃因：违反不填 0 纪律，保持 insufficient-data/H=null。",
+  "evidence": "Git Bash bash .csiv/s42/verify.sh -> rc=0 输出 VERIFY_S42_OVERALL=0、S42 DOC AUDIT OK checks=568 jobs=12 runtime_jobs=13、Ran 27/26/5 tests OK、60/60 PASS（.csiv/s42/evidence/local-verify.log 及 agent-delivery-wsl.log/rag-tests-wsl.log/benchmark-tests-wsl.log/negative-proof.log/rag-eval.log/eval-summary-check.log/doc-audit.log）；RAG 统计 sources=67 chunks=1395 vocabulary=23096。",
+  "revisit_if": "若远程 CI 出现与本地不一致的失败，或后续文档/索引变更导致 RAG 指标/统计再次变化，则按日志回到对应阶段修复并重建索引与摘要。"
+}

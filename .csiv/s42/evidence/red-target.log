@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_mcp_schema_prefix_items_and_pattern_required (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_prefix_items_and_pattern_required)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 2071, in test_mcp_schema_prefix_items_and_pattern_required
+    self.assertIn("arguments[0] must be string", check(positional, [1]) or "")
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'arguments[0] must be string' not found in ''
+
+----------------------------------------------------------------------
+Ran 1 test in 0.006s
+
+FAILED (failures=1)

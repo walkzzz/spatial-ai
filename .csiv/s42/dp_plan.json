@@ -1,0 +1,7 @@
+{
+  "phase": "PLAN",
+  "decision": "按 T1–T7 推进：先新增交付测试 test_mcp_schema_prefix_items_and_pattern_required 观察 RED，再在 _validate_value_against_schema 实现 prefixItems 与 patternRequired；同步 MCP 1.15.0/manifest 1.16.0/S42/.csiv/s42/doc_audit.py/CI，负向证明扩至 60 类，最后同步文档、重建 RAG 并跑 Git Bash 全链与远程 CI 两绿。",
+  "alternatives": "A：先改实现再补测试；弃因：违反 TDD 先红后绿纪律，无法证明新测试针对目标行为。B：只加实现与测试不扩负向证明；弃因：S41 门禁要求定向破坏点名新行为，否则无法证伪。",
+  "evidence": "任务卡 T1–T7 与验证矩阵 R1–R6 已写入 .csiv/s42/；基线 git log HEAD=41f2ac8、交付测试 26 项、负向证明 56 类、MCP 1.14.0、manifest 1.15.0/S41。",
+  "revisit_if": "若 RED 阶段旧测试同时受版本/审计路径影响，或负向证明无法稳定点名新关键字，则先收敛实现/测试边界再继续。"
+}

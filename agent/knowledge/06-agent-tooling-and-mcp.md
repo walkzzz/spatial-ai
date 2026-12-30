@@ -50,7 +50,7 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `run_project_check(check, build_dir="build")`：运行白名单检查（`agent-tests` 或 `ctest`）。
 - `get_value_ledger(seam=None)`：读取 `docs/value-ledger.json`，返回接缝等级、判据登记、
   实测摘要、缺口与下一步；传 `seam` 时只返回匹配接缝，未知接缝返回 `isError`。
-- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s41/doc_audit.py`，返回 `returncode` /`passed` / `output_tail`；不接受用户命令或路径参数。
+- `run_doc_audit()`：执行仓库固定脚本 `.csiv/s42/doc_audit.py`，返回 `returncode` /`passed` / `output_tail`；不接受用户命令或路径参数。
 - `check_rag_index()`：将已保存 `agent/rag/index.json` 与实时离线构建逐字段比较（含 `config.embedding` 配置），
   只读返回 `{check:"rag-index", passed, stats, mismatches, error}`；索引缺失/损坏返回 `isError`。
 - `get_rag_eval_summary(query_id=None)`：只读读取 `agent/rag/eval-summary.json`；`query_id` 1..128 且匹配 `^[a-z0-9][a-z0-9_-]*$`，未知 query 返回 `isError` 含 `query not found`。
@@ -76,7 +76,7 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `tools/call` 入口按 `TOOLS[*].inputSchema` 校验 `required`、未知字段（`additionalProperties: false`）、`type`（bool 不算 integer/number）、`enum`、`minimum`/`maximum`；违约返回 `isError=true` 并点名工具与字段（`invalid arguments for <tool>: ...`），协议层参数错误仍为 `-32602`。
 - `prompts/get`：`name` 非空字符串；按 `PROMPTS` 声明拒绝未知参数；`goal` 出现时必须为字符串，否则 `-32602` 点名；`resources/read` 拒绝 query/fragment/`;` 路径参数/百分号转义/双斜杠/尾斜杠/无前导斜杠/反斜杠/控制字符。
 - RAG `validate_rag_config` 校验 `chunk_chars/chunk_overlap/bm25/sources` 并点名字段；`validate_index_payload` 校验顶层对象、`chunks` 列表、字段集合/类型/行号关系/weight，错误含 `chunks[i]` 与字段名；CLI 经 `RAG ERROR:` 退 2 无 traceback。
-- 测试：S32 阶段交付 18 项、RAG 20 项、负向证明 18 类；S33 阶段交付 19 项、负向证明 21 类；S34 阶段 RAG 23 项、交付 19 项、负向证明 24 类；S35 阶段 RAG 26 项、交付 20 项、负向证明 28 类；S36 阶段交付 21 项、RAG 26 项、负向证明 32 类；S37 阶段交付 22 项、RAG 26 项、负向证明 36 类；S38 阶段交付 23 项、RAG 26 项、负向证明 40 类；S39 阶段交付 24 项、RAG 26 项、负向证明 44 类；S40 阶段交付 25 项、RAG 26 项、负向证明 50 类；S41 阶段交付 26 项、RAG 26 项、负向证明 56 类；当前审计 `.csiv/s41/doc_audit.py`。
+- 测试：S32 阶段交付 18 项、RAG 20 项、负向证明 18 类；S33 阶段交付 19 项、负向证明 21 类；S34 阶段 RAG 23 项、交付 19 项、负向证明 24 类；S35 阶段 RAG 26 项、交付 20 项、负向证明 28 类；S36 阶段交付 21 项、RAG 26 项、负向证明 32 类；S37 阶段交付 22 项、RAG 26 项、负向证明 36 类；S38 阶段交付 23 项、RAG 26 项、负向证明 40 类；S39 阶段交付 24 项、RAG 26 项、负向证明 44 类；S40 阶段交付 25 项、RAG 26 项、负向证明 50 类；S41 阶段交付 26 项、RAG 26 项、负向证明 56 类；S42 阶段交付 27 项、RAG 26 项、负向证明 60 类；当前审计 `.csiv/s42/doc_audit.py`。
 
 ### 离线 RAG 检索质量评测与门禁（S34）
 
@@ -105,16 +105,21 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - 新增 `if`/`then`/`else` 条件校验：`if`/`then`/`else` 存在时必须为 schema 对象（`invalid schema for <label>: if/then/else must be a schema object`）；`if` 命中时执行 `then`，未命中时执行 `else`，缺失分支放行；分支错误保留子字段错误（如 `count must be >= 10`、`missing required argument: note`）；无 `if` 时合法 `then`/`else` 忽略。
 - `_is_schema_error` 使新关键字子 schema 的 schema 结构/引用错误原样透传，不吞掉畸形或远程 `$ref`；`run_doc_audit` 切 `.csiv/s37/doc_audit.py`；交付测试 22 项、RAG 26 项、benchmark 5 项、负向证明 36 类（新增 `mcp_schema_not`/`mcp_schema_if_then`/`mcp_schema_if_else`/`mcp_schema_conditional_guard`）。
 
+### MCP 工具 Schema `prefixItems` 与 `patternRequired` 约束（S42）
+- `_validate_value_against_schema` 新增数组 `prefixItems`（仅数组值生效；必须为非空 schema 对象列表，否则 `invalid schema for <label>: prefixItems must be a non-empty list of schema objects` / `prefixItems must contain schema objects`；按位置校验前 N 个元素，错误标签 `<label>[i]`，首错返回；同时声明 schema 对象 `items` 时仅校验尾部额外元素，与元组 `items` 同时声明报 `prefixItems cannot be combined with tuple items`；无 `items` 时额外元素放行；子 schema 错误透传）。
+- 对象 `patternRequired`（仅对象值生效；必须为非空 regex 字符串列表，否则 `patternRequired must be a non-empty list of regex strings` / `patternRequired values must be regex strings` / `patternRequired pattern must be a valid regex`；按声明顺序要求每个模式至少一个键满足 `re.search`，缺失报 `<label> must contain a property matching pattern: <pattern>`；既有逐键校验优先返回，结构畸形先于值错误；非对象忽略）。
+- `run_doc_audit` 切 `.csiv/s42/doc_audit.py`；交付测试 27 项、RAG 26 项、benchmark 5 项、负向证明 60 类（新增 `mcp_schema_prefix_items`/`mcp_schema_prefix_items_guard`/`mcp_schema_pattern_required`/`mcp_schema_pattern_required_guard`）；不实现远程 `$ref`、`unevaluatedItems`/`unevaluatedProperties` 与 `$dynamicRef`。
+
 ### MCP 工具 Schema `dependentSchemas`、`minContains` 与 `maxContains` 约束（S41）
 
 - `_validate_value_against_schema` 新增对象 `dependentSchemas`（必须为对象且值为 schema 对象，否则 `dependentSchemas must be an object` / `dependentSchemas values must be schema objects`；对象值含触发键时按触发键排序对整个对象递归执行对应子 schema，错误标签保持原 `<label>`，子 schema 结构/引用错误透传；仅含该关键字对对象值生效，非对象忽略）与数组 `minContains`/`maxContains`（仅在含 `contains` 时生效并仅对数组值；必须为非负整数且排除布尔，否则 `minContains must be a non-negative integer` / `maxContains must be a non-negative integer`；两者同时且 min>max 报 `minContains must not exceed maxContains`；默认 min=1，min==1 保持 `<label> must contain at least one matching item`，min>1 报 `<label> must contain at least {min} matching items`，超过 max 报 `<label> must contain at most {max} matching items`；`minContains=0` 允许空数组或 0 匹配；无 `contains` 时畸形值忽略）。
 - 不实现远程 `$ref`、`prefixItems`/`unevaluatedItems`/`unevaluatedProperties`、`patternRequired`。
-- `run_doc_audit` 切 `.csiv/s41/doc_audit.py`；交付测试 26 项、RAG 26 项、benchmark 5 项、负向证明 56 类（新增 `mcp_schema_dependent_schemas`/`mcp_schema_dependent_schemas_guard`/`mcp_schema_contains_min`/`mcp_schema_contains_min_guard`/`mcp_schema_contains_max`/`mcp_schema_contains_max_guard`）。
+- `run_doc_audit` 切 `.csiv/s42/doc_audit.py`；交付测试 26 项、RAG 26 项、benchmark 5 项、负向证明 56 类（新增 `mcp_schema_dependent_schemas`/`mcp_schema_dependent_schemas_guard`/`mcp_schema_contains_min`/`mcp_schema_contains_min_guard`/`mcp_schema_contains_max`/`mcp_schema_contains_max_guard`）。
 
 ### MCP 工具 Schema `dependentRequired`、`propertyNames` 与 `contains` 约束（S40）
 
 - `_validate_value_against_schema` 新增对象 `dependentRequired`（必须为对象且值为字符串列表；触发键存在时按排序顺序检查依赖，缺失报 `missing dependent required argument: <dep>`；畸形报 `dependentRequired must be an object` / `dependentRequired values must be lists of strings`；仅含该关键字对对象值生效）、对象 `propertyNames`（必须为 schema 对象；逐键按字符串值校验，错误标签 `property name '<key>'`，子 schema 错误透传）与数组 `contains`（必须为 schema 对象；至少一元素匹配否则报 `<label> must contain at least one matching item`，空数组失败，子 schema 错误透传）；不实现远程 `$ref`、`minContains`/`maxContains`、`dependentSchemas`。
-- `run_doc_audit` 切 `.csiv/s41/doc_audit.py`；交付测试 25 项、RAG 26 项、benchmark 5 项、负向证明 50 类（新增 `mcp_schema_dependent_required`/`mcp_schema_dependent_required_guard`/`mcp_schema_property_names`/`mcp_schema_property_names_guard`/`mcp_schema_contains`/`mcp_schema_contains_guard`）。
+- `run_doc_audit` 切 `.csiv/s42/doc_audit.py`；交付测试 25 项、RAG 26 项、benchmark 5 项、负向证明 50 类（新增 `mcp_schema_dependent_required`/`mcp_schema_dependent_required_guard`/`mcp_schema_property_names`/`mcp_schema_property_names_guard`/`mcp_schema_contains`/`mcp_schema_contains_guard`）。
 
 ### MCP 工具 Schema `additionalItems` 与 `additionalProperties` 约束（S39）
 
@@ -181,8 +186,8 @@ ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文�
   `python agent/rag/rag.py build`、再运行 `python agent/rag/rag.py check`、`python agent/rag/rag.py embedding-info`、`python agent/rag/eval_summary.py check`、`python agent/benchmark_summary.py check` 与
   `python .csiv/s40/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
   RAG 索引陈旧、benchmark 汇总陈旧/缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词/schema/URI 边界、RAG config/index payload 断言校验器点名失败，不修改真实资产。
-- CI 的 `agent-delivery` 独立作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、交付测试 26 项、benchmark 测试 5 项、RAG 测试 26 项与
-  `S41 DOC AUDIT OK`；`format` 作业只做 clang-format。
+- CI 的 `agent-delivery` 独立作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、交付测试 27 项、benchmark 测试 5 项、RAG 测试 26 项与
+  `S42 DOC AUDIT OK`；`format` 作业只做 clang-format。
 
 ## 常见问题
 
