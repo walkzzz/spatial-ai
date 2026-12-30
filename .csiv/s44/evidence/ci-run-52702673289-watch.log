@@ -1,0 +1,975 @@
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main ci · 52702673289
+Triggered via push less than a minute ago
+
+JOBS
+* R*-tree spatial index (optional, warn mode) (ID 163105610231)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * Spatial-index comparison benchmark
+  * Upload spatial-index artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* VLA navigation / VLN success rate (S6) (ID 163105610453)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install Ninja
+  * Configure zero-dependency build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * VLN simulated task success-rate comparison
+  * Upload VLN artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ clang-format in 7s (ID 163105610479)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163105610557)
+  ✓ Set up job
+  * Initialize containers
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Install libpq and Ninja
+  * Enable PostGIS extension
+  * Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Stop containers
+* Generation / structured latent (S5) (ID 163105610592)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Structured latent consumer example
+  * Upload generation artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* ubuntu-latest / g++ (ID 163105610639)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* ubuntu-latest / clang++ (ID 163105610672)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* coverage + health score (warn mode) (ID 163105610687)
+  * Set up job
+* GTSAM backend (optional, warn mode) (ID 163105610698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install GTSAM and Ninja
+  * Configure GTSAM-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Agent delivery package (ID 163105610743)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Agent delivery, RAG eval gate, eval summary and S44 doc audit
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Ceres backend (optional, warn mode) (ID 163105610796)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install Ceres and Ninja
+  * Configure Ceres-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Upload Ceres artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* H3 spherical index (optional, warn mode) (ID 163105610827)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Global spherical-index benchmark (S14 / H3 fast path)
+  * Upload H3 artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Radiance field / 3DGS PLY (S4) (ID 163105611029)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Radiance-field benchmark (query curves + render quality)
+  * Upload radiance-field artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+clang-format: .github#2
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main ci · 52702673289
+Triggered via push less than a minute ago
+
+JOBS
+* R*-tree spatial index (optional, warn mode) (ID 163105610231)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * Spatial-index comparison benchmark
+  * Upload spatial-index artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* VLA navigation / VLN success rate (S6) (ID 163105610453)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * VLN simulated task success-rate comparison
+  * Upload VLN artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ clang-format in 7s (ID 163105610479)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163105610557)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ Generation / structured latent (S5) in 39s (ID 163105610592)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 33s (ID 163105610639)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 37s (ID 163105610672)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* coverage + health score (warn mode) (ID 163105610687)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  * Build
+  * Test with JUnit report
+  * Verify metric calculation
+  * Compute state vector and health score
+  * Attach health score to summary
+  * Upload coverage report
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* GTSAM backend (optional, warn mode) (ID 163105610698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ Agent delivery package in 24s (ID 163105610743)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S44 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Ceres backend (optional, warn mode) (ID 163105610796)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* H3 spherical index (optional, warn mode) (ID 163105610827)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  * Global spherical-index benchmark (S14 / H3 fast path)
+  * Upload H3 artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ Radiance field / 3DGS PLY (S4) in 34s (ID 163105611029)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+clang-format: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Generation / structured latent (S5): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / g++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / clang++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Agent delivery package: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Ceres backend (optional, warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Radiance field / 3DGS PLY (S4): .github#2
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main ci · 52702673289
+Triggered via push about 1 minute ago
+
+JOBS
+✓ R*-tree spatial index (optional, warn mode) in 56s (ID 163105610231)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 59s (ID 163105610453)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ clang-format in 7s (ID 163105610479)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163105610557)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ Generation / structured latent (S5) in 39s (ID 163105610592)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 33s (ID 163105610639)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 37s (ID 163105610672)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 41s (ID 163105610687)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* GTSAM backend (optional, warn mode) (ID 163105610698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ Agent delivery package in 24s (ID 163105610743)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S44 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 45s (ID 163105610796)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163105610827)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 34s (ID 163105611029)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+clang-format: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Generation / structured latent (S5): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / g++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / clang++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Agent delivery package: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Ceres backend (optional, warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+H3 spherical index (optional, warn mode): .github#2
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main ci · 52702673289
+Triggered via push about 1 minute ago
+
+JOBS
+✓ R*-tree spatial index (optional, warn mode) in 56s (ID 163105610231)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 59s (ID 163105610453)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ clang-format in 7s (ID 163105610479)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163105610557)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ PostGIS spatial-index benchmark
+  ✓ PostGIS geography spatial-index benchmark
+  ✓ PostGIS geography WGS84 spheroid spatial-index benchmark
+  ✓ PostGIS persistent business-table spatial-index benchmark
+  ✓ PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ Generation / structured latent (S5) in 39s (ID 163105610592)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 33s (ID 163105610639)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 37s (ID 163105610672)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 41s (ID 163105610687)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m15s (ID 163105610698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 24s (ID 163105610743)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S44 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 45s (ID 163105610796)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163105610827)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 34s (ID 163105611029)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+clang-format: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Generation / structured latent (S5): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / g++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / clang++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Agent delivery package: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Ceres backend (optional, warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+H3 spherical index (optional, warn mode): .github#2
+
+✓ main ci · 52702673289
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ R*-tree spatial index (optional, warn mode) in 56s (ID 163105610231)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 59s (ID 163105610453)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ clang-format in 7s (ID 163105610479)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ PostGIS spatial index backend (real PostgreSQL + PostGIS) in 1m51s (ID 163105610557)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ PostGIS spatial-index benchmark
+  ✓ PostGIS geography spatial-index benchmark
+  ✓ PostGIS geography WGS84 spheroid spatial-index benchmark
+  ✓ PostGIS persistent business-table spatial-index benchmark
+  ✓ PostGIS connection-pool lifecycle benchmark
+  ✓ PostGIS geography persistent business-table benchmark
+  ✓ Upload PostGIS artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Stop containers
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 39s (ID 163105610592)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 33s (ID 163105610639)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 37s (ID 163105610672)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 41s (ID 163105610687)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m15s (ID 163105610698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 24s (ID 163105610743)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S44 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 45s (ID 163105610796)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163105610827)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 34s (ID 163105611029)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+clang-format: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Generation / structured latent (S5): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / g++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+ubuntu-latest / clang++: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Agent delivery package: .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+Ceres backend (optional, warn mode): .github#2
+
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+H3 spherical index (optional, warn mode): .github#2
+
