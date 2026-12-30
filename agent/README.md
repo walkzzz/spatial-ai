@@ -1,7 +1,7 @@
 # SpatialAI Agent 智能体交付包
 
 本目录是 SpatialAI 项目的 Agent 能力交付包，包含 **MCP 服务、项目 Skills、离线 RAG、
-Rules 与知识库**（S44 扩展 MCP 工具 schema 数值约束 `exclusiveMinimum`/`exclusiveMaximum`/`multipleOf` 并加固 `minimum`/`maximum` 形状校验至 MCP 1.17.0；S43 扩展 MCP 工具 schema `minProperties` 与 `maxProperties` 校验至 MCP 1.16.0；S42 扩展 MCP 工具 schema `prefixItems` 与 `patternRequired` 校验至 MCP 1.15.0；S41 扩展 MCP 工具 schema `dependentSchemas`、`minContains` 与 `maxContains` 校验至 MCP 1.14.0；S40 扩展 MCP 工具 schema `dependentRequired`、`propertyNames` 与 `contains` 校验至 MCP 1.13.0；S39 扩展 MCP 工具 schema `additionalItems` 与 `additionalProperties` 校验至 MCP 1.12.0；S38 扩展元组 `items` 与 `patternProperties` 校验至 MCP 1.11.0；S37 扩展 `not` 与 `if/then/else` 条件校验至 MCP 1.10.0；S36 扩展 `oneOf`/数组 `items`/`minItems`/`maxItems`/`uniqueItems` 校验至 MCP 1.9.0；S34 为离线 RAG 增加固定评测集、Recall@k/MRR@k/nDCG@k 指标、阈值门禁与 `rag.py eval` CLI；S35 增加 `agent/rag/eval-summary.json` + `eval_summary.py build/check` 字段级新鲜度门禁与 MCP 1.8.0 只读 `get_rag_eval_summary`/`spatialai://rag/eval-summary.json`）。全部组件仅依赖 Python 3 标准库 / C++ 项目现有工具，可离线运行、
+Rules 与知识库**（S45 扩展 MCP 工具 schema `const` 与 `enum` 校验至 MCP 1.18.0；S44 扩展 MCP 工具 schema 数值约束 `exclusiveMinimum`/`exclusiveMaximum`/`multipleOf` 并加固 `minimum`/`maximum` 形状校验至 MCP 1.17.0；S43 扩展 MCP 工具 schema `minProperties` 与 `maxProperties` 校验至 MCP 1.16.0；S42 扩展 MCP 工具 schema `prefixItems` 与 `patternRequired` 校验至 MCP 1.15.0；S41 扩展 MCP 工具 schema `dependentSchemas`、`minContains` 与 `maxContains` 校验至 MCP 1.14.0；S40 扩展 MCP 工具 schema `dependentRequired`、`propertyNames` 与 `contains` 校验至 MCP 1.13.0；S39 扩展 MCP 工具 schema `additionalItems` 与 `additionalProperties` 校验至 MCP 1.12.0；S38 扩展元组 `items` 与 `patternProperties` 校验至 MCP 1.11.0；S37 扩展 `not` 与 `if/then/else` 条件校验至 MCP 1.10.0；S36 扩展 `oneOf`/数组 `items`/`minItems`/`maxItems`/`uniqueItems` 校验至 MCP 1.9.0；S34 为离线 RAG 增加固定评测集、Recall@k/MRR@k/nDCG@k 指标、阈值门禁与 `rag.py eval` CLI；S35 增加 `agent/rag/eval-summary.json` + `eval_summary.py build/check` 字段级新鲜度门禁与 MCP 1.8.0 只读 `get_rag_eval_summary`/`spatialai://rag/eval-summary.json`）。全部组件仅依赖 Python 3 标准库 / C++ 项目现有工具，可离线运行、
 可重复测试。
 
 ## 目录结构
@@ -224,6 +224,14 @@ CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 
 - 对象 `patternRequired`：仅对象值生效；必须为非空 regex 字符串列表，否则报 `invalid schema for <label>: patternRequired must be a non-empty list of regex strings` / `patternRequired values must be regex strings` / `patternRequired pattern must be a valid regex`；按声明顺序对每个模式要求至少一个键满足 `re.search`，缺失报 `<label> must contain a property matching pattern: <pattern>`；既有逐键校验优先返回，结构畸形先于值错误；非对象忽略；不实现远程 `$ref`、`unevaluatedItems`/`unevaluatedProperties` 与 `$dynamicRef`。
 - `run_doc_audit` 描述与处理器统一指 `.csiv/s42/doc_audit.py`；`agent/manifest.json` 升 `1.16.0` / `S42-MCP-SCHEMA-PREFIX-ITEMS-AND-PATTERN-REQUIRED-VALIDATION`；交付测试 26→27 项（新增 `test_mcp_schema_prefix_items_and_pattern_required`），RAG 测试 26 项、benchmark 测试 5 项保持，负向证明 56→60 类（新增 `mcp_schema_prefix_items`、`mcp_schema_prefix_items_guard`、`mcp_schema_pattern_required`、`mcp_schema_pattern_required_guard`）全部点名 `NEGATIVE_PROOF_OVERALL=0`；既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认检索与 C++ 基线不变。
 
+### 22. MCP 工具 Schema `const` 与 `enum` 校验（S45）
+
+- MCP `1.18.0`：`_validate_value_against_schema` 实现 `const` 与完整 `enum` 形状/值校验。
+- `const`：必须为合法 JSON 值（`None`/布尔/有限 `int`/`float`/字符串/JSON 列表/字符串键 JSON 对象），否则报 `invalid schema for <label>: const must be a JSON value`；值按 `_json_values_equal` 做 JSON 语义相等比较（布尔只匹配同值布尔、`1 == 1.0`、NaN 永不相等、`None` 仅匹配 `None`、列表逐元素、对象键顺序无关逐值），违约报 `<label> must equal <const>`。
+- `enum`：必须为非空列表且候选均为合法 JSON 值，否则报 `invalid schema for <label>: enum must be a non-empty list` / `enum values must be JSON values`；值须匹配至少一个候选（同一 `_json_values_equal`），违约报 `<label> must be one of: <choices>`（按声明顺序 `", ".join(str(...))`）。
+- 顺序：`type` 先于形状；形状按 `const` → `enum` 且先于所有值错误；既有对象/数组子校验先于 `const`/`enum` 值错误；值错误按 `const` → `enum` 且先于数值/字符串关键字；`if/then/else`、`not`、`$ref`、组合器与子 schema 错误透传不变；不实现远程 `$ref`、`unevaluatedItems`/`unevaluatedProperties` 与 `$dynamicRef`。
+- `run_doc_audit` 描述与处理器统一指 `.csiv/s45/doc_audit.py`；`agent/manifest.json` 升 `1.19.0` / `S45-MCP-SCHEMA-CONST-AND-ENUM-VALIDATION`；交付测试 29→30 项（新增 `test_mcp_schema_const_and_enum_validation`），RAG 测试 26 项、benchmark 测试 5 项保持，负向证明 68→72 类（新增 `mcp_schema_const`、`mcp_schema_const_guard`、`mcp_schema_enum`、`mcp_schema_enum_guard`）全部点名 `NEGATIVE_PROOF_OVERALL=0`；既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认检索与 C++ 基线不变。
+
 ### 21. MCP 工具 Schema 数值约束 `exclusiveMinimum`/`exclusiveMaximum`/`multipleOf` 与 `minimum`/`maximum` 形状加固（S44）
 
 - MCP `1.17.0`：`_validate_value_against_schema` 数值分支要求 `minimum`/`maximum`/`exclusiveMinimum`/`exclusiveMaximum` 为有限数值且排除 `bool`（排除 `NaN`/`Inf`），否则报 `invalid schema for <label>: minimum must be a number` / `maximum must be a number` / `exclusiveMinimum must be a number` / `exclusiveMaximum must be a number`；`multipleOf` 必须为有限数值、排除 `bool` 且 >0，否则报 `invalid schema for <label>: multipleOf must be a positive number`。
@@ -256,11 +264,11 @@ python agent/rag/rag.py eval
 python agent/rag/eval_summary.py check
 python agent/benchmark_summary.py check
 python agent/tests/test_benchmark_summary.py -v
-python .csiv/s44/doc_audit.py
+python .csiv/s45/doc_audit.py
 bash agent/tests/run_agent_delivery_tests.sh
 ```
 
-测试覆盖（交付测试 29 项、benchmark 测试 5 项、RAG 测试 26 项）：
+测试覆盖（交付测试 30 项、benchmark 测试 5 项、RAG 测试 26 项）：
 
 - MCP：`initialize`、`tools/list`（13 个工具）、`tools/call`（RAG/读文档/模块/状态/越权拒绝/
   价值台账/文档审计/RAG 索引检查/benchmark 汇总过滤/RAG 评测摘要全量与 `query_id` 过滤/未知 query 与非法 query_id `isError`，以及 schema 违约 `isError` 点名）、`resources/list`/`read`（含 rules/ledger/knowledge/agent/rag/benchmarks 资源，`rag/config.json` 含默认关闭的 embedding 块、`rag/eval-summary.json` 可读；严格 URI 校验）、`prompts/get`（合法与未知参数/非字符串 `goal` 负向）、`ping`、
@@ -268,9 +276,9 @@ bash agent/tests/run_agent_delivery_tests.sh
 - RAG：语料统计、PostGIS/H3/OurAirports/CSIV 检索命中、索引保存加载往返、索引 `check` 一致/陈旧/缺失/损坏、路径边界、嵌入插件/混合召回/默认零回归/配置漂移、配置结构非法与索引载荷损坏（CLI 退 2 无 traceback）、固定评测集通过/阈值失败/数据错误、评测摘要构建/新鲜度字段点名/缺失损坏/CLI。
 - 交付一致性：Skills front matter、Rules 数量与入口文件、知识库 manifest 完整性、
   Agent manifest 路径存在性、RAG 索引与实时语料一致、`manifest.rag.embedding` 与默认 `embedding.enabled=false`。
-- 负向门禁（68 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
-  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词未知参数、MCP 提示词非字符串 `goal`、MCP 资源 URI query/fragment/百分号/非规范路径、MCP 工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引 index payload、RAG 评测缺来源/阈值违约/畸形数据集、RAG 评测摘要陈旧指标/缺失/损坏、MCP 摘要未知 query、MCP schema `oneOf`、数组 `items`、数组长度与 `uniqueItems`、`not` 否定、`if/then`、`if/else` 与条件关键字畸形、schema 元组 `items`、元组形状与 `patternProperties` 合法/非法模式及值、schema `additionalItems` 尾部与 `additionalProperties` 未匹配键的合法/非法/忽略/远程引用、schema `dependentRequired` 依赖与畸形形状、`propertyNames` 键名校验与畸形/远程引用、`contains` 至少一元素匹配与畸形/空数组/远程引用、schema `dependentSchemas` 触发/排序/畸形/远程引用、`minContains`/`maxContains` 计数/边界/畸形/忽略规则、schema `prefixItems` 位置校验与 `items` 尾部语义/畸形/互斥/远程引用、`patternRequired` 多模式匹配顺序/畸形/非法正则/非对象忽略/远程引用、`minProperties`/`maxProperties` 计数上下界与畸形/忽略/顺序、数值约束 `minimum`/`maximum`/`exclusiveMinimum`/`exclusiveMaximum`/`multipleOf` 的形状/值/顺序/忽略/溢出，校验器均须点名失败（不改动真实仓库资产）。
-- CI：独立 `agent-delivery` 作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、benchmark check、交付 29 项 + benchmark 5 项 + RAG 26 项测试、S44 文档审计（`S44 DOC AUDIT OK`）；`format` 作业只做 clang-format。
+- 负向门禁（72 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
+  manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词未知参数、MCP 提示词非字符串 `goal`、MCP 资源 URI query/fragment/百分号/非规范路径、MCP 工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引 index payload、RAG 评测缺来源/阈值违约/畸形数据集、RAG 评测摘要陈旧指标/缺失/损坏、MCP 摘要未知 query、MCP schema `oneOf`、数组 `items`、数组长度与 `uniqueItems`、`not` 否定、`if/then`、`if/else` 与条件关键字畸形、schema 元组 `items`、元组形状与 `patternProperties` 合法/非法模式及值、schema `additionalItems` 尾部与 `additionalProperties` 未匹配键的合法/非法/忽略/远程引用、schema `dependentRequired` 依赖与畸形形状、`propertyNames` 键名校验与畸形/远程引用、`contains` 至少一元素匹配与畸形/空数组/远程引用、schema `dependentSchemas` 触发/排序/畸形/远程引用、`minContains`/`maxContains` 计数/边界/畸形/忽略规则、schema `prefixItems` 位置校验与 `items` 尾部语义/畸形/互斥/远程引用、`patternRequired` 多模式匹配顺序/畸形/非法正则/非对象忽略/远程引用、`minProperties`/`maxProperties` 计数上下界与畸形/忽略/顺序、数值约束 `minimum`/`maximum`/`exclusiveMinimum`/`exclusiveMaximum`/`multipleOf` 的形状/值/顺序/忽略/溢出、`const`/`enum` 形状与 JSON 值相等（含 bool 与数值区分、`1 == 1.0`、NaN 拒绝、嵌套对象/列表相等与远程 `$ref` 透传），校验器均须点名失败（不改动真实仓库资产）。
+- CI：独立 `agent-delivery` 作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、benchmark check、交付 30 项 + benchmark 5 项 + RAG 26 项测试、S45 文档审计（`S45 DOC AUDIT OK`）；`format` 作业只做 clang-format。
 
 ## 维护约定
 

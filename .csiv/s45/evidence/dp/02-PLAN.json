@@ -1,0 +1,7 @@
+{
+  "phase": "PLAN",
+  "decision": "按 TDD 先写 test_mcp_schema_const_and_enum_validation 覆盖 const 标量/数值/bool/None/结构/标签、const 畸形形状、type 先于形状、const 形状先于 enum 形状、对象/数组子校验先于值、const 值先于 enum 值/数值/字符串关键字、enum 混合类型/数值相等/bool 区分/结构相等/选择文案、enum 畸形非列表/空/非法候选、子 schema 与远程 $ref 透传；随后实现最小 _is_json_value/_json_values_equal 与校验分支，并将负向证明由 68 扩到 72 类",
+  "alternatives": "A：只扩展现有 S44 数值 test；弃因：const/enum 是独立契约与错误文案，混入数值测试会让失败定位和负向证明归属模糊。B：先实现后补测试；弃因：违反 TDD 红绿门槛，无法留下可复现 RED 证据。C：只做 fuzz 不做定向单测；弃因：不可确定错误顺序与标签化文案。",
+  "evidence": "任务卡 .csiv/s45/任务卡.md Test List；验证矩阵 V1–V9；计划证据由目标测试在实现前失败验证",
+  "revisit_if": "若对象/数组子校验或 if/then/else/not/$ref 执行顺序变化，需先更新本计划与验证矩阵再改实现。"
+}

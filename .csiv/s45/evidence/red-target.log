@@ -1,0 +1,15 @@
+test_mcp_schema_const_and_enum_validation (__main__.TestMcpServer.test_mcp_schema_const_and_enum_validation) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_const_and_enum_validation (__main__.TestMcpServer.test_mcp_schema_const_and_enum_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 2451, in test_mcp_schema_const_and_enum_validation
+    self.assertIn("arguments must equal free", check({"const": "free"}, "paid") or "")
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'arguments must equal free' not found in ''
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+FAILED (failures=1)

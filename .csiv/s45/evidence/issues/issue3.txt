@@ -1,0 +1,1 @@
+S45 RELEASE: CHANGELOG S45 entry initially described const mismatch as replacing the shape error message (`invalid schema for ... const must be a JSON value`) instead of directly issuing `<label> must equal <const>`. Corrected wording to `<label> must equal <const>` to match implementation and S45 spec. Evidence: CHANGELOG.md S45 entry; agent/mcp/server.py const value branch.

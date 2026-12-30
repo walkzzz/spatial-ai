@@ -1,0 +1,6 @@
+test_mcp_schema_const_and_enum_validation (__main__.TestMcpServer.test_mcp_schema_const_and_enum_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+OK

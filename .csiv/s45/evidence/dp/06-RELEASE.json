@@ -1,0 +1,7 @@
+{
+  "phase": "RELEASE",
+  "decision": "版本与清单按边界升级：MCP SERVER_VERSION 1.17.0→1.18.0、manifest 1.18.0→1.19.0/S45、run_doc_audit 切 .csiv/s45/doc_audit.py、CI agent-delivery 切 S45 审计；文档/Agent README/KB/Skills/RAG 索引与评测摘要同步；按三步提交（实现与文档 → 首绿 CI 证据 → 收口 state/两绿/最终报告）推送并验证 13/13",
+  "alternatives": "A：同步 bump 项目版本号或 C++ 模块版本；弃因：本轮仅 Agent MCP 边界增量，不应扩大版本与发布面。B：跳过 manifest/CI 切 S45；弃因：会留下 S44 审计路径与版本不一致，门禁失真。C：把所有历史未跟踪文件一并 add；弃因：仓库存在历史噪声，必须仅提交本次任务相关文件。",
+  "evidence": "发布前校验 S45 报告 docs/s45-mcp-schema-const-and-enum-report.md、manifest 1.19.0/S45、CI 12 job 定义/13 运行 job；CI 证据 .csiv/s45/evidence/ci-two-green.json 与 .csiv/s45/执行报告.md §6 记录两绿及最终 HEAD 运行",
+  "revisit_if": "若 CI job 数、manifest 版本或审计路径再次调整，需同步 collect_ci.py、make_two_green.py、update_state.py 与本记录。"
+}

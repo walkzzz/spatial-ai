@@ -1,0 +1,7 @@
+{
+  "phase": "SPECIFY",
+  "decision": "S45 锁定 MCP schema const/enum 校验为范围：const 合法 JSON 值形状 + _json_values_equal JSON 语义相等（bool 与数值区分、1 == 1.0、NaN 永不相等、None 仅匹配 None、列表逐元素、对象键顺序无关），enum 非空列表 + 候选 JSON 值形状 + 同语义匹配；顺序 type→形状(const→enum)→对象/数组子校验→值(const→enum)→数值/字符串关键字；MCP 1.18.0/manifest 1.19.0/S45，交付测试 30、负向证明 72、RAG 26、benchmark 5，非目标保留远程 $ref/unevaluatedItems/unevaluatedProperties/$dynamicRef",
+  "alternatives": "A：只做 const 不做 enum 形状校验；弃因：enum 现有 value in enum 会把 True 等同 1 且畸形 enum 无点名错误，无法满足 JSON 语义。B：一并实现远程 $ref 与 unevaluated*；弃因：需要抓取远程 schema、安全边界与缓存未定义，超出本轮可逆范围与离线零依赖约束，留作后续独立规格。C：改 C++ 基线/项目版本号；弃因：与 MCP Agent 边界无关且会扩大回归面。",
+  "evidence": "规格卡 .csiv/s45/规格卡.md S45-R1..R5；任务卡 .csiv/s45/任务卡.md T1–T5；验证矩阵 .csiv/s45/验证矩阵.md V1–V9；台账 git HEAD 9f4f43d 基线",
+  "revisit_if": "若后续需要 draft 2020-12 unevaluated/远程 $ref 或新增 MCP schema 关键字，或项目决定升级工具数量/资源面，则重开规格。"
+}

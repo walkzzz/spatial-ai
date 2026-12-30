@@ -1,0 +1,7 @@
+{
+  "phase": "RED",
+  "decision": "先落测试后跑目标用例得到真实红灯：AssertionError: 'arguments must equal free' not found in ''（rc=1），确认失败原因是 const 值校验尚未实现而非导入/语法/夹具错误，红灯期间不改生产代码",
+  "alternatives": "A：在无失败测试情况下直接实现 const/enum；弃因：无法证明测试能捕获缺失行为。B：用占位实现抛 NotImplementedError 制造红灯；弃因：不是真实目标行为缺失信号。",
+  "evidence": "命令 python agent/tests/test_agent_delivery.py TestMcpServer.test_mcp_schema_const_and_enum_validation -v -> AssertionError: 'arguments must equal free' not found in ''，日志 .csiv/s45/evidence/red-target.log",
+  "revisit_if": "若目标用例因环境/依赖/夹具而非缺失行为失败，必须修复环境重跑 RED，不得把非行为红当有效红灯。"
+}

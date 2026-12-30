@@ -1,0 +1,7 @@
+{
+  "phase": "VERIFY",
+  "decision": "完成全量本地门禁：RAG 26、交付 30、benchmark 5、72 类负向证明 NEGATIVE_PROOF_OVERALL=0、RAG build/check/eval/summary/embedding-info、benchmark check 与 S45 DOC AUDIT OK checks=702 jobs=12 runtime_jobs=13；Git Bash verify.sh 返回 VERIFY_S45_OVERALL=0；C++ 基线交由远程 CI build-and-test 两矩阵复核",
+  "alternatives": "A：只跑新增目标测试就收口；弃因：不能证明既有 29 项、RAG 评测、文档审计和 72 类负向门禁不回归。B：改动默认 RAG 配置或评测阈值以掩盖语料漂移；弃因：改口径不是修复，数字须真测。C：在本地声称已跑 C++ ctest；弃因：Git Bash 无可用 ctest 缓存，必须以远程 CI 证据为准。",
+  "evidence": "命令 bash .csiv/s45/verify.sh -> VERIFY_S45_OVERALL=0，日志 .csiv/s45/evidence/local-verify.log；doc_audit -> S45 DOC AUDIT OK checks=702 jobs=12 runtime_jobs=13；rag eval -> 0.9167/0.5972/0.6769；sources=70 chunks=1473 vocabulary=23372",
+  "revisit_if": "若文档 token、RAG 语料或 CI job 结构变化，先重建索引/摘要与审计断言再重跑全链；若验证环境不再具备 Git Bash 则改用可用环境并留存日志。"
+}

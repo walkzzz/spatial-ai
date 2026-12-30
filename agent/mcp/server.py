@@ -32,7 +32,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.17.0"
+SERVER_VERSION = "1.18.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -178,7 +178,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S44 documentation/manifest audit script (.csiv/s44/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S45 documentation/manifest audit script (.csiv/s45/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -306,6 +306,51 @@ def _resolve_local_ref(ref: str, root: dict[str, Any]) -> Any:
     return current
 
 
+def _is_json_value(value: Any) -> bool:
+    if value is None or isinstance(value, (bool, str)):
+        return True
+    if isinstance(value, int):
+        return True
+    if isinstance(value, float):
+        return math.isfinite(value)
+    if isinstance(value, list):
+        return all(_is_json_value(item) for item in value)
+    if isinstance(value, dict):
+        return all(isinstance(key, str) and _is_json_value(item) for key, item in value.items())
+    return False
+
+
+def _json_values_equal(left: Any, right: Any) -> bool:
+    if isinstance(left, bool) or isinstance(right, bool):
+        return isinstance(left, bool) and isinstance(right, bool) and left == right
+    if left is None or right is None:
+        return left is None and right is None
+    if isinstance(left, (int, float)) or isinstance(right, (int, float)):
+        if not (isinstance(left, (int, float)) and isinstance(right, (int, float))):
+            return False
+        if isinstance(left, float) and math.isnan(left):
+            return False
+        if isinstance(right, float) and math.isnan(right):
+            return False
+        return left == right
+    if isinstance(left, str) or isinstance(right, str):
+        return isinstance(left, str) and isinstance(right, str) and left == right
+    if isinstance(left, list) or isinstance(right, list):
+        return (
+            isinstance(left, list)
+            and isinstance(right, list)
+            and len(left) == len(right)
+            and all(_json_values_equal(a, b) for a, b in zip(left, right))
+        )
+    if isinstance(left, dict) or isinstance(right, dict):
+        if not (isinstance(left, dict) and isinstance(right, dict)):
+            return False
+        if set(left) != set(right):
+            return False
+        return all(_json_values_equal(left[key], right[key]) for key in left)
+    return False
+
+
 def _is_schema_error(error: str) -> bool:
     return error.startswith((
         "invalid schema for ",
@@ -402,6 +447,17 @@ def _validate_value_against_schema(
     expected = spec.get("type")
     if isinstance(expected, str) and not _schema_type_ok(value, expected):
         return f"{label} must be {expected}"
+
+    if "const" in spec and not _is_json_value(spec["const"]):
+        return f"invalid schema for {label}: const must be a JSON value"
+    enum_values: list[Any] | None = None
+    if "enum" in spec:
+        raw_enum = spec["enum"]
+        if not isinstance(raw_enum, list) or not raw_enum:
+            return f"invalid schema for {label}: enum must be a non-empty list"
+        if any(not _is_json_value(choice) for choice in raw_enum):
+            return f"invalid schema for {label}: enum values must be JSON values"
+        enum_values = raw_enum
 
     if (
         expected == "object"
@@ -677,8 +733,10 @@ def _validate_value_against_schema(
                     return f"{label} must contain unique items"
                 seen.add(token)
 
-    if "enum" in spec and value not in spec["enum"]:
-        choices = ", ".join(str(choice) for choice in spec["enum"])
+    if "const" in spec and not _json_values_equal(value, spec["const"]):
+        return f"{label} must equal {spec['const']}"
+    if enum_values is not None and not any(_json_values_equal(value, choice) for choice in enum_values):
+        choices = ", ".join(str(choice) for choice in enum_values)
         return f"{label} must be one of: {choices}"
 
     if isinstance(value, (int, float)) and not isinstance(value, bool):
@@ -1201,7 +1259,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s44" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s45" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

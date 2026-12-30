@@ -1,0 +1,7 @@
+{
+  "phase": "GREEN",
+  "decision": "实现 _is_json_value 与 _json_values_equal（bool 分支优先、数值排除 bool/NaN、None/str/list/dict 递归，dict 键 str 且顺序无关），在 type 检查后立即加入 const 形状与 enum 非空列表/候选 JSON 值形状校验，在对象/数组子校验之后实现 const→enum 值校验与标签化文案；修正对象排序夹具为值 {\"a\":\"x\"} 并得到目标测试 Ran 1 test OK",
+  "alternatives": "A：用 Python == 做 const/enum 相等；弃因：True == 1 与结构比较语义不符合 JSON，NaN 比较不可控。B：用 repr/json.dumps 排序字符串比较；弃因：数值 int/float 格式不同、浮点精度与对象键排序不可靠。C：先改夹具避免失败继续绿灯；弃因：掩盖对象子校验顺序，属测试选值错误而非契约问题。",
+  "evidence": "目标测试命令 python agent/tests/test_agent_delivery.py TestMcpServer.test_mcp_schema_const_and_enum_validation -v -> Ran 1 test OK，日志 .csiv/s45/evidence/green-target.log；全量交付测试 30 tests OK 日志 .csiv/s45/evidence/delivery-tests.log",
+  "revisit_if": "若 MCP 工具 schema 出现数值/字符串/组合器新关键字，或 JSON Schema 语义（-0/大整数/NaN）需调整，重开实现与测试。"
+}
