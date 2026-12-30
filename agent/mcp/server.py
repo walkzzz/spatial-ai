@@ -34,7 +34,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.24.0"
+SERVER_VERSION = "1.25.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -180,7 +180,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S51 documentation/manifest audit script (.csiv/s51/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S52 documentation/manifest audit script (.csiv/s52/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -715,6 +715,22 @@ def _validate_value_against_schema(
             re.compile(pattern_spec)
         except re.error:
             return f"invalid schema for {label}: pattern must be a valid regex"
+
+    if "properties" in spec:
+        properties_spec = spec["properties"]
+        if not isinstance(properties_spec, dict):
+            return f"invalid schema for {label}: properties must be an object"
+        for subschema in properties_spec.values():
+            if not isinstance(subschema, dict):
+                return f"invalid schema for {label}: properties values must be schema objects"
+    if "required" in spec:
+        required_spec = spec["required"]
+        if not isinstance(required_spec, list) or any(
+            not isinstance(item, str) for item in required_spec
+        ):
+            return f"invalid schema for {label}: required must be a list of strings"
+        if len(set(required_spec)) != len(required_spec):
+            return f"invalid schema for {label}: required must not contain duplicate entries"
 
     if "allOf" in spec:
         subschemas = spec["allOf"]
@@ -1665,7 +1681,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s51" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s52" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

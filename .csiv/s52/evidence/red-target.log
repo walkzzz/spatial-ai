@@ -1,0 +1,22 @@
+F
+======================================================================
+FAIL: test_mcp_schema_object_structure_keyword_shape_validation (__main__.TestMcpServer.test_mcp_schema_object_structure_keyword_shape_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 3375, in test_mcp_schema_object_structure_keyword_shape_validation
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        check({"properties": bad}, instance),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "invalid schema for arguments: properties must be an object",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        (bad, instance),
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: None != 'invalid schema for arguments: properties must be an object' : (5, 'x')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+FAILED (failures=1)
