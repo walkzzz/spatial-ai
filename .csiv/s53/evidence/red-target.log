@@ -1,0 +1,23 @@
+test_mcp_schema_string_content_keyword_shape_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_string_content_keyword_shape_validation) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_string_content_keyword_shape_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_string_content_keyword_shape_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 3475, in test_mcp_schema_string_content_keyword_shape_validation
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        check({"contentEncoding": bad}, instance),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "invalid schema for arguments: contentEncoding must be a string",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        (bad, instance),
+        ^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: None != 'invalid schema for arguments: contentEncoding must be a string' : (5, 'x')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.014s
+
+FAILED (failures=1)

@@ -34,7 +34,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.25.0"
+SERVER_VERSION = "1.26.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -180,7 +180,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S52 documentation/manifest audit script (.csiv/s52/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S53 documentation/manifest audit script (.csiv/s53/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -731,6 +731,13 @@ def _validate_value_against_schema(
             return f"invalid schema for {label}: required must be a list of strings"
         if len(set(required_spec)) != len(required_spec):
             return f"invalid schema for {label}: required must not contain duplicate entries"
+
+    if "contentEncoding" in spec and not isinstance(spec["contentEncoding"], str):
+        return f"invalid schema for {label}: contentEncoding must be a string"
+    if "contentMediaType" in spec and not isinstance(spec["contentMediaType"], str):
+        return f"invalid schema for {label}: contentMediaType must be a string"
+    if "contentSchema" in spec and not isinstance(spec["contentSchema"], dict):
+        return f"invalid schema for {label}: contentSchema must be a schema object"
 
     if "allOf" in spec:
         subschemas = spec["allOf"]
@@ -1681,7 +1688,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s52" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s53" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

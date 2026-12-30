@@ -1,0 +1,72 @@
+[
+  {
+    "at": "2026-12-30T14:48:46Z",
+    "task_id": "S53-MCP-SCHEMA-STRING-CONTENT-KEYWORD-SHAPE-VALIDATION",
+    "phase": "SPECIFY",
+    "decision": "发现 contentEncoding/contentMediaType/contentSchema 缺少 schema-wide 形状校验，三关键字在任意实例上被静默忽略；将其定为 S53 唯一范围。",
+    "alternatives": "替代：继续补对象关键字或数值关键字；弃因：内容注解关键字缺口已实测可复现且未覆盖。",
+    "evidence": "python -m unittest agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_string_content_keyword_shape_validation -> RED AssertionError None != contentEncoding must be a string；.csiv/s53/规格卡.md 锁定 S53-R1..R4",
+    "revisit_if": "若后续校验器改为独立 schema 编译阶段，则重审此位置假设",
+    "by": "agent"
+  },
+  {
+    "at": "2026-12-30T14:48:46Z",
+    "task_id": "S53-MCP-SCHEMA-STRING-CONTENT-KEYWORD-SHAPE-VALIDATION",
+    "phase": "PLAN",
+    "decision": "采用在 _validate_value_against_schema 内 required 之后、allOf 之前插入顺序判断的最小改动方案，不新建独立 schema walker。",
+    "alternatives": "替代：新增全树预校验器；弃因：会改变既有错误优先级与多份判据，违反单一持有与最小改动。",
+    "evidence": "rg \"contentEncoding|contentMediaType|contentSchema\" agent/mcp/server.py -> 无校验实现；review 计划写入 .csiv/s53/任务卡.md",
+    "revisit_if": "若嵌套 schema 需要在实例未访问时也被校验，则改为独立 schema walker",
+    "by": "agent"
+  },
+  {
+    "at": "2026-12-30T14:48:46Z",
+    "task_id": "S53-MCP-SCHEMA-STRING-CONTENT-KEYWORD-SHAPE-VALIDATION",
+    "phase": "RED",
+    "decision": "先写目标用例覆盖非法类型/非对象/合法值/嵌套标签/固定顺序/既有优先级，确认失败后再改生产代码。",
+    "alternatives": "替代：先改代码再补测试；弃因：无法证明用例能捕获缺口，违反 TDD 红绿纪律。",
+    "evidence": "python -m unittest ...test_mcp_schema_string_content_keyword_shape_validation -> Ran 1 test FAILED；.csiv/s53/evidence/red-target.log",
+    "revisit_if": "若测试环境无法加载 server.py，使用独立模块定位重跑",
+    "by": "agent"
+  },
+  {
+    "at": "2026-12-30T14:48:46Z",
+    "task_id": "S53-MCP-SCHEMA-STRING-CONTENT-KEYWORD-SHAPE-VALIDATION",
+    "phase": "GREEN",
+    "decision": "在 server.py 加入 contentEncoding/contentMediaType 字符串与 contentSchema schema 对象校验，同步 MCP 1.26.0 与 run_doc_audit 切 .csiv/s53/doc_audit.py。",
+    "alternatives": "替代：只校验 contentSchema 不校验字符串注解；弃因：contentEncoding/contentMediaType 非字符串同样会静默忽略非法 schema。",
+    "evidence": "python -m unittest ...test_mcp_schema_string_content_keyword_shape_validation -> Ran 1 test OK；.csiv/s53/evidence/green-target.log",
+    "revisit_if": "若 contentSchema 需要递归校验内部关键字，则扩展递归调用与测试",
+    "by": "agent"
+  },
+  {
+    "at": "2026-12-30T14:48:46Z",
+    "task_id": "S53-MCP-SCHEMA-STRING-CONTENT-KEYWORD-SHAPE-VALIDATION",
+    "phase": "VERIFY",
+    "decision": "以 38 交付测试、104 负向证明、927 检查 doc audit、RAG 78/1613/24025 与评测 0.9167/0.5903/0.6712 作为 S53 门禁口径。",
+    "alternatives": "替代：复用 S52 的 37/100/879/77 口径；弃因：新增用例与文档改变计数，沿用旧值会造成假绿。",
+    "evidence": "Git Bash .csiv/s53/verify.sh -> VERIFY_S53_OVERALL=0；doc-audit.log S53 DOC AUDIT OK checks=927 jobs=12 runtime_jobs=13",
+    "revisit_if": "若 RAG 语料或测试集调整，需重算统计并同步门禁",
+    "by": "agent"
+  },
+  {
+    "at": "2026-12-30T14:48:46Z",
+    "task_id": "S53-MCP-SCHEMA-STRING-CONTENT-KEYWORD-SHAPE-VALIDATION",
+    "phase": "REVIEW",
+    "decision": "复盘确认新增问题 0、累计 184/184 closed；度量缺项如实记 insufficient-data，自我迭代 converged=true。",
+    "alternatives": "替代：将缺项填 0 以生成 H；弃因：会把未采集指标伪装成观测值，违反度量口径。",
+    "evidence": "事后复盘.py -> issues 0 closed 184 total_all 184 blocking false；度量.py -> status insufficient-data rc=3；自我迭代.py --apply -> converged true",
+    "revisit_if": "若观测数据补齐，重跑度量并更新复盘",
+    "by": "agent"
+  },
+  {
+    "at": "2026-12-30T14:48:47Z",
+    "task_id": "S53-MCP-SCHEMA-STRING-CONTENT-KEYWORD-SHAPE-VALIDATION",
+    "phase": "RELEASE",
+    "decision": "采用显式路径暂存与三次提交推送（实现+证据、首绿、两绿收口）并等待最终 HEAD CI。",
+    "alternatives": "替代：git add -A 一次提交；弃因：仓库存在历史未跟踪噪声文件，会污染提交范围。",
+    "evidence": "git log --oneline -3 与 .csiv/s53/evidence/ci-two-green.json；最终 HEAD CI 待提交后核验",
+    "revisit_if": "若远程 CI 失败，按日志回退修复后重跑两绿",
+    "by": "agent"
+  }
+]

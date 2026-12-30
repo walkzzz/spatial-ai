@@ -103,7 +103,7 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 148 个单�
 [s31-agent-boundary-hardening-report.md](s31-agent-boundary-hardening-report.md)（S31：MCP 升级 1.5.0，工具按 `inputSchema` 校验必填/未知/type/enum/min/max（bool 不算数值），`prompts/get` 拒绝未知参数与非字符串 `goal`，`resources/read` 严格拒绝 query/fragment/参数/百分号/非规范路径；RAG 新增配置结构与索引载荷校验并点名 `chunks[i].field`、CLI 退 2 无 traceback；RAG 测试 20 项 + 交付测试 17 项 + 15 类负向证明；不改 C++ 源码，`ISpatialIndex` 维持 L2）、
 [s30-agent-rag-embedding-plugin-report.md](s30-agent-rag-embedding-plugin-report.md)（S30：新增可选 RAG 嵌入后端插件接缝 `agent/rag/embeddings/` 与零依赖确定性特征哈希 `hashed_ngram`（默认 `enabled=false/backend=none`，纯 BM25 行为不变），启用时混合打分并返回 `embedding_score`，新增 `embedding-info` CLI、配置校验与 `config.embedding.*` 漂移点名字段（`INDEX_VERSION=2`），MCP 1.4.0，RAG 测试 18 项 + 交付测试 16 项 + 9 类负向证明，不改 C++ 源码，`ISpatialIndex` 维持 L2）、
 [agent/README.md](../agent/README.md)（Agent 交付包快速开始：MCP、Skills、RAG、Rules、知识库与测试）、
-[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S52 演进、门禁与证据体系、复现入口）。
+[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S53 演进、门禁与证据体系、复现入口）。
 
 ## 如何接入真实模型（扩展点）
 
@@ -125,3 +125,5 @@ S50（S50-MCP-SCHEMA-STRING-FORMAT-VALIDATION）：MCP 1.23.0 / manifest 1.24.0�
 S51（S51-MCP-SCHEMA-STRING-KEYWORD-SHAPE-VALIDATION）：MCP 1.24.0 / manifest 1.25.0；为字符串长度上下界与正则关键字补齐 schema-wide 形状校验（非负整数、必须为字符串且可编译正则），固定顺序位于 format 之后、allOf 之前；值校验顺序不变；交付测试 36 项、负向证明 96 类、RAG 26 项、benchmark 5 项；`run_doc_audit` 切 `.csiv/s51/doc_audit.py`，报告 [s51-mcp-schema-string-keyword-shape-report.md](docs/s51-mcp-schema-string-keyword-shape-report.md)，`S51 DOC AUDIT OK`。
 
 S52（S52-MCP-SCHEMA-OBJECT-STRUCTURE-KEYWORD-SHAPE-VALIDATION）：MCP 1.25.0 / manifest 1.26.0；对象结构关键字 `properties`/`required` 的 schema-wide 形状校验位于字符串关键字形状校验之后、allOf 之前，固定顺序 `properties`→`required`（`properties` 必须对象且值为 schema 对象，`required` 必须为唯一字符串列表，空列表合法），既有对象实例校验与错误优先级不变；交付测试 37 项、负向证明 100 类、RAG 26 项、benchmark 5 项；`run_doc_audit` 切 `.csiv/s52/doc_audit.py`，报告 [s52-mcp-schema-object-structure-keyword-shape-report.md](docs/s52-mcp-schema-object-structure-keyword-shape-report.md)，`S52 DOC AUDIT OK`。
+
+S53（S53-MCP-SCHEMA-STRING-CONTENT-KEYWORD-SHAPE-VALIDATION）：MCP 1.26.0 / manifest 1.27.0；字符串内容注解关键字 `contentEncoding`/`contentMediaType` 必须为字符串、`contentSchema` 必须为 schema 对象，schema-wide 形状校验位于对象结构关键字（`properties`/`required`）之后、`allOf` 之前，固定顺序 contentEncoding→contentMediaType→contentSchema，错误文案 `invalid schema for <label>: contentEncoding must be a string`、`contentMediaType must be a string`、`contentSchema must be a schema object`；交付测试 38 项、负向证明 104 类、RAG 26 项、benchmark 5 项；`run_doc_audit` 切 `.csiv/s53/doc_audit.py`，报告 [s53-mcp-schema-string-content-keyword-shape-report.md](docs/s53-mcp-schema-string-content-keyword-shape-report.md)，`S53 DOC AUDIT OK`。
