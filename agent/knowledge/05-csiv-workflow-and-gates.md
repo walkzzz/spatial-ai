@@ -75,3 +75,5 @@ evidence / revisit-if。
   NOTICE 交错。
 - 历史未跟踪文件不可 `git add -A`；旧复盘存档不可覆盖。
 - 自我迭代仅生成提案，不自动 `--apply`（除非用户明确要求并完成全套回归）。
+
+S46 扩展 MCP schema `unevaluatedProperties`/`unevaluatedItems` 校验（仅对象/数组值生效；布尔或 schema 对象，畸形报 `invalid schema for <label>: unevaluatedProperties must be a boolean or schema object` / `unevaluatedItems must be a boolean or schema object`；`_collect_evaluated` 收集 `properties`/`patternProperties`/`additionalProperties`/`prefixItems`/`items`/`additionalItems`/`contains` 与 `$ref`/`allOf`/成功匹配的 `anyOf`/`oneOf`/`if-then-else`/触发的 `dependentSchemas` 的已求值键与下标；leftover 键 `false` 报 `unknown argument: <key>`、schema 按 `<key>` 校验，leftover 下标 `false` 报 `<label> must not contain unevaluated items`、schema 按 `<label>[i]` 校验；`type` 先于形状、既有对象/数组错误先于 unevaluated 值错误，不实现远程 `$ref`/`$dynamicRef`），由 `.csiv/s46/doc_audit.py`、交付测试 31 项、RAG 测试 26 项与 76 类负向证明（`python .csiv/s46/negative_proof.py`）门禁；修改 `unevaluatedProperties`/`unevaluatedItems` 或工具审计脚本路径后必须复跑。

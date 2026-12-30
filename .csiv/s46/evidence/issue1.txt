@@ -1,0 +1,1 @@
+S46 VERIFY: full delivery run failed 1/31 because test_agent_delivery.py still asserted `S45 DOC AUDIT OK` in run_doc_audit output while S46 doc_audit prints `S46 DOC AUDIT OK`. Fixed assertion to S46; rerun 31/31 OK. Evidence: .csiv/s46/evidence/delivery-tests.log; agent/tests/test_agent_delivery.py line ~504.

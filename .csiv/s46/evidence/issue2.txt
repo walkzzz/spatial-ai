@@ -1,0 +1,1 @@
+S46 VERIFY: RAG vocabulary drifted 23528 -> 23526 after replacing placeholder tokens with final metric numbers in docs; index rebuilt and docs/audit updated to 23526, then rebuild/check converged (sources=71 chunks=1501 vocabulary=23526). Evidence: .csiv/s46/evidence/rag-check.log.

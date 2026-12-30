@@ -214,3 +214,5 @@ ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文�
   重新运行 `python agent/rag/rag.py build` 或直接实时查询。
 - **Windows 中文乱码**：使用 UTF-8 终端；MCP 内部以 UTF-8 字节读写。
 - **测试失败**：先运行 `python agent/tests/test_agent_delivery.py -v` 查看具体断言。
+
+S46 起 MCP `SERVER_VERSION` 为 `1.19.0`，`_validate_value_against_schema` 支持 `unevaluatedProperties` 与 `unevaluatedItems`：仅对象/数组值生效，必须为布尔或 schema 对象（畸形报 `invalid schema for <label>: unevaluatedProperties must be a boolean or schema object` / `unevaluatedItems must be a boolean or schema object`）；`_collect_evaluated` 收集 `properties`/`patternProperties`/`additionalProperties`/`prefixItems`/`items`/`additionalItems`/`contains` 与 `$ref`/`allOf`/成功匹配的 `anyOf`/`oneOf`/`if-then-else`/触发的 `dependentSchemas` 已求值键与下标；leftover 对象键 `false` 报 `unknown argument: <key>`、schema 按 `<key>` 校验，leftover 数组下标 `false` 报 `<label> must not contain unevaluated items`、schema 按 `<label>[i]` 校验；`type` 先于形状、既有对象/数组错误先于 unevaluated 值错误，`const`/`enum` 仍在其后，不实现远程 `$ref`/`$dynamicRef`。`run_doc_audit` 调用 `.csiv/s46/doc_audit.py`（成功时输出 `S46 DOC AUDIT OK`）；交付测试 31 项、RAG 测试 26 项、负向证明 76 类。

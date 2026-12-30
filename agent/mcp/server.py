@@ -32,7 +32,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.18.0"
+SERVER_VERSION = "1.19.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -178,7 +178,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S45 documentation/manifest audit script (.csiv/s45/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S46 documentation/manifest audit script (.csiv/s46/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -360,6 +360,123 @@ def _is_schema_error(error: str) -> bool:
     ))
 
 
+def _collect_evaluated(
+    spec: Any,
+    value: Any,
+    root: dict[str, Any],
+    ref_stack: tuple[str, ...],
+) -> tuple[set[str], set[int]]:
+    """Collect property keys and array indices evaluated by a successful schema."""
+    evaluated_keys: set[str] = set()
+    evaluated_items: set[int] = set()
+    if not isinstance(spec, dict):
+        return evaluated_keys, evaluated_items
+
+    def merge(subschema: Any) -> None:
+        keys, items = _collect_evaluated(subschema, value, root, ref_stack)
+        evaluated_keys.update(keys)
+        evaluated_items.update(items)
+
+    if "$ref" in spec and isinstance(spec["$ref"], str):
+        ref = spec["$ref"]
+        if ref not in ref_stack:
+            try:
+                target = _resolve_local_ref(ref, root)
+            except _SchemaError:
+                target = None
+            if isinstance(target, dict):
+                keys, items = _collect_evaluated(target, value, root, ref_stack + (ref,))
+                evaluated_keys.update(keys)
+                evaluated_items.update(items)
+
+    if isinstance(spec.get("allOf"), list):
+        for subschema in spec["allOf"]:
+            if isinstance(subschema, dict):
+                merge(subschema)
+
+    if isinstance(spec.get("anyOf"), list):
+        for subschema in spec["anyOf"]:
+            if isinstance(subschema, dict) and _validate_value_against_schema(
+                "", value, subschema, root, ref_stack
+            ) is None:
+                merge(subschema)
+
+    if isinstance(spec.get("oneOf"), list):
+        for subschema in spec["oneOf"]:
+            if isinstance(subschema, dict) and _validate_value_against_schema(
+                "", value, subschema, root, ref_stack
+            ) is None:
+                merge(subschema)
+
+    if isinstance(spec.get("if"), dict):
+        condition_error = _validate_value_against_schema("", value, spec["if"], root, ref_stack)
+        if condition_error is None:
+            merge(spec["if"])
+            if isinstance(spec.get("then"), dict):
+                merge(spec["then"])
+        elif isinstance(spec.get("else"), dict):
+            merge(spec["else"])
+
+    if isinstance(spec.get("dependentSchemas"), dict) and isinstance(value, dict):
+        for trigger in sorted(spec["dependentSchemas"]):
+            subschema = spec["dependentSchemas"][trigger]
+            if trigger in value and isinstance(subschema, dict) and _validate_value_against_schema(
+                "", value, subschema, root, ref_stack
+            ) is None:
+                merge(subschema)
+
+    if isinstance(value, dict):
+        properties = spec.get("properties")
+        declared = properties if isinstance(properties, dict) else {}
+        matched: set[str] = set()
+        for key in value:
+            if key in declared:
+                matched.add(key)
+        pattern_properties = spec.get("patternProperties")
+        if isinstance(pattern_properties, dict):
+            for pattern in pattern_properties:
+                if not isinstance(pattern, str):
+                    continue
+                try:
+                    compiled = re.compile(pattern)
+                except re.error:
+                    continue
+                for key in value:
+                    if compiled.search(key) is not None:
+                        matched.add(key)
+        evaluated_keys.update(matched)
+        if "additionalProperties" in spec:
+            evaluated_keys.update(set(value) - matched)
+        if "unevaluatedProperties" in spec:
+            evaluated_keys.update(set(value))
+
+    if isinstance(value, list):
+        covered: set[int] = set()
+        prefix_items = spec.get("prefixItems")
+        prefix_len = len(prefix_items) if isinstance(prefix_items, list) else 0
+        if prefix_len:
+            covered.update(range(min(prefix_len, len(value))))
+        items_spec = spec.get("items")
+        if isinstance(items_spec, dict):
+            covered.update(range(prefix_len if prefix_len else 0, len(value)))
+        elif isinstance(items_spec, list):
+            covered.update(range(min(len(items_spec), len(value))))
+            if "additionalItems" in spec:
+                covered.update(range(len(items_spec), len(value)))
+        contains_schema = spec.get("contains")
+        if isinstance(contains_schema, dict):
+            for index, item in enumerate(value):
+                if _validate_value_against_schema(
+                    "", item, contains_schema, root, ref_stack
+                ) is None:
+                    covered.add(index)
+        if "unevaluatedItems" in spec:
+            covered.update(range(len(value)))
+        evaluated_items.update(covered)
+
+    return evaluated_keys, evaluated_items
+
+
 def _validate_value_against_schema(
     label: str,
     value: Any,
@@ -471,6 +588,7 @@ def _validate_value_against_schema(
         or "patternRequired" in spec
         or "minProperties" in spec
         or "maxProperties" in spec
+        or "unevaluatedProperties" in spec
     ):
         if isinstance(value, dict):
             properties = spec.get("properties") or {}
@@ -500,6 +618,18 @@ def _validate_value_against_schema(
                 additional_schema = additional_properties
             else:
                 return f"invalid schema for {label}: additionalProperties must be a boolean or schema object"
+            unevaluated_properties_schema: dict[str, Any] | None = None
+            unevaluated_properties_allowed = True
+            if "unevaluatedProperties" in spec:
+                unevaluated_properties = spec["unevaluatedProperties"]
+                if isinstance(unevaluated_properties, bool):
+                    unevaluated_properties_allowed = unevaluated_properties
+                elif isinstance(unevaluated_properties, dict):
+                    unevaluated_properties_schema = unevaluated_properties
+                else:
+                    return (
+                        f"invalid schema for {label}: unevaluatedProperties must be a boolean or schema object"
+                    )
             dependent_required = spec.get("dependentRequired")
             if dependent_required is not None:
                 if not isinstance(dependent_required, dict):
@@ -598,6 +728,20 @@ def _validate_value_against_schema(
             for pattern in pattern_required:
                 if not any(re.search(pattern, key) is not None for key in value):
                     return f"{label} must contain a property matching pattern: {pattern}"
+            if "unevaluatedProperties" in spec:
+                sibling_spec = {key: item for key, item in spec.items() if key != "unevaluatedProperties"}
+                evaluated_keys, _ = _collect_evaluated(sibling_spec, value, root, ref_stack)
+                for key in sorted(value):
+                    if key in evaluated_keys:
+                        continue
+                    if unevaluated_properties_schema is not None:
+                        error = _validate_value_against_schema(
+                            key, value[key], unevaluated_properties_schema, root, ref_stack
+                        )
+                        if error is not None:
+                            return error
+                    elif not unevaluated_properties_allowed:
+                        return f"unknown argument: {key}"
 
     if isinstance(value, list):
         if "minItems" in spec:
@@ -647,6 +791,16 @@ def _validate_value_against_schema(
                 additional_items_schema = additional_items
             else:
                 return f"invalid schema for {label}: additionalItems must be a boolean or schema object"
+        unevaluated_items_schema: dict[str, Any] | None = None
+        unevaluated_items_allowed = True
+        if "unevaluatedItems" in spec:
+            unevaluated_items = spec["unevaluatedItems"]
+            if isinstance(unevaluated_items, bool):
+                unevaluated_items_allowed = unevaluated_items
+            elif isinstance(unevaluated_items, dict):
+                unevaluated_items_schema = unevaluated_items
+            else:
+                return f"invalid schema for {label}: unevaluatedItems must be a boolean or schema object"
         contains_schema: dict[str, Any] | None = None
         min_contains = 1
         max_contains: int | None = None
@@ -732,6 +886,20 @@ def _validate_value_against_schema(
                 if token in seen:
                     return f"{label} must contain unique items"
                 seen.add(token)
+        if "unevaluatedItems" in spec:
+            sibling_spec = {key: item for key, item in spec.items() if key != "unevaluatedItems"}
+            _, evaluated_items = _collect_evaluated(sibling_spec, value, root, ref_stack)
+            for index in range(len(value)):
+                if index in evaluated_items:
+                    continue
+                if unevaluated_items_schema is not None:
+                    error = _validate_value_against_schema(
+                        f"{label}[{index}]", value[index], unevaluated_items_schema, root, ref_stack
+                    )
+                    if error is not None:
+                        return error
+                elif not unevaluated_items_allowed:
+                    return f"{label} must not contain unevaluated items"
 
     if "const" in spec and not _json_values_equal(value, spec["const"]):
         return f"{label} must equal {spec['const']}"
@@ -1259,7 +1427,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s45" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s46" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

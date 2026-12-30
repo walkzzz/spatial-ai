@@ -1,0 +1,1 @@
+S46 VERIFY: copying S45 doc_audit templates initially kept expected evaluation metrics 0.5972/0.6769, but S46 doc corpus changed BM25 eval to mrr_at_k=0.5903 ndcg_at_k=0.6712 (recall 0.9167 unchanged, all above thresholds 0.90/0.55/0.65). Updated audit and docs to actual metrics; eval-summary generated fresh.

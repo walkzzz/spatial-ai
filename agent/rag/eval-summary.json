@@ -8,9 +8,9 @@
     "eval_version": 1
   },
   "index": {
-    "sources": 70,
-    "chunks": 1473,
-    "vocabulary": 23372
+    "sources": 71,
+    "chunks": 1501,
+    "vocabulary": 23526
   },
   "evaluation": {
     "eval_version": 1,
@@ -23,8 +23,8 @@
     },
     "metrics": {
       "recall_at_k": 0.916667,
-      "mrr_at_k": 0.597222,
-      "ndcg_at_k": 0.676934
+      "mrr_at_k": 0.590278,
+      "ndcg_at_k": 0.671157
     },
     "passed": true,
     "failures": [],
@@ -92,16 +92,16 @@
         "id": "mcp_combinators",
         "query": "MCP schema allOf anyOf $ref 组合校验",
         "expected_source": "docs/s33-mcp-schema-combinator-validation-report.md",
-        "hit_rank": 3,
+        "hit_rank": 4,
         "recall": 1.0,
-        "mrr": 0.333333,
-        "ndcg": 0.5,
+        "mrr": 0.25,
+        "ndcg": 0.430677,
         "top_sources": [
           "agent/knowledge/06-agent-tooling-and-mcp.md",
+          "agent/skills/spatial-ai-release/SKILL.md",
           "agent/knowledge/03-build-test-and-ci.md",
           "docs/s33-mcp-schema-combinator-validation-report.md",
-          "agent/skills/spatial-ai-release/SKILL.md",
-          "docs/design-development-process-overview.md"
+          "AGENTS.md"
         ]
       },
       {
@@ -129,8 +129,7 @@
         "top_sources": [
           "agent/knowledge/06-agent-tooling-and-mcp.md",
           "docs/s30-agent-rag-embedding-plugin-report.md",
-          "docs/design-development-process-overview.md",
-          "agent/skills/spatial-ai-release/SKILL.md"
+          "docs/design-development-process-overview.md"
         ]
       },
       {
@@ -185,8 +184,8 @@
         "mrr": 0.0,
         "ndcg": 0.0,
         "top_sources": [
-          "agent/skills/spatial-ai/SKILL.md",
           "docs/adr-0001-rag-retrieval-eval-gate.md",
+          "agent/skills/spatial-ai/SKILL.md",
           "docs/design-development-process-overview.md",
           "docs/sprints.md",
           "docs/s34-rag-retrieval-eval-gate-report.md"
