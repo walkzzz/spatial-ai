@@ -1,0 +1,40 @@
+test_knowledge_manifest_matches_files (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_knowledge_manifest_matches_files) ... ok
+test_manifest_entrypoints_exist (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_manifest_entrypoints_exist) ... ok
+test_negative_knowledge_manifest_missing_file (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_negative_knowledge_manifest_missing_file) ... ok
+test_negative_manifest_missing_entrypoint (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_negative_manifest_missing_entrypoint) ... ok
+test_negative_missing_skill_frontmatter (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_negative_missing_skill_frontmatter) ... ok
+test_negative_rag_index_stale_and_missing (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_negative_rag_index_stale_and_missing) ... ok
+test_negative_rules_missing_rule_id (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_negative_rules_missing_rule_id) ... ok
+test_rag_embedding_default_and_manifest (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_rag_embedding_default_and_manifest) ... ok
+test_rag_index_is_current (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_rag_index_is_current) ... ok
+test_rules_catalog_and_entrypoints (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_rules_catalog_and_entrypoints) ... ok
+test_skills_frontmatter_and_names (agent.tests.test_agent_delivery.TestAgentManifestAndKnowledge.test_skills_frontmatter_and_names) ... ok
+test_mcp_agent_rag_resources_and_rag_check (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_agent_rag_resources_and_rag_check) ... ok
+test_mcp_benchmark_summary_tool_and_resource (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_benchmark_summary_tool_and_resource) ... ok
+test_mcp_boundary_validation_hardening (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_boundary_validation_hardening) ... ok
+test_mcp_extended_tools_and_resources (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_extended_tools_and_resources) ... FAIL
+test_mcp_rag_eval_summary_tool_and_resource (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_rag_eval_summary_tool_and_resource) ... ok
+test_mcp_schema_additional_items_and_properties (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_additional_items_and_properties) ... ok
+test_mcp_schema_combinator_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_combinator_validation) ... ok
+test_mcp_schema_constraint_extension (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_constraint_extension) ... ok
+test_mcp_schema_dependent_required_property_names_contains (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_dependent_required_property_names_contains) ... ok
+test_mcp_schema_dependent_schemas_min_max_contains (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_dependent_schemas_min_max_contains) ... ok
+test_mcp_schema_not_and_conditional_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_not_and_conditional_validation) ... ok
+test_mcp_schema_oneof_and_array_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_oneof_and_array_validation) ... ok
+test_mcp_schema_tuple_items_and_pattern_properties (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_tuple_items_and_pattern_properties) ... ok
+test_mcp_stdio_protocol_roundtrip (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_stdio_protocol_roundtrip) ... ok
+test_negative_mcp_invalid_params_and_prompts (agent.tests.test_agent_delivery.TestMcpServer.test_negative_mcp_invalid_params_and_prompts) ... ok
+
+======================================================================
+FAIL: test_mcp_extended_tools_and_resources (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_extended_tools_and_resources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 500, in test_mcp_extended_tools_and_resources
+    self.assertFalse(audit["isError"], audit)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : {'content': [{'type': 'text', 'text': 'doc audit script not found: D:\\forWorkbuddy\\spatial-ai\\.csiv\\s41\\doc_audit.py'}], 'isError': True}
+
+----------------------------------------------------------------------
+Ran 26 tests in 5.968s
+
+FAILED (failures=1)

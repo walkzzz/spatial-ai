@@ -1,0 +1,7 @@
+{
+  "phase": "RED",
+  "decision": "先写 S41 新交付测试 test_mcp_schema_dependent_schemas_min_max_contains，确认 RED 由缺失行为导致：dependentSchemas 未触发 missing required argument: billing；之后在 GREEN 阶段修正该测试对 maxContains=0 的错误期望（[1] 匹配 integer 应失败，改为 [\"x\"]）。",
+  "alternatives": "A：跳过 RED 直接实现；弃因：无法证明新测试可证伪且违反 TDD。B：保留写错的 [1] 用例并放宽生产实现让 maxContains=0 对匹配元素放行；弃因：会破坏 maxContains 语义与 P0 契约，测试期望错误应改测试而不是放宽产品契约。",
+  "evidence": "python -m unittest agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_dependent_schemas_min_max_contains -v -> rc=1 AssertionError: 'missing required argument: billing' not found in ''；日志 .csiv/s41/evidence/red-target.log。",
+  "revisit_if": "若实现后目标测试仍不红或出现非预期失败，则回退最近有效状态并记录原因。"
+}

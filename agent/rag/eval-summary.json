@@ -8,9 +8,9 @@
     "eval_version": 1
   },
   "index": {
-    "sources": 65,
-    "chunks": 1344,
-    "vocabulary": 22908
+    "sources": 66,
+    "chunks": 1369,
+    "vocabulary": 23004
   },
   "evaluation": {
     "eval_version": 1,
@@ -23,8 +23,8 @@
     },
     "metrics": {
       "recall_at_k": 0.916667,
-      "mrr_at_k": 0.590278,
-      "ndcg_at_k": 0.671157
+      "mrr_at_k": 0.597222,
+      "ndcg_at_k": 0.676934
     },
     "passed": true,
     "failures": [],
@@ -100,7 +100,7 @@
           "agent/knowledge/06-agent-tooling-and-mcp.md",
           "agent/knowledge/03-build-test-and-ci.md",
           "docs/s33-mcp-schema-combinator-validation-report.md",
-          "agent/skills/spatial-ai-release/SKILL.md"
+          "docs/design-development-process-overview.md"
         ]
       },
       {
@@ -121,15 +121,15 @@
         "id": "rag_embedding",
         "query": "RAG 可选嵌入 hashed_ngram 混合检索 typo",
         "expected_source": "docs/s30-agent-rag-embedding-plugin-report.md",
-        "hit_rank": 4,
+        "hit_rank": 3,
         "recall": 1.0,
-        "mrr": 0.25,
-        "ndcg": 0.430677,
+        "mrr": 0.333333,
+        "ndcg": 0.5,
         "top_sources": [
           "agent/knowledge/06-agent-tooling-and-mcp.md",
-          "agent/skills/spatial-ai-release/SKILL.md",
           "docs/s30-agent-rag-embedding-plugin-report.md",
-          "docs/design-development-process-overview.md"
+          "docs/design-development-process-overview.md",
+          "agent/skills/spatial-ai-release/SKILL.md"
         ]
       },
       {
@@ -184,9 +184,9 @@
         "mrr": 0.0,
         "ndcg": 0.0,
         "top_sources": [
+          "agent/skills/spatial-ai/SKILL.md",
           "AGENTS.md",
           "docs/adr-0001-rag-retrieval-eval-gate.md",
-          "agent/skills/spatial-ai/SKILL.md",
           "docs/design-development-process-overview.md",
           "docs/sprints.md"
         ]

@@ -1,0 +1,6 @@
+test_mcp_schema_dependent_schemas_min_max_contains (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_dependent_schemas_min_max_contains) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+OK

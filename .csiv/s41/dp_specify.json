@@ -1,0 +1,7 @@
+{
+  "phase": "SPECIFY",
+  "decision": "S41 仅补齐 S40 留下的两个本地 MCP schema 缺口：对象 dependentSchemas 与数组 contains 计数边界 minContains/maxContains（远程 $ref、prefixItems/unevaluatedItems/unevaluatedProperties、patternRequired 继续排除），版本推进至 MCP 1.14.0 / manifest 1.15.0 / S41，交付测试 25→26、负向证明 50→56，不改 C++ 与项目版本号。",
+  "alternatives": "A：把远程 $ref 或 unevaluated* 一并纳入本轮；弃因：远程引用涉及网络与外部不可信 schema，unevaluated* 需要跨关键字求值追踪，均超出本地确定性校验边界，须独立威胁模型与规格。B：把 dependentSchemas 与 min/maxContains 拆成两个 Sprint；弃因：两者共用 _validate_value_against_schema 的 contains/对象块局部逻辑与测试夹具，同档低风险合并可减少重复版本/文档/CI 成本。",
+  "evidence": "读取 agent/mcp/server.py::_validate_value_against_schema 与 docs/s40-mcp-schema-dependent-required-property-names-contains-report.md；S40 明确未实现 dependentSchemas/minContains/maxContains/远程 $ref；写下 .csiv/s41/规格卡.md、任务卡.md、验证矩阵.md。",
+  "revisit_if": "若需要 prefixItems/unevaluatedItems/unevaluatedProperties、patternRequired 或生产工具 schema 依赖远程 $ref，另立规格并重新评估范围与安全边界。"
+}

@@ -1,0 +1,536 @@
+#!/usr/bin/env python3
+"""S41 MCP schema dependentSchemas / minContains / maxContains validation documentation, manifest and CI audit.
+
+Deterministic, stdlib-only. Exits 0 and prints `S41 DOC AUDIT OK` when the
+S41 implementation, tests, negative proof, manifest, documentation, Skills,
+Rules, KB and CI job definitions match the S41 specification.
+"""
+from __future__ import annotations
+
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+errors: list[str] = []
+check_count = 0
+
+
+def check(cond: bool, msg: str) -> None:
+    global check_count
+    check_count += 1
+    if not cond:
+        errors.append(msg)
+
+
+def read(rel: str) -> str:
+    path = ROOT / rel
+    check(path.is_file(), f"missing required file: {rel}")
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def contains(rel: str, tokens: list[str]) -> str:
+    text = read(rel)
+    for token in tokens:
+        check(token in text, f"{rel}: missing token: {token!r}")
+    return text
+
+
+# 1. Required Agent / S37 files
+for rel in [
+    "agent/README.md",
+    "agent/manifest.json",
+    "agent/benchmark_summary.py",
+    "agent/benchmark-summary.json",
+    "agent/mcp/server.py",
+    "agent/rag/rag.py",
+    "agent/rag/config.json",
+    "agent/rag/index.json",
+    "agent/rag/eval_queries.json",
+    "agent/rag/eval_summary.py",
+    "agent/rag/eval-summary.json",
+    "agent/rag/embeddings/__init__.py",
+    "agent/rag/embeddings/none.py",
+    "agent/rag/embeddings/hashed_ngram.py",
+    "agent/rag/tests/test_rag.py",
+    "agent/tests/test_agent_delivery.py",
+    "agent/tests/test_benchmark_summary.py",
+    "agent/tests/run_agent_delivery_tests.sh",
+    "agent/skills/spatial-ai/SKILL.md",
+    "agent/skills/spatial-ai-gis/SKILL.md",
+    "agent/skills/spatial-ai-release/SKILL.md",
+    "agent/rules/README.md",
+    "agent/rules/rules.json",
+    "agent/knowledge/manifest.json",
+    "AGENTS.md",
+    ".cursor/rules/spatial-ai.mdc",
+    ".github/workflows/ci.yml",
+    "docs/adr-0001-rag-retrieval-eval-gate.md",
+    "docs/s34-rag-retrieval-eval-gate-report.md",
+    "docs/adr-0002-rag-eval-summary-mcp.md",
+    "docs/s35-rag-eval-summary-mcp-report.md",
+    "docs/s36-mcp-schema-oneof-array-report.md",
+    "docs/s37-mcp-schema-conditional-negation-report.md",
+    "docs/s38-mcp-schema-tuple-items-pattern-properties-report.md",
+    "docs/s40-mcp-schema-dependent-required-property-names-contains-report.md",
+    "docs/s41-mcp-schema-dependent-schemas-min-max-contains-report.md",
+    "docs/design-development-process-overview.md",
+    "docs/roadmap.md",
+    "docs/sprints.md",
+    "docs/README.zh-CN.md",
+    "README.md",
+    "CHANGELOG.md",
+    ".csiv/s41/规格卡.md",
+    ".csiv/s41/任务卡.md",
+    ".csiv/s41/验证矩阵.md",
+    ".csiv/s41/doc_audit.py",
+    ".csiv/s41/negative_proof.py",
+    ".csiv/s41/verify.sh",
+    ".csiv/s41/执行报告.md",
+]:
+    check((ROOT / rel).is_file(), f"missing required file: {rel}")
+
+# 2. Manifest assertions
+try:
+    manifest = json.loads((ROOT / "agent/manifest.json").read_text(encoding="utf-8"))
+except Exception as exc:  # pragma: no cover - defensive
+    manifest = {}
+    errors.append(f"agent/manifest.json: invalid JSON: {exc}")
+
+check(manifest.get("task_id") == "S41-MCP-SCHEMA-DEPENDENT-SCHEMAS-MIN-MAX-CONTAINS-VALIDATION", "manifest: task_id must be S41-MCP-SCHEMA-DEPENDENT-SCHEMAS-MIN-MAX-CONTAINS-VALIDATION")
+check(manifest.get("version") == "1.15.0", "manifest: version must be 1.15.0")
+mcp = manifest.get("mcp") or {}
+check(mcp.get("server_version") == "1.14.0", "manifest: mcp.server_version must be 1.14.0")
+tools = mcp.get("tools") or []
+check(len(tools) == 13, f"manifest: expected 13 tools, got {len(tools)}")
+for tool in [
+    "search_knowledge", "get_document", "list_modules", "get_project_status",
+    "list_skills", "get_skill", "git_status", "run_project_check",
+    "get_value_ledger", "run_doc_audit", "check_rag_index",
+    "get_benchmark_summary", "get_rag_eval_summary",
+]:
+    check(tool in tools, f"manifest: missing tool {tool}")
+resources = mcp.get("resources") or []
+check(len(resources) == 11, f"manifest: expected 11 resource patterns, got {len(resources)}")
+for res in [
+    "spatialai://knowledge/<file>", "spatialai://knowledge/manifest.json",
+    "spatialai://skill/<name>", "spatialai://rules/README.md",
+    "spatialai://rules/rules.json", "spatialai://ledger/value-ledger.json",
+    "spatialai://agent/manifest.json", "spatialai://agent/README.md",
+    "spatialai://rag/config.json", "spatialai://benchmarks/summary.json",
+    "spatialai://rag/eval-summary.json",
+]:
+    check(res in resources, f"manifest: missing resource {res}")
+check(mcp.get("prompts") == ["project-onboarding", "gis-change-checklist"], "manifest: prompts must remain the 2 declared prompts")
+validation = manifest.get("validation") or {}
+check(validation.get("benchmark_summary_check") == "python agent/benchmark_summary.py check", "manifest: validation.benchmark_summary_check mismatch")
+check(validation.get("rag_check") == "python agent/rag/rag.py check", "manifest: validation.rag_check mismatch")
+check(validation.get("rag_embedding_info") == "python agent/rag/rag.py embedding-info", "manifest: validation.rag_embedding_info mismatch")
+check(validation.get("rag_eval") == "python agent/rag/rag.py eval", "manifest: validation.rag_eval must be python agent/rag/rag.py eval")
+check(validation.get("doc_audit") == "python .csiv/s41/doc_audit.py", "manifest: validation.doc_audit must point to .csiv/s41/doc_audit.py")
+check(validation.get("rag_eval_summary_build") == "python agent/rag/eval_summary.py build", "manifest: validation.rag_eval_summary_build mismatch")
+check(validation.get("rag_eval_summary_check") == "python agent/rag/eval_summary.py check", "manifest: validation.rag_eval_summary_check mismatch")
+rag_manifest = manifest.get("rag") or {}
+check(rag_manifest.get("engine") == "offline-bm25+optional-hybrid-embedding", "manifest: rag.engine mismatch")
+embedding_manifest = rag_manifest.get("embedding") or {}
+check(embedding_manifest.get("default") == "none", "manifest: rag.embedding.default must be none")
+check(embedding_manifest.get("enabled_by_default") is False, "manifest: rag.embedding.enabled_by_default must be false")
+check("hashed_ngram" in (embedding_manifest.get("backends") or []), "manifest: rag.embedding.backends must include hashed_ngram")
+check(embedding_manifest.get("index_version") == 2, "manifest: rag.embedding.index_version must be 2")
+eval_manifest = rag_manifest.get("eval") or {}
+check(eval_manifest.get("dataset") == "agent/rag/eval_queries.json", "manifest: rag.eval.dataset mismatch")
+check(eval_manifest.get("adr") == "docs/adr-0001-rag-retrieval-eval-gate.md", "manifest: rag.eval.adr mismatch")
+check(eval_manifest.get("version") == 1, "manifest: rag.eval.version must be 1")
+check(eval_manifest.get("k") == 5, "manifest: rag.eval.k must be 5")
+check(eval_manifest.get("metrics") == ["recall_at_k", "mrr_at_k", "ndcg_at_k"], "manifest: rag.eval.metrics mismatch")
+check(eval_manifest.get("thresholds") == {"recall_at_k": 0.9, "mrr_at_k": 0.55, "ndcg_at_k": 0.65}, "manifest: rag.eval.thresholds mismatch")
+check(eval_manifest.get("command") == "python agent/rag/rag.py eval", "manifest: rag.eval.command mismatch")
+summary_manifest = eval_manifest.get("summary") or {}
+check(summary_manifest.get("path") == "agent/rag/eval-summary.json", "manifest: rag.eval.summary.path mismatch")
+check(summary_manifest.get("adr") == "docs/adr-0002-rag-eval-summary-mcp.md", "manifest: rag.eval.summary.adr mismatch")
+check(summary_manifest.get("schema_version") == 1, "manifest: rag.eval.summary.schema_version must be 1")
+check(summary_manifest.get("sprint") == "S35-RAG-EVAL-SUMMARY-MCP", "manifest: rag.eval.summary.sprint must remain S35-RAG-EVAL-SUMMARY-MCP")
+check(summary_manifest.get("command") == "python agent/rag/eval_summary.py check", "manifest: rag.eval.summary.command mismatch")
+check(summary_manifest.get("builder") == "python agent/rag/eval_summary.py build", "manifest: rag.eval.summary.builder mismatch")
+entrypoints = manifest.get("entrypoints") or {}
+for key, rel in entrypoints.items():
+    check((ROOT / rel).is_file(), f"manifest entrypoint {key} -> {rel} does not exist")
+for key in ["rag_eval_summary_cli", "rag_eval_summary_json", "rag_eval_summary_adr", "rag_eval_dataset", "rag_eval_adr", "mcp_server"]:
+    check(key in entrypoints, f"manifest: missing {key} entrypoint")
+
+# 3. RAG config / index / eval dataset / eval summary assertions (S35 summary kept)
+try:
+    rag_config = json.loads((ROOT / "agent/rag/config.json").read_text(encoding="utf-8"))
+except Exception as exc:
+    rag_config = {}
+    errors.append(f"agent/rag/config.json: invalid JSON: {exc}")
+embedding = rag_config.get("embedding") or {}
+check(embedding.get("enabled") is False, "rag config: embedding.enabled must be false by default")
+check(embedding.get("backend") == "none", "rag config: embedding.backend must be none by default")
+check(embedding.get("weight") == 0.5, "rag config: embedding.weight must be 0.5")
+check(embedding.get("min_similarity") == 0.15, "rag config: embedding.min_similarity must be 0.15")
+check(embedding.get("dimensions") == 256, "rag config: embedding.dimensions must be 256")
+check(embedding.get("ngram_min") == 3 and embedding.get("ngram_max") == 4, "rag config: ngram range must be 3..4")
+check(embedding.get("include_tokens") is True, "rag config: embedding.include_tokens must be true")
+try:
+    saved_index = json.loads((ROOT / "agent/rag/index.json").read_text(encoding="utf-8"))
+except Exception as exc:
+    saved_index = {}
+    errors.append(f"agent/rag/index.json: invalid JSON: {exc}")
+check(saved_index.get("version") == 2, "rag index: version must be 2")
+check((saved_index.get("config") or {}).get("embedding") == embedding, "rag index: saved config.embedding must match config.json")
+check(isinstance(saved_index.get("chunks"), list) and len(saved_index.get("chunks") or []) > 0, "rag index: chunks must be non-empty")
+
+try:
+    eval_dataset = json.loads((ROOT / "agent/rag/eval_queries.json").read_text(encoding="utf-8"))
+except Exception as exc:
+    eval_dataset = {}
+    errors.append(f"agent/rag/eval_queries.json: invalid JSON: {exc}")
+check(eval_dataset.get("version") == 1, "eval dataset: version must be 1")
+check(eval_dataset.get("k") == 5, "eval dataset: k must be 5")
+check(eval_dataset.get("thresholds") == {"recall_at_k": 0.9, "mrr_at_k": 0.55, "ndcg_at_k": 0.65}, "eval dataset: thresholds mismatch")
+queries = eval_dataset.get("queries") if isinstance(eval_dataset.get("queries"), list) else []
+check(len(queries) == 12, f"eval dataset: expected 12 queries, got {len(queries)}")
+q_ids = [q.get("id") for q in queries if isinstance(q, dict)]
+check(len(q_ids) == len(queries) and len(set(q_ids)) == len(q_ids), "eval dataset: query ids must be unique strings")
+for idx, q in enumerate(queries):
+    if not isinstance(q, dict):
+        check(False, f"eval dataset: queries[{idx}] must be an object")
+        continue
+    check(isinstance(q.get("query"), str) and bool(q["query"].strip()), f"eval dataset: queries[{idx}].query must be non-empty")
+    src = q.get("expected_source")
+    ok_src = (
+        isinstance(src, str) and src.endswith(".md") and not src.startswith("/")
+        and ":" not in src and "\\" not in src and ".." not in src.split("/")
+    )
+    check(ok_src, f"eval dataset: queries[{idx}].expected_source must be a repo-relative .md path without '..'")
+    check(isinstance(src, str) and (ROOT / src).is_file(), f"eval dataset: expected_source does not exist: {src}")
+
+try:
+    eval_summary = json.loads((ROOT / "agent/rag/eval-summary.json").read_text(encoding="utf-8"))
+except Exception as exc:
+    eval_summary = {}
+    errors.append(f"agent/rag/eval-summary.json: invalid JSON: {exc}")
+check(eval_summary.get("schema_version") == 1, "eval summary: schema_version must be 1")
+check(eval_summary.get("sprint") == "S35-RAG-EVAL-SUMMARY-MCP", "eval summary: sprint must remain S35-RAG-EVAL-SUMMARY-MCP")
+check(eval_summary.get("generated_by") == "agent/rag/eval_summary.py", "eval summary: generated_by mismatch")
+ds = eval_summary.get("dataset") or {}
+check(ds.get("path") == "agent/rag/eval_queries.json", "eval summary: dataset.path mismatch")
+check(isinstance(ds.get("sha256"), str) and bool(re.fullmatch(r"[0-9a-f]{64}", ds["sha256"] or "")), "eval summary: dataset.sha256 must be 64 lowercase hex")
+check(ds.get("eval_version") == 1, "eval summary: dataset.eval_version must be 1")
+idx_summary = eval_summary.get("index") or {}
+saved_stats = saved_index.get("stats") or {}
+for key in ["sources", "chunks", "vocabulary"]:
+    check(isinstance(idx_summary.get(key), int) and idx_summary.get(key) == saved_stats.get(key), f"eval summary: index.{key} must match saved index stats ({idx_summary.get(key)} != {saved_stats.get(key)})")
+ev = eval_summary.get("evaluation") or {}
+check(ev.get("k") == 5, "eval summary: evaluation.k must be 5")
+check(ev.get("query_count") == 12, "eval summary: evaluation.query_count must be 12")
+check(ev.get("thresholds") == {"recall_at_k": 0.9, "mrr_at_k": 0.55, "ndcg_at_k": 0.65}, "eval summary: evaluation.thresholds mismatch")
+metrics = ev.get("metrics") or {}
+check(isinstance(metrics.get("recall_at_k"), (int, float)) and abs(metrics["recall_at_k"] - 0.9167) < 1e-4, f"eval summary: recall_at_k must be 0.9167, got {metrics.get('recall_at_k')}")
+check(isinstance(metrics.get("mrr_at_k"), (int, float)) and abs(metrics["mrr_at_k"] - 0.5972) < 1e-4, f"eval summary: mrr_at_k must be 0.5972, got {metrics.get('mrr_at_k')}")
+check(isinstance(metrics.get("ndcg_at_k"), (int, float)) and abs(metrics["ndcg_at_k"] - 0.6769) < 1e-4, f"eval summary: ndcg_at_k must be 0.6769, got {metrics.get('ndcg_at_k')}")
+check(ev.get("passed") is True, "eval summary: evaluation.passed must be true")
+check(isinstance(ev.get("queries"), list) and len(ev["queries"]) == 12, "eval summary: evaluation.queries must have 12 rows")
+check(ev.get("failures") == [], "eval summary: evaluation.failures must be empty")
+
+# 4. Implementation tokens
+contains("agent/mcp/server.py", [
+    'SERVER_VERSION = "1.14.0"',
+    'or "dependentSchemas" in spec',
+    "dependentSchemas must be an object",
+    "dependentSchemas values must be schema objects",
+    "minContains must be a non-negative integer",
+    "maxContains must be a non-negative integer",
+    "minContains must not exceed maxContains",
+    "must contain at least {min_contains} matching items",
+    "must contain at most {max_contains} matching items",
+    'or "dependentRequired" in spec',
+    'or "propertyNames" in spec',
+    'if "contains" in spec',
+    "dependentRequired must be an object",
+    "dependentRequired values must be lists of strings",
+    "missing dependent required argument: ",
+    "propertyNames must be a schema object",
+    "property name ",
+    "contains must be a schema object",
+    "must contain at least one matching item",
+    "def _is_schema_error",
+    'if "not" in spec',
+    'if "if" in spec',
+    "not must be a schema object",
+    "must not match the not schema",
+    "if must be a schema object",
+    "then must be a schema object",
+    "else must be a schema object",
+    "def _schema_type_ok",
+    "def _validate_tool_arguments",
+    "def _resolve_local_ref",
+    "def _validate_value_against_schema",
+    'if "$ref" in spec',
+    'if "allOf" in spec',
+    'if "anyOf" in spec',
+    'if "oneOf" in spec',
+    "oneOf must be a non-empty list",
+    "must match exactly one oneOf schema",
+    "items must be a schema object",
+    "minItems must be a non-negative integer",
+    "maxItems must be a non-negative integer",
+    "uniqueItems must be a boolean",
+    "must have at least",
+    "must have at most",
+    "must contain unique items",
+    "items tuple must be a non-empty list of schema objects",
+    "items tuple must contain schema objects",
+    "patternProperties must be an object",
+    "patternProperties pattern must be a valid regex",
+    "patternProperties values must be schema objects",
+    "must not contain additional items",
+    "additionalItems must be a boolean or schema object",
+    "additionalProperties must be a boolean or schema object",
+    'or "additionalProperties" in spec',
+    'if tuple_items is not None and "additionalItems" in spec',
+    "sort_keys=True, separators=",
+    '".csiv" / "s41" / "doc_audit.py"',
+    "get_benchmark_summary",
+    "get_rag_eval_summary",
+    "spatialai://rag/eval-summary.json",
+    "query not found",
+])
+server_text = read("agent/mcp/server.py")
+check(
+    "Run the fixed S41 documentation/manifest audit script (.csiv/s41/doc_audit.py)" in server_text,
+    "agent/mcp/server.py: run_doc_audit description must point to .csiv/s41/doc_audit.py",
+)
+for stale in [".csiv/s40/doc_audit.py", ".csiv/s39/doc_audit.py", ".csiv/s38/doc_audit.py", ".csiv/s37/doc_audit.py", ".csiv/s36/doc_audit.py", ".csiv/s35/doc_audit.py", ".csiv/s34/doc_audit.py", ".csiv/s33/doc_audit.py"]:
+    check(stale not in server_text, f"agent/mcp/server.py: stale audit path drift must be removed: {stale}")
+contains("agent/tests/test_agent_delivery.py", [
+    "def test_mcp_schema_dependent_required_property_names_contains",
+    "def test_mcp_schema_dependent_schemas_min_max_contains",
+    "def test_mcp_schema_additional_items_and_properties",
+    "def test_mcp_schema_tuple_items_and_pattern_properties",
+    "def test_mcp_schema_not_and_conditional_validation",
+    "def test_mcp_schema_oneof_and_array_validation",
+    "def test_mcp_schema_combinator_validation",
+    "def test_mcp_schema_constraint_extension",
+    "S41-MCP-SCHEMA-DEPENDENT-SCHEMAS-MIN-MAX-CONTAINS-VALIDATION",
+    '"1.15.0"',
+    '"1.14.0"',
+    ".csiv/s41/doc_audit.py",
+    "oneOf must be a non-empty list",
+    "must match exactly one oneOf schema",
+    "must contain unique items",
+    "not must be a schema object",
+    "must not match the not schema",
+    "if must be a schema object",
+    "then must be a schema object",
+    "else must be a schema object",
+    "items tuple must be a non-empty list of schema objects",
+    "items tuple must contain schema objects",
+    "patternProperties must be an object",
+    "patternProperties pattern must be a valid regex",
+    "patternProperties values must be schema objects",
+    "additionalItems must be a boolean or schema object",
+    "must not contain additional items",
+    "additionalProperties must be a boolean or schema object",
+    "dependentRequired must be an object",
+    "dependentRequired values must be lists of strings",
+    "missing dependent required argument: billing",
+    "propertyNames must be a schema object",
+    "contains must be a schema object",
+    "must contain at least one matching item",
+    "dependentSchemas must be an object",
+    "dependentSchemas values must be schema objects",
+    "minContains must be a non-negative integer",
+    "maxContains must be a non-negative integer",
+    "minContains must not exceed maxContains",
+    "must contain at least 2 matching items",
+    "must contain at most 2 matching items",
+])
+delivery_tests = len(re.findall(r"^\s+def test_", read("agent/tests/test_agent_delivery.py"), re.M))
+check(delivery_tests == 26, f"delivery tests: expected 26 test methods, got {delivery_tests}")
+rag_test_text = contains("agent/rag/tests/test_rag.py", [
+    "class TestRagRetrievalEval",
+    "class TestRagEvalSummary",
+    "def test_rag_eval_summary_build_and_check_match_live",
+    "load_eval_dataset", "evaluate_retrieval", '"eval", "--json"',
+])
+rag_tests = len(re.findall(r"^\s+def test_", rag_test_text, re.M))
+check(rag_tests == 26, f"rag tests: expected 26 test methods, got {rag_tests}")
+benchmark_tests = len(re.findall(r"^\s+def test_", read("agent/tests/test_benchmark_summary.py"), re.M))
+check(benchmark_tests == 5, f"benchmark tests: expected 5 test methods, got {benchmark_tests}")
+contains(".csiv/s41/negative_proof.py", [
+    "Fifty-six classes",
+    "mcp_schema_dependent_schemas", "mcp_schema_dependent_schemas_guard",
+    "mcp_schema_contains_min", "mcp_schema_contains_min_guard",
+    "mcp_schema_contains_max", "mcp_schema_contains_max_guard",
+    "mcp_schema_dependent_required", "mcp_schema_dependent_required_guard",
+    "mcp_schema_property_names", "mcp_schema_property_names_guard",
+    "mcp_schema_contains", "mcp_schema_contains_guard",
+    "mcp_schema_additional_items", "mcp_schema_additional_items_guard",
+    "mcp_schema_additional_properties", "mcp_schema_additional_properties_guard",
+    "mcp_schema_tuple_items", "mcp_schema_tuple_shape",
+    "mcp_schema_pattern_properties", "mcp_schema_pattern_guard",
+    "mcp_schema_not", "mcp_schema_if_then",
+    "mcp_schema_if_else", "mcp_schema_conditional_guard",
+    "mcp_schema_oneof", "mcp_schema_array_items",
+    "mcp_schema_array_length", "mcp_schema_array_unique",
+    "rag_eval_summary_stale_metrics", "rag_eval_summary_missing",
+    "rag_eval_summary_corrupt", "mcp_eval_summary_unknown_query",
+    "mcp_schema_allof", "mcp_schema_anyof", "mcp_schema_ref",
+    "mcp_tool_schema_violation", "rag_malformed_index_payload",
+    "NEGATIVE_PROOF_OVERALL",
+])
+
+# 5. Live eval summary freshness (field-level check + passed gate) and index check
+try:
+    proc = subprocess.run(
+        [sys.executable, "agent/rag/eval_summary.py", "check"],
+        cwd=str(ROOT), text=True, capture_output=True, timeout=120,
+    )
+    output = (proc.stdout + proc.stderr).strip()
+    check(proc.returncode == 0, f"eval summary live check failed rc={proc.returncode}: {output[:400]}")
+    check("RAG EVAL SUMMARY CHECK OK" in output, "eval summary live check must print RAG EVAL SUMMARY CHECK OK")
+except Exception as exc:  # pragma: no cover - defensive
+    check(False, f"eval summary live check error: {exc}")
+try:
+    proc = subprocess.run(
+        [sys.executable, "agent/rag/rag.py", "check"],
+        cwd=str(ROOT), text=True, capture_output=True, timeout=120,
+    )
+    output = (proc.stdout + proc.stderr).strip()
+    check(proc.returncode == 0, f"rag index live check failed rc={proc.returncode}: {output[:400]}")
+    check("RAG INDEX CHECK OK" in output, "rag index live check must print RAG INDEX CHECK OK")
+except Exception as exc:  # pragma: no cover - defensive
+    check(False, f"rag index live check error: {exc}")
+
+# 6. Skills front matter and Rules/KB integrity
+for rel in [
+    "agent/skills/spatial-ai/SKILL.md",
+    "agent/skills/spatial-ai-gis/SKILL.md",
+    "agent/skills/spatial-ai-release/SKILL.md",
+]:
+    text = read(rel)
+    check(text.startswith("---\n"), f"{rel}: missing YAML front matter")
+    head = text.split("---", 2)[1] if text.count("---") >= 2 else ""
+    check("name:" in head and "description:" in head, f"{rel}: front matter missing name/description")
+
+rules_json = read("agent/rules/rules.json")
+check("R12" in rules_json and "R12" in read("agent/rules/README.md"), "rules: R12 missing from rules catalog")
+try:
+    kb = json.loads((ROOT / "agent/knowledge/manifest.json").read_text(encoding="utf-8"))
+    docs = kb.get("documents") or []
+    check(len(docs) == 6, f"knowledge manifest: expected 6 documents, got {len(docs)}")
+    for item in docs:
+        rel = "agent/knowledge/" + item.get("file", "")
+        check((ROOT / rel).is_file(), f"knowledge manifest references missing file: {rel}")
+except Exception as exc:
+    errors.append(f"agent/knowledge/manifest.json: invalid JSON: {exc}")
+for rel in [
+    "agent/knowledge/03-build-test-and-ci.md",
+    "agent/knowledge/05-csiv-workflow-and-gates.md",
+    "agent/knowledge/06-agent-tooling-and-mcp.md",
+]:
+    contains(rel, ["S41", "dependentSchemas", "minContains", "maxContains"])
+contains("agent/knowledge/06-agent-tooling-and-mcp.md", [
+    "26 项", "26 项", "56 类", ".csiv/s41/doc_audit.py", "S41 DOC AUDIT OK",
+])
+for rel in ["agent/skills/spatial-ai/SKILL.md", "agent/skills/spatial-ai-release/SKILL.md"]:
+    contains(rel, ["S41", ".csiv/s41/doc_audit.py", "26 项", "56 类", "dependentSchemas", "minContains", "maxContains"])
+
+# 7. Docs assertions
+contains("docs/s41-mcp-schema-dependent-schemas-min-max-contains-report.md", [
+    "S41-MCP-SCHEMA-DEPENDENT-SCHEMAS-MIN-MAX-CONTAINS-VALIDATION", "1.14.0", "1.15.0",
+    "26", "5", "56", "dependentSchemas", "minContains", "maxContains",
+    "RAG EVAL OK", "0.9167", "0.5972", "0.6769",
+    "NEGATIVE_PROOF_OVERALL=0", "S41 DOC AUDIT OK",
+    "sources=66 chunks=1369 vocabulary=23004",
+    "12 个 job 定义/13 个运行 job",
+])
+contains("docs/design-development-process-overview.md", [
+    "S0–S41", "### 4.43 S41", "13/13", "13 个运行 job",
+    "s41-mcp-schema-dependent-schemas-min-max-contains-report.md", "S41-MCP-SCHEMA-DEPENDENT-SCHEMAS-MIN-MAX-CONTAINS-VALIDATION",
+    "26 项", "5 项", "56 类", "RAG EVAL OK", "0.9167", "0.5972", "0.6769",
+    "sources=66 chunks=1369 vocabulary=23004", "dependentSchemas", "minContains", "maxContains",
+])
+overview = read("docs/design-development-process-overview.md")
+check(overview.find("### 4.43 S41") < overview.find("## 5. 交付前验证与质量门禁"), "overview: §4.43 S41 must precede §5")
+contains("docs/roadmap.md", [
+    "S41-MCP-SCHEMA-DEPENDENT-SCHEMAS-MIN-MAX-CONTAINS-VALIDATION", "S1–S41", "1.15.0", "1.14.0", "56 类", "26 项",
+    "dependentSchemas", "minContains", "maxContains",
+])
+contains("docs/sprints.md", [
+    "S41-MCP-SCHEMA-DEPENDENT-SCHEMAS-MIN-MAX-CONTAINS-VALIDATION", "### S41（2026-12-30", "1.15.0", "26 项", "56 类",
+    "RAG EVAL OK", "0.9167", "0.5972", "0.6769", "dependentSchemas", "minContains", "maxContains",
+])
+contains("README.md", [
+    "S41", "s41-mcp-schema-dependent-schemas-min-max-contains-report.md", "1.14.0", "S0–S41", "dependentSchemas", "minContains", "maxContains",
+])
+contains("docs/README.zh-CN.md", [
+    "s41-mcp-schema-dependent-schemas-min-max-contains-report.md", "1.14.0", "1.15.0", "S0–S41", "56 类", "dependentSchemas", "minContains", "maxContains",
+])
+contains("CHANGELOG.md", [
+    "S41-MCP-SCHEMA-DEPENDENT-SCHEMAS-MIN-MAX-CONTAINS-VALIDATION", "1.14.0", "1.15.0", "26", "56-class",
+    "dependentSchemas", "minContains", "maxContains",
+])
+contains("agent/README.md", [
+    "S41", "1.14.0", "1.15.0", "26 项", "56 类", "S41 DOC AUDIT OK",
+    ".csiv/s41/doc_audit.py", "dependentSchemas", "minContains", "maxContains",
+])
+contains("AGENTS.md", [".csiv/s41/doc_audit.py", "S41", "dependentSchemas", "minContains", "maxContains"])
+contains(".cursor/rules/spatial-ai.mdc", ["S41", ".csiv/s41/doc_audit.py", "dependentSchemas", "minContains", "maxContains"])
+
+# 8. CI YAML job structure (stdlib-only parser, no PyYAML dependency)
+ci = read(".github/workflows/ci.yml")
+lines = ci.splitlines()
+jobs_start = None
+for idx, line in enumerate(lines):
+    if line.strip() == "jobs:" and not line.startswith(" "):
+        jobs_start = idx
+        break
+check(jobs_start is not None, "CI: missing top-level jobs:")
+jobs: dict[str, list[str]] = {}
+current = None
+if jobs_start is not None:
+    for line in lines[jobs_start + 1:]:
+        if line and not line.startswith(" "):
+            break
+        m = re.match(r"^  ([A-Za-z0-9_-]+):\s*$", line)
+        if m:
+            current = m.group(1)
+            jobs[current] = []
+        elif current is not None:
+            jobs[current].append(line)
+check(len(jobs) == 12, f"CI: expected 12 job definitions, got {len(jobs)}: {sorted(jobs)}")
+matrix_includes = len(re.findall(r"^\s+- os:", "\n".join(jobs.get("build-and-test", [])), re.M)) if "build-and-test" in jobs else 0
+runtime_jobs = len(jobs) - 1 + max(matrix_includes, 1) if "build-and-test" in jobs else len(jobs)
+check(runtime_jobs == 13, f"CI: expected 13 runtime jobs after matrix expansion, got {runtime_jobs}")
+ad = "\n".join(jobs.get("agent-delivery", []))
+for cmd in [
+    "python agent/rag/rag.py build --out /tmp/rag-index.json",
+    "python agent/rag/rag.py check",
+    "python agent/rag/rag.py eval",
+    "python agent/rag/eval_summary.py check",
+    "python agent/rag/rag.py embedding-info",
+    "python agent/benchmark_summary.py check",
+    "python agent/tests/test_agent_delivery.py -v",
+    "python agent/tests/test_benchmark_summary.py -v",
+    "python agent/rag/tests/test_rag.py -v",
+    "python .csiv/s41/doc_audit.py",
+    "actions/setup-python",
+]:
+    check(cmd in ad, f"CI agent-delivery: missing {cmd!r}")
+fmt = "\n".join(jobs.get("format", []))
+check("clang-format" in fmt, "CI format: missing clang-format")
+for forbidden in ["setup-python", "test_agent_delivery", "rag.py", "eval_summary.py", "doc_audit", "benchmark_summary"]:
+    check(forbidden not in fmt, f"CI format: must not run {forbidden!r}")
+
+if errors:
+    for err in errors:
+        print(f"FAIL: {err}")
+    print(f"DOC AUDIT FAILED: {len(errors)} error(s)")
+    sys.exit(1)
+
+print(f"S41 DOC AUDIT OK checks={check_count} jobs={len(jobs)} runtime_jobs={runtime_jobs}")

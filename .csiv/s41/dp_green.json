@@ -1,0 +1,7 @@
+{
+  "phase": "GREEN",
+  "decision": "在 _validate_value_against_schema 增量实现：对象 dependentSchemas 必须为对象且值为 schema 对象，触发键按排序对整个对象递归执行对应子 schema（首错返回、子 schema 错误透传、非对象忽略）；数组 contains 附带 minContains/maxContains 非负整数边界（排除布尔、min<=max、默认 min=1、min==1 保持旧文案、min>1 与 max 分别点名、minContains=0 允许零匹配、无 contains 忽略畸形值）；同步 MCP 1.14.0 与 run_doc_audit 切 .csiv/s41/doc_audit.py。",
+  "alternatives": "A：用 JSON Logic 或新解析器实现 dependentSchemas；弃因：会复制一套 schema 约束语言，无法复用既有 type/properties/required/本地 $ref 等错误透传语义。B：为 minContains=0 新增独立匹配检查分支；弃因：统一计数循环更简单且保持旧的 min==1 错误文案不变。",
+  "evidence": "python -m unittest agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_dependent_schemas_min_max_contains -v -> Ran 1 test OK；日志 .csiv/s41/evidence/green-target.log；S41 负向证明 56/56 PASS NEGATIVE_PROOF_OVERALL=0。",
+  "revisit_if": "若后续需要 prefixItems/unevaluatedItems/unevaluatedProperties、patternRequired 或数组 contains 与其他组合关键字的交互语义，另立规格与测试。"
+}

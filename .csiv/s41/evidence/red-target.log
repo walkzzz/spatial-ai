@@ -1,0 +1,15 @@
+test_mcp_schema_dependent_schemas_min_max_contains (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_dependent_schemas_min_max_contains) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_dependent_schemas_min_max_contains (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_dependent_schemas_min_max_contains)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 1949, in test_mcp_schema_dependent_schemas_min_max_contains
+    self.assertIn("missing required argument: billing", check(dep_schema, {"card": "4242"}) or "")
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'missing required argument: billing' not found in ''
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+FAILED (failures=1)
