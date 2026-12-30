@@ -34,7 +34,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.27.0"
+SERVER_VERSION = "1.28.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -180,7 +180,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S54 documentation/manifest audit script (.csiv/s54/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S55 documentation/manifest audit script (.csiv/s55/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -763,6 +763,25 @@ def _validate_value_against_schema(
                 return f"invalid schema for {label}: {keyword} must be a non-negative integer"
     if "uniqueItems" in spec and not isinstance(spec["uniqueItems"], bool):
         return f"invalid schema for {label}: uniqueItems must be a boolean"
+
+    for keyword in ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"):
+        if keyword in spec:
+            bound = spec[keyword]
+            if (
+                isinstance(bound, bool)
+                or not isinstance(bound, (int, float))
+                or (isinstance(bound, float) and not math.isfinite(bound))
+            ):
+                return f"invalid schema for {label}: {keyword} must be a number"
+    if "multipleOf" in spec:
+        candidate = spec["multipleOf"]
+        if (
+            isinstance(candidate, bool)
+            or not isinstance(candidate, (int, float))
+            or (isinstance(candidate, float) and not math.isfinite(candidate))
+            or candidate <= 0
+        ):
+            return f"invalid schema for {label}: multipleOf must be a positive number"
 
     if "allOf" in spec:
         subschemas = spec["allOf"]
@@ -1713,7 +1732,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s54" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s55" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

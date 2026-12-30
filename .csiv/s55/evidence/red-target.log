@@ -1,0 +1,15 @@
+test_mcp_schema_dialect_identification_and_array_keyword_shape_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_dialect_identification_and_array_keyword_shape_validation) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_dialect_identification_and_array_keyword_shape_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_dialect_identification_and_array_keyword_shape_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 3555, in test_mcp_schema_dialect_identification_and_array_keyword_shape_validation
+    self.assertEqual(check({"$id": bad}, inst), "invalid schema for arguments: $id must be a string", (bad, inst))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'invalid schema for arguments: $id must be a string' : (5, 'x')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.012s
+
+FAILED (failures=1)

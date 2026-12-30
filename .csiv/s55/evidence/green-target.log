@@ -1,0 +1,6 @@
+test_mcp_schema_dialect_identification_and_array_keyword_shape_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_dialect_identification_and_array_keyword_shape_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+OK

@@ -205,9 +205,9 @@ class TestAgentManifestAndKnowledge(unittest.TestCase):
         self.assertGreater(embedding.get("weight", 0), 0)
         self.assertGreaterEqual(embedding.get("min_similarity", -1), 0)
         manifest = _load_json(AGENT_DIR / "manifest.json")
-        self.assertEqual(manifest["task_id"], "S54-MCP-SCHEMA-DIALECT-IDENTIFICATION-AND-ARRAY-KEYWORD-SHAPE-VALIDATION")
-        self.assertEqual(manifest["version"], "1.28.0")
-        self.assertEqual(manifest["mcp"]["server_version"], "1.27.0")
+        self.assertEqual(manifest["task_id"], "S55-MCP-SCHEMA-NUMERIC-KEYWORD-SHAPE-VALIDATION")
+        self.assertEqual(manifest["version"], "1.29.0")
+        self.assertEqual(manifest["mcp"]["server_version"], "1.28.0")
         rag = manifest.get("rag", {})
         self.assertIn("embedding", rag)
         self.assertEqual(rag["embedding"].get("default"), "none")
@@ -501,7 +501,7 @@ class TestMcpServer(unittest.TestCase):
         audit_data = json.loads(audit["content"][0]["text"])
         self.assertTrue(audit_data["passed"], audit_data)
         self.assertEqual(audit_data["returncode"], 0)
-        self.assertIn("S54 DOC AUDIT OK", audit_data["output_tail"])
+        self.assertIn("S55 DOC AUDIT OK", audit_data["output_tail"])
 
         uris = {r["uri"] for r in responses[7]["result"]["resources"]}
         for uri in [
@@ -530,9 +530,9 @@ class TestMcpServer(unittest.TestCase):
         self.assertEqual(responses[10]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_manifest = json.loads(responses[11]["result"]["contents"][0]["text"])
-        self.assertEqual(agent_manifest["task_id"], "S54-MCP-SCHEMA-DIALECT-IDENTIFICATION-AND-ARRAY-KEYWORD-SHAPE-VALIDATION")
-        self.assertEqual(agent_manifest["version"], "1.28.0")
-        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.27.0")
+        self.assertEqual(agent_manifest["task_id"], "S55-MCP-SCHEMA-NUMERIC-KEYWORD-SHAPE-VALIDATION")
+        self.assertEqual(agent_manifest["version"], "1.29.0")
+        self.assertEqual(agent_manifest["mcp"]["server_version"], "1.28.0")
         self.assertEqual(responses[11]["result"]["contents"][0]["mimeType"], "application/json")
 
         agent_readme = responses[12]["result"]["contents"][0]["text"]
@@ -683,8 +683,8 @@ class TestMcpServer(unittest.TestCase):
         self.assertGreater(rag_data["stats"]["chunks"], 0)
 
         manifest = json.loads(responses[3]["result"]["contents"][0]["text"])
-        self.assertEqual(manifest["task_id"], "S54-MCP-SCHEMA-DIALECT-IDENTIFICATION-AND-ARRAY-KEYWORD-SHAPE-VALIDATION")
-        self.assertEqual(manifest["version"], "1.28.0")
+        self.assertEqual(manifest["task_id"], "S55-MCP-SCHEMA-NUMERIC-KEYWORD-SHAPE-VALIDATION")
+        self.assertEqual(manifest["version"], "1.29.0")
         self.assertEqual(responses[3]["result"]["contents"][0]["mimeType"], "application/json")
 
         readme = responses[4]["result"]["contents"][0]
@@ -746,7 +746,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = responses[2]["result"]["tools"]
         self.assertEqual(len(tools), 13)
-        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.27.0")
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.28.0")
         names = {t["name"] for t in tools}
         self.assertIn("get_benchmark_summary", names)
 
@@ -831,7 +831,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = responses[2]["result"]["tools"]
         self.assertEqual(len(tools), 13)
-        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.27.0")
+        self.assertEqual(responses[1]["result"]["serverInfo"]["version"], "1.28.0")
         names = {t["name"] for t in tools}
         self.assertIn("get_rag_eval_summary", names)
         tool_schema = next(t for t in tools if t["name"] == "get_rag_eval_summary")["inputSchema"]
@@ -1309,7 +1309,7 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s31", description.lower())
         self.assertNotIn("s33", description.lower())
         self.assertNotIn("s35", description.lower())
@@ -1424,9 +1424,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s35", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
     def test_mcp_schema_not_and_conditional_validation(self):
         import importlib.util
@@ -1540,9 +1540,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s36", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
     def test_mcp_schema_tuple_items_and_pattern_properties(self):
         import importlib.util
@@ -1653,9 +1653,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s40", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
     def test_mcp_schema_additional_items_and_properties(self):
         import importlib.util
@@ -1811,9 +1811,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s40", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
     def test_mcp_schema_dependent_required_property_names_contains(self):
         import importlib.util
@@ -1919,9 +1919,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s40", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
     def test_mcp_schema_dependent_schemas_min_max_contains(self):
         import importlib.util
@@ -2049,9 +2049,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s40", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
     def test_mcp_schema_prefix_items_and_pattern_required(self):
         import importlib.util
@@ -2196,9 +2196,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s41", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
     def test_mcp_schema_min_max_properties(self):
         import importlib.util
@@ -2303,9 +2303,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s44", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
     def test_mcp_schema_numeric_constraints_validation(self):
         import importlib.util
@@ -2369,16 +2369,23 @@ class TestMcpServer(unittest.TestCase):
                 check({"multipleOf": bad}, 2) or "",
             )
 
-        self.assertIsNone(check(
-            {
-                "minimum": "bad",
-                "maximum": "bad",
-                "exclusiveMinimum": "bad",
-                "exclusiveMaximum": "bad",
-                "multipleOf": "bad",
-            },
-            "not-a-number",
-        ))
+        self.assertEqual(
+            check(
+                {
+                    "minimum": "bad",
+                    "maximum": "bad",
+                    "exclusiveMinimum": "bad",
+                    "exclusiveMaximum": "bad",
+                    "multipleOf": "bad",
+                },
+                "not-a-number",
+            ),
+            "invalid schema for arguments: minimum must be a number",
+        )
+        self.assertEqual(
+            check({"multipleOf": "bad"}, "not-a-number"),
+            "invalid schema for arguments: multipleOf must be a positive number",
+        )
         self.assertIsNone(check({"minimum": 1}, True))
         self.assertIsNone(check({"minimum": 1}, {"a": 1}))
         self.assertIsNone(check({"minimum": 1}, [1]))
@@ -2427,13 +2434,13 @@ class TestMcpServer(unittest.TestCase):
         self.assertIn("arguments must be <= 10", check({"maximum": 10, "exclusiveMaximum": 9}, 11) or "")
         self.assertIn("arguments must be a multiple of 2", check(ordered, 5) or "")
         self.assertIsNone(check(ordered, 6))
-        self.assertIn("arguments must be integer", check({"type": "integer", "minimum": 2, "multipleOf": "bad"}, "x") or "")
+        self.assertEqual(check({"type": "integer", "minimum": 2, "multipleOf": "bad"}, "x"), "invalid schema for arguments: multipleOf must be a positive number")
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s44", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
     def test_mcp_schema_const_and_enum_validation(self):
         import importlib.util
@@ -2534,9 +2541,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s44", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
 
     def test_mcp_schema_unevaluated_properties_and_items_validation(self):
@@ -2694,9 +2701,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s45", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
 
     def test_mcp_schema_type_union_and_null_validation(self):
@@ -2792,9 +2799,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s46", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
 
     def test_mcp_schema_anchor_and_local_ref_validation(self):
@@ -2927,9 +2934,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s49", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
 
 
@@ -3097,9 +3104,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s49", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
 
     def test_mcp_schema_string_format_validation(self):
@@ -3217,9 +3224,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s49", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
 
     def test_mcp_schema_string_keyword_shape_validation(self):
@@ -3353,9 +3360,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s52", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
 
     def test_mcp_schema_object_structure_keyword_shape_validation(self):
@@ -3454,9 +3461,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s52", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
 
     def test_mcp_schema_string_content_keyword_shape_validation(self):
@@ -3534,9 +3541,9 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s52", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
 
     def test_mcp_schema_dialect_identification_and_array_keyword_shape_validation(self):
@@ -3601,9 +3608,70 @@ class TestMcpServer(unittest.TestCase):
 
         tools = {tool["name"]: tool for tool in server_mod.TOOLS}
         description = tools["run_doc_audit"]["description"]
-        self.assertIn(".csiv/s54/doc_audit.py", description)
+        self.assertIn(".csiv/s55/doc_audit.py", description)
         self.assertNotIn("s53", description.lower())
-        self.assertEqual(server_mod.SERVER_VERSION, "1.27.0")
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
+
+
+    def test_mcp_schema_numeric_keyword_shape_validation(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("spatialai_mcp_server_s55", AGENT_DIR / "mcp" / "server.py")
+        server_mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(server_mod)
+        validate = server_mod._validate_tool_arguments
+
+        def check(schema, arguments):
+            return validate({"name": "fixture", "inputSchema": schema}, arguments)
+
+        numeric_keywords = ("minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum")
+        for inst in ("x", [1, 2], {"a": "b"}, 5, True, None):
+            for keyword in numeric_keywords:
+                for bad in (True, False, None, [], {}, "x", float("nan"), float("inf")):
+                    self.assertEqual(
+                        check({keyword: bad}, inst),
+                        f"invalid schema for arguments: {keyword} must be a number",
+                        (keyword, bad, inst),
+                    )
+            for bad in (True, None, [], {}, "x", 0, -1, float("nan"), float("inf")):
+                self.assertEqual(
+                    check({"multipleOf": bad}, inst),
+                    "invalid schema for arguments: multipleOf must be a positive number",
+                    (bad, inst),
+                )
+
+        for inst in ("x", [1, 2], {"a": "b"}, 5):
+            self.assertIsNone(check({"minimum": -1.5, "maximum": 10, "exclusiveMinimum": 0, "exclusiveMaximum": 10.5, "multipleOf": 0.5}, inst))
+
+        self.assertEqual(check({"minimum": 10}, 5), "arguments must be >= 10")
+        self.assertEqual(check({"maximum": 3}, 5), "arguments must be <= 3")
+        self.assertEqual(check({"exclusiveMinimum": 5}, 5), "arguments must be > 5")
+        self.assertEqual(check({"exclusiveMaximum": 5}, 5), "arguments must be < 5")
+        self.assertEqual(check({"multipleOf": 2}, 3), "arguments must be a multiple of 2")
+        self.assertIsNone(check({"minimum": 0, "maximum": 10, "multipleOf": 0.5}, 5))
+
+        self.assertEqual(
+            check({"type": "object", "properties": {"x": {"minimum": "x"}}}, {"x": "s"}),
+            "invalid schema for x: minimum must be a number",
+        )
+        self.assertEqual(
+            check({"type": "number", "minimum": "x"}, "s"),
+            "invalid schema for arguments: minimum must be a number",
+        )
+        self.assertEqual(check({"minimum": "x", "maximum": "x"}, "x"), "invalid schema for arguments: minimum must be a number")
+        self.assertEqual(check({"maximum": True, "exclusiveMinimum": None}, "x"), "invalid schema for arguments: maximum must be a number")
+        self.assertEqual(check({"exclusiveMinimum": [], "exclusiveMaximum": {}}, "x"), "invalid schema for arguments: exclusiveMinimum must be a number")
+        self.assertEqual(check({"exclusiveMaximum": None, "multipleOf": 0}, "x"), "invalid schema for arguments: exclusiveMaximum must be a number")
+        self.assertEqual(check({"minimum": "x", "allOf": [{"type": "bogus"}]}, "x"), "invalid schema for arguments: minimum must be a number")
+        self.assertEqual(check({"properties": 5, "minimum": "x"}, "x"), "invalid schema for arguments: properties must be an object")
+        self.assertEqual(check({"uniqueItems": 5, "minimum": "x"}, "x"), "invalid schema for arguments: uniqueItems must be a boolean")
+        self.assertEqual(check({"minimum": 5, "allOf": [{"type": "bogus"}]}, "x"), "invalid schema for arguments: unknown type: bogus")
+
+        tools = {tool["name"]: tool for tool in server_mod.TOOLS}
+        description = tools["run_doc_audit"]["description"]
+        self.assertIn(".csiv/s55/doc_audit.py", description)
+        self.assertNotIn("s54", description.lower())
+        self.assertEqual(server_mod.SERVER_VERSION, "1.28.0")
 
 
     def _tools(self):
