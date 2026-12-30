@@ -8,9 +8,9 @@
     "eval_version": 1
   },
   "index": {
-    "sources": 71,
-    "chunks": 1501,
-    "vocabulary": 23526
+    "sources": 72,
+    "chunks": 1524,
+    "vocabulary": 23662
   },
   "evaluation": {
     "eval_version": 1,
@@ -187,8 +187,8 @@
           "docs/adr-0001-rag-retrieval-eval-gate.md",
           "agent/skills/spatial-ai/SKILL.md",
           "docs/design-development-process-overview.md",
-          "docs/sprints.md",
-          "docs/s34-rag-retrieval-eval-gate-report.md"
+          "docs/s34-rag-retrieval-eval-gate-report.md",
+          "docs/sprints.md"
         ]
       },
       {

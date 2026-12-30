@@ -32,7 +32,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.19.0"
+SERVER_VERSION = "1.20.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -178,7 +178,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S46 documentation/manifest audit script (.csiv/s46/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S47 documentation/manifest audit script (.csiv/s47/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -273,6 +273,9 @@ class _SchemaError(ValueError):
     pass
 
 
+_SCHEMA_TYPES = ("string", "integer", "number", "boolean", "object", "array", "null")
+
+
 def _schema_type_ok(value: Any, expected: str) -> bool:
     if expected == "string":
         return isinstance(value, str)
@@ -286,7 +289,9 @@ def _schema_type_ok(value: Any, expected: str) -> bool:
         return isinstance(value, dict)
     if expected == "array":
         return isinstance(value, list)
-    return True
+    if expected == "null":
+        return value is None
+    return False
 
 
 def _resolve_local_ref(ref: str, root: dict[str, Any]) -> Any:
@@ -562,8 +567,27 @@ def _validate_value_against_schema(
                 return error
 
     expected = spec.get("type")
-    if isinstance(expected, str) and not _schema_type_ok(value, expected):
-        return f"{label} must be {expected}"
+    expected_types: list[str] | None = None
+    if "type" in spec:
+        if isinstance(expected, str):
+            if expected not in _SCHEMA_TYPES:
+                return f"invalid schema for {label}: unknown type: {expected}"
+            expected_types = [expected]
+        elif isinstance(expected, list):
+            if not expected:
+                return f"invalid schema for {label}: type must be a non-empty list of valid JSON Schema types"
+            for item in expected:
+                if not isinstance(item, str):
+                    return f"invalid schema for {label}: type list must contain strings"
+                if item not in _SCHEMA_TYPES:
+                    return f"invalid schema for {label}: unknown type: {item}"
+            expected_types = expected
+        else:
+            return f"invalid schema for {label}: type must be a string or list of strings"
+        if not any(_schema_type_ok(value, item) for item in expected_types):
+            if len(expected_types) == 1:
+                return f"{label} must be {expected_types[0]}"
+            return f"{label} must be one of: {', '.join(expected_types)}"
 
     if "const" in spec and not _is_json_value(spec["const"]):
         return f"invalid schema for {label}: const must be a JSON value"
@@ -1427,7 +1451,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s46" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s47" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

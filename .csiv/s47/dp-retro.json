@@ -1,0 +1,7 @@
+{
+  "phase": "RETRO",
+  "decision": "将本轮 3 条 minor VERIFY 过程问题全部 --strict 关闭，复盘终态 issues=0/closed=176/total_all=176/blocking=false，度量缺项按 insufficient-data 记录不填 0，自我迭代仅生成提案不 apply",
+  "alternatives": "A：不记录过程问题直接完成；弃因：违反问题即时落盘与复盘门禁，且会丢失测试版本替换/RAG 统计漂移的教训；B：把缺失的 c/d/e/tau/tfb/f 填 0 让 H 有数值；弃因：违反缺失不等于 0 的口径，也会制造虚假健康度",
+  "evidence": ".csiv/s47/evidence/retro-pass2.log -> issues=0, closed=176, total_all=176, blocking=false; .csiv/s47/evidence/metrics.log -> rc=3 status=insufficient-data H=null missing=[c,d,e,tau,tfb,f]; .csiv/s47/evidence/self-iteration.log -> rc=0 proposals=35（未 --apply）",
+  "revisit_if": "若后续采集到 c/d/e/tau/tfb/f 实测数据或 Skill 提案被批准应用，重新运行度量与自我迭代并复核全套回归"
+}

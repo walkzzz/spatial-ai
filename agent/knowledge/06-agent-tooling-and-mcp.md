@@ -114,7 +114,7 @@ Windows 可使用 `python`；WSL/Linux 使用 `python3` 与 `/mnt/d/...` 路径�
 - `_validate_value_against_schema` 实现 `const`：必须为合法 JSON 值（`None`/bool/有限 `int`/`float`/str/JSON 列表/字符串键 JSON 对象），否则报 `invalid schema for <label>: const must be a JSON value`；值按 `_json_values_equal` 做 JSON 语义相等（bool 只匹配同值 bool、`1 == 1.0`、NaN 永不相等、`None` 仅匹配 `None`、列表逐元素、对象键顺序无关），违约报 `<label> must equal <const>`。
 - `enum`：必须为非空列表且候选均为合法 JSON 值，否则报 `invalid schema for <label>: enum must be a non-empty list` / `enum values must be JSON values`；值须匹配至少一候选（同一 `_json_values_equal`），否则报 `<label> must be one of: <choices>`（按声明顺序 `", ".join(str(...))`）。
 - 顺序：`type` 先于形状；形状按 `const` → `enum` 且先于所有值错误；既有对象/数组子校验先于值错误；值按 `const` → `enum` 且先于数值/字符串关键字；条件/否定/本地 `$ref`/组合器与子 schema 错误透传不变；不实现远程 `$ref`、`unevaluatedItems`/`unevaluatedProperties` 与 `$dynamicRef`。
-- `run_doc_audit` 切 `.csiv/s45/doc_audit.py`；交付测试 30 项、RAG 26 项、benchmark 5 项、负向证明 72 类（新增 `mcp_schema_const`/`mcp_schema_const_guard`/`mcp_schema_enum`/`mcp_schema_enum_guard`）。
+- `run_doc_audit` 切 `.csiv/s45/doc_audit.py`；交付测试 32 项、RAG 26 项、benchmark 5 项、负向证明 72 类（新增 `mcp_schema_const`/`mcp_schema_const_guard`/`mcp_schema_enum`/`mcp_schema_enum_guard`）。
 
 ### MCP 工具 Schema 数值约束 `exclusiveMinimum`/`exclusiveMaximum`/`multipleOf` 与 `minimum`/`maximum` 形状加固（S44）
 - `_validate_value_against_schema` 数值分支要求 `minimum`/`maximum`/`exclusiveMinimum`/`exclusiveMaximum` 为有限数值且排除 `bool`（排除 `NaN`/`Inf`），否则报 `invalid schema for <label>: minimum must be a number` / `maximum must be a number` / `exclusiveMinimum must be a number` / `exclusiveMaximum must be a number`；`multipleOf` 必须为有限数值、排除 `bool` 且 >0，否则报 `invalid schema for <label>: multipleOf must be a positive number`。
@@ -203,8 +203,8 @@ ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文�
   `python agent/rag/rag.py build`、再运行 `python agent/rag/rag.py check`、`python agent/rag/rag.py embedding-info`、`python agent/rag/eval_summary.py check`、`python agent/benchmark_summary.py check` 与
   `python .csiv/s45/doc_audit.py`；负向测试通过临时副本突变 Skills/Rules/知识库/Manifest、
   RAG 索引陈旧、benchmark 汇总陈旧/缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词/schema/URI 边界、RAG config/index payload 断言校验器点名失败，不修改真实资产。
-- CI 的 `agent-delivery` 独立作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、交付测试 30 项、benchmark 测试 5 项、RAG 测试 26 项与
-  `S45 DOC AUDIT OK`；`format` 作业只做 clang-format。
+- CI 的 `agent-delivery` 独立作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、交付测试 32 项、benchmark 测试 5 项、RAG 测试 26 项与
+  `S47 DOC AUDIT OK`；`format` 作业只做 clang-format。
 
 ## 常见问题
 
@@ -216,3 +216,5 @@ ASCII 标识符保留下划线与子词，中文使用 bigram，支持中英文�
 - **测试失败**：先运行 `python agent/tests/test_agent_delivery.py -v` 查看具体断言。
 
 S46 起 MCP `SERVER_VERSION` 为 `1.19.0`，`_validate_value_against_schema` 支持 `unevaluatedProperties` 与 `unevaluatedItems`：仅对象/数组值生效，必须为布尔或 schema 对象（畸形报 `invalid schema for <label>: unevaluatedProperties must be a boolean or schema object` / `unevaluatedItems must be a boolean or schema object`）；`_collect_evaluated` 收集 `properties`/`patternProperties`/`additionalProperties`/`prefixItems`/`items`/`additionalItems`/`contains` 与 `$ref`/`allOf`/成功匹配的 `anyOf`/`oneOf`/`if-then-else`/触发的 `dependentSchemas` 已求值键与下标；leftover 对象键 `false` 报 `unknown argument: <key>`、schema 按 `<key>` 校验，leftover 数组下标 `false` 报 `<label> must not contain unevaluated items`、schema 按 `<label>[i]` 校验；`type` 先于形状、既有对象/数组错误先于 unevaluated 值错误，`const`/`enum` 仍在其后，不实现远程 `$ref`/`$dynamicRef`。`run_doc_audit` 调用 `.csiv/s46/doc_audit.py`（成功时输出 `S46 DOC AUDIT OK`）；交付测试 31 项、RAG 测试 26 项、负向证明 76 类。
+
+S47 起 MCP `SERVER_VERSION` 为 `1.20.0`，`_validate_value_against_schema` 支持合法类型集合 `string`/`integer`/`number`/`boolean`/`object`/`array`/`null`（`null` 仅匹配 `None`），`type` 形状错误分别点名 `type must be a string or list of strings`、`type must be a non-empty list of valid JSON Schema types`、`type list must contain strings`、`unknown type: <name>`；`type union` 按声明顺序匹配任一类型，失败报 `must be one of: ...`；`type` 形状/值校验先于 `const`/`enum` 形状校验，不实现远程 `$ref`/`$dynamicRef`。`run_doc_audit` 调用 `.csiv/s47/doc_audit.py`（成功时输出 `S47 DOC AUDIT OK`）；交付测试 32 项、RAG 测试 26 项、负向证明 80 类。

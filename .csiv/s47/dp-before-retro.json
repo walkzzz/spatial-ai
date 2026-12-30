@@ -1,0 +1,44 @@
+[
+  {
+    "phase": "SPECIFY",
+    "decision": "补齐 MCP schema type 合法类型集合、null 类型、type 联合与形状校验，并把 type 形状/值校验放在 const/enum 形状校验之前",
+    "alternatives": "A：只补 type: null 单类型；弃因：仍无法拒绝未知类型/空列表/非字符串元素，也不能表达 [\"string\",\"null\"] 联合；B：直接支持远程 $ref/$dynamicRef；弃因：超出本轮候选边界且引入远程解析，不满足离线零依赖约束",
+    "evidence": ".csiv/s47/规格卡.md -> S47-R1..R5; .csiv/s47/验证矩阵.md -> V1..V9",
+    "revisit_if": "若 MCP 工具 schema 需要完整 JSON Schema 2020-12 覆盖率时，重新评估 type 与远程引用边界"
+  },
+  {
+    "phase": "PLAN",
+    "decision": "范围限定为 agent/mcp/server.py、agent/manifest.json、交付测试、s47 CSIV 工件、CI 与文档/Agent 资产同步；MCP 1.20.0、manifest 1.21.0/S47、负向证明 80 类",
+    "alternatives": "A：顺带改 C++ 模块或项目版本号；弃因：本轮行为变更仅在 Python MCP 校验器，不改 C++ 基线与项目公开版本；B：新增独立工具或资源暴露 type 能力；弃因：不给 MCP 工具面增加无关接口，只加固既有 inputSchema 校验",
+    "evidence": ".csiv/s47/任务卡.md -> T1..T5; git diff --stat（实现前空基线）",
+    "revisit_if": "若未来 MCP 输出 schema 也需要 type 校验，再评估是否复用该校验器"
+  },
+  {
+    "phase": "RED",
+    "decision": "先写 test_mcp_schema_type_union_and_null_validation 并在实现前观察 null 类型缺口失败",
+    "alternatives": "A：先实现后补测试；弃因：无法证明测试能捕获目标行为缺失；B：只测 type: null 单类型；弃因：不能覆盖 shape、联合、嵌套标签与顺序契约",
+    "evidence": ".csiv/s47/evidence/red-target.log -> AssertionError: 'arguments must be null' not found in '' (rc=1)",
+    "revisit_if": "若未来测试拆分为多个独立测试类，可回看此用例的断言分组"
+  },
+  {
+    "phase": "GREEN",
+    "decision": "在 _validate_value_against_schema 中增加 _SCHEMA_TYPES、null 匹配与 type 形状/联合校验，未知类型兜底返回 False 且不改变既有对象/数组关键字顺序",
+    "alternatives": "A：把 type 列表展开成多个 anyOf 分支；弃因：会改变错误文案与首错语义且与既有校验顺序不同；B：静默忽略未知类型；弃因：正是本轮要修复的缺陷，未知类型必须显式点名",
+    "evidence": ".csiv/s47/evidence/green-target.log -> Ran 1 test OK; python .csiv/s47/negative_proof.py -> 80/80 PASS NEGATIVE_PROOF_OVERALL=0",
+    "revisit_if": "若后续支持 JSON Schema 2020-12 更多关键字，需复核 type 形状与组合器错误优先级"
+  },
+  {
+    "phase": "VERIFY",
+    "decision": "以 32 项交付测试、26 项 RAG 测试、5 项 benchmark 测试、80 类负向证明、刷新后的 RAG 索引/评测摘要与 S47 doc audit 共同验收",
+    "alternatives": "A：只跑新增目标测试；弃因：无法覆盖既有 schema/Agent 资产回归；B：把缺少的度量 c/d/e/tau/tfb/f 填 0 求 H；弃因：违反缺失不填 0 口径",
+    "evidence": "python agent/tests/test_agent_delivery.py -v -> Ran 32 tests OK; python .csiv/s47/doc_audit.py -> S47 DOC AUDIT OK checks=773 jobs=12 runtime_jobs=13; bash .csiv/s47/verify.sh -> VERIFY_S47_OVERALL=0",
+    "revisit_if": "若后续 MCP 工具 schema 关键字增加导致审计 checks 口径变化，需要同步验证矩阵与报告"
+  },
+  {
+    "phase": "RELEASE",
+    "decision": "显式暂存本轮相关文件并三步提交（实现/文档/本地证据，首绿，第二绿与 state/上游账本），推送后以 GitHub Actions 两绿与最终 HEAD 13/13 success 收口",
+    "alternatives": "A：git add -A；弃因：仓库历史未跟踪噪声多，会混入无关文件；B：只本地提交不推送；弃因：无法取得远程 CI 13/13 两绿与最终 HEAD 证据",
+    "evidence": ".csiv/s47/evidence/ci-two-green.json（提交与推送后生成）; gh run view --json",
+    "revisit_if": "若远程 CI 平台或 job 定义发生变化，重新核对 12 定义/13 运行口径并更新收口证据"
+  }
+]

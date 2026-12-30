@@ -1,0 +1,6 @@
+test_mcp_schema_type_union_and_null_validation (__main__.TestMcpServer.test_mcp_schema_type_union_and_null_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.051s
+
+OK
