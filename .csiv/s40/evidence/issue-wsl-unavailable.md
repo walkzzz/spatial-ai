@@ -1,0 +1,1 @@
+wsl.exe -l -v 返回 rc=-1，提示未安装用于 Linux 的 Windows 子系统发行版；原 .csiv/s40/verify.sh 硬编码 /mnt/d 且 C++ ctest 缓存 /mnt 路径不可用。改为 dirname 相对定位并在 Git Bash 全链执行，输出 VERIFY_S40_OVERALL=0；C++ 基线由远程 CI build-and-test 作业复核。

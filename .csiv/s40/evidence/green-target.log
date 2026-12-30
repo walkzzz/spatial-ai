@@ -1,0 +1,6 @@
+test_mcp_schema_dependent_required_property_names_contains (__main__.TestMcpServer.test_mcp_schema_dependent_required_property_names_contains) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.022s
+
+OK

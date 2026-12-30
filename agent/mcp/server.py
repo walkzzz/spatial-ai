@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.12.0"
+SERVER_VERSION = "1.13.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -177,7 +177,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S39 documentation/manifest audit script (.csiv/s39/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S40 documentation/manifest audit script (.csiv/s40/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -408,6 +408,8 @@ def _validate_value_against_schema(
         or "required" in spec
         or "patternProperties" in spec
         or "additionalProperties" in spec
+        or "dependentRequired" in spec
+        or "propertyNames" in spec
     ):
         if isinstance(value, dict):
             properties = spec.get("properties") or {}
@@ -437,10 +439,34 @@ def _validate_value_against_schema(
                 additional_schema = additional_properties
             else:
                 return f"invalid schema for {label}: additionalProperties must be a boolean or schema object"
+            dependent_required = spec.get("dependentRequired")
+            if dependent_required is not None:
+                if not isinstance(dependent_required, dict):
+                    return f"invalid schema for {label}: dependentRequired must be an object"
+                for trigger, dependencies in dependent_required.items():
+                    if not isinstance(dependencies, list) or any(
+                        not isinstance(dependency, str) for dependency in dependencies
+                    ):
+                        return f"invalid schema for {label}: dependentRequired values must be lists of strings"
+            property_names = spec.get("propertyNames")
+            if property_names is not None and not isinstance(property_names, dict):
+                return f"invalid schema for {label}: propertyNames must be a schema object"
             for required in spec.get("required", []):
                 if required not in value:
                     return f"missing required argument: {required}"
+            if isinstance(dependent_required, dict):
+                for trigger in sorted(dependent_required):
+                    if trigger in value:
+                        for dependency in dependent_required[trigger]:
+                            if dependency not in value:
+                                return f"missing dependent required argument: {dependency}"
             for key in sorted(value):
+                if property_names is not None:
+                    error = _validate_value_against_schema(
+                        f"property name {key!r}", key, property_names, root, ref_stack
+                    )
+                    if error is not None:
+                        return error
                 matched = False
                 if key in properties:
                     matched = True
@@ -502,6 +528,11 @@ def _validate_value_against_schema(
                 additional_items_schema = additional_items
             else:
                 return f"invalid schema for {label}: additionalItems must be a boolean or schema object"
+        contains_schema: dict[str, Any] | None = None
+        if "contains" in spec:
+            if not isinstance(spec["contains"], dict):
+                return f"invalid schema for {label}: contains must be a schema object"
+            contains_schema = spec["contains"]
         if "minItems" in spec and len(value) < spec["minItems"]:
             return f"{label} must have at least {spec['minItems']} items"
         if "maxItems" in spec and len(value) > spec["maxItems"]:
@@ -531,6 +562,19 @@ def _validate_value_against_schema(
                         return error
                 elif not additional_items_allowed:
                     return f"{label} must not contain additional items"
+        if contains_schema is not None:
+            contains_matched = False
+            for index, item in enumerate(value):
+                error = _validate_value_against_schema(
+                    f"{label}[{index}]", item, contains_schema, root, ref_stack
+                )
+                if error is None:
+                    contains_matched = True
+                    break
+                if _is_schema_error(error):
+                    return error
+            if not contains_matched:
+                return f"{label} must contain at least one matching item"
         if spec.get("uniqueItems") is True:
             seen: set[str] = set()
             for item in value:
@@ -1021,7 +1065,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s39" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s40" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

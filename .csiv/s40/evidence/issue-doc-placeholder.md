@@ -1,0 +1,1 @@
+S40 文档同步首次替换 f-string 占位符后 overview/KB05 残留双花括号（如 {{0.9167}}），RAG 索引 vocabulary 随占位符字面量变化 22895→22898→22899；改为统一 FINALVOCAB 后在最终文档（sources=65 chunks=1344 vocabulary=22898）重建 HAG 索引并复核 rag.py check/eval_summary.py check 通过。

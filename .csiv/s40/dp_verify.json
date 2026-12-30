@@ -1,0 +1,8 @@
+{
+  "phase": "VERIFY",
+  "decision": "完成 S40 本地全链验证与文档同步：交付测试 25/25、RAG 测试 26/26、benchmark 测试 5/5、50 类负向证明（NEGATIVE_PROOF_OVERALL=0）、S40 文档审计 538 项（jobs=12 runtime_jobs=13）、RAG index check（sources=65 chunks=1344 vocabulary=22908）、eval/summary check（0.9167/0.5903/0.6712，阈值通过）、embedding 默认 none、benchmark summary check suites=4 sources=4 与 VALUE-DASHBOARD CHECK OK 均通过；本机 WSL 无已安装发行版（wsl.exe -l -v rc=-1），verify.sh 改为相对路径在 Git Bash 全链通过 VERIFY_S40_OVERALL=0，C++ 基线交远程 CI build-and-test 复核；文档占位符与 RAG vocabulary 漂移、doc_audit 令牌残留均已修复并 strict 关闭。",
+  "alternatives": "A：沿用 S39 的 WSL 命令直接宣称 WSL 验证通过；弃因：本机 wsl.exe -l -v rc=-1 提示未安装发行版，必须改用 Git Bash 便携全链并如实披露 C++ 基线由 CI 复核。B：沿用旧文档中的 0.9167/0.6069/0.6842 与 sources=64/chunks=1318/vocab=22771；弃因：S40 文档进入语料后实测为 0.9167/0.5903/0.6712、sources=65 chunks=1344 vocabulary=22908，必须按实测回填且不改写 S35-S39 历史基线。C：保留文档占位符双花括号或旧报告名令牌；弃因：会破坏文档事实一致性并使 RAG 索引/审计令牌漂移，已统一占位并重建索引与摘要。",
+  "evidence": "Git Bash bash .csiv/s40/verify.sh -> rc=0 输出 VERIFY_S40_OVERALL=0、S40 DOC AUDIT OK checks=538 jobs=12 runtime_jobs=13、Ran 25/26/5 tests OK、50/50 PASS（.csiv/s40/evidence/local-verify.log 及 agent-delivery-wsl.log/rag-tests-wsl.log/benchmark-tests-wsl.log/rag-eval.log/eval-summary-check.log）；Windows 日志 delivery-tests-windows.log(25/25)、rag-tests-windows.log(26/26)、benchmark-tests-windows.log(5/5)、negative-proof.log、doc-audit.log、value-dashboard.log；RAG 统计 sources=65 chunks=1344 vocabulary=22908。",
+  "revisit_if": "若远程 CI 出现与本地不一致的失败，或后续文档/索引变更导致 RAG 指标/统计再次变化，则按日志回到对应阶段修复并重建索引与摘要。",
+  "by": "agent"
+}
