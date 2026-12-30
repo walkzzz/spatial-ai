@@ -15,7 +15,7 @@ TOKENS = [
     'Ran 5 tests',
     'RAG EVAL SUMMARY CHECK OK',
     'RAG EVAL OK queries=12 k=5 recall_at_k=0.9167 mrr_at_k=0.5903 ndcg_at_k=0.6712',
-    'RAG INDEX CHECK OK index=agent/rag/index.json sources=78 chunks=1613 vocabulary=24025',
+    'RAG INDEX CHECK OK index=agent/rag/index.json sources=78 chunks=1613 vocabulary=24024',
     'embedding enabled=false active=false backend=none',
     'BENCHMARK SUMMARY CHECK OK suites=4 sources=4',
 ]

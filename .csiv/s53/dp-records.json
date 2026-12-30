@@ -43,7 +43,7 @@
     "at": "2026-12-30T14:48:46Z",
     "task_id": "S53-MCP-SCHEMA-STRING-CONTENT-KEYWORD-SHAPE-VALIDATION",
     "phase": "VERIFY",
-    "decision": "以 38 交付测试、104 负向证明、927 检查 doc audit、RAG 78/1613/24025 与评测 0.9167/0.5903/0.6712 作为 S53 门禁口径。",
+    "decision": "以 38 交付测试、104 负向证明、927 检查 doc audit、RAG 78/1613/24024 与评测 0.9167/0.5903/0.6712 作为 S53 门禁口径。",
     "alternatives": "替代：复用 S52 的 37/100/879/77 口径；弃因：新增用例与文档改变计数，沿用旧值会造成假绿。",
     "evidence": "Git Bash .csiv/s53/verify.sh -> VERIFY_S53_OVERALL=0；doc-audit.log S53 DOC AUDIT OK checks=927 jobs=12 runtime_jobs=13",
     "revisit_if": "若 RAG 语料或测试集调整，需重算统计并同步门禁",

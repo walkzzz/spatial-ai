@@ -42,7 +42,7 @@ state.update({
         'benchmark_tests_windows': '5/5 OK',
         'benchmark_tests_wsl': '5/5 OK (Git Bash portable verify)',
         'rag_stats': 'sources=77, chunks=1601, vocabulary=23987',
-        'rag_check': 'RAG INDEX CHECK OK index=agent/rag/index.json sources=78 chunks=1613 vocabulary=24025',
+        'rag_check': 'RAG INDEX CHECK OK index=agent/rag/index.json sources=78 chunks=1613 vocabulary=24024',
         'rag_eval': 'RAG EVAL OK queries=12 k=5 recall_at_k=0.9167 mrr_at_k=0.5903 ndcg_at_k=0.6712',
         'rag_eval_summary_build': 'RAG EVAL SUMMARY BUILT path=agent/rag/eval-summary.json queries=12 k=5 passed=true recall_at_k=0.9167 mrr_at_k=0.5903 ndcg_at_k=0.6712',
         'rag_eval_summary_check': 'RAG EVAL SUMMARY CHECK OK path=agent/rag/eval-summary.json queries=12 recall_at_k=0.9167 mrr_at_k=0.5903 ndcg_at_k=0.6712',

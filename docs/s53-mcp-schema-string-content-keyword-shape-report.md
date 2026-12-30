@@ -20,5 +20,5 @@ MCP 工具 `inputSchema` 校验器对字符串内容注解关键字 `contentEnco
 - `agent/mcp/server.py`：新增 `contentEncoding`/`contentMediaType`/`contentSchema` 形状校验；`SERVER_VERSION="1.26.0"`。
 - `agent/tests/test_agent_delivery.py`：新增 `test_mcp_schema_string_content_keyword_shape_validation`，交付测试 38 项。
 - `.csiv/s53/negative_proof.py`：104 类负向证明，`NEGATIVE_PROOF_OVERALL=0`。
-- RAG 索引 `sources=78 chunks=1613 vocabulary=24025`，`RAG INDEX CHECK OK`；评测 `RAG EVAL OK` 指标 recall@5=0.9167、mrr@5=0.5903、ndcg@5=0.6712；默认嵌入 none。
+- RAG 索引 `sources=78 chunks=1613 vocabulary=24024`，`RAG INDEX CHECK OK`；评测 `RAG EVAL OK` 指标 recall@5=0.9167、mrr@5=0.5903、ndcg@5=0.6712；默认嵌入 none。
 - `S53 DOC AUDIT OK checks=927 jobs=12 runtime_jobs=13`；CI 为 12 job 定义/13 运行 job（12 个 job 定义与 13 个运行 job；文档口径：`12 job 定义/13 运行 job`，运行 13 个）。
