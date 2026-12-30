@@ -230,7 +230,7 @@ CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 
 - `_collect_evaluated(spec, value, root, ref_stack)` 收集已求值属性键与数组下标注记：对象侧合并 `$ref`、`allOf`、成功匹配的 `anyOf`/`oneOf`、`if`/`then`/`else`、触发的 `dependentSchemas`、`properties` 命中键、`patternProperties` 命中键、显式 `additionalProperties` 剩余键与显式 `unevaluatedProperties` 剩余键；数组侧合并 `prefixItems` 前 N 项、`items`（schema 对象覆盖尾部、元组覆盖对应位置）、`additionalItems` 尾部、`contains` 匹配成功下标与显式 `unevaluatedItems` 剩余下标。
 - 对象剩余键按排序处理：schema 对象按 `<key>` 校验并透传错误，`false` 报 `unknown argument: <key>`，`true` 放行；数组剩余下标按顺序处理：schema 对象按 `<label>[i]` 校验，`false` 报 `<label> must not contain unevaluated items`，`true` 放行。
 - 顺序：`type` 错误先于形状错误；既有对象/数组关键字错误先于 unevaluated 值错误；`unevaluatedProperties` 在既有对象键校验之后执行，`unevaluatedItems` 在 `uniqueItems` 之后执行；`const`/`enum` 仍在其后；子 schema 结构/引用错误透传不变；不实现远程 `$ref` 与 `$dynamicRef`。
-- `run_doc_audit` 描述与处理器统一指 `.csiv/s47/doc_audit.py`；`agent/manifest.json` 升 `1.20.0` / `S46-MCP-SCHEMA-UNEVALUATED-PROPERTIES-ITEMS`；交付测试 30→31 项（新增 `test_mcp_schema_unevaluated_properties_and_items_validation`），RAG 测试 26 项、benchmark 测试 5 项保持，负向证明 72→76 类（新增 `mcp_schema_unevaluated_properties`、`mcp_schema_unevaluated_properties_guard`、`mcp_schema_unevaluated_items`、`mcp_schema_unevaluated_items_guard`）全部点名 `NEGATIVE_PROOF_OVERALL=0`；既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认检索与 C++ 基线不变。
+- `run_doc_audit` 描述与处理器统一指 `.csiv/s48/doc_audit.py`；`agent/manifest.json` 升 `1.20.0` / `S46-MCP-SCHEMA-UNEVALUATED-PROPERTIES-ITEMS`；交付测试 30→31 项（新增 `test_mcp_schema_unevaluated_properties_and_items_validation`），RAG 测试 26 项、benchmark 测试 5 项保持，负向证明 72→76 类（新增 `mcp_schema_unevaluated_properties`、`mcp_schema_unevaluated_properties_guard`、`mcp_schema_unevaluated_items`、`mcp_schema_unevaluated_items_guard`）全部点名 `NEGATIVE_PROOF_OVERALL=0`；既有 13 工具/11 资源模式/18 资源条目/2 提示词、默认检索与 C++ 基线不变。
 
 ### 22. MCP 工具 Schema `const` 与 `enum` 校验（S45）
 
@@ -266,7 +266,15 @@ CSIV 流程与门禁、Agent 工具链与 MCP；清单见 `manifest.json`。RAG 
 
 - MCP `1.20.0`（manifest `1.21.0` / S47）：`_validate_value_against_schema` 支持合法类型集合 `string`/`integer`/`number`/`boolean`/`object`/`array`/`null`（`null` 仅匹配 `None`，`number`/`integer` 保持排除 bool），并新增 `type union` 按声明顺序匹配（失败报 `arguments must be one of: ...`）。
 - `type` 形状错误：非字符串/非列表报 `invalid schema for <label>: type must be a string or list of strings`，空列表报 `type must be a non-empty list of valid JSON Schema types`，列表含非字符串报 `type list must contain strings`，未知类型名报 `unknown type: <name>`；`type` 形状/值校验先于 `const`/`enum` 形状校验。
-- `run_doc_audit` 描述与处理器统一指 `.csiv/s47/doc_audit.py`（`S47 DOC AUDIT OK`）；交付测试 32 项、RAG 测试 26 项、benchmark 测试 5 项、负向证明 80 类（新增 `mcp_schema_type_null`/`mcp_schema_type_null_guard`/`mcp_schema_type_union`/`mcp_schema_type_union_guard`）；不实现远程 `$ref`/`$dynamicRef`。
+- `run_doc_audit` 描述与处理器统一指 `.csiv/s48/doc_audit.py`（`S48 DOC AUDIT OK`）；交付测试 33 项、RAG 测试 26 项、benchmark 测试 5 项、负向证明 80 类（新增 `mcp_schema_type_null`/`mcp_schema_type_null_guard`/`mcp_schema_type_union`/`mcp_schema_type_union_guard`）；不实现远程 `$ref`/`$dynamicRef`。
+
+
+## S48 MCP 工具 Schema `$anchor` 与本地锚点引用
+
+- MCP `1.21.0`（manifest `1.22.0` / S48）：`_resolve_local_ref` 支持 `#<anchor>` plain-name 本地引用（`anchor_ref`）并保留 `#`/`#/...`；`_ANCHOR_NAME_RE` 校验 `$anchor` 名称，非法报 `invalid schema for <label>: $anchor must be a valid anchor name`。
+- `_collect_anchor_matches` 仅遍历 schema 位置（`properties`/`patternProperties`/`dependentSchemas`/`$defs`/`definitions`、`allOf`/`anyOf`/`oneOf`/`prefixItems`/元组 `items` 列表、`items`/`additionalItems`/`additionalProperties`/`unevaluatedItems`/`unevaluatedProperties`/`contains`/`propertyNames`/`if`/`then`/`else`/`not`），不扫描 `const`/`enum`/`default`/`examples` 数据值；未找到报 `unresolved schema reference: #<name>`、重复报 `duplicate schema anchor: <name>`（schema 错误）、非法片段报 `unsupported schema reference: #...`、循环报 `schema reference cycle: #<name>`。
+- 锚点目标参与 `_collect_evaluated`（`unevaluatedProperties`/`unevaluatedItems`）与 `$ref` sibling 校验；不实现远程 `$ref`/`$dynamicRef`。
+- `run_doc_audit` 描述与处理器统一指 `.csiv/s48/doc_audit.py`（`S48 DOC AUDIT OK`）；交付测试 33 项、RAG 测试 26 项、benchmark 测试 5 项、负向证明 84 类（新增 `mcp_schema_anchor_ref`/`mcp_schema_anchor_ref_guard`/`mcp_schema_anchor_guard`/`mcp_schema_anchor_shape`）。
 
 ## 测试与验收
 
@@ -279,11 +287,11 @@ python agent/rag/rag.py eval
 python agent/rag/eval_summary.py check
 python agent/benchmark_summary.py check
 python agent/tests/test_benchmark_summary.py -v
-python .csiv/s47/doc_audit.py
+python .csiv/s48/doc_audit.py
 bash agent/tests/run_agent_delivery_tests.sh
 ```
 
-测试覆盖（交付测试 32 项、benchmark 测试 5 项、RAG 测试 26 项）：
+测试覆盖（交付测试 33 项、benchmark 测试 5 项、RAG 测试 26 项）：
 
 - MCP：`initialize`、`tools/list`（13 个工具）、`tools/call`（RAG/读文档/模块/状态/越权拒绝/
   价值台账/文档审计/RAG 索引检查/benchmark 汇总过滤/RAG 评测摘要全量与 `query_id` 过滤/未知 query 与非法 query_id `isError`，以及 schema 违约 `isError` 点名）、`resources/list`/`read`（含 rules/ledger/knowledge/agent/rag/benchmarks 资源，`rag/config.json` 含默认关闭的 embedding 块、`rag/eval-summary.json` 可读；严格 URI 校验）、`prompts/get`（合法与未知参数/非字符串 `goal` 负向）、`ping`、
@@ -291,9 +299,9 @@ bash agent/tests/run_agent_delivery_tests.sh
 - RAG：语料统计、PostGIS/H3/OurAirports/CSIV 检索命中、索引保存加载往返、索引 `check` 一致/陈旧/缺失/损坏、路径边界、嵌入插件/混合召回/默认零回归/配置漂移、配置结构非法与索引载荷损坏（CLI 退 2 无 traceback）、固定评测集通过/阈值失败/数据错误、评测摘要构建/新鲜度字段点名/缺失损坏/CLI。
 - 交付一致性：Skills front matter、Rules 数量与入口文件、知识库 manifest 完整性、
   Agent manifest 路径存在性、RAG 索引与实时语料一致、`manifest.rag.embedding` 与默认 `embedding.enabled=false`。
-- 负向门禁（80 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
+- 负向门禁（84 类）：临时副本突变缺 Skills front matter、Rules 缺 R12、知识库清单引用缺失文件、
   manifest 缺入口、RAG 索引块文本陈旧、benchmark 汇总 `suites[0].dataset.records` 陈旧与汇总缺失、未知 embedding backend、embedding 配置漂移、MCP 提示词未知参数、MCP 提示词非字符串 `goal`、MCP 资源 URI query/fragment/百分号/非规范路径、MCP 工具 schema 违约、RAG 非法顶层配置、RAG 损坏索引 index payload、RAG 评测缺来源/阈值违约/畸形数据集、RAG 评测摘要陈旧指标/缺失/损坏、MCP 摘要未知 query、MCP schema `oneOf`、数组 `items`、数组长度与 `uniqueItems`、`not` 否定、`if/then`、`if/else` 与条件关键字畸形、schema 元组 `items`、元组形状与 `patternProperties` 合法/非法模式及值、schema `additionalItems` 尾部与 `additionalProperties` 未匹配键的合法/非法/忽略/远程引用、schema `dependentRequired` 依赖与畸形形状、`propertyNames` 键名校验与畸形/远程引用、`contains` 至少一元素匹配与畸形/空数组/远程引用、schema `dependentSchemas` 触发/排序/畸形/远程引用、`minContains`/`maxContains` 计数/边界/畸形/忽略规则、schema `prefixItems` 位置校验与 `items` 尾部语义/畸形/互斥/远程引用、`patternRequired` 多模式匹配顺序/畸形/非法正则/非对象忽略/远程引用、`minProperties`/`maxProperties` 计数上下界与畸形/忽略/顺序、数值约束 `minimum`/`maximum`/`exclusiveMinimum`/`exclusiveMaximum`/`multipleOf` 的形状/值/顺序/忽略/溢出、`const`/`enum` 形状与 JSON 值相等（含 bool 与数值区分、`1 == 1.0`、NaN 拒绝、嵌套对象/列表相等与远程 `$ref` 透传）、`unevaluatedProperties`/`unevaluatedItems` 的布尔/schema 对象值约束、形状错误、顺序与 `$ref`/组合器/`contains` 注记、`type` 形状/null/type union（`type union` 声明顺序匹配与 `null` 仅匹配 `None`），校验器均须点名失败（不改动真实仓库资产）。
-- CI：独立 `agent-delivery` 作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、benchmark check、交付 32 项 + benchmark 5 项 + RAG 26 项测试、S47 文档审计（`S47 DOC AUDIT OK`）；`format` 作业只做 clang-format。
+- CI：独立 `agent-delivery` 作业执行 RAG build/check/eval、`eval_summary.py check`、`embedding-info`、benchmark check、交付 33 项 + benchmark 5 项 + RAG 26 项测试、S48 文档审计（`S48 DOC AUDIT OK`）；`format` 作业只做 clang-format。
 
 ## 维护约定
 

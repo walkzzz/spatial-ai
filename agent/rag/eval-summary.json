@@ -8,9 +8,9 @@
     "eval_version": 1
   },
   "index": {
-    "sources": 72,
-    "chunks": 1524,
-    "vocabulary": 23662
+    "sources": 73,
+    "chunks": 1546,
+    "vocabulary": 23767
   },
   "evaluation": {
     "eval_version": 1,
@@ -23,8 +23,8 @@
     },
     "metrics": {
       "recall_at_k": 0.916667,
-      "mrr_at_k": 0.590278,
-      "ndcg_at_k": 0.671157
+      "mrr_at_k": 0.597222,
+      "ndcg_at_k": 0.676934
     },
     "passed": true,
     "failures": [],
@@ -98,10 +98,9 @@
         "ndcg": 0.430677,
         "top_sources": [
           "agent/knowledge/06-agent-tooling-and-mcp.md",
-          "agent/skills/spatial-ai-release/SKILL.md",
           "agent/knowledge/03-build-test-and-ci.md",
-          "docs/s33-mcp-schema-combinator-validation-report.md",
-          "AGENTS.md"
+          "agent/skills/spatial-ai-release/SKILL.md",
+          "docs/s33-mcp-schema-combinator-validation-report.md"
         ]
       },
       {
@@ -136,15 +135,15 @@
         "id": "benchmark_summary",
         "query": "benchmark summary suites sources get_benchmark_summary",
         "expected_source": "docs/s29-agent-benchmark-summary-report.md",
-        "hit_rank": 4,
+        "hit_rank": 3,
         "recall": 1.0,
-        "mrr": 0.25,
-        "ndcg": 0.430677,
+        "mrr": 0.333333,
+        "ndcg": 0.5,
         "top_sources": [
           "agent/knowledge/06-agent-tooling-and-mcp.md",
           "docs/sprints.md",
-          "CHANGELOG.md",
           "docs/s29-agent-benchmark-summary-report.md",
+          "CHANGELOG.md",
           "agent/knowledge/03-build-test-and-ci.md"
         ]
       },

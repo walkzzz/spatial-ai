@@ -1,0 +1,21 @@
+test_mcp_schema_anchor_and_local_ref_validation (__main__.TestMcpServer.test_mcp_schema_anchor_and_local_ref_validation) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_anchor_and_local_ref_validation (__main__.TestMcpServer.test_mcp_schema_anchor_and_local_ref_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 2817, in test_mcp_schema_anchor_and_local_ref_validation
+    self.assertIn(
+    ~~~~~~~~~~~~~^
+        "invalid schema for arguments: $anchor must be a valid anchor name",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        check({"$anchor": bad_anchor}, {}) or "",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: 'invalid schema for arguments: $anchor must be a valid anchor name' not found in ''
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+FAILED (failures=1)

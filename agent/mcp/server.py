@@ -32,7 +32,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.20.0"
+SERVER_VERSION = "1.21.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -178,7 +178,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S47 documentation/manifest audit script (.csiv/s47/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S48 documentation/manifest audit script (.csiv/s48/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -294,21 +294,75 @@ def _schema_type_ok(value: Any, expected: str) -> bool:
     return False
 
 
+_ANCHOR_NAME_RE = re.compile(r"[A-Za-z_][-A-Za-z0-9._]*\Z")
+_SCHEMA_MAP_KEYWORDS = ("properties", "patternProperties", "dependentSchemas", "$defs", "definitions")
+_SCHEMA_LIST_KEYWORDS = ("allOf", "anyOf", "oneOf", "prefixItems")
+_SCHEMA_SINGLE_KEYWORDS = (
+    "additionalItems",
+    "additionalProperties",
+    "unevaluatedItems",
+    "unevaluatedProperties",
+    "contains",
+    "propertyNames",
+    "if",
+    "then",
+    "else",
+    "not",
+)
+
+
+def _collect_anchor_matches(spec: Any, anchor: str, out: list[dict[str, Any]]) -> None:
+    """Walk schema positions (not data-value keywords) and collect matching $anchor nodes."""
+    if not isinstance(spec, dict):
+        return
+    if spec.get("$anchor") == anchor:
+        out.append(spec)
+    for key in _SCHEMA_MAP_KEYWORDS:
+        mapping = spec.get(key)
+        if isinstance(mapping, dict):
+            for child in mapping.values():
+                _collect_anchor_matches(child, anchor, out)
+    for key in _SCHEMA_LIST_KEYWORDS:
+        sequence = spec.get(key)
+        if isinstance(sequence, list):
+            for child in sequence:
+                _collect_anchor_matches(child, anchor, out)
+    items_spec = spec.get("items")
+    if isinstance(items_spec, dict):
+        _collect_anchor_matches(items_spec, anchor, out)
+    elif isinstance(items_spec, list):
+        for child in items_spec:
+            _collect_anchor_matches(child, anchor, out)
+    for key in _SCHEMA_SINGLE_KEYWORDS:
+        _collect_anchor_matches(spec.get(key), anchor, out)
+
+
 def _resolve_local_ref(ref: str, root: dict[str, Any]) -> Any:
     if ref == "#":
         return root
-    if not ref.startswith("#/"):
-        raise _SchemaError(f"unsupported schema reference: {ref}")
-    current: Any = root
-    for raw in ref[2:].split("/"):
-        token = raw.replace("~1", "/").replace("~0", "~")
-        if isinstance(current, dict) and token in current:
-            current = current[token]
-        elif isinstance(current, list) and token.isdigit() and int(token) < len(current):
-            current = current[int(token)]
-        else:
+    if ref.startswith("#/"):
+        current: Any = root
+        for raw in ref[2:].split("/"):
+            token = raw.replace("~1", "/").replace("~0", "~")
+            if isinstance(current, dict) and token in current:
+                current = current[token]
+            elif isinstance(current, list) and token.isdigit() and int(token) < len(current):
+                current = current[int(token)]
+            else:
+                raise _SchemaError(f"unresolved schema reference: {ref}")
+        return current
+    if ref.startswith("#") and len(ref) > 1:
+        anchor = ref[1:]
+        if _ANCHOR_NAME_RE.fullmatch(anchor) is None:
+            raise _SchemaError(f"unsupported schema reference: {ref}")
+        matches: list[dict[str, Any]] = []
+        _collect_anchor_matches(root, anchor, matches)
+        if not matches:
             raise _SchemaError(f"unresolved schema reference: {ref}")
-    return current
+        if len(matches) > 1:
+            raise _SchemaError(f"duplicate schema anchor: {anchor}")
+        return matches[0]
+    raise _SchemaError(f"unsupported schema reference: {ref}")
 
 
 def _is_json_value(value: Any) -> bool:
@@ -361,6 +415,7 @@ def _is_schema_error(error: str) -> bool:
         "invalid schema for ",
         "unsupported schema reference: ",
         "unresolved schema reference: ",
+        "duplicate schema anchor: ",
         "schema reference cycle: ",
     ))
 
@@ -505,6 +560,11 @@ def _validate_value_against_schema(
         error = _validate_value_against_schema(label, value, target, root, ref_stack + (ref,))
         if error is not None:
             return error
+
+    if "$anchor" in spec:
+        anchor = spec["$anchor"]
+        if not isinstance(anchor, str) or _ANCHOR_NAME_RE.fullmatch(anchor) is None:
+            return f"invalid schema for {label}: $anchor must be a valid anchor name"
 
     if "allOf" in spec:
         subschemas = spec["allOf"]
@@ -1451,7 +1511,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s47" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s48" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

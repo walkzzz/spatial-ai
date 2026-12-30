@@ -1,0 +1,1 @@
+新测试 test_mcp_schema_anchor_and_local_ref_validation 首次断言修正：if/then 条件锚点需 type:object；required 既有文案为 missing required argument: kind；根 $ref # 在含自身 $ref 的 schema 上按既有循环检测报 schema reference cycle: #，改用嵌套 properties.x.$ref # 验证递归根引用。
