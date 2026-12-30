@@ -1,0 +1,3 @@
+ubuntu-latest / clang++	UNKNOWN STEP	2026-12-30T10:25:34.1638082Z     Start 1: spatialai_unit_tests
+ubuntu-latest / clang++	UNKNOWN STEP	2026-12-30T10:25:34.1854805Z 1/1 Test #1: spatialai_unit_tests .............   Passed    0.02 sec
+ubuntu-latest / clang++	UNKNOWN STEP	2026-12-30T10:25:34.1860868Z 100% tests passed out of 1
