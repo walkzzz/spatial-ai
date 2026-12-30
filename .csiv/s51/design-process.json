@@ -1,0 +1,51 @@
+[
+  {
+    "phase": "SPECIFY",
+    "decision": "选择 S51 为 MCP schema 校验器补齐字符串约束关键字 minLength/maxLength 非负整数、pattern 字符串/可编译正则的 schema-wide 形状校验。",
+    "alternatives": "A：继续补 const/enum 等已实现关键字的边界；弃因：字符串长度与正则关键字形状完全缺失，非法 schema 会抛 TypeError 或静默通过，属真实安全/健壮性缺口。B：引入第三方 JSON Schema 库；弃因：项目坚持零第三方依赖并需保持固定错误文案与顺序。",
+    "evidence": "实测 {minLength:'3'} 抛 TypeError、{minLength:-1} 静默返回 None、{pattern:5} 静默通过、{pattern:'['} 抛 re.error；规格卡 .csiv/s51/规格卡.md 与任务卡 .csiv/s51/任务卡.md 锁定四条错误文案与固定顺序。",
+    "revisit_if": "若上游要求支持 ECMA-262 其他正则方言或注解关键字形状，重新评估。"
+  },
+  {
+    "phase": "PLAN",
+    "decision": "在 _validate_schema 的 format 形状/未知格式之后、allOf 之前插入 minLength→maxLength→pattern 形状校验，保持值校验顺序 minLength→maxLength→pattern→format 与非字符串实例忽略值约束不变；版本升 MCP 1.24.0、manifest 1.25.0/S51，doc_audit 切 .csiv/s51/doc_audit.py。",
+    "alternatives": "A：把形状校验放到 schema 入口最前；弃因：会改变既有 $ref/$anchor/$defs/元数据/default/format 优先级并破坏既有固定顺序测试。B：直接依赖运行期比较/正则捕获异常；弃因：会保留 TypeError/re.error 逃逸且 bool 在 Python 中属 int 需显式拒绝。",
+    "evidence": "验证矩阵 .csiv/s51/验证矩阵.md；agent/mcp/server.py format 块与 allOf 块锚点；S50 既有优先级测试与固定顺序断言。",
+    "revisit_if": "若后续新增其他字符串注解关键字或调整既定错误优先级，重新评估插入位置。"
+  },
+  {
+    "phase": "RED",
+    "decision": "先写目标交付测试 test_mcp_schema_string_keyword_shape_validation 并单独运行，确认在实现前失败，锁定 RED 证据。",
+    "alternatives": "A：直接实现后再补测试；弃因：无法证明测试能捕获缺陷。B：仅用负向证明脚本替代交付测试；弃因：交付测试是 CI agent-delivery 必跑门禁，必须独立可复现。",
+    "evidence": "证据 .csiv/s51/evidence/red-target.log：AssertionError: None != 'invalid schema for arguments: minLength must be a non-negative integer' : -1，说明负数 minLength 实现前被静默接受。",
+    "revisit_if": "若测试夹具或错误文案调整，需重新保存 RED 证据并重跑目标用例。"
+  },
+  {
+    "phase": "GREEN",
+    "decision": "实现四条形状校验分支并修正负向证明合法样例反例，使目标测试与 96 类负向证明转绿。",
+    "alternatives": "A：保留 a{ 作为非法正则反例；弃因：Python re 将其视为合法字面量，断言不成立。B：改宽断言允许任意异常；弃因：必须返回固定文案而非抛异常。",
+    "evidence": "证据 green-target.log Ran 1 test OK；negative-proof.log 96/96 PASS NEGATIVE_PROOF_OVERALL=0；移除 a{ 反例保留 [、(、\\、(?P<；合法样例改为 minLength=2 maxLength=20 pattern=^a+@。",
+    "revisit_if": "若 Python re 版本行为变化或新增支持格式，更新反例集合并重跑负向证明。"
+  },
+  {
+    "phase": "VERIFY",
+    "decision": "刷新 RAG 索引、评测摘要、缺失嵌入信息与 benchmark 检查，并运行 S51 doc_audit 与本地 verify.sh 全链。",
+    "alternatives": "A：只跑目标测试；弃因：会遗漏文档契约、RAG 语料漂移和 CI 口径不一致。B：修改 RAG 评测集/阈值或检索算法以通过；弃因：会削弱门禁，必须保持评测集与阈值不变而从文档措辞修正。",
+    "evidence": "证据 local-verify.log VERIFY_S51_OVERALL=0、delivery-tests.log Ran 36 tests OK、rag-tests-wsl.log Ran 26 tests OK、benchmark-tests-wsl.log 5 OK、doc-audit.log S51 DOC AUDIT OK checks=862 jobs=12 runtime_jobs=13、rag-check.log sources=76 chunks=1590 vocabulary=23906、rag-eval.log RAG EVAL OK 0.9167/0.5903/0.6712。",
+    "revisit_if": "若 RAG 语料或文档大幅增改导致评测再次跌破阈值，重新检查关键词稀释并按真实语料调文档。"
+  },
+  {
+    "phase": "REVIEW",
+    "decision": "复盘 3 条新问题（2 minor + 1 major），用交付测试、96 类负向证明、S51 doc_audit 与 RAG 评测阈值门禁关闭，并写入度量与自我迭代记录。",
+    "alternatives": "A：把 major 问题降级为 minor 忽略；弃因：RAG 评测真实跌破 recall 阈值 0.8333<0.90，必须按 major 闭环。B：补造未采集的 c/d/e/tfb/f 指标凑 H；弃因：理论 11.4 禁止把无数据填 0 或估算，度量.py 返回 rc=3 属预期。",
+    "evidence": "复盘报告 .csiv/复盘报告.md 184/184 closed；度量输出 status=insufficient-data rc=3 且 missing=[c,d,e,tau,tfb,f]；自我迭代输出 converged=true；设计过程记录本文件。",
+    "revisit_if": "若后续采集到 c/d/e/tfb/f 证据或新增未关闭问题，重跑复盘与度量。"
+  },
+  {
+    "phase": "RELEASE",
+    "decision": "按三步提交链提交实现/文档/本地证据，推送远程并收集 CI run 的 13/13 success 两绿后更新 .csiv/state.json 为 DONE。",
+    "alternatives": "A：一次性原子提交并只验证单次 CI；弃因：CSIV 两绿要求实现/文档/本地证据→首绿证据→两绿/报告/state 可追溯。B：把历史未跟踪噪声纳入提交；弃因：项目规则禁止 git add -A，只显式暂存 S51 相关路径。",
+    "evidence": "提交记录与 .csiv/s51/evidence/ci-*.log、ci-two-green.json、.csiv/state.json（两绿后由 update_state.py 写入）。",
+    "revisit_if": "若远程 CI 任一 job 失败或 GitHub 不可达，先修复失败再重新收集两绿。"
+  }
+]

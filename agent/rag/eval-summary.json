@@ -8,9 +8,9 @@
     "eval_version": 1
   },
   "index": {
-    "sources": 75,
-    "chunks": 1578,
-    "vocabulary": 23862
+    "sources": 76,
+    "chunks": 1590,
+    "vocabulary": 23906
   },
   "evaluation": {
     "eval_version": 1,
@@ -114,6 +114,7 @@
         "top_sources": [
           "agent/knowledge/06-agent-tooling-and-mcp.md",
           "docs/s32-mcp-schema-constraint-extension-report.md",
+          "docs/s51-mcp-schema-string-keyword-shape-report.md",
           "docs/design-development-process-overview.md"
         ]
       },

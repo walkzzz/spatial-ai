@@ -1,0 +1,2 @@
+S51 文档扩充后首次 RAG 全链验证失败：RAG EVAL FAIL queries=12 k=5 recall_at_k=0.8333 mrr_at_k=0.5486 ndcg_at_k=0.6186 failures=3；query mcp_string_constraints 的期望来源 docs/s32-mcp-schema-constraint-extension-report.md 跌出 top-5（hit_rank=0），因为新增 S51 报告/总览/KB 段落大量重复 minLength/maxLength/pattern 稀释 BM25。
+修正：辅助文档与总览改为中文概括（长度上下界/正则关键字）并只保留 S51 报告含完整关键字与错误文案，不改评测集/阈值/检索算法；重建后 RAG EVAL OK 0.9167/0.5903/0.6712，doc audit 通过。

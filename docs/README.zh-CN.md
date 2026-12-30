@@ -103,7 +103,7 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 148 个单�
 [s31-agent-boundary-hardening-report.md](s31-agent-boundary-hardening-report.md)（S31：MCP 升级 1.5.0，工具按 `inputSchema` 校验必填/未知/type/enum/min/max（bool 不算数值），`prompts/get` 拒绝未知参数与非字符串 `goal`，`resources/read` 严格拒绝 query/fragment/参数/百分号/非规范路径；RAG 新增配置结构与索引载荷校验并点名 `chunks[i].field`、CLI 退 2 无 traceback；RAG 测试 20 项 + 交付测试 17 项 + 15 类负向证明；不改 C++ 源码，`ISpatialIndex` 维持 L2）、
 [s30-agent-rag-embedding-plugin-report.md](s30-agent-rag-embedding-plugin-report.md)（S30：新增可选 RAG 嵌入后端插件接缝 `agent/rag/embeddings/` 与零依赖确定性特征哈希 `hashed_ngram`（默认 `enabled=false/backend=none`，纯 BM25 行为不变），启用时混合打分并返回 `embedding_score`，新增 `embedding-info` CLI、配置校验与 `config.embedding.*` 漂移点名字段（`INDEX_VERSION=2`），MCP 1.4.0，RAG 测试 18 项 + 交付测试 16 项 + 9 类负向证明，不改 C++ 源码，`ISpatialIndex` 维持 L2）、
 [agent/README.md](../agent/README.md)（Agent 交付包快速开始：MCP、Skills、RAG、Rules、知识库与测试）、
-[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S50 演进、门禁与证据体系、复现入口）。
+[design-development-process-overview.md](design-development-process-overview.md)（设计开发过程概要：CSIV 双环流程、五接缝架构、S0–S51 演进、门禁与证据体系、复现入口）。
 
 ## 如何接入真实模型（扩展点）
 
@@ -121,3 +121,5 @@ ctest --test-dir build --output-on-failure   # 默认零依赖构建 148 个单�
 S49 错误 token 对照：`invalid schema for <label>: $defs must be an object`、`$defs values must be schema objects`、`definitions must be an object`、`definitions values must be schema objects`、`title must be a string`、`description must be a string`、`$comment must be a string`、`deprecated must be a boolean`、`readOnly must be a boolean`、`writeOnly must be a boolean`、`examples must be a list`、`examples values must be JSON values`、`default must be a JSON value`。
 
 S50（S50-MCP-SCHEMA-STRING-FORMAT-VALIDATION）：MCP 1.23.0 / manifest 1.24.0；字符串 `format` 形状与 10 种格式校验（`_SUPPORTED_FORMATS`：email/uri/date/date-time/time/ipv4/ipv6/hostname/uuid/regex），错误文案 `format must be a string`、`unknown format: <format>`、`<label> must be a valid <format>`；交付测试 35 项、负向证明 92 类、RAG 26 项、benchmark 5 项；`run_doc_audit` 切 `.csiv/s50/doc_audit.py`，报告 [s50-mcp-schema-string-format-report.md](s50-mcp-schema-string-format-report.md)，`S50 DOC AUDIT OK`。
+
+S51（S51-MCP-SCHEMA-STRING-KEYWORD-SHAPE-VALIDATION）：MCP 1.24.0 / manifest 1.25.0；为字符串长度上下界与正则关键字补齐 schema-wide 形状校验（非负整数、必须为字符串且可编译正则），固定顺序位于 format 之后、allOf 之前；值校验顺序不变；交付测试 36 项、负向证明 96 类、RAG 26 项、benchmark 5 项；`run_doc_audit` 切 `.csiv/s51/doc_audit.py`，报告 [s51-mcp-schema-string-keyword-shape-report.md](docs/s51-mcp-schema-string-keyword-shape-report.md)，`S51 DOC AUDIT OK`。

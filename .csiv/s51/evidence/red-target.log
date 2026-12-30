@@ -1,0 +1,22 @@
+F
+======================================================================
+FAIL: test_mcp_schema_string_keyword_shape_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_string_keyword_shape_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 3238, in test_mcp_schema_string_keyword_shape_validation
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        check({"minLength": bad}, "x"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "invalid schema for arguments: minLength must be a non-negative integer",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        bad,
+        ^^^^
+    )
+    ^
+AssertionError: None != 'invalid schema for arguments: minLength must be a non-negative integer' : -1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+FAILED (failures=1)
