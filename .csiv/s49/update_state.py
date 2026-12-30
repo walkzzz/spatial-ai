@@ -31,7 +31,7 @@ state.update({
     'base_commit': '83f6da1',
     'head': head,
     'status': 'done',
-    'skill_version': '1.50.1 (CSIV ledger checked; design-process records include S49 SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO; metrics insufficient-data; issues 177/177 closed; blocking=false)',
+    'skill_version': '1.50.1 (CSIV ledger checked; design-process records include S49 SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO; metrics insufficient-data; issues 179/179 closed; blocking=false)',
     'started_at': '2026-12-30',
     'finished_at': '2026-12-30',
     'verify': {
