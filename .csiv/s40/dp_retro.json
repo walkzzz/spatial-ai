@@ -1,0 +1,8 @@
+{
+  "phase": "RETRO",
+  "decision": "S40 收口复盘：新增 3 项问题（minor 2：文档 f-string 占位符转义差异导致 overview/KB05 残留双花括号并使 RAG vocabulary 漂移 22895→22908；本机 wsl.exe -l -v 返回未安装发行版，verify 需相对路径在 Git Bash 便携执行且 C++ 基线由远程 CI build-and-test 复核；nit 1：S40 doc_audit 模板替换残留旧报告名与错误 server token）均 --strict 关闭；issues.json 153/153 closed、blocking=false；设计过程 S40 记录 SPECIFY/PLAN/RED/GREEN/VERIFY/RELEASE/RETRO 七阶段；度量因 c/d/e/τ/tfb/f 未采集保持 insufficient-data、H=null 不填 0（loopValue.rate=0.634）；自我迭代仅生成 35 条提案未应用。",
+  "alternatives": "A：忽略文档双花括号残留与 vocabulary 漂移直接提交；弃因：会造成文档展示错误、RAG 摘要/索引新鲜度不一致与 doc_audit 失败。B：把本机 WSL 不可用写成通过，或在度量中把缺失项填 0 让 H 可算；弃因：违反真实证据与不填 0 纪律，C++ 基线改由远程 CI build-and-test 两矩阵 ctest 1/1 passed 复核。C：把 S40 指标沿用 S39 旧值；弃因：最终语料实测 0.9167/0.5903/0.6712，必须如实同步索引/摘要与文档并保留历史 S35-S39 基线。",
+  "evidence": "python .csiv/tools/@user_c9c99682/controlled-sdd-tdd-cybernetics-engineering/scripts/事后复盘.py . --skill ... --task-id S40-MCP-SCHEMA-DEPENDENT-REQUIRED-PROPERTY-NAMES-CONTAINS-VALIDATION --level M -> issues=0 closed=153 total_all=153 blocking=false；.csiv/复盘报告-S40-MCP-SCHEMA-DEPENDENT-REQUIRED-PROPERTY-NAMES-CONTAINS-VALIDATION-bb4ddefb.md（已追加人工复盘结论）；度量.py -> status=insufficient-data H=null rc=3 loopValue.rate=0.634；自我迭代.py -> proposals 35 未应用；设计过程 --check -> records=132 corrupt_lines=[] violations=[]。",
+  "revisit_if": "若后续采集到 cΔ/e/tfb 等真实观测，或在具备 WSL 发行版的环境可本地复核 C++ 159 tests，或再次出现文档更新后遗漏 RAG 索引/摘要重建、占位符残留、旧版本断言残留，则重新评估度量与同步门禁并在下一 Sprint 另立任务。",
+  "by": "agent"
+}

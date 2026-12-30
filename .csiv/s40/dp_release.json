@@ -1,0 +1,8 @@
+{
+  "phase": "RELEASE",
+  "decision": "按显式文件清单提交并推送 S40 实现与文档（897bfe9，60 files），首绿 run 52658692438（attempt 1）13/13 jobs success 后提交首绿证据与 collect_ci/make_two_green 脚本（25ccf59），第二绿 run 52659043874（attempt 1）13/13 jobs success，生成 ci-two-green.json（two_green=true，两绿均 attempt 1），并以 state.json、执行报告、复盘/度量/设计过程 RELEASE/RETRO 记录提交收口。",
+  "alternatives": "A：跳过第二次远程 CI 直接把首绿当最终结论；弃因：CSIV 要求连续两绿，且首绿后新增了证据与脚本，需要第二绿锁定。B：为第二绿创建空提交；弃因：首绿证据与 collect/make_two_green 脚本本身是真实变更，直接构成可审计第二绿。C：把 S40 文档实测指标写成 S39 的 0.9167/0.6069/0.6842 或改写历史基线；弃因：S40 文档进入语料后实测为 0.9167/0.5903/0.6712，必须如实披露并保持算法/评测集/阈值不变。D：把本机不可用的 WSL 写成通过或填 0 缺失度量；弃因：本机 wsl.exe -l -v rc=-1，C++ 基线改由远程 CI build-and-test 两矩阵复核，度量保持 insufficient-data/H=null。",
+  "evidence": "git push origin main -> 897bfe9201c309fd16aa7e2ae855fefaa3e233e7（S40 实现/测试/文档/本地证据，60 files）、25ccf59aa0aedbd7c6f26a6427e6bafce38364b5（首绿证据与 collect/make_two_green 脚本）；gh run view 52658692438 / 52659043874 -> attempt 1 completed success 13/13；.csiv/s40/evidence/ci-two-green.json、ci-run-52658692438.json、ci-run-52659043874.json、ci-run-*-agent-delivery.log、ci-run-*-format.log、ci-run-*-build-*.txt、collect-ci-run1.log、collect-ci-run2.log。",
+  "revisit_if": "若收口提交后的最终 HEAD CI 任一 job 失败，则按日志修复并重建两绿证据，不保留已失效的两绿结论。",
+  "by": "agent"
+}
