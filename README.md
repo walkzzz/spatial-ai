@@ -148,7 +148,7 @@ spatial-ai/
 - [S31 Agent boundary hardening report](docs/s31-agent-boundary-hardening-report.md) — hardens MCP tool schema validation (required/additionalProperties/type/enum/min/max, bool not numeric), strict `prompts/get` arguments and `resources/read` URI handling, RAG config structure and index payload validation with named `chunks[i].field` errors (CLI exit 2 without traceback); MCP 1.5.0, 20 RAG + 17 delivery tests, 15-class negative proof; no C++ changes (`ISpatialIndex` stays L2)
 - [S30 Agent RAG embedding plugin report](docs/s30-agent-rag-embedding-plugin-report.md) — adds optional RAG embedding backend plugin seam under `agent/rag/embeddings/` with zero-dependency deterministic `hashed_ngram` feature hashing (default disabled `none`, pure BM25 unchanged), hybrid `BM25 + weight * cosine` scoring with `embedding_score`, `embedding-info` CLI and config-drift checks (`INDEX_VERSION=2`), MCP 1.4.0, 18 RAG + 16 delivery tests, 9-class negative proof; no C++ changes (`ISpatialIndex` stays L2)
 - [Agent delivery package](agent/README.md) — quickstart for MCP, Skills, RAG, Rules and knowledge base
-- [Design & development process overview](docs/design-development-process-overview.md) — CSIV dual-loop workflow, architecture seams, S0–S49 evolution, gates, evidence and reproduction entry points
+- [Design & development process overview](docs/design-development-process-overview.md) — CSIV dual-loop workflow, architecture seams, S0–S50 evolution, gates, evidence and reproduction entry points
 - [Sprints](docs/sprints.md) — 2-week iterations, DoR/DoD, WIP limits, cadences
 - [Comment style](docs/comment-style.md) — bilingual (CN/EN) three-level API documentation
 - [Decisions](docs/decisions.md) — ADRs: S0-first / L3 / incremental comments / GTSAM-first / R-tree-first
@@ -161,3 +161,5 @@ spatial-ai/
 MIT — see [LICENSE](LICENSE).
 
 S49 错误 token 对照：`invalid schema for <label>: $defs must be an object`、`$defs values must be schema objects`、`definitions must be an object`、`definitions values must be schema objects`、`title must be a string`、`description must be a string`、`$comment must be a string`、`deprecated must be a boolean`、`readOnly must be a boolean`、`writeOnly must be a boolean`、`examples must be a list`、`examples values must be JSON values`、`default must be a JSON value`。
+
+S50（S50-MCP-SCHEMA-STRING-FORMAT-VALIDATION）：MCP 1.23.0 / manifest 1.24.0；字符串 `format` 形状与 10 种格式校验（`_SUPPORTED_FORMATS`：email/uri/date/date-time/time/ipv4/ipv6/hostname/uuid/regex），错误文案 `format must be a string`、`unknown format: <format>`、`<label> must be a valid <format>`；交付测试 35 项、负向证明 92 类、RAG 26 项、benchmark 5 项；`run_doc_audit` 切 `.csiv/s50/doc_audit.py`，报告 [s50-mcp-schema-string-format-report.md](docs/s50-mcp-schema-string-format-report.md)，`S50 DOC AUDIT OK`。

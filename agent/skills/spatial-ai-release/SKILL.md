@@ -63,3 +63,5 @@ description: SpatialAI 的受控工程收口与发布 Skill。用于按 CSIV 流
 S49 扩展 MCP schema `$defs`/`definitions` 容器与元数据关键字形状校验（固定顺序、schema-wide、`$anchor` 后 `allOf` 前），由 `.csiv/s49/doc_audit.py`（`S49 DOC AUDIT OK`）、交付测试 34 项、RAG 测试 26 项与 88 类负向证明门禁。
 
 S49 错误 token 对照：`invalid schema for <label>: $defs must be an object`、`$defs values must be schema objects`、`definitions must be an object`、`definitions values must be schema objects`、`title must be a string`、`description must be a string`、`$comment must be a string`、`deprecated must be a boolean`、`readOnly must be a boolean`、`writeOnly must be a boolean`、`examples must be a list`、`examples values must be JSON values`、`default must be a JSON value`。
+
+S50（S50-MCP-SCHEMA-STRING-FORMAT-VALIDATION）：MCP 1.23.0 / manifest 1.24.0；字符串 `format` 形状与 10 种格式校验（`_SUPPORTED_FORMATS`：email/uri/date/date-time/time/ipv4/ipv6/hostname/uuid/regex），错误文案 `format must be a string`、`unknown format: <format>`、`<label> must be a valid <format>`；交付测试 35 项、负向证明 92 类、RAG 26 项、benchmark 5 项；`run_doc_audit` 切 `.csiv/s50/doc_audit.py`，报告 [s50-mcp-schema-string-format-report.md](docs/s50-mcp-schema-string-format-report.md)，`S50 DOC AUDIT OK`。

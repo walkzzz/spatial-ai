@@ -13,6 +13,8 @@ Run:
 
 from __future__ import annotations
 
+import datetime as _datetime
+import ipaddress as _ipaddress
 import json
 import math
 import os
@@ -32,7 +34,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.22.0"
+SERVER_VERSION = "1.23.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -178,7 +180,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S49 documentation/manifest audit script (.csiv/s49/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S50 documentation/manifest audit script (.csiv/s50/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -309,6 +311,99 @@ _SCHEMA_SINGLE_KEYWORDS = (
     "else",
     "not",
 )
+
+_SUPPORTED_FORMATS = (
+    "email",
+    "uri",
+    "date",
+    "date-time",
+    "time",
+    "ipv4",
+    "ipv6",
+    "hostname",
+    "uuid",
+    "regex",
+)
+_EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+\Z")
+_URI_SCHEME_RE = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*\Z")
+_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+_TIME_RE = re.compile(
+    r"(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)?\Z"
+)
+_DATETIME_RE = re.compile(
+    r"\d{4}-\d{2}-\d{2}[Tt](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)\Z"
+)
+_HOST_LABEL_RE = re.compile(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\Z")
+_UUID_RE = re.compile(
+    r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\Z"
+)
+
+
+def _is_valid_string_format(fmt: str, value: str) -> bool:
+    if fmt == "email":
+        return _EMAIL_RE.fullmatch(value) is not None
+    if fmt == "uri":
+        if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in value):
+            return False
+        parsed = urlparse(value)
+        if _URI_SCHEME_RE.fullmatch(parsed.scheme or "") is None:
+            return False
+        if parsed.scheme.lower() in ("http", "https", "ftp") and not parsed.netloc:
+            return False
+        return True
+    if fmt == "date":
+        if _DATE_RE.fullmatch(value) is None:
+            return False
+        try:
+            _datetime.date.fromisoformat(value)
+        except ValueError:
+            return False
+        return True
+    if fmt == "time":
+        if _TIME_RE.fullmatch(value) is None:
+            return False
+        try:
+            _datetime.time.fromisoformat(value.replace("Z", "+00:00").replace("z", "+00:00"))
+        except ValueError:
+            return False
+        return True
+    if fmt == "date-time":
+        if _DATETIME_RE.fullmatch(value) is None:
+            return False
+        normalized = value.replace("T", "t").replace("z", "Z")
+        try:
+            _datetime.datetime.fromisoformat(normalized.replace("Z", "+00:00").replace("t", "T"))
+        except ValueError:
+            return False
+        return True
+    if fmt == "ipv4":
+        try:
+            _ipaddress.IPv4Address(value)
+        except ValueError:
+            return False
+        return True
+    if fmt == "ipv6":
+        if "%" in value:
+            return False
+        try:
+            _ipaddress.IPv6Address(value)
+        except ValueError:
+            return False
+        return True
+    if fmt == "hostname":
+        if not value or len(value) > 253:
+            return False
+        labels = value.split(".")
+        return all(_HOST_LABEL_RE.fullmatch(part) is not None for part in labels)
+    if fmt == "uuid":
+        return _UUID_RE.fullmatch(value) is not None
+    if fmt == "regex":
+        try:
+            re.compile(value)
+        except re.error:
+            return False
+        return True
+    return False
 
 
 def _collect_anchor_matches(spec: Any, anchor: str, out: list[dict[str, Any]]) -> None:
@@ -599,6 +694,13 @@ def _validate_value_against_schema(
 
     if "default" in spec and not _is_json_value(spec["default"]):
         return f"invalid schema for {label}: default must be a JSON value"
+
+    if "format" in spec:
+        fmt_spec = spec["format"]
+        if not isinstance(fmt_spec, str):
+            return f"invalid schema for {label}: format must be a string"
+        if fmt_spec not in _SUPPORTED_FORMATS:
+            return f"invalid schema for {label}: unknown format: {fmt_spec}"
 
     if "allOf" in spec:
         subschemas = spec["allOf"]
@@ -1081,6 +1183,10 @@ def _validate_value_against_schema(
         pattern = spec.get("pattern")
         if isinstance(pattern, str) and re.search(pattern, value) is None:
             return f"{label} must match pattern: {pattern}"
+        fmt_spec = spec.get("format")
+        if isinstance(fmt_spec, str) and fmt_spec in _SUPPORTED_FORMATS:
+            if not _is_valid_string_format(fmt_spec, value):
+                return f"{label} must be a valid {fmt_spec}"
 
     return None
 
@@ -1545,7 +1651,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s49" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s50" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

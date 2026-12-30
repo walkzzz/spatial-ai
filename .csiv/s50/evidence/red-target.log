@@ -1,0 +1,22 @@
+F
+======================================================================
+FAIL: test_mcp_schema_string_format_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_string_format_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 3147, in test_mcp_schema_string_format_validation
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        check({"type": "string", "format": fmt}, value),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"arguments must be a valid {fmt}",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        (fmt, value),
+        ^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: None != 'arguments must be a valid email' : ('email', 'bad')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (failures=1)

@@ -1,0 +1,51 @@
+[
+  {
+    "phase": "SPECIFY",
+    "decision": "选择 S50 为 MCP schema 校验器补齐字符串 format 形状与 10 种格式值校验，锁定受支持格式集合、错误文案、固定顺序与 schema-wide 作用域。",
+    "alternatives": "A：继续补 contentEncoding/contentMediaType 等注解形状；弃因：format 是工具入参最常见格式约束且此前完全静默忽略，实际价值更高。B：引入第三方 JSON Schema 库；弃因：项目坚持零第三方依赖并需保持固定错误文案。",
+    "evidence": "Read docs/s50-mcp-schema-string-format-report.md、.csiv/s50/规格卡.md -> S50-R1..R5；python .csiv/s50/doc_audit.py -> S50 DOC AUDIT OK checks=913",
+    "revisit_if": "需要支持更多 format 或自定义 format 注册机制时重开规格"
+  },
+  {
+    "phase": "PLAN",
+    "decision": "在 agent/mcp/server.py 增加 _SUPPORTED_FORMATS 与 _is_valid_string_format 标准库实现，新增交付测试 1 项与负向证明 4 类，同步 manifest/CI/doc_audit 与 RAG。",
+    "alternatives": "A：把格式校验放到工具层单独硬编码；弃因：无法复用既有 schema 校验链与固定错误标签。",
+    "evidence": "python .csiv/s50/negative_proof.py -> 92/92 PASS NEGATIVE_PROOF_OVERALL=0；python agent/tests/test_agent_delivery.py -> Ran 35 tests OK",
+    "revisit_if": "校验器拆分或 format 规则显著复杂化时重开计划"
+  },
+  {
+    "phase": "RED",
+    "decision": "先新增 test_mcp_schema_string_format_validation 并确认因行为缺失失败，再进入实现。",
+    "alternatives": "A：先实现后补测试；弃因：违反 TDD 红绿证据纪律，无法证明判据能捕获缺失行为。",
+    "evidence": "python -m unittest agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_string_format_validation -> RED AssertionError: None != 'arguments must be a valid email'（.csiv/s50/evidence/red-target.log）",
+    "revisit_if": "断言未命中目标错误文案时重开 RED"
+  },
+  {
+    "phase": "GREEN",
+    "decision": "在 default 后、allOf 前插入 schema-wide format 形状/未知格式校验，在字符串 pattern 后执行 format 值校验；ipv6 先拒绝 % 作用域后缀再使用 ipaddress 解析。",
+    "alternatives": "A：仅在字符串实例分支才校验 format shape；弃因：会导致非字符串实例跳过 schema 形状错误，与既有元数据 schema-wide 语义不一致。",
+    "evidence": "python -m unittest agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_string_format_validation -> Ran 1 test OK；python agent/tests/test_agent_delivery.py -> Ran 35 tests OK",
+    "revisit_if": "format 语义或关键字顺序契约变化时重开"
+  },
+  {
+    "phase": "VERIFY",
+    "decision": "以交付 35/35、RAG 26/26、benchmark 5/5、负向 92/92、doc_audit checks=913、RAG 重建与评测摘要、本地 verify.sh 全链作为本地准出。",
+    "alternatives": "A：只跑目标用例；弃因：会漏掉 manifest/CI/文档/RAG 新鲜度回归。",
+    "evidence": "bash .csiv/s50/verify.sh -> VERIFY_S50_OVERALL=0；python agent/rag/rag.py eval -> RAG EVAL OK 0.9167/0.5903/0.6712；RAG INDEX CHECK OK sources=75 chunks=1578 vocabulary=23862",
+    "revisit_if": "本地或 CI 门禁失败时重开 VERIFY"
+  },
+  {
+    "phase": "RELEASE",
+    "decision": "显式暂存 S50 相关路径，按实现/文档/证据→首绿证据→两绿与 state 三步提交推送，等待两绿与最终 HEAD CI。",
+    "alternatives": "A：git add -A；弃因：历史未跟踪噪声文件多，禁止纳入本次提交。",
+    "evidence": "git add 显式 S50 路径并推送；gh run view 两绿 13/13 success；python .csiv/s50/make_two_green.py -> ci-two-green.json two_green=true",
+    "revisit_if": "远程 CI 任一 job 非 success 时重开 RELEASE"
+  },
+  {
+    "phase": "RETRO",
+    "decision": "记录并关闭 2 条 minor 过程问题；度量缺项保持 insufficient-data/H=null；设计过程 7 阶段留痕。",
+    "alternatives": "A：把未采集指标填 0；弃因：违反度量口径，制造假绿与永久预警。",
+    "evidence": "python scripts/关闭问题.py . ISS-issuesjsonl-5fd295e9 ISS-issuesjsonl-bf314007 --strict -> status=closed；事后复盘 total_all=181 closed=181 blocking=false；度量.py rc=3 status=insufficient-data H=null",
+    "revisit_if": "采集到 cΔ/e 等指标后重算 H"
+  }
+]

@@ -1,9 +1,9 @@
 {
   "name": "spatial-ai-agent",
-  "version": "1.23.0",
-  "task_id": "S49-MCP-SCHEMA-DEFS-METADATA-SHAPE-VALIDATION",
+  "version": "1.24.0",
+  "task_id": "S50-MCP-SCHEMA-STRING-FORMAT-VALIDATION",
   "date": "2026-12-30",
-  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S49 MCP 1.22.0 schema $defs/definitions 容器与 title/description/$comment/deprecated/readOnly/writeOnly/examples/default 元数据关键字形状校验、固定顺序与 schema-wide 作用域、run_doc_audit 切 .csiv/s49/doc_audit.py，负向证明扩展至 88 类；保留 S48 $anchor/#name 本地引用、S47 type 联合/null、S46 unevaluatedProperties/unevaluatedItems、S45 const/enum 与 S44 数值约束等既有能力）。",
+  "description": "SpatialAI 项目 Agent 交付包：MCP 服务、项目 Skills、离线 RAG、Rules 与知识库（S50 MCP 1.23.0 schema 字符串 format 形状与 10 种格式值校验（email/uri/date/date-time/time/ipv4/ipv6/hostname/uuid/regex，失败报 <label> must be a valid <format>，未知格式报 unknown format: <format>，固定顺序与 schema-wide 作用域）、run_doc_audit 切 .csiv/s50/doc_audit.py，负向证明扩展至 92 类；保留 S49 $defs/definitions 容器与元数据形状、S48 $anchor/#name 本地引用、S47 type 联合/null、S46 unevaluatedProperties/unevaluatedItems、S45 const/enum 与 S44 数值约束等既有能力）。",
   "entrypoints": {
     "mcp_server": "agent/mcp/server.py",
     "rag_cli": "agent/rag/rag.py",
@@ -32,7 +32,7 @@
     "transport": "stdio",
     "protocol": "json-rpc-2.0",
     "server_name": "spatial-ai-agent",
-    "server_version": "1.22.0",
+    "server_version": "1.23.0",
     "tools": [
       "search_knowledge",
       "get_document",
@@ -169,7 +169,7 @@
     "rag_stats": "python agent/rag/rag.py stats",
     "rag_embedding_info": "python agent/rag/rag.py embedding-info",
     "rag_eval": "python agent/rag/rag.py eval",
-    "doc_audit": "python .csiv/s49/doc_audit.py",
+    "doc_audit": "python .csiv/s50/doc_audit.py",
     "mcp_smoke": "python agent/tests/test_agent_delivery.py -v",
     "rag_eval_summary_build": "python agent/rag/eval_summary.py build",
     "rag_eval_summary_check": "python agent/rag/eval_summary.py check"
