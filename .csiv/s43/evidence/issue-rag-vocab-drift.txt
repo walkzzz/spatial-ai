@@ -1,0 +1,4 @@
+S43 doc_audit 首跑通过后暴露 vocabulary 统计不一致：
+文档占位符回填后 RAG build 输出 `sources=68 chunks=1419 vocabulary=23141`，而文档写 vocabulary=23140。
+根因：占位符替换引入新数字 token，语料唯一 token 数由 23140 变为 23141。
+修复：同步全部 S43 文档为 vocabulary=23141，复跑 rag build/check/eval/eval_summary build/check，固定为 sources=68 chunks=1419 vocabulary=23141，指标 0.9167/0.5972/0.6769。

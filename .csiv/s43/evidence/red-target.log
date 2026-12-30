@@ -1,0 +1,21 @@
+test_mcp_schema_min_max_properties (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_min_max_properties) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_min_max_properties (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_min_max_properties)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 2217, in test_mcp_schema_min_max_properties
+    self.assertIn(
+    ~~~~~~~~~~~~~^
+        "arguments must have at least 2 properties",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        check(minimum, {"a": 1}) or "",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: 'arguments must have at least 2 properties' not found in ''
+
+----------------------------------------------------------------------
+Ran 1 test in 0.005s
+
+FAILED (failures=1)

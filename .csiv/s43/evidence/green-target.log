@@ -1,0 +1,6 @@
+test_mcp_schema_min_max_properties (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_min_max_properties) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.023s
+
+OK

@@ -31,7 +31,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.15.0"
+SERVER_VERSION = "1.16.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -177,7 +177,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S42 documentation/manifest audit script (.csiv/s42/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S43 documentation/manifest audit script (.csiv/s43/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -412,6 +412,8 @@ def _validate_value_against_schema(
         or "dependentSchemas" in spec
         or "propertyNames" in spec
         or "patternRequired" in spec
+        or "minProperties" in spec
+        or "maxProperties" in spec
     ):
         if isinstance(value, dict):
             properties = spec.get("properties") or {}
@@ -460,6 +462,14 @@ def _validate_value_against_schema(
                 for subschema in dependent_schemas.values():
                     if not isinstance(subschema, dict):
                         return f"invalid schema for {label}: dependentSchemas values must be schema objects"
+            min_properties = spec.get("minProperties")
+            if "minProperties" in spec:
+                if not isinstance(min_properties, int) or isinstance(min_properties, bool) or min_properties < 0:
+                    return f"invalid schema for {label}: minProperties must be a non-negative integer"
+            max_properties = spec.get("maxProperties")
+            if "maxProperties" in spec:
+                if not isinstance(max_properties, int) or isinstance(max_properties, bool) or max_properties < 0:
+                    return f"invalid schema for {label}: maxProperties must be a non-negative integer"
             pattern_required_raw = spec.get("patternRequired")
             pattern_required: list[str] = []
             if pattern_required_raw is not None:
@@ -492,6 +502,10 @@ def _validate_value_against_schema(
                         )
                         if error is not None:
                             return error
+            if "minProperties" in spec and len(value) < min_properties:
+                return f"{label} must have at least {min_properties} properties"
+            if "maxProperties" in spec and len(value) > max_properties:
+                return f"{label} must have at most {max_properties} properties"
             for key in sorted(value):
                 if property_names is not None:
                     error = _validate_value_against_schema(
@@ -1144,7 +1158,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s42" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s43" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

@@ -1,0 +1,5 @@
+S43 doc_audit 首跑失败：
+FAIL: agent/mcp/server.py: missing token: '".csiv" / "s43" / "doc_audit.py"'
+DOC AUDIT FAILED: 1 error(s)
+根因：run_doc_audit 处理器路径仍是 REPO_ROOT / ".csiv" / "s42" / "doc_audit.py"，批量替换时变量名匹配为 ROOT 而未命中。
+修复：改为 REPO_ROOT / ".csiv" / "s43" / "doc_audit.py"，复跑 `python .csiv/s43/doc_audit.py` -> `S43 DOC AUDIT OK checks=591 jobs=12 runtime_jobs=13`。

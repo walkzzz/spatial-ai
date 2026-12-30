@@ -1,0 +1,3 @@
+S43 设计过程概要表行初稿把 minProperties/maxProperties 的畸形错误文案合并写成不精确表述，AUDIT 前复核发现并拆为完整文案：
+invalid schema for <label>: minProperties must be a non-negative integer / maxProperties must be a non-negative integer
+修复：精确拆分两条文案后保持 S43 doc_audit checks=591 通过。

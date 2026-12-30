@@ -1,0 +1,303 @@
+[PASS] missing_skill_frontmatter
+  error: missing frontmatter: D:\Temp\tmpbsqxgw0p\m1\agent\skills\spatial-ai\SKILL.md
+[PASS] rules_missing_R12
+  error: rules ids mismatch: ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11']; missing=['R12']
+  error: manifest rules ids mismatch
+[PASS] knowledge_manifest_missing_file
+  error: knowledge manifest mismatch: ['01-project-overview.md', '02-architecture-and-modules.md', '03-build-test-and-ci.md', '04-gis-postgis-and-datasets.md', '05-csiv-workflow-and-gates.md', '06-agent-tooling-and-mcp.md', '99-missing.md'] vs ['01-project-overview.md', '02-architecture-and-modules.md', '03-build-test-and-ci.md', '04-gis-postgis-and-datasets.md', '05-csiv-workflow-and-gates.md', '06-agent-tooling-and-mcp.md']
+  error: knowledge manifest references missing file: 99-missing.md
+[PASS] manifest_missing_entrypoint
+  error: missing entrypoint rag_eval_adr: docs/adr-0001-rag-retrieval-eval-gate.md
+  error: missing entrypoint readme: agent/DOES_NOT_EXIST.md
+  error: missing entrypoint rag_eval_summary_adr: docs/adr-0002-rag-eval-summary-mcp.md
+[PASS] rag_index_stale_chunk_text
+  error: chunks[0].text: '本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见\n`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），\n交付包入口见 `agent/READ... != '本文件是 SpatialAI 仓库的根级 agent 指南；完整规则目录见\n`agent/rules/README.md`（机器可读版本：`agent/rules/rules.json`），\n交付包入口见 `agent/READ...
+[PASS] benchmark_summary_stale_records
+  error: suites[0].dataset.records: 135233 != 1
+[PASS] benchmark_summary_missing_path
+  error: benchmark summary not found: D:/Temp/tmpbsqxgw0p/missing-summary.json
+[PASS] embedding_unknown_backend
+  error: unknown embedding backend: does_not_exist
+  error: invalid RAG config: unknown embedding backend: does_not_exist
+[PASS] rag_embedding_config_drift
+  error: config.embedding.backend: 'none' != 'hashed_ngram'
+  error: config.embedding.enabled: False != True
+[PASS] mcp_prompt_unknown_argument
+  error: unknown prompt argument: extra
+  error: unknown prompt argument: unknown
+[PASS] mcp_prompt_goal_type
+  error: prompt argument goal must be a string
+  error: prompt argument goal must be a string
+[PASS] mcp_resource_uri_strictness
+  error: 2:resource URI must not include query, fragment or params
+  error: 3:resource URI must not include query, fragment or params
+  error: 4:resource URI must not include query, fragment or params
+  error: 5:resource URI must not contain percent escapes
+  error: 6:invalid resource URI path
+  error: 7:invalid resource URI path
+[PASS] mcp_tool_schema_violation
+  error: 2:list_modules:invalid arguments for list_modules: unknown argument: extra
+  error: 3:search_knowledge:invalid arguments for search_knowledge: top_k must be integer
+  error: 4:search_knowledge:invalid arguments for search_knowledge: missing required argument: query
+  error: 5:run_project_check:invalid arguments for run_project_check: check must be one of: agent-tests, ctest
+  error: 6:get_value_ledger:invalid arguments for get_value_ledger: seam must be string
+[PASS] rag_invalid_top_level_config
+  error: chunk: chunk_chars must be an integer between 1 and 100000 | invalid RAG config: chunk_chars must be an integer between 1 and 100000
+  error: sources: sources must be a list | invalid RAG config: sources must be a list
+[PASS] rag_malformed_index_payload
+  error: invalid RAG index chunks[0]: missing field: text
+  error: RAG ERROR: invalid RAG index chunks[0]: missing field: text
+  error: 
+[PASS] mcp_schema_min_length
+  error: 2:search_knowledge:invalid arguments for search_knowledge: query must be at least 1 characters
+  error: 3:get_document:invalid arguments for get_document: path must be at least 1 characters
+[PASS] mcp_schema_max_length
+  error: 2:search_knowledge:invalid arguments for search_knowledge: query must be at most 2000 characters
+  error: 3:get_skill:invalid arguments for get_skill: name must be at most 64 characters
+[PASS] mcp_schema_pattern
+  error: 2:search_knowledge:invalid arguments for search_knowledge: query must match pattern: \S
+  error: 3:get_skill:invalid arguments for get_skill: name must match pattern: ^[a-z0-9][a-z0-9-]*$
+  error: 4:run_project_check:invalid arguments for run_project_check: build_dir must match pattern: ^[A-Za-z0-9][A-Za-z0-9._/-]*$
+  error: 5:get_benchmark_summary:invalid arguments for get_benchmark_summary: suite must match pattern: ^[a-z0-9][a-z0-9-]*$
+[PASS] mcp_schema_allof
+  error: value must be at least 2 characters
+  error: value must be at most 4 characters
+  error: value must match pattern: ^[a-z]+$
+  error: invalid schema for value: allOf must be a list
+[PASS] mcp_schema_anyof
+  error: value must match at least one anyOf schema
+  error: value must match at least one anyOf schema
+  error: invalid schema for value: anyOf must be a non-empty list
+[PASS] mcp_schema_ref
+  error: value must be at least 2 characters
+  error: value must be at most 3 characters
+  error: unsupported schema reference: https://example.com/s.json
+  error: unresolved schema reference: #/$defs/missing
+  error: schema reference cycle: #/$defs/a
+[PASS] rag_eval_missing_source
+  error: ['recall_at_k=0.8333 < 0.9500', 'mrr_at_k=0.5139 < 0.5500', 'ndcg_at_k=0.5936 < 0.6500']
+  error: RAG EVAL FAIL queries=12 k=5 recall_at_k=0.8333 mrr_at_k=0.5139 ndcg_at_k=0.5936 failures=3
+ - recall_at_k=0.8333 < 0.9500
+ - mrr_at_k=0.5139 < 0.5500
+ - ndcg_at_k=0.5936 < 0.6500
+  error: 
+[PASS] rag_eval_threshold_breach
+  error: ['mrr_at_k=0.5972 < 0.9900']
+  error: {
+  "eval_version": 1,
+  "k": 5,
+  "query_count": 12,
+  "thresholds": {
+    "recall_at_k": 0.9,
+    "mrr_at_k": 0.99,
+    "ndcg_at_k": 0.65
+  },
+  "metrics": {
+    "recall_at_k": 0.916667,
+    "mrr_at_k": 0.597222,
+    "ndcg_at_k": 0.676934
+  },
+  "passed": false,
+  "failures": [
+    "mrr_at_k=0.5972 < 0.9900"
+  ],
+  "queries": [
+    {
+      "id": "postgis_pool",
+      "query": "PostGIS 连接池 临时表 隔离
+  error: 
+[PASS] rag_eval_malformed_dataset
+  error: invalid RAG eval dataset JSON: D:\Temp\tmpbsqxgw0p\eval-malformed.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  error: invalid RAG eval dataset D:\Temp\tmpbsqxgw0p\eval-invalid-source.json: queries[0].expected_source must be a repo-relative .md path
+  error: RAG ERROR: invalid RAG eval dataset D:\Temp\tmpbsqxgw0p\eval-invalid-source.json: queries[0].expected_source must be a repo-relative .md path
+  error: 
+[PASS] rag_eval_summary_stale_metrics
+  error: ['evaluation.metrics.mrr_at_k: 0.597222 != 0.607222', 'evaluation.queries[0].hit_rank: 1 != 999']
+  error: RAG EVAL SUMMARY CHECK FAIL path=D:/Temp/tmpbsqxgw0p/eval-summary-stale.json mismatches=2
+ - evaluation.metrics.mrr_at_k: 0.597222 != 0.607222
+ - evaluation.queries[0].hit_rank: 1 != 999
+  error: 
+[PASS] rag_eval_summary_missing
+  error: RAG eval summary not found: D:/Temp/tmpbsqxgw0p/eval-summary-missing.json
+  error: RAG EVAL SUMMARY CHECK FAIL path=D:/Temp/tmpbsqxgw0p/eval-summary-missing.json error=RAG eval summary not found: D:/Temp/tmpbsqxgw0p/eval-summary-missing.json
+  error: 
+[PASS] rag_eval_summary_corrupt
+  error: invalid RAG eval summary JSON: D:/Temp/tmpbsqxgw0p/eval-summary-corrupt.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  error: invalid RAG eval summary JSON: D:/Temp/tmpbsqxgw0p/eval-summary-non-object.json: expected JSON object
+  error: RAG EVAL SUMMARY CHECK FAIL path=D:/Temp/tmpbsqxgw0p/eval-summary-corrupt.json error=invalid RAG eval summary JSON: D:/Temp/tmpbsqxgw0p/eval-summary-corrupt.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+  error: RAG ERROR: invalid RAG eval dataset JSON: D:\Temp\tmpbsqxgw0p\eval-summary-bad-dataset.json: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+[PASS] mcp_eval_summary_unknown_query
+  error: query not found: no-such-query
+  error: invalid arguments for get_rag_eval_summary: query_id must match pattern: ^[a-z0-9][a-z0-9_-]*$
+  error: 
+[PASS] mcp_schema_oneof
+  error: value must match exactly one oneOf schema
+  error: value must match exactly one oneOf schema
+  error: value must match exactly one oneOf schema
+  error: value must match exactly one oneOf schema
+  error: invalid schema for value: oneOf must be a non-empty list
+  error: invalid schema for value: oneOf must be a non-empty list
+[PASS] mcp_schema_array_items
+  error: tags[1] must be at least 2 characters
+  error: tags[0] must be string
+  error: invalid schema for tags: items must be a schema object
+[PASS] mcp_schema_array_length
+  error: tags must have at least 1 items
+  error: tags must have at most 2 items
+  error: invalid schema for tags: minItems must be a non-negative integer
+  error: invalid schema for tags: maxItems must be a non-negative integer
+[PASS] mcp_schema_array_unique
+  error: tags must contain unique items
+  error: tags must contain unique items
+  error: invalid schema for tags: uniqueItems must be a boolean
+[PASS] mcp_schema_not
+  error: value must not match the not schema
+  error: 
+  error: invalid schema for value: not must be a schema object
+  error: unsupported schema reference: https://example.com/schema.json
+[PASS] mcp_schema_if_then
+  error: value must be at least 3 characters
+  error: 
+  error: 
+  error: invalid schema for value: if must be a schema object
+[PASS] mcp_schema_if_else
+  error: missing required argument: note
+  error: 
+  error: note must be at least 2 characters
+  error: 
+[PASS] mcp_schema_conditional_guard
+  error: invalid schema for value: then must be a schema object
+  error: invalid schema for value: then must be a schema object
+  error: invalid schema for value: else must be a schema object
+  error: 
+[PASS] mcp_schema_tuple_items
+  error: pair[0] must be at least 2 characters
+  error: pair[1] must be >= 1
+  error: pair[0] must be string
+[PASS] mcp_schema_tuple_shape
+  error: invalid schema for pair: items tuple must be a non-empty list of schema objects
+  error: invalid schema for pair: items tuple must contain schema objects
+  error: invalid schema for pair: items must be a schema object
+  error: unsupported schema reference: https://example.com/schema.json
+[PASS] mcp_schema_pattern_properties
+  error: x_a must be at least 2 characters
+  error: n_b must be >= 1
+  error: n_b must be integer
+  error: unknown argument: other
+  error: x_a must be at least 3 characters
+[PASS] mcp_schema_pattern_guard
+  error: invalid schema for obj: patternProperties must be an object
+  error: invalid schema for obj: patternProperties pattern must be a valid regex
+  error: invalid schema for obj: patternProperties values must be schema objects
+  error: unsupported schema reference: https://example.com/schema.json
+[PASS] mcp_schema_additional_items
+  error: pair must not contain additional items
+  error: pair[2] must be boolean
+  error: pair[3] must be boolean
+[PASS] mcp_schema_additional_items_guard
+  error: invalid schema for pair: additionalItems must be a boolean or schema object
+  error: unsupported schema reference: https://example.com/schema.json
+[PASS] mcp_schema_additional_properties
+  error: count must be integer
+  error: count must be >= 1
+  error: name must be string
+[PASS] mcp_schema_additional_properties_guard
+  error: invalid schema for obj: additionalProperties must be a boolean or schema object
+  error: unsupported schema reference: https://example.com/schema.json
+  error: a must be at least 2 characters
+[PASS] mcp_schema_dependent_required
+  error: missing dependent required argument: billing
+  error: missing dependent required argument: billing
+[PASS] mcp_schema_dependent_required_guard
+  error: invalid schema for arguments: dependentRequired must be an object
+  error: invalid schema for arguments: dependentRequired values must be lists of strings
+  error: invalid schema for arguments: dependentRequired values must be lists of strings
+[PASS] mcp_schema_property_names
+  error: property name 'Bad Key' must match pattern: ^[a-z_]+$
+  error: property name 'Bad Key' must match pattern: ^[a-z_]+$
+[PASS] mcp_schema_property_names_guard
+  error: invalid schema for arguments: propertyNames must be a schema object
+  error: unsupported schema reference: https://example.com/schema.json
+  error: property name 'a' must be at least 2 characters
+[PASS] mcp_schema_contains
+  error: arguments must contain at least one matching item
+  error: arguments must contain at least one matching item
+  error: items must contain at least one matching item
+[PASS] mcp_schema_contains_guard
+  error: invalid schema for arguments: contains must be a schema object
+  error: unsupported schema reference: https://example.com/schema.json
+[PASS] mcp_schema_dependent_schemas
+  error: missing required argument: billing
+  error: billing must be at least 2 characters
+  error: missing required argument: a_dep
+[PASS] mcp_schema_dependent_schemas_guard
+  error: invalid schema for arguments: dependentSchemas must be an object
+  error: invalid schema for arguments: dependentSchemas values must be schema objects
+  error: unsupported schema reference: https://example.com/schema.json
+[PASS] mcp_schema_contains_min
+  error: arguments must contain at least 2 matching items
+  error: arguments must contain at least one matching item
+  error: items must contain at least 2 matching items
+[PASS] mcp_schema_contains_min_guard
+  error: invalid schema for arguments: minContains must be a non-negative integer
+  error: invalid schema for arguments: minContains must be a non-negative integer
+  error: invalid schema for arguments: minContains must not exceed maxContains
+  error: unsupported schema reference: https://example.com/schema.json
+[PASS] mcp_schema_contains_max
+  error: arguments must contain at most 2 matching items
+  error: arguments must contain at most 0 matching items
+  error: items must contain at most 1 matching items
+[PASS] mcp_schema_contains_max_guard
+  error: invalid schema for arguments: maxContains must be a non-negative integer
+  error: invalid schema for arguments: maxContains must be a non-negative integer
+  error: invalid schema for arguments: minContains must not exceed maxContains
+[PASS] mcp_schema_prefix_items
+  error: arguments[0] must be string
+  error: arguments[1] must be integer
+  error: pair[1] must be integer
+  error: arguments[2] must be integer
+  error: arguments[0] must be string
+  error: arguments must contain at least one matching item
+[PASS] mcp_schema_prefix_items_guard
+  error: invalid schema for arguments: prefixItems must be a non-empty list of schema objects
+  error: invalid schema for arguments: prefixItems must be a non-empty list of schema objects
+  error: invalid schema for arguments: prefixItems must contain schema objects
+  error: invalid schema for arguments: prefixItems cannot be combined with tuple items
+  error: unsupported schema reference: https://example.com/schema.json
+[PASS] mcp_schema_pattern_required
+  error: arguments must contain a property matching pattern: ^nick
+  error: arguments must contain a property matching pattern: ^b
+  error: arguments must contain a property matching pattern: ^a
+  error: arguments must contain a property matching pattern: ^user
+  error: missing required argument: target
+  error: a must be integer
+[PASS] mcp_schema_pattern_required_guard
+  error: invalid schema for arguments: patternRequired must be a non-empty list of regex strings
+  error: invalid schema for arguments: patternRequired must be a non-empty list of regex strings
+  error: invalid schema for arguments: patternRequired values must be regex strings
+  error: invalid schema for arguments: patternRequired pattern must be a valid regex
+  error: unsupported schema reference: https://example.com/schema.json
+[PASS] mcp_schema_min_properties
+  error: arguments must have at least 2 properties
+  error: arguments must have at least 2 properties
+  error: payload must have at least 2 properties
+[PASS] mcp_schema_min_properties_guard
+  error: invalid schema for arguments: minProperties must be a non-negative integer
+  error: invalid schema for arguments: minProperties must be a non-negative integer
+  error: invalid schema for arguments: minProperties must be a non-negative integer
+  error: invalid schema for arguments: minProperties must be a non-negative integer
+  error: invalid schema for arguments: minProperties must be a non-negative integer
+[PASS] mcp_schema_max_properties
+  error: arguments must have at most 2 properties
+  error: arguments must have at most 0 properties
+  error: payload must have at most 1 properties
+  error: arguments must have at least 2 properties
+  error: arguments must have at most 1 properties
+[PASS] mcp_schema_max_properties_guard
+  error: invalid schema for arguments: maxProperties must be a non-negative integer
+  error: invalid schema for arguments: maxProperties must be a non-negative integer
+  error: invalid schema for arguments: maxProperties must be a non-negative integer
+  error: invalid schema for arguments: maxProperties must be a non-negative integer
+  error: invalid schema for arguments: maxProperties must be a non-negative integer
+  error: unsupported schema reference: https://example.com/schema.json
+NEGATIVE_PROOF_OVERALL=0
