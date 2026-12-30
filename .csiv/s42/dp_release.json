@@ -1,0 +1,7 @@
+{
+  "phase": "RELEASE",
+  "decision": "S42 按两提交取得两绿：a9f1c53 提交实现/测试/文档/本地证据并由 CI run 52692145292 取得首绿 13/13；4ee9d83 提交首绿证据与 CI 脚本并由 run 52692537246 取得第二绿 13/13；随后提交收口证据并核实最终 HEAD CI 13/13。",
+  "alternatives": "A：只保留单次 CI 绿就宣称发布完成；弃因：S41 收口口径要求两次连续 CI run 证据与最终 HEAD 复核，单绿不能排除提交后脚本/证据漂移。B：把 CI 证据与实现混成一个提交；弃因：首绿还没产生，证据必须后置提交，分提交可审计。",
+  "evidence": "git commit a9f1c53 + push -> run 52692145292 success 13/13；git commit 4ee9d83 + push -> run 52692537246 success 13/13；python .csiv/s42/collect_ci.py 52692145292/52692537246 rc=0；python .csiv/s42/make_two_green.py 52692145292 52692537246 -> two_green=true（.csiv/s42/evidence/ci-two-green.json）；两绿均 attempt 1、build-and-test 两矩阵 ctest 1/1 passed。",
+  "revisit_if": "若最终收口提交后的 CI run 不是 13/13 success，则回退/修复并在最终 HEAD 重新取得两绿证据后再声明完成。"
+}

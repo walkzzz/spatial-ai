@@ -1,0 +1,7 @@
+{
+  "phase": "RETRO",
+  "decision": "S42 复盘以 4 条新问题（minor 3、nit 1）全部 --strict 关闭收口：RED→GREEN 契约记录、文档同步误改 S41 历史 DoD 已恢复、RAG vocabulary 漂移收敛至 23096、知识库历史审计路径恢复与 S42 基线回填；累计 issues 161/161 closed、blocking=false。度量因 c/d/e/τ/tfb/f 未采集保持 insufficient-data、H=null 不填 0；自我迭代生成 35 条提案未应用；设计过程台账追加 S42 七阶段后 146 条并通过 --check。",
+  "alternatives": "A：把未采集的 cΔ/e/tfb/f 填 0 以得到 H 数值；弃因：违反 A1 不填 0 与缺失不等于 0 的度量纪律，会制造假绿。B：应用自我迭代提案修改 Skill；弃因：本轮无需改 Skill，且 --apply 需要重跑全套回归并承担跨项目共享目录污染风险，保留提案即可。",
+  "evidence": "python 事后复盘.py -> closed=161 total_all=161 blocking=false；关闭问题.py --strict 4 条 rc=0；度量.py --input .csiv/s42/observation.json --write rc=3 status=insufficient-data H=null missing=[c,d,e,tau,tfb,f]；自我迭代.py rc=0 proposals=35 未 --apply；设计过程.py --check records=144 before append、append 后 records=146 corrupt_lines=[] violations=[]。",
+  "revisit_if": "若后续采集到 cΔ/e/τ/tfb/f 真实观测或远程 CI 暴露新失败，则重跑度量/复盘并更新问题台账与最终结论。"
+}
