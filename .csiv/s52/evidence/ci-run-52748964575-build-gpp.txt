@@ -1,0 +1,3 @@
+ubuntu-latest / g++	UNKNOWN STEP	2026-12-30T12:22:43.1997806Z     Start 1: spatialai_unit_tests
+ubuntu-latest / g++	UNKNOWN STEP	2026-12-30T12:22:43.2251872Z 1/1 Test #1: spatialai_unit_tests .............   Passed    0.03 sec
+ubuntu-latest / g++	UNKNOWN STEP	2026-12-30T12:22:43.2260226Z 100% tests passed out of 1
