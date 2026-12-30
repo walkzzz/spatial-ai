@@ -32,7 +32,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.21.0"
+SERVER_VERSION = "1.22.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -178,7 +178,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S48 documentation/manifest audit script (.csiv/s48/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S49 documentation/manifest audit script (.csiv/s49/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -565,6 +565,40 @@ def _validate_value_against_schema(
         anchor = spec["$anchor"]
         if not isinstance(anchor, str) or _ANCHOR_NAME_RE.fullmatch(anchor) is None:
             return f"invalid schema for {label}: $anchor must be a valid anchor name"
+
+    if "$defs" in spec:
+        defs = spec["$defs"]
+        if not isinstance(defs, dict):
+            return f"invalid schema for {label}: $defs must be an object"
+        for subschema in defs.values():
+            if not isinstance(subschema, dict):
+                return f"invalid schema for {label}: $defs values must be schema objects"
+
+    if "definitions" in spec:
+        definitions = spec["definitions"]
+        if not isinstance(definitions, dict):
+            return f"invalid schema for {label}: definitions must be an object"
+        for subschema in definitions.values():
+            if not isinstance(subschema, dict):
+                return f"invalid schema for {label}: definitions values must be schema objects"
+
+    for keyword in ("title", "description", "$comment"):
+        if keyword in spec and not isinstance(spec[keyword], str):
+            return f"invalid schema for {label}: {keyword} must be a string"
+
+    for keyword in ("deprecated", "readOnly", "writeOnly"):
+        if keyword in spec and not isinstance(spec[keyword], bool):
+            return f"invalid schema for {label}: {keyword} must be a boolean"
+
+    if "examples" in spec:
+        examples = spec["examples"]
+        if not isinstance(examples, list):
+            return f"invalid schema for {label}: examples must be a list"
+        if any(not _is_json_value(item) for item in examples):
+            return f"invalid schema for {label}: examples values must be JSON values"
+
+    if "default" in spec and not _is_json_value(spec["default"]):
+        return f"invalid schema for {label}: default must be a JSON value"
 
     if "allOf" in spec:
         subschemas = spec["allOf"]
@@ -1511,7 +1545,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s48" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s49" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

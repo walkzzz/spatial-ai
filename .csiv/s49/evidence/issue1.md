@@ -1,0 +1,1 @@
+RED 阶段误将测试类名写为 TestAgentDelivery，运行报 AttributeError；改用实际类 TestMcpServer 后运行 .csiv/s49 目标用例得到真实 RED：AssertionError: None != 'invalid schema for arguments: \ must be an object'。见 .csiv/s49/evidence/red-target.log。

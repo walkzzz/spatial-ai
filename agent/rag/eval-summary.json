@@ -8,9 +8,9 @@
     "eval_version": 1
   },
   "index": {
-    "sources": 73,
-    "chunks": 1546,
-    "vocabulary": 23767
+    "sources": 74,
+    "chunks": 1568,
+    "vocabulary": 23825
   },
   "evaluation": {
     "eval_version": 1,
@@ -201,8 +201,8 @@
         "top_sources": [
           "agent/knowledge/04-gis-postgis-and-datasets.md",
           "agent/skills/spatial-ai-gis/SKILL.md",
-          "agent/knowledge/03-build-test-and-ci.md",
-          "docs/decisions.md"
+          "docs/decisions.md",
+          "docs/s12-global-index-benchmark-report.md"
         ]
       }
     ]

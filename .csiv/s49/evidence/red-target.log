@@ -1,0 +1,21 @@
+test_mcp_schema_defs_and_metadata_validation (__main__.TestMcpServer.test_mcp_schema_defs_and_metadata_validation) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_defs_and_metadata_validation (__main__.TestMcpServer.test_mcp_schema_defs_and_metadata_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 2966, in test_mcp_schema_defs_and_metadata_validation
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        check({"$defs": bad}, {}),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "invalid schema for arguments: $defs must be an object",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: None != 'invalid schema for arguments: $defs must be an object'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+FAILED (failures=1)
