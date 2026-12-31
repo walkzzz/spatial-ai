@@ -1,9 +1,9 @@
 # SpatialAI 设计开发过程概要
 
-> 本文回答「每个 sprint（S0–S57）是怎么从问题走到设计、实现与验收的」。
+> 本文回答「每个 sprint（S0–S58）是怎么从问题走到设计、实现与验收的」。
 > 上游方向见 [roadmap.md](roadmap.md)，逐 sprint 台账见 [sprints.md](sprints.md)，决断记录见 [decisions.md](decisions.md)，
 > 质量门禁见 [testing-system.md](testing-system.md)，当前收口报告见 [s49-mcp-schema-defs-metadata-report.md](s49-mcp-schema-defs-metadata-report.md)（S49）、[s48-mcp-schema-anchor-local-ref-report.md](s48-mcp-schema-anchor-local-ref-report.md)（S48）、[s47-mcp-schema-type-union-null-report.md](s47-mcp-schema-type-union-null-report.md)（S47）、[s46-mcp-schema-unevaluated-properties-items-report.md](s46-mcp-schema-unevaluated-properties-items-report.md)（S46）、[s45-mcp-schema-const-and-enum-report.md](s45-mcp-schema-const-and-enum-report.md)（S45）、[s44-mcp-schema-numeric-constraints-report.md](s44-mcp-schema-numeric-constraints-report.md)（S44）、[s43-mcp-schema-min-max-properties-report.md](s43-mcp-schema-min-max-properties-report.md)（S43）、[s42-mcp-schema-prefix-items-pattern-required-report.md](s42-mcp-schema-prefix-items-pattern-required-report.md)（S42）、[s41-mcp-schema-dependent-schemas-min-max-contains-report.md](s41-mcp-schema-dependent-schemas-min-max-contains-report.md)（S41）、[s40-mcp-schema-dependent-required-property-names-contains-report.md](s40-mcp-schema-dependent-required-property-names-contains-report.md)（S40）、[s39-mcp-schema-additional-items-properties-report.md](s39-mcp-schema-additional-items-properties-report.md)（S39）、[s38-mcp-schema-tuple-items-pattern-properties-report.md](s38-mcp-schema-tuple-items-pattern-properties-report.md)（S38）、[s37-mcp-schema-conditional-negation-report.md](s37-mcp-schema-conditional-negation-report.md)（S37）、[s36-mcp-schema-oneof-array-report.md](s36-mcp-schema-oneof-array-report.md)（S36）、[s35-rag-eval-summary-mcp-report.md](s35-rag-eval-summary-mcp-report.md)（S35）、[s34-rag-retrieval-eval-gate-report.md](s34-rag-retrieval-eval-gate-report.md)（S34）、[s33-mcp-schema-combinator-validation-report.md](s33-mcp-schema-combinator-validation-report.md)（S33）、[s32-mcp-schema-constraint-extension-report.md](s32-mcp-schema-constraint-extension-report.md)（S32）、[s31-agent-boundary-hardening-report.md](s31-agent-boundary-hardening-report.md)（S31）、[s30-agent-rag-embedding-plugin-report.md](s30-agent-rag-embedding-plugin-report.md)（S30）、[s29-agent-benchmark-summary-report.md](s29-agent-benchmark-summary-report.md)（S29）、[s28-agent-ci-and-rag-hardening-report.md](s28-agent-ci-and-rag-hardening-report.md)（S28）、[s27-agent-tools-and-negative-gates-report.md](s27-agent-tools-and-negative-gates-report.md)（S27）、[s26-agent-intelligence-delivery-report.md](s26-agent-intelligence-delivery-report.md)（S26）与 [s25-ourairports-postgis-backends-report.md](s25-ourairports-postgis-backends-report.md)（S25）。
-> 更新日期：2026-12-31（S56 收口，覆盖 S0–S57 逐版本设计过程）。
+> 更新日期：2026-12-31（S56 收口，覆盖 S0–S58 逐版本设计过程）。
 
 ## 1. 项目定位与总体架构
 
@@ -36,7 +36,7 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 - **诚实口径**：所有延迟报 P50/P85/P95；不把正确性验证写成性能优势；不因首轮失败下调预登记阈值；
   未采集的度量保持 `null` 并如实标注 `insufficient-data`；价值等级按完成定义从严判定。
 
-## 3. S0–S57 演进概要
+## 3. S0–S58 演进概要
 
 | 版本 | 日期 | 阶段/主线 | 结果与关键证据 |
 |---|---|---|---|
@@ -94,7 +94,7 @@ SpatialAI 是一个 C++17、CMake 构建、默认零强制依赖的空间智能�
 > 不单独占用主线编号，其设计过程并入 §4.6 与 §4.7 的对应段落。S0–S3 无独立报告，过程依据 `docs/sprints.md` 与 `docs/decisions.md` D1–D5；
 > S4 起每轮均有 `docs/sN-*-report.md` 与 `.csiv/sN/` 过程工件。
 
-## 4. 各版本设计开发过程（S0–S57）
+## 4. 各版本设计开发过程（S0–S58）
 
 ### 4.1 版本共性节律与预登记
 
@@ -970,6 +970,14 @@ S1 起每个主线版本遵循同一受控节律，并在 S15 之后进一步固
 - **验证**：本地全链 `VERIFY_S57_OVERALL=0`；交付 42/42、RAG 26/26、benchmark 5/5、负向 122/122 `NEGATIVE_PROOF_OVERALL=0`、`S57 DOC AUDIT OK checks=1031 jobs=12 runtime_jobs=13`；评测 0.9167/0.5903/0.6712；默认 embedding `none`；设计过程 S57 7 条、总计 253 条；事后复盘新增问题 0、累计 184/184 closed；度量 `insufficient-data` rc=3（缺项不填 0）；自我迭代 `converged=true`。
 - **远程 CI**：两绿与最终 HEAD 证据见 `.csiv/s57/evidence/ci-two-green.json` 与 `.csiv/s57/执行报告.md` §6；两绿默认 13/13 success（13 个运行 job）。
 
+### 4.60 S58 — MCP 工具 Schema 组合器关键字形状校验（2026-12-31，S58-MCP-SCHEMA-COMBINATOR-KEYWORD-SHAPE-VALIDATION）
+- **上游信号**：复核组合器分支发现 `anyOf`/`oneOf` 含非法子 schema 且存在合法兄弟分支时，坏子 schema 被短路吞掉；`oneOf` 值错误也先于 `else` 等关键字形状错误返回；`allOf` 非法元素报泛化 `schema must be an object` 而非具体关键字文案；据此新增 S58 规格。
+- **范围限定**：仅改 `agent/mcp/server.py`、`agent/manifest.json`、`agent/tests/test_agent_delivery.py`、`.csiv/s58/**`、`.github/workflows/ci.yml`、Agent README/KB/Skills、根文档与过程概要；不改 C++ 源码/测试/基准，不引入第三方依赖/网络/模型，不 vendor 数据，不做项目版本 bump，`ISpatialIndex` 维持 L2；不改变默认 RAG 检索/评测集/阈值/索引格式 2/默认嵌入 none；CI 维持 12 job 定义/13 运行 job，`format` 仅 clang-format。
+- **规格/预登记**：`.csiv/s58/规格卡.md` 锁定 S58-R1..R5 与不变式；`任务卡.md` 拆分 T1–T5；`验证矩阵.md` 映射 S58-R1..R5；设计过程记录 SPECIFY/PLAN/RED/GREEN/VERIFY/REVIEW/RELEASE。
+- **实现**：`SERVER_VERSION=1.31.0`，manifest `1.32.0/S58`；新增 `_validate_combinator_keyword_shapes`，位于对象结构关键字之后、`allOf` 执行之前，固定顺序 `allOf`→`anyOf`→`oneOf`→`not`→`if`→`then`→`else`；错误文案 `allOf must be a list`、`allOf values must be schema objects`、`anyOf must be a non-empty list`、`anyOf values must be schema objects`、`oneOf must be a non-empty list`、`oneOf values must be schema objects`、`not must be a schema object`、`if must be a schema object`、`then must be a schema object`、`else must be a schema object`；交付测试 43 项、负向证明 126 类（新增 `mcp_schema_combinator_keyword_shape`/`..._guard`、`mcp_schema_combinator_keyword_values`、`mcp_schema_combinator_keyword_existing_guard`）；`run_doc_audit` 切 `.csiv/s58/doc_audit.py`；报告 [s58-mcp-schema-combinator-keyword-shape-report.md](s58-mcp-schema-combinator-keyword-shape-report.md)。
+- **验证**：本地全链 `VERIFY_S58_OVERALL=0`；交付 43/43、RAG 26/26、benchmark 5/5、负向 126/126 `NEGATIVE_PROOF_OVERALL=0`、`S58 DOC AUDIT OK checks=1132 jobs=12 runtime_jobs=13`；评测 0.9167/0.5903/0.6712；默认 embedding `none`；设计过程 S58 7 条、总计 260 条；事后复盘新增问题 0、累计 184/184 closed；度量 `insufficient-data` rc=3（缺项不填 0）；自我迭代 `converged=true`。
+- **远程 CI**：两绿与最终 HEAD 证据见 `.csiv/s58/evidence/ci-two-green.json` 与 `.csiv/s58/执行报告.md` §6；两绿默认 13/13 success（13 个运行 job）。
+
 ## 5. 交付前验证与质量门禁
 
 S25/S26/S27/S28/S29/S30/S31/S32/S33/S34/S35/S36/S37/S38/S39/S40/S41/S42/S43/S44/S45/S46/S47/S48/S49/S50/S51/S52/S53/S54/S55/S56/S57 收口把前面的验证经验、Agent 交付检查与文档门禁固化为可复跑门禁：
@@ -985,7 +993,7 @@ S25/S26/S27/S28/S29/S30/S31/S32/S33/S34/S35/S36/S37/S38/S39/S40/S41/S42/S43/S44/
 
 ## 6. 当前状态与后续（2026-12-30 S49）
 
-- **主线位置**：S0–S57 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
+- **主线位置**：S0–S58 全部收口；`PoseGraphSolver` 达 L3，`NavigationPolicy` 达 L1，`ISpatialIndex` 达 L2；
   三处 ≥L1、两处 ≥L2，接缝覆盖率 60%、价值兑现率 60%、判据登记率 100%。
 - **测试计数**：全后端 170 项（零依赖 159 项）；四套构建矩阵与 `/WX` 通过；Agent 交付包测试 34 项 + benchmark 汇总测试 5 项 + RAG 测试 26 项通过、负向证明 88 类。
 - **值口径**：PostGIS 三个显式后端（平面、球面 geography、WGS84 椭球）、平面/geography 持久化事务后端（S20/S22 球面与椭球）以及 S21 四类 PostGIS 后端共享进程级连接池、S23 显式 `RStarTreeBulkLoad` 外部 STR 批量装载后端均以公开 GeoNames 基准验证 parity/生命周期/构建判据；S24 在第二公开真实数据集 OurAirports 86,611 机场上以 degree/metric 两套基准验证 memory 后端 parity/查询加速/构建判据，并追加平面 PostGIS parity 对照；S25 在同一 86,611 机场基准上扩展平面持久化、geography 球面/椭球临时与持久化、独立 Haversine/Vincenty 参考与连接池临时表隔离/复用探针，`postgis_persistent_built_rows=86611`、`postgis_geography_persistent_parity=ok`、`postgis_geography_spheroid_persistent_parity=ok`、`postgis_pool_criterion=ok`、`overall_criterion=ok`；S26 交付 `agent/` 项目 Agent 智能体包（MCP/Skills/RAG/Rules/知识库），S27 增加只读工具/结构化资源/负向突变，S28 将 Agent 检查迁入独立 `agent-delivery` CI 作业并加入 RAG 索引新鲜度 `check` 门禁与 MCP 参数加固，S29 将 S14/S15/S25 公开基准证据整理为 `agent/benchmark-summary.json` 并新增 `get_benchmark_summary` 只读工具/`spatialai://benchmarks/summary.json` Resource 与基准新鲜度门禁，S30 为 RAG 增加可选嵌入后端插件接缝与零依赖确定性 `hashed_ngram` 混合检索、`embedding-info` CLI 与 `config.embedding.*` 漂移门禁（默认关闭保持 BM25 零回归），S31 加固 MCP 工具 schema/提示词参数/资源 URI 边界与 RAG 配置结构/索引载荷校验、扩展负向证明至 15 类（C++ 源码与接口语义不变），S32 将 MCP 工具字符串参数约束收口到 `inputSchema` 单一事实源（`minLength`/`maxLength`/`pattern`，6 个字符串入参显式声明，处理器移除重复形状检查），S33 为同一 `inputSchema` 增加本地 `$ref`/`allOf`/`anyOf` 组合校验与外部/缺失/循环引用拒绝、修复 `run_doc_audit` 描述 S31 漂移，交付测试 19 项、负向证明 21 类（C++ 源码与接口语义仍不变），S34 为离线 RAG 增加固定评测集与 Recall@k/MRR@k/nDCG@k 阈值门禁（`rag.py eval`、ADR-0001），RAG 测试 23 项、负向证明 24 类（C++ 源码与接口语义仍不变）；S35 将 S34 评测结果沉淀为 `agent/rag/eval-summary.json`（dataset SHA-256、index 统计、完整 evaluation）并提供 `eval_summary.py build/check` 字段级新鲜度门禁与 MCP 1.8.0 只读 `get_rag_eval_summary`/`spatialai://rag/eval-summary.json`（RAG 测试 26 项、交付测试 20 项、负向证明 28 类；C++ 源码与接口语义仍不变）；所有「慢于 Flat」的结果如实披露，不设速度阈值、不宣称速度优势。

@@ -1,0 +1,26 @@
+test_mcp_schema_combinator_keyword_schema_wide_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_combinator_keyword_schema_wide_validation) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_combinator_keyword_schema_wide_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_combinator_keyword_schema_wide_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 3905, in test_mcp_schema_combinator_keyword_schema_wide_validation
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        check({keyword: [bad]}, inst),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        f"invalid schema for arguments: {keyword} values must be schema objects",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        (keyword, bad, inst),
+        ^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: 'invalid schema for arguments: schema must be an object' != 'invalid schema for arguments: allOf values must be schema objects'
+- invalid schema for arguments: schema must be an object
++ invalid schema for arguments: allOf values must be schema objects
+ : ('allOf', 5, 'x')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.007s
+
+FAILED (failures=1)

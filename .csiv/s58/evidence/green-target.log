@@ -1,0 +1,6 @@
+test_mcp_schema_combinator_keyword_schema_wide_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_combinator_keyword_schema_wide_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+OK

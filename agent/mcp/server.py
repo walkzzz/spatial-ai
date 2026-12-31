@@ -34,7 +34,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.30.0"
+SERVER_VERSION = "1.31.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -180,7 +180,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S57 documentation/manifest audit script (.csiv/s57/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S58 documentation/manifest audit script (.csiv/s58/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -739,6 +739,39 @@ def _validate_object_structure_keyword_shapes(label: str, spec: dict[str, Any]) 
     return None
 
 
+def _validate_combinator_keyword_shapes(label: str, spec: dict[str, Any]) -> str | None:
+    if "allOf" in spec:
+        subschemas = spec["allOf"]
+        if not isinstance(subschemas, list):
+            return f"invalid schema for {label}: allOf must be a list"
+        for subschema in subschemas:
+            if not isinstance(subschema, dict):
+                return f"invalid schema for {label}: allOf values must be schema objects"
+    if "anyOf" in spec:
+        subschemas = spec["anyOf"]
+        if not isinstance(subschemas, list) or not subschemas:
+            return f"invalid schema for {label}: anyOf must be a non-empty list"
+        for subschema in subschemas:
+            if not isinstance(subschema, dict):
+                return f"invalid schema for {label}: anyOf values must be schema objects"
+    if "oneOf" in spec:
+        subschemas = spec["oneOf"]
+        if not isinstance(subschemas, list) or not subschemas:
+            return f"invalid schema for {label}: oneOf must be a non-empty list"
+        for subschema in subschemas:
+            if not isinstance(subschema, dict):
+                return f"invalid schema for {label}: oneOf values must be schema objects"
+    if "not" in spec and not isinstance(spec["not"], dict):
+        return f"invalid schema for {label}: not must be a schema object"
+    if "if" in spec and not isinstance(spec["if"], dict):
+        return f"invalid schema for {label}: if must be a schema object"
+    if "then" in spec and not isinstance(spec["then"], dict):
+        return f"invalid schema for {label}: then must be a schema object"
+    if "else" in spec and not isinstance(spec["else"], dict):
+        return f"invalid schema for {label}: else must be a schema object"
+    return None
+
+
 def _validate_value_against_schema(
     label: str,
     value: Any,
@@ -901,52 +934,38 @@ def _validate_value_against_schema(
     if object_structure_error is not None:
         return object_structure_error
 
+    combinator_error = _validate_combinator_keyword_shapes(label, spec)
+    if combinator_error is not None:
+        return combinator_error
+
     if "allOf" in spec:
-        subschemas = spec["allOf"]
-        if not isinstance(subschemas, list):
-            return f"invalid schema for {label}: allOf must be a list"
-        for subschema in subschemas:
+        for subschema in spec["allOf"]:
             error = _validate_value_against_schema(label, value, subschema, root, ref_stack)
             if error is not None:
                 return error
 
     if "anyOf" in spec:
-        subschemas = spec["anyOf"]
-        if not isinstance(subschemas, list) or not subschemas:
-            return f"invalid schema for {label}: anyOf must be a non-empty list"
         if not any(
             _validate_value_against_schema(label, value, subschema, root, ref_stack) is None
-            for subschema in subschemas
+            for subschema in spec["anyOf"]
         ):
             return f"{label} must match at least one anyOf schema"
 
     if "oneOf" in spec:
-        subschemas = spec["oneOf"]
-        if not isinstance(subschemas, list) or not subschemas:
-            return f"invalid schema for {label}: oneOf must be a non-empty list"
         matches = sum(
             _validate_value_against_schema(label, value, subschema, root, ref_stack) is None
-            for subschema in subschemas
+            for subschema in spec["oneOf"]
         )
         if matches != 1:
             return f"{label} must match exactly one oneOf schema"
 
     if "not" in spec:
-        subschema = spec["not"]
-        if not isinstance(subschema, dict):
-            return f"invalid schema for {label}: not must be a schema object"
-        error = _validate_value_against_schema(label, value, subschema, root, ref_stack)
+        error = _validate_value_against_schema(label, value, spec["not"], root, ref_stack)
         if error is None:
             return f"{label} must not match the not schema"
         if _is_schema_error(error):
             return error
 
-    if "if" in spec and not isinstance(spec["if"], dict):
-        return f"invalid schema for {label}: if must be a schema object"
-    if "then" in spec and not isinstance(spec["then"], dict):
-        return f"invalid schema for {label}: then must be a schema object"
-    if "else" in spec and not isinstance(spec["else"], dict):
-        return f"invalid schema for {label}: else must be a schema object"
     if "if" in spec:
         condition_error = _validate_value_against_schema(label, value, spec["if"], root, ref_stack)
         if condition_error is not None and _is_schema_error(condition_error):
@@ -1749,7 +1768,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s57" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s58" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]
