@@ -1,0 +1,15 @@
+test_mcp_schema_array_structure_keyword_shape_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_array_structure_keyword_shape_validation) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_array_structure_keyword_shape_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_array_structure_keyword_shape_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 3690, in test_mcp_schema_array_structure_keyword_shape_validation
+    self.assertEqual(check({"items": bad}, inst), "invalid schema for arguments: items must be a schema object", (bad, inst))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: None != 'invalid schema for arguments: items must be a schema object' : (5, 'x')
+
+----------------------------------------------------------------------
+Ran 1 test in 0.008s
+
+FAILED (failures=1)

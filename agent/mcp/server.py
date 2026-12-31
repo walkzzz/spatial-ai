@@ -34,7 +34,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.28.0"
+SERVER_VERSION = "1.29.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -180,7 +180,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S55 documentation/manifest audit script (.csiv/s55/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S56 documentation/manifest audit script (.csiv/s56/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -632,6 +632,51 @@ def _collect_evaluated(
     return evaluated_keys, evaluated_items
 
 
+def _validate_array_structure_keyword_shapes(label: str, spec: dict[str, Any]) -> str | None:
+    if "items" in spec:
+        items_spec = spec["items"]
+        if isinstance(items_spec, dict):
+            pass
+        elif isinstance(items_spec, list):
+            if not items_spec:
+                return f"invalid schema for {label}: items tuple must be a non-empty list of schema objects"
+            for subschema in items_spec:
+                if not isinstance(subschema, dict):
+                    return f"invalid schema for {label}: items tuple must contain schema objects"
+        else:
+            return f"invalid schema for {label}: items must be a schema object"
+    if "prefixItems" in spec:
+        prefix_items = spec["prefixItems"]
+        if not isinstance(prefix_items, list) or not prefix_items:
+            return f"invalid schema for {label}: prefixItems must be a non-empty list of schema objects"
+        for subschema in prefix_items:
+            if not isinstance(subschema, dict):
+                return f"invalid schema for {label}: prefixItems must contain schema objects"
+    if "prefixItems" in spec and isinstance(spec.get("items"), list):
+        return f"invalid schema for {label}: prefixItems cannot be combined with tuple items"
+    if "additionalItems" in spec:
+        additional_items = spec["additionalItems"]
+        if not isinstance(additional_items, (bool, dict)):
+            return f"invalid schema for {label}: additionalItems must be a boolean or schema object"
+    if "unevaluatedItems" in spec:
+        unevaluated_items = spec["unevaluatedItems"]
+        if not isinstance(unevaluated_items, (bool, dict)):
+            return f"invalid schema for {label}: unevaluatedItems must be a boolean or schema object"
+    if "contains" in spec and not isinstance(spec["contains"], dict):
+        return f"invalid schema for {label}: contains must be a schema object"
+    if "minContains" in spec:
+        bound = spec["minContains"]
+        if not isinstance(bound, int) or isinstance(bound, bool) or bound < 0:
+            return f"invalid schema for {label}: minContains must be a non-negative integer"
+    if "maxContains" in spec:
+        bound = spec["maxContains"]
+        if not isinstance(bound, int) or isinstance(bound, bool) or bound < 0:
+            return f"invalid schema for {label}: maxContains must be a non-negative integer"
+    if "minContains" in spec and "maxContains" in spec and spec["minContains"] > spec["maxContains"]:
+        return f"invalid schema for {label}: minContains must not exceed maxContains"
+    return None
+
+
 def _validate_value_against_schema(
     label: str,
     value: Any,
@@ -756,11 +801,14 @@ def _validate_value_against_schema(
     if "contentSchema" in spec and not isinstance(spec["contentSchema"], dict):
         return f"invalid schema for {label}: contentSchema must be a schema object"
 
-    for keyword in ("minItems", "maxItems"):
-        if keyword in spec:
-            bound = spec[keyword]
-            if not isinstance(bound, int) or isinstance(bound, bool) or bound < 0:
-                return f"invalid schema for {label}: {keyword} must be a non-negative integer"
+    if "minItems" in spec:
+        bound = spec["minItems"]
+        if not isinstance(bound, int) or isinstance(bound, bool) or bound < 0:
+            return f"invalid schema for {label}: minItems must be a non-negative integer"
+    if "maxItems" in spec:
+        bound = spec["maxItems"]
+        if not isinstance(bound, int) or isinstance(bound, bool) or bound < 0:
+            return f"invalid schema for {label}: maxItems must be a non-negative integer"
     if "uniqueItems" in spec and not isinstance(spec["uniqueItems"], bool):
         return f"invalid schema for {label}: uniqueItems must be a boolean"
 
@@ -782,6 +830,10 @@ def _validate_value_against_schema(
             or candidate <= 0
         ):
             return f"invalid schema for {label}: multipleOf must be a positive number"
+
+    array_structure_error = _validate_array_structure_keyword_shapes(label, spec)
+    if array_structure_error is not None:
+        return array_structure_error
 
     if "allOf" in spec:
         subschemas = spec["allOf"]
@@ -1045,80 +1097,31 @@ def _validate_value_against_schema(
                         return f"unknown argument: {key}"
 
     if isinstance(value, list):
-        if "minItems" in spec:
-            min_items = spec["minItems"]
-            if not isinstance(min_items, int) or isinstance(min_items, bool) or min_items < 0:
-                return f"invalid schema for {label}: minItems must be a non-negative integer"
-        if "maxItems" in spec:
-            max_items = spec["maxItems"]
-            if not isinstance(max_items, int) or isinstance(max_items, bool) or max_items < 0:
-                return f"invalid schema for {label}: maxItems must be a non-negative integer"
-        if "uniqueItems" in spec and not isinstance(spec["uniqueItems"], bool):
-            return f"invalid schema for {label}: uniqueItems must be a boolean"
         items_spec = spec.get("items")
-        tuple_items: list[dict[str, Any]] | None = None
-        if "items" in spec:
-            if isinstance(items_spec, dict):
-                pass
-            elif isinstance(items_spec, list):
-                if not items_spec:
-                    return f"invalid schema for {label}: items tuple must be a non-empty list of schema objects"
-                for subschema in items_spec:
-                    if not isinstance(subschema, dict):
-                        return f"invalid schema for {label}: items tuple must contain schema objects"
-                tuple_items = items_spec
-            else:
-                return f"invalid schema for {label}: items must be a schema object"
-        prefix_items_raw = spec.get("prefixItems")
-        prefix_items: list[dict[str, Any]] | None = None
-        if "prefixItems" in spec:
-            if not isinstance(prefix_items_raw, list) or not prefix_items_raw:
-                return (
-                    f"invalid schema for {label}: prefixItems must be a non-empty list of schema objects"
-                )
-            for subschema in prefix_items_raw:
-                if not isinstance(subschema, dict):
-                    return f"invalid schema for {label}: prefixItems must contain schema objects"
-            prefix_items = prefix_items_raw
-        if prefix_items is not None and tuple_items is not None:
-            return f"invalid schema for {label}: prefixItems cannot be combined with tuple items"
+        tuple_items: list[dict[str, Any]] | None = items_spec if isinstance(items_spec, list) else None
+        prefix_items: list[dict[str, Any]] | None = spec.get("prefixItems")
         additional_items_schema: dict[str, Any] | None = None
         additional_items_allowed = True
         if tuple_items is not None and "additionalItems" in spec:
             additional_items = spec["additionalItems"]
             if isinstance(additional_items, bool):
                 additional_items_allowed = additional_items
-            elif isinstance(additional_items, dict):
-                additional_items_schema = additional_items
             else:
-                return f"invalid schema for {label}: additionalItems must be a boolean or schema object"
+                additional_items_schema = additional_items
         unevaluated_items_schema: dict[str, Any] | None = None
         unevaluated_items_allowed = True
         if "unevaluatedItems" in spec:
             unevaluated_items = spec["unevaluatedItems"]
             if isinstance(unevaluated_items, bool):
                 unevaluated_items_allowed = unevaluated_items
-            elif isinstance(unevaluated_items, dict):
-                unevaluated_items_schema = unevaluated_items
             else:
-                return f"invalid schema for {label}: unevaluatedItems must be a boolean or schema object"
-        contains_schema: dict[str, Any] | None = None
+                unevaluated_items_schema = unevaluated_items
+        contains_schema: dict[str, Any] | None = spec.get("contains")
         min_contains = 1
         max_contains: int | None = None
-        if "contains" in spec:
-            if not isinstance(spec["contains"], dict):
-                return f"invalid schema for {label}: contains must be a schema object"
-            contains_schema = spec["contains"]
-            if "minContains" in spec:
-                min_contains = spec["minContains"]
-                if not isinstance(min_contains, int) or isinstance(min_contains, bool) or min_contains < 0:
-                    return f"invalid schema for {label}: minContains must be a non-negative integer"
-            if "maxContains" in spec:
-                max_contains = spec["maxContains"]
-                if not isinstance(max_contains, int) or isinstance(max_contains, bool) or max_contains < 0:
-                    return f"invalid schema for {label}: maxContains must be a non-negative integer"
-            if max_contains is not None and min_contains > max_contains:
-                return f"invalid schema for {label}: minContains must not exceed maxContains"
+        if contains_schema is not None:
+            min_contains = spec.get("minContains", 1)
+            max_contains = spec.get("maxContains")
         if "minItems" in spec and len(value) < spec["minItems"]:
             return f"{label} must have at least {spec['minItems']} items"
         if "maxItems" in spec and len(value) > spec["maxItems"]:
@@ -1732,7 +1735,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s55" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s56" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]
