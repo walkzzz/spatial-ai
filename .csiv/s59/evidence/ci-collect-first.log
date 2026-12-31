@@ -1,0 +1,13 @@
+completed success attempt 1 jobs 13 ok 13 6e4e4aa3d6dac69edc3c55e7f49d441bbc7fb7e1 https://github.com/walkzzz/spatial-ai/actions/runs/52887744691
+OK S59 DOC AUDIT OK checks=1312 jobs=12 runtime_jobs=13
+OK Ran 44 tests
+OK Ran 26 tests
+OK Ran 5 tests
+OK RAG EVAL SUMMARY CHECK OK
+OK RAG EVAL OK queries=12 k=5 recall_at_k=0.9167 mrr_at_k=0.5903 ndcg_at_k=0.6712
+OK RAG INDEX CHECK OK index=agent/rag/index.json sources=84 chunks=1748 vocabulary=24259
+OK embedding enabled=false active=false backend=none
+OK BENCHMARK SUMMARY CHECK OK suites=4 sources=4
+FORMAT clang-format: True clang-tidy: False
+BUILD build-clangpp test-count: False ctest-passed: True
+BUILD build-gpp test-count: False ctest-passed: True

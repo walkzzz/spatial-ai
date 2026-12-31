@@ -1,0 +1,3306 @@
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push less than a minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  * Initialize containers
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Install libpq and Ninja
+  * Enable PostGIS extension
+  * Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Stop containers
+* clang-format (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  * Check formatting
+  * Post Run actions/checkout@v4
+* Radiance field / 3DGS PLY (S4) (ID 163731995610)
+* H3 spherical index (optional, warn mode) (ID 163731995614)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Install libh3 and Ninja
+  * Configure H3 build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Global spherical-index benchmark (S14 / H3 fast path)
+  * Upload H3 artifacts
+  * Post Run actions/checkout@v4
+* Ceres backend (optional, warn mode) (ID 163731995619)
+* ubuntu-latest / clang++ (ID 163731995645)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Install Ninja (Linux)
+  * Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* ubuntu-latest / g++ (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  * Install Ninja (Linux)
+  * Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* GTSAM backend (optional, warn mode) (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install GTSAM and Ninja
+  * Configure GTSAM-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* R*-tree spatial index (optional, warn mode) (ID 163731995698)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Install libspatialindex and Ninja
+  * Configure R*-tree build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * Spatial-index comparison benchmark
+  * Upload spatial-index artifacts
+  * Post Run actions/checkout@v4
+* Generation / structured latent (S5) (ID 163731995816)
+* Agent delivery package (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* VLA navigation / VLN success rate (S6) (ID 163731995913)
+* coverage + health score (warn mode) (ID 163731995985)
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push less than a minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  * Initialize containers
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Install libpq and Ninja
+  * Enable PostGIS extension
+  * Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Radiance field / 3DGS PLY (S4) (ID 163731995610)
+  ✓ Set up job
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Install Ninja
+  * Configure zero-dependency build with benchmarks
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Radiance-field benchmark (query curves + render quality)
+  * Upload radiance-field artifacts
+  * Post Run actions/checkout@v4
+* H3 spherical index (optional, warn mode) (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install libh3 and Ninja
+  * Configure H3 build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Global spherical-index benchmark (S14 / H3 fast path)
+  * Upload H3 artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Ceres backend (optional, warn mode) (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install Ceres and Ninja
+  * Configure Ceres-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Upload Ceres artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* ubuntu-latest / clang++ (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  * Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* ubuntu-latest / g++ (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* GTSAM backend (optional, warn mode) (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install GTSAM and Ninja
+  * Configure GTSAM-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* R*-tree spatial index (optional, warn mode) (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * Spatial-index comparison benchmark
+  * Upload spatial-index artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Generation / structured latent (S5) (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Structured latent consumer example
+  * Upload generation artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Agent delivery package (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* VLA navigation / VLN success rate (S6) (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install Ninja
+  * Configure zero-dependency build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * VLN simulated task success-rate comparison
+  * Upload VLN artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* coverage + health score (warn mode) (ID 163731995985)
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push less than a minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  * Initialize containers
+  * Run actions/checkout@v4
+  * Run actions/setup-python@v5
+  * Install libpq and Ninja
+  * Enable PostGIS extension
+  * Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Radiance field / 3DGS PLY (S4) (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install Ninja
+  * Configure zero-dependency build with benchmarks
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Radiance-field benchmark (query curves + render quality)
+  * Upload radiance-field artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* H3 spherical index (optional, warn mode) (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Global spherical-index benchmark (S14 / H3 fast path)
+  * Upload H3 artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Ceres backend (optional, warn mode) (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install Ceres and Ninja
+  * Configure Ceres-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Upload Ceres artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* ubuntu-latest / clang++ (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* ubuntu-latest / g++ (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* GTSAM backend (optional, warn mode) (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install GTSAM and Ninja
+  * Configure GTSAM-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* R*-tree spatial index (optional, warn mode) (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * Spatial-index comparison benchmark
+  * Upload spatial-index artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Generation / structured latent (S5) (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Structured latent consumer example
+  * Upload generation artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Agent delivery package (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* VLA navigation / VLN success rate (S6) (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * VLN simulated task success-rate comparison
+  * Upload VLN artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* coverage + health score (warn mode) (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install Ninja
+  * Configure with coverage
+  * Build
+  * Test with JUnit report
+  * Verify metric calculation
+  * Compute state vector and health score
+  * Attach health score to summary
+  * Upload coverage report
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push less than a minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install libpq and Ninja
+  * Enable PostGIS extension
+  * Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Radiance field / 3DGS PLY (S4) (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install Ninja
+  * Configure zero-dependency build with benchmarks
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Radiance-field benchmark (query curves + render quality)
+  * Upload radiance-field artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* H3 spherical index (optional, warn mode) (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Global spherical-index benchmark (S14 / H3 fast path)
+  * Upload H3 artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Ceres backend (optional, warn mode) (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install Ceres and Ninja
+  * Configure Ceres-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Upload Ceres artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* ubuntu-latest / clang++ (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* ubuntu-latest / g++ (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* GTSAM backend (optional, warn mode) (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install GTSAM and Ninja
+  * Configure GTSAM-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* R*-tree spatial index (optional, warn mode) (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * Spatial-index comparison benchmark
+  * Upload spatial-index artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Agent delivery package (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* VLA navigation / VLN success rate (S6) (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * VLN simulated task success-rate comparison
+  * Upload VLN artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* coverage + health score (warn mode) (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  * Configure with coverage
+  * Build
+  * Test with JUnit report
+  * Verify metric calculation
+  * Compute state vector and health score
+  * Attach health score to summary
+  * Upload coverage report
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push less than a minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Radiance field / 3DGS PLY (S4) (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Radiance-field benchmark (query curves + render quality)
+  * Upload radiance-field artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* H3 spherical index (optional, warn mode) (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Global spherical-index benchmark (S14 / H3 fast path)
+  * Upload H3 artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Ceres backend (optional, warn mode) (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install Ceres and Ninja
+  * Configure Ceres-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Upload Ceres artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* ubuntu-latest / clang++ (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  * Build
+  * Test
+  * Upload test report
+  * Post Run actions/checkout@v4
+* ubuntu-latest / g++ (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  * Post Run actions/checkout@v4
+* GTSAM backend (optional, warn mode) (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Install GTSAM and Ninja
+  * Configure GTSAM-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* R*-tree spatial index (optional, warn mode) (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * Spatial-index comparison benchmark
+  * Upload spatial-index artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Agent delivery package (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* VLA navigation / VLN success rate (S6) (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * VLN simulated task success-rate comparison
+  * Upload VLN artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* coverage + health score (warn mode) (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  * Build
+  * Test with JUnit report
+  * Verify metric calculation
+  * Compute state vector and health score
+  * Attach health score to summary
+  * Upload coverage report
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push less than a minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Radiance field / 3DGS PLY (S4) (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Radiance-field benchmark (query curves + render quality)
+  * Upload radiance-field artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* H3 spherical index (optional, warn mode) (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  * Global spherical-index benchmark (S14 / H3 fast path)
+  * Upload H3 artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* Ceres backend (optional, warn mode) (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Upload Ceres artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* GTSAM backend (optional, warn mode) (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+* R*-tree spatial index (optional, warn mode) (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  * Spatial-index comparison benchmark
+  * Upload spatial-index artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* coverage + health score (warn mode) (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  * Upload coverage report
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Radiance field / 3DGS PLY (S4) (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Radiance-field benchmark (query curves + render quality)
+  * Upload radiance-field artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Ceres backend (optional, warn mode) (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Upload Ceres artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* GTSAM backend (optional, warn mode) (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Ceres backend (optional, warn mode) (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Upload Ceres artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* GTSAM backend (optional, warn mode) (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Fetch public GeoNames cities1000 dataset
+  * Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Ceres backend (optional, warn mode) (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  * Build
+  * Test with JUnit report
+  * Health gates (warn mode)
+  * Backend comparison benchmark
+  * Upload Ceres artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* GTSAM backend (optional, warn mode) (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  * ISAM2 incremental streaming benchmark (S13 / L3)
+  * Upload GTSAM artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* Ceres backend (optional, warn mode) (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m11s (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  * PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 1m5s (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m11s (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ PostGIS spatial-index benchmark
+  * PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 1m5s (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m11s (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ PostGIS spatial-index benchmark
+  ✓ PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 1m5s (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m11s (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ PostGIS spatial-index benchmark
+  ✓ PostGIS geography spatial-index benchmark
+  * PostGIS geography WGS84 spheroid spatial-index benchmark
+  * PostGIS persistent business-table spatial-index benchmark
+  * PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 1m5s (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m11s (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ PostGIS spatial-index benchmark
+  ✓ PostGIS geography spatial-index benchmark
+  ✓ PostGIS geography WGS84 spheroid spatial-index benchmark
+  ✓ PostGIS persistent business-table spatial-index benchmark
+  ✓ PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 1m5s (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m11s (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ PostGIS spatial-index benchmark
+  ✓ PostGIS geography spatial-index benchmark
+  ✓ PostGIS geography WGS84 spheroid spatial-index benchmark
+  ✓ PostGIS persistent business-table spatial-index benchmark
+  ✓ PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 1m5s (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m11s (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 1 minute ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ PostGIS spatial-index benchmark
+  ✓ PostGIS geography spatial-index benchmark
+  ✓ PostGIS geography WGS84 spheroid spatial-index benchmark
+  ✓ PostGIS persistent business-table spatial-index benchmark
+  ✓ PostGIS connection-pool lifecycle benchmark
+  * PostGIS geography persistent business-table benchmark
+  * Upload PostGIS artifacts
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 1m5s (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m11s (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+Refreshing run status every 3 seconds. Press Ctrl+C to quit.
+
+* main ci · 52887744691
+Triggered via push about 2 minutes ago
+
+JOBS
+* PostGIS spatial index backend (real PostgreSQL + PostGIS) (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ PostGIS spatial-index benchmark
+  ✓ PostGIS geography spatial-index benchmark
+  ✓ PostGIS geography WGS84 spheroid spatial-index benchmark
+  ✓ PostGIS persistent business-table spatial-index benchmark
+  ✓ PostGIS connection-pool lifecycle benchmark
+  ✓ PostGIS geography persistent business-table benchmark
+  ✓ Upload PostGIS artifacts
+  ✓ Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+  * Stop containers
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 1m5s (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m11s (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ main ci · 52887744691
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ PostGIS spatial index backend (real PostgreSQL + PostGIS) in 1m54s (ID 163731995286)
+  ✓ Set up job
+  ✓ Initialize containers
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libpq and Ninja
+  ✓ Enable PostGIS extension
+  ✓ Configure PostGIS build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ PostGIS spatial-index benchmark
+  ✓ PostGIS geography spatial-index benchmark
+  ✓ PostGIS geography WGS84 spheroid spatial-index benchmark
+  ✓ PostGIS persistent business-table spatial-index benchmark
+  ✓ PostGIS connection-pool lifecycle benchmark
+  ✓ PostGIS geography persistent business-table benchmark
+  ✓ Upload PostGIS artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Stop containers
+  ✓ Complete job
+✓ clang-format in 6s (ID 163731995531)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run pip install clang-format==18.1.8
+  ✓ Check formatting
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Radiance field / 3DGS PLY (S4) in 49s (ID 163731995610)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build with benchmarks
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Radiance-field benchmark (query curves + render quality)
+  ✓ Upload radiance-field artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ H3 spherical index (optional, warn mode) in 50s (ID 163731995614)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libh3 and Ninja
+  ✓ Configure H3 build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Global spherical-index benchmark (S14 / H3 fast path)
+  ✓ Upload H3 artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Ceres backend (optional, warn mode) in 1m5s (ID 163731995619)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ceres and Ninja
+  ✓ Configure Ceres-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Upload Ceres artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / clang++ in 43s (ID 163731995645)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ ubuntu-latest / g++ in 38s (ID 163731995686)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Install Ninja (Linux)
+  ✓ Configure
+  ✓ Build
+  ✓ Test
+  ✓ Upload test report
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ GTSAM backend (optional, warn mode) in 1m11s (ID 163731995695)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install GTSAM and Ninja
+  ✓ Configure GTSAM-only build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Backend comparison benchmark
+  ✓ Fetch public g2o pose-graph dataset
+  ✓ ISAM2 incremental streaming benchmark (S13 / L3)
+  ✓ Upload GTSAM artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ R*-tree spatial index (optional, warn mode) in 52s (ID 163731995698)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install libspatialindex and Ninja
+  ✓ Configure R*-tree build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Fetch public GeoNames cities1000 dataset
+  ✓ Fetch public OurAirports airports dataset
+  ✓ Spatial-index comparison benchmark
+  ✓ Upload spatial-index artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Generation / structured latent (S5) in 27s (ID 163731995816)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ Structured latent consumer example
+  ✓ Upload generation artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ Agent delivery package in 41s (ID 163731995830)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Agent delivery, RAG eval gate, eval summary and S48 doc audit
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ VLA navigation / VLN success rate (S6) in 30s (ID 163731995913)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure zero-dependency build
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Health gates (warn mode)
+  ✓ VLN simulated task success-rate comparison
+  ✓ Upload VLN artifacts
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+✓ coverage + health score (warn mode) in 28s (ID 163731995985)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  ✓ Install Ninja
+  ✓ Configure with coverage
+  ✓ Build
+  ✓ Test with JUnit report
+  ✓ Verify metric calculation
+  ✓ Compute state vector and health score
+  ✓ Attach health score to summary
+  ✓ Upload coverage report
+  ✓ Post Run actions/setup-python@v5
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
