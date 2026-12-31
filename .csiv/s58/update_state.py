@@ -52,7 +52,7 @@ state.update({
         'doc_audit': 'S58 DOC AUDIT OK checks=1132 jobs=12 runtime_jobs=13',
         'ci_config': '12 workflow job definitions / 13 runtime jobs; agent-delivery runs RAG build/check, eval, eval_summary.py check, embedding-info, benchmark check, delivery 43, benchmark 5, RAG 26, S58 doc_audit; format only clang-format',
         'cpp_baseline': 'local Git Bash has no cached ctest binary; remote CI build-and-test ubuntu-latest clang++ and g++ both ctest 1/1 passed (S49 evidence builds recorded by collect_ci.py)',
-        'verify_s57': 'VERIFY_S58_OVERALL=0',
+        'verify_s58': 'VERIFY_S58_OVERALL=0',
     },
     'remote_ci': two_green,
     'retro': {

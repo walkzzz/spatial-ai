@@ -1,0 +1,139 @@
+clang-format	Set up job	﻿2026-12-31T02:00:39.9990197Z Current runner version: '2.338.2'
+clang-format	Set up job	2026-12-31T02:00:40.0015417Z ##[group]Runner Image Provisioner
+clang-format	Set up job	2026-12-31T02:00:40.0016287Z Hosted Compute Agent
+clang-format	Set up job	2026-12-31T02:00:40.0016991Z Version: 20261207.648
+clang-format	Set up job	2026-12-31T02:00:40.0017846Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+clang-format	Set up job	2026-12-31T02:00:40.0018696Z Build Date: 2026-12-07T12:11:09Z
+clang-format	Set up job	2026-12-31T02:00:40.0019475Z Worker ID: {cac566a2-9b22-471e-98ac-fc536ef8f42f}
+clang-format	Set up job	2026-12-31T02:00:40.0020186Z Region: eastus2
+clang-format	Set up job	2026-12-31T02:00:40.0020859Z Cloud: Azure
+clang-format	Set up job	2026-12-31T02:00:40.0021433Z ##[endgroup]
+clang-format	Set up job	2026-12-31T02:00:40.0023031Z ##[group]Operating System
+clang-format	Set up job	2026-12-31T02:00:40.0023717Z Ubuntu
+clang-format	Set up job	2026-12-31T02:00:40.0024255Z 26.04.1
+clang-format	Set up job	2026-12-31T02:00:40.0024835Z LTS
+clang-format	Set up job	2026-12-31T02:00:40.0025361Z ##[endgroup]
+clang-format	Set up job	2026-12-31T02:00:40.0025941Z ##[group]Runner Image
+clang-format	Set up job	2026-12-31T02:00:40.0026660Z Image: ubuntu-26.04
+clang-format	Set up job	2026-12-31T02:00:40.0027258Z Version: 20261214.36.1
+clang-format	Set up job	2026-12-31T02:00:40.0028766Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+clang-format	Set up job	2026-12-31T02:00:40.0030470Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+clang-format	Set up job	2026-12-31T02:00:40.0031544Z ##[endgroup]
+clang-format	Set up job	2026-12-31T02:00:40.0032691Z ##[group]GITHUB_TOKEN Permissions
+clang-format	Set up job	2026-12-31T02:00:40.0035326Z Contents: read
+clang-format	Set up job	2026-12-31T02:00:40.0036357Z Metadata: read
+clang-format	Set up job	2026-12-31T02:00:40.0037323Z Packages: read
+clang-format	Set up job	2026-12-31T02:00:40.0038416Z ##[endgroup]
+clang-format	Set up job	2026-12-31T02:00:40.0041305Z Secret source: Actions
+clang-format	Set up job	2026-12-31T02:00:40.0042477Z Cache mode: write
+clang-format	Set up job	2026-12-31T02:00:40.0043421Z Prepare workflow directory
+clang-format	Set up job	2026-12-31T02:00:40.0374653Z Prepare all required actions
+clang-format	Set up job	2026-12-31T02:00:40.0443366Z Getting action download info
+clang-format	Set up job	2026-12-31T02:00:40.2818546Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+clang-format	Set up job	2026-12-31T02:00:40.4970269Z Complete job name: clang-format
+clang-format	Run actions/checkout@v4	﻿2026-12-31T02:00:40.6120514Z ##[group]Run actions/checkout@v4
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6121461Z with:
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6121943Z   repository: walkzzz/spatial-ai
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6125940Z   token: ***
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6126408Z   ssh-strict: true
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6126888Z   ssh-user: git
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6127638Z   persist-credentials: true
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6128193Z   clean: true
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6128663Z   sparse-checkout-cone-mode: true
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6129214Z   fetch-depth: 1
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6129703Z   fetch-tags: false
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6130172Z   show-progress: true
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6130641Z   lfs: false
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6131078Z   submodules: false
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6131548Z   set-safe-directory: true
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6132074Z   allow-unsafe-pr-checkout: false
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.6132910Z ##[endgroup]
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7190774Z Syncing repository: walkzzz/spatial-ai
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7193362Z ##[group]Getting Git version info
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7194558Z Working directory is '/home/runner/work/spatial-ai/spatial-ai'
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7196364Z [command]/usr/bin/git version
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7208742Z git version 2.56.1
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7220859Z ##[endgroup]
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7226637Z Temporarily overriding HOME='/home/runner/work/_temp/3258ce95-a26a-424e-8827-bc67c9cb8237' before making global git config changes
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7229269Z Adding repository directory to the temporary git global config as a safe directory
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7231507Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7306500Z Deleting the contents of '/home/runner/work/spatial-ai/spatial-ai'
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7310553Z ##[group]Initializing the repository
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7315672Z [command]/usr/bin/git init /home/runner/work/spatial-ai/spatial-ai
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7461419Z hint: Using 'master' as the name for the initial branch. This default branch name
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7463216Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7464859Z hint: to use in all of your new repositories, which will suppress this warning,
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7466447Z hint: call:
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7467109Z hint:
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7468168Z hint: 	git config --global init.defaultBranch <name>
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7469183Z hint:
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7470142Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7471713Z hint: 'development'. The just-created branch can be renamed via this command:
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7472962Z hint:
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7473673Z hint: 	git branch -m <name>
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7474482Z hint:
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7475564Z hint: Disable this message with "git config set advice.defaultBranchName false"
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7477324Z Initialized empty Git repository in /home/runner/work/spatial-ai/spatial-ai/.git/
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7485227Z [command]/usr/bin/git remote add origin https://github.com/walkzzz/spatial-ai
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7573527Z ##[endgroup]
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7575171Z ##[group]Disabling automatic garbage collection
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7576518Z [command]/usr/bin/git config --local gc.auto 0
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7610214Z ##[endgroup]
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7611451Z ##[group]Setting up auth
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7612457Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.7674188Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.8170695Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.8203985Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.8481374Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.8516514Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.8804487Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.8846483Z ##[endgroup]
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.8848473Z ##[group]Fetching the repository
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:40.8859759Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7d389990a1663ea68bb3ba2a52cfaca60c9c3e74:refs/remotes/origin/main
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.4844278Z From https://github.com/walkzzz/spatial-ai
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.4845702Z  * [new ref]         7d389990a1663ea68bb3ba2a52cfaca60c9c3e74 -> origin/main
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.4850001Z ##[endgroup]
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.4850882Z ##[group]Determining the checkout info
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.4854717Z ##[endgroup]
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.4862066Z [command]/usr/bin/git sparse-checkout disable
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.4921436Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.4951394Z ##[group]Checking out the ref
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.4955671Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.7190154Z Switched to a new branch 'main'
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.7196427Z branch 'main' set up to track 'origin/main'.
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.7213515Z ##[endgroup]
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.7265166Z [command]/usr/bin/git log -1 --format=%H
+clang-format	Run actions/checkout@v4	2026-12-31T02:00:41.7290717Z 7d389990a1663ea68bb3ba2a52cfaca60c9c3e74
+clang-format	Run pip install clang-format==18.1.8	﻿2026-12-31T02:00:41.7519185Z ##[group]Run pip install clang-format==18.1.8
+clang-format	Run pip install clang-format==18.1.8	2026-12-31T02:00:41.7519716Z ^[[36;1mpip install clang-format==18.1.8^[[0m
+clang-format	Run pip install clang-format==18.1.8	2026-12-31T02:00:41.7560915Z shell: /usr/bin/bash -e {0}
+clang-format	Run pip install clang-format==18.1.8	2026-12-31T02:00:41.7561342Z ##[endgroup]
+clang-format	Run pip install clang-format==18.1.8	2026-12-31T02:00:42.6988961Z Defaulting to user installation because normal site-packages is not writeable
+clang-format	Run pip install clang-format==18.1.8	2026-12-31T02:00:43.1487287Z Collecting clang-format==18.1.8
+clang-format	Run pip install clang-format==18.1.8	2026-12-31T02:00:43.2411746Z   Downloading clang_format-18.1.8-py2.py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.7 kB)
+clang-format	Run pip install clang-format==18.1.8	2026-12-31T02:00:43.2745471Z Downloading clang_format-18.1.8-py2.py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.7 MB)
+clang-format	Run pip install clang-format==18.1.8	2026-12-31T02:00:43.4169195Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 19.2 MB/s eta 0:00:00
+clang-format	Run pip install clang-format==18.1.8	2026-12-31T02:00:44.4119093Z Installing collected packages: clang-format
+clang-format	Run pip install clang-format==18.1.8	2026-12-31T02:00:44.4451904Z Successfully installed clang-format-18.1.8
+clang-format	Check formatting	﻿2026-12-31T02:00:44.5063720Z ##[group]Run files=$(find modules apps examples tests benchmarks \
+clang-format	Check formatting	2026-12-31T02:00:44.5064363Z ^[[36;1mfiles=$(find modules apps examples tests benchmarks \^[[0m
+clang-format	Check formatting	2026-12-31T02:00:44.5064920Z ^[[36;1m  -type f \( -name '*.hpp' -o -name '*.h' -o -name '*.cpp' -o -name '*.cc' \))^[[0m
+clang-format	Check formatting	2026-12-31T02:00:44.5065431Z ^[[36;1mclang-format --dry-run --Werror ${files}^[[0m
+clang-format	Check formatting	2026-12-31T02:00:44.5104297Z shell: /usr/bin/bash -e {0}
+clang-format	Check formatting	2026-12-31T02:00:44.5104626Z ##[endgroup]
+clang-format	Post Run actions/checkout@v4	﻿2026-12-31T02:00:45.1564071Z Post job cleanup.
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.2497298Z [command]/usr/bin/git version
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.2541676Z git version 2.56.1
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.2612003Z Temporarily overriding HOME='/home/runner/work/_temp/640b31f7-d886-404a-9244-fab8da66c017' before making global git config changes
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.2613447Z Adding repository directory to the temporary git global config as a safe directory
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.2616545Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/spatial-ai/spatial-ai
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.2659348Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.2697905Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.3009525Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.3037135Z http.https://github.com/.extraheader
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.3048709Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.3085899Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.3397005Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+clang-format	Post Run actions/checkout@v4	2026-12-31T02:00:45.3439159Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+clang-format	Complete job	﻿2026-12-31T02:00:45.3956823Z Cleaning up orphan processes
+clang-format	Complete job	2026-12-31T02:00:45.4393630Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
