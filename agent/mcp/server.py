@@ -34,7 +34,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.29.0"
+SERVER_VERSION = "1.30.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -180,7 +180,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S56 documentation/manifest audit script (.csiv/s56/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S57 documentation/manifest audit script (.csiv/s57/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -677,6 +677,68 @@ def _validate_array_structure_keyword_shapes(label: str, spec: dict[str, Any]) -
     return None
 
 
+def _validate_object_structure_keyword_shapes(label: str, spec: dict[str, Any]) -> str | None:
+    if "patternProperties" in spec:
+        pattern_properties = spec["patternProperties"]
+        if not isinstance(pattern_properties, dict):
+            return f"invalid schema for {label}: patternProperties must be an object"
+        for pattern, subschema in pattern_properties.items():
+            if not isinstance(pattern, str):
+                return f"invalid schema for {label}: patternProperties pattern must be a valid regex"
+            try:
+                re.compile(pattern)
+            except re.error:
+                return f"invalid schema for {label}: patternProperties pattern must be a valid regex"
+            if not isinstance(subschema, dict):
+                return f"invalid schema for {label}: patternProperties values must be schema objects"
+    if "additionalProperties" in spec:
+        additional_properties = spec["additionalProperties"]
+        if not isinstance(additional_properties, (bool, dict)):
+            return f"invalid schema for {label}: additionalProperties must be a boolean or schema object"
+    if "unevaluatedProperties" in spec:
+        unevaluated_properties = spec["unevaluatedProperties"]
+        if not isinstance(unevaluated_properties, (bool, dict)):
+            return f"invalid schema for {label}: unevaluatedProperties must be a boolean or schema object"
+    if "dependentRequired" in spec:
+        dependent_required = spec["dependentRequired"]
+        if not isinstance(dependent_required, dict):
+            return f"invalid schema for {label}: dependentRequired must be an object"
+        for dependencies in dependent_required.values():
+            if not isinstance(dependencies, list) or any(
+                not isinstance(dependency, str) for dependency in dependencies
+            ):
+                return f"invalid schema for {label}: dependentRequired values must be lists of strings"
+    if "propertyNames" in spec and not isinstance(spec["propertyNames"], dict):
+        return f"invalid schema for {label}: propertyNames must be a schema object"
+    if "dependentSchemas" in spec:
+        dependent_schemas = spec["dependentSchemas"]
+        if not isinstance(dependent_schemas, dict):
+            return f"invalid schema for {label}: dependentSchemas must be an object"
+        for subschema in dependent_schemas.values():
+            if not isinstance(subschema, dict):
+                return f"invalid schema for {label}: dependentSchemas values must be schema objects"
+    if "minProperties" in spec:
+        min_properties = spec["minProperties"]
+        if not isinstance(min_properties, int) or isinstance(min_properties, bool) or min_properties < 0:
+            return f"invalid schema for {label}: minProperties must be a non-negative integer"
+    if "maxProperties" in spec:
+        max_properties = spec["maxProperties"]
+        if not isinstance(max_properties, int) or isinstance(max_properties, bool) or max_properties < 0:
+            return f"invalid schema for {label}: maxProperties must be a non-negative integer"
+    if "patternRequired" in spec:
+        pattern_required = spec["patternRequired"]
+        if not isinstance(pattern_required, list) or not pattern_required:
+            return f"invalid schema for {label}: patternRequired must be a non-empty list of regex strings"
+        for pattern in pattern_required:
+            if not isinstance(pattern, str):
+                return f"invalid schema for {label}: patternRequired values must be regex strings"
+            try:
+                re.compile(pattern)
+            except re.error:
+                return f"invalid schema for {label}: patternRequired pattern must be a valid regex"
+    return None
+
+
 def _validate_value_against_schema(
     label: str,
     value: Any,
@@ -835,6 +897,10 @@ def _validate_value_against_schema(
     if array_structure_error is not None:
         return array_structure_error
 
+    object_structure_error = _validate_object_structure_keyword_shapes(label, spec)
+    if object_structure_error is not None:
+        return object_structure_error
+
     if "allOf" in spec:
         subschemas = spec["allOf"]
         if not isinstance(subschemas, list):
@@ -945,86 +1011,34 @@ def _validate_value_against_schema(
     ):
         if isinstance(value, dict):
             properties = spec.get("properties") or {}
-            if not isinstance(properties, dict):
-                return f"invalid schema for {label}: properties must be an object"
             pattern_properties = spec.get("patternProperties")
             compiled_patterns: list[tuple[str, dict[str, Any]]] = []
             if pattern_properties is not None:
-                if not isinstance(pattern_properties, dict):
-                    return f"invalid schema for {label}: patternProperties must be an object"
                 for pattern, subschema in pattern_properties.items():
-                    if not isinstance(pattern, str):
-                        return f"invalid schema for {label}: patternProperties pattern must be a valid regex"
-                    try:
-                        re.compile(pattern)
-                    except re.error:
-                        return f"invalid schema for {label}: patternProperties pattern must be a valid regex"
-                    if not isinstance(subschema, dict):
-                        return f"invalid schema for {label}: patternProperties values must be schema objects"
                     compiled_patterns.append((pattern, subschema))
             additional_properties = spec.get("additionalProperties", True)
-            additional_schema: dict[str, Any] | None = None
-            additional_allowed = True
-            if isinstance(additional_properties, bool):
-                additional_allowed = additional_properties
-            elif isinstance(additional_properties, dict):
-                additional_schema = additional_properties
-            else:
-                return f"invalid schema for {label}: additionalProperties must be a boolean or schema object"
-            unevaluated_properties_schema: dict[str, Any] | None = None
-            unevaluated_properties_allowed = True
-            if "unevaluatedProperties" in spec:
-                unevaluated_properties = spec["unevaluatedProperties"]
-                if isinstance(unevaluated_properties, bool):
-                    unevaluated_properties_allowed = unevaluated_properties
-                elif isinstance(unevaluated_properties, dict):
-                    unevaluated_properties_schema = unevaluated_properties
-                else:
-                    return (
-                        f"invalid schema for {label}: unevaluatedProperties must be a boolean or schema object"
-                    )
+            additional_schema: dict[str, Any] | None = (
+                additional_properties if isinstance(additional_properties, dict) else None
+            )
+            additional_allowed = (
+                additional_properties if isinstance(additional_properties, bool) else True
+            )
+            unevaluated_properties = spec.get("unevaluatedProperties")
+            unevaluated_properties_schema: dict[str, Any] | None = (
+                unevaluated_properties if isinstance(unevaluated_properties, dict) else None
+            )
+            unevaluated_properties_allowed = (
+                unevaluated_properties if isinstance(unevaluated_properties, bool) else True
+            )
             dependent_required = spec.get("dependentRequired")
-            if dependent_required is not None:
-                if not isinstance(dependent_required, dict):
-                    return f"invalid schema for {label}: dependentRequired must be an object"
-                for trigger, dependencies in dependent_required.items():
-                    if not isinstance(dependencies, list) or any(
-                        not isinstance(dependency, str) for dependency in dependencies
-                    ):
-                        return f"invalid schema for {label}: dependentRequired values must be lists of strings"
             property_names = spec.get("propertyNames")
-            if property_names is not None and not isinstance(property_names, dict):
-                return f"invalid schema for {label}: propertyNames must be a schema object"
             dependent_schemas = spec.get("dependentSchemas")
-            if dependent_schemas is not None:
-                if not isinstance(dependent_schemas, dict):
-                    return f"invalid schema for {label}: dependentSchemas must be an object"
-                for subschema in dependent_schemas.values():
-                    if not isinstance(subschema, dict):
-                        return f"invalid schema for {label}: dependentSchemas values must be schema objects"
             min_properties = spec.get("minProperties")
-            if "minProperties" in spec:
-                if not isinstance(min_properties, int) or isinstance(min_properties, bool) or min_properties < 0:
-                    return f"invalid schema for {label}: minProperties must be a non-negative integer"
             max_properties = spec.get("maxProperties")
-            if "maxProperties" in spec:
-                if not isinstance(max_properties, int) or isinstance(max_properties, bool) or max_properties < 0:
-                    return f"invalid schema for {label}: maxProperties must be a non-negative integer"
             pattern_required_raw = spec.get("patternRequired")
-            pattern_required: list[str] = []
-            if pattern_required_raw is not None:
-                if not isinstance(pattern_required_raw, list) or not pattern_required_raw:
-                    return (
-                        f"invalid schema for {label}: patternRequired must be a non-empty list of regex strings"
-                    )
-                for pattern in pattern_required_raw:
-                    if not isinstance(pattern, str):
-                        return f"invalid schema for {label}: patternRequired values must be regex strings"
-                    try:
-                        re.compile(pattern)
-                    except re.error:
-                        return f"invalid schema for {label}: patternRequired pattern must be a valid regex"
-                    pattern_required.append(pattern)
+            pattern_required: list[str] = (
+                list(pattern_required_raw) if pattern_required_raw is not None else []
+            )
             for required in spec.get("required", []):
                 if required not in value:
                     return f"missing required argument: {required}"
@@ -1735,7 +1749,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s56" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s57" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]
