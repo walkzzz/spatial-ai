@@ -34,7 +34,7 @@ if str(RAG_DIR) not in sys.path:
 from rag import KnowledgeIndex, build_index, check_saved_index  # noqa: E402
 
 SERVER_NAME = "spatial-ai-agent"
-SERVER_VERSION = "1.31.0"
+SERVER_VERSION = "1.32.0"
 DEFAULT_PROTOCOL_VERSION = "2024-11-05"
 
 ALLOWED_READ_ROOTS = [
@@ -180,7 +180,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "run_doc_audit",
-        "description": "Run the fixed S58 documentation/manifest audit script (.csiv/s58/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
+        "description": "Run the fixed S59 documentation/manifest audit script (.csiv/s59/doc_audit.py) and return its exit code and output tail. Read-only for repository sources.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
     },
     {
@@ -772,30 +772,7 @@ def _validate_combinator_keyword_shapes(label: str, spec: dict[str, Any]) -> str
     return None
 
 
-def _validate_value_against_schema(
-    label: str,
-    value: Any,
-    spec: Any,
-    root: dict[str, Any],
-    ref_stack: tuple[str, ...],
-) -> str | None:
-    if not isinstance(spec, dict):
-        return f"invalid schema for {label}: schema must be an object"
-
-    if "$ref" in spec:
-        ref = spec["$ref"]
-        if not isinstance(ref, str):
-            return f"invalid schema for {label}: $ref must be a string"
-        if ref in ref_stack:
-            return f"schema reference cycle: {ref}"
-        try:
-            target = _resolve_local_ref(ref, root)
-        except _SchemaError as exc:
-            return str(exc)
-        error = _validate_value_against_schema(label, value, target, root, ref_stack + (ref,))
-        if error is not None:
-            return error
-
+def _validate_schema_keyword_shapes(label: str, spec: dict[str, Any]) -> str | None:
     if "$anchor" in spec:
         anchor = spec["$anchor"]
         if not isinstance(anchor, str) or _ANCHOR_NAME_RE.fullmatch(anchor) is None:
@@ -938,6 +915,151 @@ def _validate_value_against_schema(
     if combinator_error is not None:
         return combinator_error
 
+    return None
+
+
+def _validate_schema_type_shape(label: str, expected: Any) -> str | None:
+    if isinstance(expected, str):
+        if expected not in _SCHEMA_TYPES:
+            return f"invalid schema for {label}: unknown type: {expected}"
+    elif isinstance(expected, list):
+        if not expected:
+            return f"invalid schema for {label}: type must be a non-empty list of valid JSON Schema types"
+        for item in expected:
+            if not isinstance(item, str):
+                return f"invalid schema for {label}: type list must contain strings"
+            if item not in _SCHEMA_TYPES:
+                return f"invalid schema for {label}: unknown type: {item}"
+    else:
+        return f"invalid schema for {label}: type must be a string or list of strings"
+    return None
+
+
+def _validate_schema_const_shape(label: str, spec: dict[str, Any]) -> str | None:
+    if "const" in spec and not _is_json_value(spec["const"]):
+        return f"invalid schema for {label}: const must be a JSON value"
+    return None
+
+
+def _validate_schema_enum_shape(label: str, spec: dict[str, Any]) -> str | None:
+    if "enum" in spec:
+        raw_enum = spec["enum"]
+        if not isinstance(raw_enum, list) or not raw_enum:
+            return f"invalid schema for {label}: enum must be a non-empty list"
+        if any(not _is_json_value(choice) for choice in raw_enum):
+            return f"invalid schema for {label}: enum values must be JSON values"
+    return None
+
+
+def _validate_schema_node_shape(label: str, spec: Any) -> str | None:
+    if not isinstance(spec, dict):
+        return f"invalid schema for {label}: schema must be an object"
+    if "$ref" in spec and not isinstance(spec["$ref"], str):
+        return f"invalid schema for {label}: $ref must be a string"
+    error = _validate_schema_keyword_shapes(label, spec)
+    if error is not None:
+        return error
+    if "type" in spec:
+        error = _validate_schema_type_shape(label, spec["type"])
+        if error is not None:
+            return error
+    error = _validate_schema_const_shape(label, spec)
+    if error is not None:
+        return error
+    return _validate_schema_enum_shape(label, spec)
+
+
+def _validate_schema_shape_tree(
+    label: str,
+    spec: Any,
+    seen: set[int] | None = None,
+) -> str | None:
+    if seen is None:
+        seen = set()
+    if isinstance(spec, dict):
+        oid = id(spec)
+        if oid in seen:
+            return None
+        seen.add(oid)
+    error = _validate_schema_node_shape(label, spec)
+    if error is not None:
+        return error
+    if not isinstance(spec, dict):
+        return None
+    for keyword in ("$defs", "definitions", "properties", "patternProperties", "dependentSchemas"):
+        container = spec.get(keyword)
+        if isinstance(container, dict):
+            for key in sorted(container):
+                error = _validate_schema_shape_tree(str(key), container[key], seen)
+                if error is not None:
+                    return error
+    for keyword in ("additionalProperties", "unevaluatedProperties", "propertyNames"):
+        if isinstance(spec.get(keyword), dict):
+            error = _validate_schema_shape_tree(f"{label}.{keyword}", spec[keyword], seen)
+            if error is not None:
+                return error
+    if "items" in spec:
+        if isinstance(spec["items"], dict):
+            error = _validate_schema_shape_tree(f"{label}[]", spec["items"], seen)
+            if error is not None:
+                return error
+        elif isinstance(spec["items"], list):
+            for index, subschema in enumerate(spec["items"]):
+                error = _validate_schema_shape_tree(f"{label}[{index}]", subschema, seen)
+                if error is not None:
+                    return error
+    if isinstance(spec.get("prefixItems"), list):
+        for index, subschema in enumerate(spec["prefixItems"]):
+            error = _validate_schema_shape_tree(f"{label}[{index}]", subschema, seen)
+            if error is not None:
+                return error
+    for keyword in ("additionalItems", "unevaluatedItems", "contains", "contentSchema"):
+        if isinstance(spec.get(keyword), dict):
+            error = _validate_schema_shape_tree(f"{label}.{keyword}", spec[keyword], seen)
+            if error is not None:
+                return error
+    for keyword in ("allOf", "anyOf", "oneOf"):
+        if isinstance(spec.get(keyword), list):
+            for index, subschema in enumerate(spec[keyword]):
+                error = _validate_schema_shape_tree(f"{label}.{keyword}[{index}]", subschema, seen)
+                if error is not None:
+                    return error
+    for keyword in ("not", "if", "then", "else"):
+        if isinstance(spec.get(keyword), dict):
+            error = _validate_schema_shape_tree(f"{label}.{keyword}", spec[keyword], seen)
+            if error is not None:
+                return error
+    return None
+
+
+def _validate_value_against_schema(
+    label: str,
+    value: Any,
+    spec: Any,
+    root: dict[str, Any],
+    ref_stack: tuple[str, ...],
+) -> str | None:
+    if not isinstance(spec, dict):
+        return f"invalid schema for {label}: schema must be an object"
+
+    if "$ref" in spec:
+        ref = spec["$ref"]
+        if not isinstance(ref, str):
+            return f"invalid schema for {label}: $ref must be a string"
+        if ref in ref_stack:
+            return f"schema reference cycle: {ref}"
+        try:
+            target = _resolve_local_ref(ref, root)
+        except _SchemaError as exc:
+            return str(exc)
+        error = _validate_value_against_schema(label, value, target, root, ref_stack + (ref,))
+        if error is not None:
+            return error
+
+    shape_error = _validate_schema_keyword_shapes(label, spec)
+    if shape_error is not None:
+        return shape_error
+
     if "allOf" in spec:
         for subschema in spec["allOf"]:
             error = _validate_value_against_schema(label, value, subschema, root, ref_stack)
@@ -981,38 +1103,28 @@ def _validate_value_against_schema(
                 return error
 
     expected = spec.get("type")
-    expected_types: list[str] | None = None
     if "type" in spec:
-        if isinstance(expected, str):
-            if expected not in _SCHEMA_TYPES:
-                return f"invalid schema for {label}: unknown type: {expected}"
-            expected_types = [expected]
-        elif isinstance(expected, list):
-            if not expected:
-                return f"invalid schema for {label}: type must be a non-empty list of valid JSON Schema types"
-            for item in expected:
-                if not isinstance(item, str):
-                    return f"invalid schema for {label}: type list must contain strings"
-                if item not in _SCHEMA_TYPES:
-                    return f"invalid schema for {label}: unknown type: {item}"
-            expected_types = expected
-        else:
-            return f"invalid schema for {label}: type must be a string or list of strings"
-        if not any(_schema_type_ok(value, item) for item in expected_types):
-            if len(expected_types) == 1:
-                return f"{label} must be {expected_types[0]}"
-            return f"{label} must be one of: {', '.join(expected_types)}"
+        type_shape_error = _validate_schema_type_shape(label, expected)
+        if type_shape_error is not None:
+            return type_shape_error
+    expected_types: list[str] | None = None
+    if isinstance(expected, str):
+        expected_types = [expected]
+    elif isinstance(expected, list):
+        expected_types = list(expected)
+    if expected_types is not None and not any(_schema_type_ok(value, item) for item in expected_types):
+        if len(expected_types) == 1:
+            return f"{label} must be {expected_types[0]}"
+        return f"{label} must be one of: {', '.join(expected_types)}"
 
     if "const" in spec and not _is_json_value(spec["const"]):
         return f"invalid schema for {label}: const must be a JSON value"
     enum_values: list[Any] | None = None
     if "enum" in spec:
-        raw_enum = spec["enum"]
-        if not isinstance(raw_enum, list) or not raw_enum:
-            return f"invalid schema for {label}: enum must be a non-empty list"
-        if any(not _is_json_value(choice) for choice in raw_enum):
-            return f"invalid schema for {label}: enum values must be JSON values"
-        enum_values = raw_enum
+        enum_shape_error = _validate_schema_enum_shape(label, spec)
+        if enum_shape_error is not None:
+            return enum_shape_error
+        enum_values = spec["enum"]
 
     if (
         expected == "object"
@@ -1308,11 +1420,15 @@ def _validate_value_against_schema(
     return None
 
 
+
 def _validate_tool_arguments(tool: dict[str, Any], arguments: dict[str, Any]) -> str | None:
     schema = tool.get("inputSchema") or {}
     if not isinstance(schema, dict):
         return "invalid tool schema: inputSchema must be an object"
-    return _validate_value_against_schema("arguments", arguments, schema, schema, ())
+    error = _validate_value_against_schema("arguments", arguments, schema, schema, ())
+    if error is not None:
+        return error
+    return _validate_schema_shape_tree("arguments", schema)
 
 
 def _validate_prompt_arguments(name: str, arguments: dict[str, Any]) -> str | None:
@@ -1768,7 +1884,7 @@ def call_tool(name: str, arguments: dict[str, Any] | None) -> dict[str, Any]:
         )
 
     if name == "run_doc_audit":
-        script = REPO_ROOT / ".csiv" / "s58" / "doc_audit.py"
+        script = REPO_ROOT / ".csiv" / "s59" / "doc_audit.py"
         if not script.is_file():
             return _tool_result(f"doc audit script not found: {script}", is_error=True)
         cmd = [sys.executable, str(script)]

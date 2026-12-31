@@ -1,0 +1,33 @@
+..............F.............F...............
+======================================================================
+FAIL: test_mcp_extended_tools_and_resources (__main__.TestMcpServer.test_mcp_extended_tools_and_resources)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 500, in test_mcp_extended_tools_and_resources
+    self.assertFalse(audit["isError"], audit)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false : {'content': [{'type': 'text', 'text': 'doc audit script not found: D:\\forWorkbuddy\\spatial-ai\\.csiv\\s59\\doc_audit.py'}], 'isError': True}
+
+======================================================================
+FAIL: test_mcp_schema_nested_subschema_shape_validation (__main__.TestMcpServer.test_mcp_schema_nested_subschema_shape_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 4057, in test_mcp_schema_nested_subschema_shape_validation
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        check({"if": {"type": "integer", "then": 5}}, {}),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "invalid schema for arguments.if: then must be a schema object",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: 'invalid schema for arguments: then must be a schema object' != 'invalid schema for arguments.if: then must be a schema object'
+- invalid schema for arguments: then must be a schema object
++ invalid schema for arguments.if: then must be a schema object
+?                             +++
+
+
+----------------------------------------------------------------------
+Ran 44 tests in 10.931s
+
+FAILED (failures=2)

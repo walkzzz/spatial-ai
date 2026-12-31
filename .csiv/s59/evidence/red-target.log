@@ -1,0 +1,21 @@
+test_mcp_schema_nested_subschema_shape_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_nested_subschema_shape_validation) ... FAIL
+
+======================================================================
+FAIL: test_mcp_schema_nested_subschema_shape_validation (agent.tests.test_agent_delivery.TestMcpServer.test_mcp_schema_nested_subschema_shape_validation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\forWorkbuddy\spatial-ai\agent\tests\test_agent_delivery.py", line 3990, in test_mcp_schema_nested_subschema_shape_validation
+    self.assertEqual(
+    ~~~~~~~~~~~~~~~~^
+        check({"type": "object", "properties": {"unused": {"allOf": 5}}}, {}),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "invalid schema for unused: allOf must be a list",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+AssertionError: None != 'invalid schema for unused: allOf must be a list'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.018s
+
+FAILED (failures=1)
