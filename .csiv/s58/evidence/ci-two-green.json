@@ -1,0 +1,29 @@
+{
+  "status": "success",
+  "two_green": true,
+  "verified_at": "2026-12-31",
+  "runs": [
+    {
+      "id": "52882922164",
+      "head": "first",
+      "head_full": "7d389990a1663ea68bb3ba2a52cfaca60c9c3e74",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "jobs_total": 13,
+      "jobs_success": 13,
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52882922164"
+    },
+    {
+      "id": "52883272810",
+      "head": "second",
+      "head_full": "dbea49fdfc0cc2e105b3fc71f38c0165e2374a5e",
+      "status": "completed",
+      "conclusion": "success",
+      "attempt": 1,
+      "jobs_total": 13,
+      "jobs_success": 13,
+      "url": "https://github.com/walkzzz/spatial-ai/actions/runs/52883272810"
+    }
+  ]
+}
